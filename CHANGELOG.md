@@ -15,4 +15,5 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Lautsprecher wählen, ihre Lautstärke einstellen und die Wiedergabe auf einen anderen Lautsprecher verschieben.
 - Warteschlange ansehen und Titel als Nächstes oder hinten anstellen.
 - Kurzbefehle und Siri für Abspielen, Pause und den nächsten Titel.
+- Widgets für Home- und Sperrbildschirm mit Abspielen, Pause und Weiter sowie ein Schalter im Kontrollzentrum.
 - Freiwillige Unterstützung der Entwicklung.

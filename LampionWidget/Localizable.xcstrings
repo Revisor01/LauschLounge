@@ -1,0 +1,182 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Choose a speaker in Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle in Lampion einen Lautsprecher."
+          }
+        }
+      }
+    },
+    "Clair de Lune": {
+      "shouldTranslate": false
+    },
+    "Claude Debussy": {
+      "shouldTranslate": false
+    },
+    "Goes back on the speaker last chosen in Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher zurück."
+          }
+        }
+      }
+    },
+    "Next Track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Titel"
+          }
+        }
+      }
+    },
+    "Nothing is playing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade läuft nichts"
+          }
+        }
+      }
+    },
+    "Now Playing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt läuft"
+          }
+        }
+      }
+    },
+    "Open Lampion and choose a speaker.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Lampion und wähle einen Lautsprecher."
+          }
+        }
+      }
+    },
+    "Open Lampion and sign in to your Music Assistant server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Lampion und melde dich bei deinem Music-Assistant-Server an."
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen"
+          }
+        }
+      }
+    },
+    "Play or Pause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen oder Pause"
+          }
+        }
+      }
+    },
+    "Playing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft"
+          }
+        }
+      }
+    },
+    "Plays or pauses the speaker last chosen in Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startet oder pausiert den zuletzt in Lampion gewählten Lautsprecher."
+          }
+        }
+      }
+    },
+    "Previous Track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorheriger Titel"
+          }
+        }
+      }
+    },
+    "Set Playback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe setzen"
+          }
+        }
+      }
+    },
+    "Shows what plays on your speaker and lets you pause or skip.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt, was auf deinem Lautsprecher läuft, mit Pause und Weiter."
+          }
+        }
+      }
+    },
+    "Sign in to Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich in Lampion an."
+          }
+        }
+      }
+    },
+    "Skips to the next item on the speaker last chosen in Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher weiter."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
