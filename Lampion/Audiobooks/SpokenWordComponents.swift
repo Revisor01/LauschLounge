@@ -1,0 +1,222 @@
+import SwiftUI
+import LampionKit
+
+/// A span such as "3h 12m", for durations and time left.
+func formatSpan(_ seconds: Double) -> String {
+    let whole = max(60, Int(seconds.rounded()))
+    return Duration.seconds(whole).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+}
+
+/// Unplayed, started or finished at a glance.
+struct ProgressRing: View {
+    let state: ListeningState
+    var size: CGFloat = 22
+
+    var body: some View {
+        ZStack {
+            switch state {
+            case .unplayed:
+                Circle().strokeBorder(Theme.accent, lineWidth: 2)
+            case .inProgress(let fraction):
+                Circle().stroke(.quaternary, lineWidth: 3)
+                Circle()
+                    .trim(from: 0, to: max(0.03, fraction))
+                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            case .finished:
+                Image(systemName: "checkmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement()
+        .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        switch state {
+        case .unplayed: Text("Unplayed")
+        case .inProgress(let fraction): Text("\(Int((fraction * 100).rounded())) percent played")
+        case .finished: Text("Played")
+        }
+    }
+}
+
+/// Chapters with the current one marked; a tap jumps there.
+struct ChapterRows: View {
+    let chapters: [Chapter]
+    let currentIndex: Int?
+    let duration: Double?
+    let onSelect: (Chapter) -> Void
+
+    var body: some View {
+        ForEach(Array(chapters.enumerated()), id: \.offset) { index, chapter in
+            Button {
+                onSelect(chapter)
+            } label: {
+                HStack(spacing: 12) {
+                    Group {
+                        if index == currentIndex {
+                            Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.accent)
+                        } else {
+                            Text(verbatim: "\(index + 1)").foregroundStyle(.tertiary)
+                        }
+                    }
+                    .font(.footnote.monospacedDigit())
+                    .frame(width: 26)
+                    Text(chapter.name.isEmpty ? String(localized: "Chapter \(index + 1)") : chapter.name)
+                        .fontWeight(index == currentIndex ? .semibold : .regular)
+                        .foregroundStyle(index == currentIndex ? Theme.accent : .primary)
+                        .lineLimit(2)
+                    Spacer(minLength: 8)
+                    Text(length(of: index))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(index == currentIndex ? .isSelected : [])
+        }
+    }
+
+    private func length(of index: Int) -> String {
+        guard let end = chapters.end(of: index, duration: duration) else { return formatDuration(chapters[index].start) }
+        return formatDuration(end - chapters[index].start)
+    }
+}
+
+/// The chapters of what plays now, as a sheet from the player.
+struct ChaptersSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List {
+                    ChapterRows(
+                        chapters: model.currentChapters,
+                        currentIndex: model.currentChapters.index(at: model.currentQueue?.position() ?? 0),
+                        duration: model.nowPlaying?.duration
+                    ) { chapter in
+                        model.seek(to: chapter.start)
+                        dismiss()
+                    }
+                }
+                .listStyle(.plain)
+                .onAppear {
+                    if let index = model.currentChapters.index(at: model.currentQueue?.position() ?? 0) {
+                        proxy.scrollTo(index, anchor: .center)
+                    }
+                }
+            }
+            .navigationTitle("Chapters")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Description or show notes, cut short until asked for.
+struct ExpandableNotes: View {
+    let text: AttributedString
+    var collapsedLines = 5
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(text)
+                .font(.callout)
+                .lineLimit(expanded ? nil : collapsedLines)
+                .tint(Theme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if text.characters.count > 220 {
+                Button(expanded ? "Show Less" : "Show More") {
+                    withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+                }
+                .font(.callout.weight(.medium))
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.accent)
+            }
+        }
+    }
+}
+
+/// Mark as played or unplayed, for menus and swipe actions.
+struct PlayedToggle: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+    var finishedWording = false
+
+    var body: some View {
+        if model.listeningState(of: item).isFinished {
+            Button(finishedWording ? "Mark as Unfinished" : "Mark as Unplayed", systemImage: "circle") {
+                model.setPlayed(false, for: item)
+            }
+        } else {
+            Button(finishedWording ? "Mark as Finished" : "Mark as Played", systemImage: "checkmark.circle") {
+                model.setPlayed(true, for: item)
+            }
+        }
+    }
+}
+
+/// Play, resume or pause for one audiobook or episode.
+struct SpokenPlayButton: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+
+    var body: some View {
+        let current = model.isCurrent(item)
+        Button {
+            if current { model.transport(.playPause) } else { model.play(item) }
+        } label: {
+            Label {
+                if current && model.isPlaying {
+                    Text("Pause")
+                } else if model.listeningState(of: item).isInProgress {
+                    Text("Resume")
+                } else {
+                    Text("Play")
+                }
+            } icon: {
+                Image(systemName: current && model.isPlaying ? "pause.fill" : "play.fill")
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+    }
+}
+
+/// A thin bar with the time left underneath.
+struct ListeningProgress: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+
+    var body: some View {
+        let state = model.listeningState(of: item)
+        VStack(alignment: .leading, spacing: 6) {
+            if case .inProgress(let fraction) = state {
+                ProgressView(value: fraction).tint(Theme.accent)
+            }
+            HStack {
+                switch state {
+                case .finished:
+                    Label("Finished", systemImage: "checkmark.circle.fill")
+                case .inProgress:
+                    if let left = model.remainingSeconds(of: item) { Text("\(formatSpan(left)) left") }
+                case .unplayed:
+                    if let duration = item.duration, duration > 0 { Text(formatSpan(duration)) }
+                }
+                Spacer()
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
+    }
+}

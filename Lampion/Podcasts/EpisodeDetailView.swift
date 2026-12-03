@@ -1,0 +1,115 @@
+import SwiftUI
+import LampionKit
+
+/// One episode: play, progress, chapters, show notes and links.
+struct EpisodeDetailView: View {
+    @Environment(AppModel.self) private var model
+    let episode: MediaItem
+    let podcast: MediaItem
+    @State private var full: MediaItem?
+    @State private var notes: AttributedString?
+
+    private var item: MediaItem { full ?? episode }
+
+    var body: some View {
+        let item = item
+        let chapters = item.details.chapters
+        List {
+            Section {
+                header(item)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 12, trailing: 20))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+            if !chapters.isEmpty {
+                Section("Chapters") {
+                    ChapterRows(
+                        chapters: chapters,
+                        currentIndex: model.isCurrent(item) ? chapters.index(at: model.currentQueue?.position() ?? 0) : nil,
+                        duration: item.duration
+                    ) { model.playChapter($0, of: item) }
+                }
+            }
+            if let notes {
+                Section("Show Notes") {
+                    Text(notes)
+                        .font(.callout)
+                        .tint(Theme.accent)
+                        .textSelection(.enabled)
+                        .listRowSeparator(.hidden)
+                }
+            }
+            let links = item.details.links.compactMap { link in URL(string: link.url).map { (link, $0) } }
+            if !links.isEmpty {
+                Section("Links") {
+                    ForEach(links, id: \.1) { link, url in
+                        Link(destination: url) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(linkTitle(link.type))
+                                    Text(verbatim: url.host() ?? link.url)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "safari").foregroundStyle(.secondary)
+                            }
+                        }
+                        .tint(.primary)
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(podcast.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("More", systemImage: "ellipsis.circle") {
+                    PlayedToggle(item: item)
+                    Button("Play Next", systemImage: "text.insert") { model.play(item, option: .next) }
+                    Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
+                }
+            }
+        }
+        .task(id: item.details.description) {
+            notes = item.details.description.map(ShowNotes.attributed)
+        }
+        .task(id: model.client != nil) {
+            guard let client = model.client else { return }
+            if let loaded = try? await client.item(uri: episode.uri) { full = loaded }
+        }
+    }
+
+    private func header(_ item: MediaItem) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
+                ArtworkView(
+                    url: (item.thumb ?? podcast.thumb).flatMap { model.address?.imageURL(for: $0, size: 300) },
+                    mediaType: .podcastEpisode, cornerRadius: 8
+                )
+                .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(podcast.name)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                    Text(item.name)
+                        .font(.headline)
+                        .lineLimit(5)
+                    EpisodeFacts(episode: item)
+                }
+            }
+            ListeningProgress(item: item)
+            SpokenPlayButton(item: item)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func linkTitle(_ type: String) -> LocalizedStringKey {
+        switch type {
+        case "website": "Website"
+        default: "Link"
+        }
+    }
+}

@@ -1,0 +1,360 @@
+import Foundation
+
+// MARK: Chapters
+
+public extension Array where Element == Chapter {
+    /// Index of the chapter that plays at a position; before the first start it is the first chapter.
+    func index(at position: Double) -> Int? {
+        guard !isEmpty else { return nil }
+        return lastIndex { $0.start <= position + 0.001 } ?? 0
+    }
+
+    /// The chapter that plays at a position.
+    func current(at position: Double) -> Chapter? {
+        index(at: position).map { self[$0] }
+    }
+
+    /// Where a chapter ends: its own end, else the next start, else the item's end.
+    func end(of index: Int, duration: Double?) -> Double? {
+        guard indices.contains(index) else { return nil }
+        if let end = self[index].end, end > self[index].start { return end }
+        if index + 1 < count { return self[index + 1].start }
+        return duration
+    }
+
+    /// Chapter starts as fractions of the duration, for ticks on a progress bar.
+    func markers(duration: Double) -> [Double] {
+        guard duration > 0 else { return [] }
+        return map(\.start).filter { $0 > 0 && $0 < duration }.map { $0 / duration }
+    }
+
+    /// The position moved onto a chapter start when it lies within the tolerance, a share of the duration.
+    func snapped(_ position: Double, duration: Double, tolerance: Double = 0.012) -> Double {
+        guard duration > 0, let nearest = map(\.start).min(by: { abs($0 - position) < abs($1 - position) }) else { return position }
+        return abs(nearest - position) <= tolerance * duration ? nearest : position
+    }
+}
+
+// MARK: Sleep timer
+
+/// When a sleep timer should stop playback.
+public enum SleepTimerGoal: Hashable, Sendable {
+    case minutes(Int)
+    case endOfChapter
+    case endOfItem
+
+    /// The fixed durations on offer, in minutes.
+    public static let minuteChoices = [5, 10, 15, 30, 45, 60]
+
+    /// Seconds of wall-clock time until the goal, or nil when it cannot be reached from here.
+    public func seconds(position: Double, duration: Double?, chapters: [Chapter], speed: Double = 1) -> Int? {
+        let target: Double?
+        switch self {
+        case .minutes(let minutes):
+            return minutes > 0 ? minutes * 60 : nil
+        case .endOfChapter:
+            target = chapters.index(at: position).flatMap { chapters.end(of: $0, duration: duration) }
+        case .endOfItem:
+            target = duration
+        }
+        guard let target, target > position else { return nil }
+        return max(1, Int(((target - position) / max(speed, 0.1)).rounded(.up)))
+    }
+}
+
+// MARK: Listening state
+
+/// How far an audiobook or episode has been heard, as the server's play log stores it.
+public struct PlayState: Hashable, Sendable {
+    public var resumePositionMs: Int?
+    public var fullyPlayed: Bool?
+
+    public init(resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil) {
+        self.resumePositionMs = resumePositionMs
+        self.fullyPlayed = fullyPlayed
+    }
+}
+
+/// The three states a listener cares about.
+public enum ListeningState: Hashable, Sendable {
+    case unplayed
+    case inProgress(Double)
+    case finished
+
+    public var isFinished: Bool { self == .finished }
+
+    public var isInProgress: Bool {
+        if case .inProgress = self { return true }
+        return false
+    }
+}
+
+/// A play log change, as the `playlog_updated` event carries it.
+public struct PlaylogUpdate: Decodable, Sendable, Equatable {
+    public let uri: String
+    public let fullyPlayed: Bool
+    public let secondsPlayed: Double
+
+    enum CodingKeys: String, CodingKey {
+        case uri, fullyPlayed = "fully_played", secondsPlayed = "seconds_played"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        uri = try c.decode(String.self, forKey: .uri)
+        fullyPlayed = (try? c.decodeIfPresent(Bool.self, forKey: .fullyPlayed)) ?? false
+        secondsPlayed = (try? c.decodeIfPresent(Double.self, forKey: .secondsPlayed)) ?? 0
+    }
+
+    public var playState: PlayState {
+        PlayState(resumePositionMs: Int(secondsPlayed * 1000), fullyPlayed: fullyPlayed)
+    }
+}
+
+public extension MediaItem {
+    /// The play state the server sent with the item.
+    var playState: PlayState { PlayState(resumePositionMs: resumePositionMs, fullyPlayed: fullyPlayed) }
+
+    /// Listening state from a play state; pass a newer one to override what the item carries.
+    func listeningState(_ state: PlayState? = nil) -> ListeningState {
+        let state = state ?? playState
+        if state.fullyPlayed == true { return .finished }
+        guard let resume = state.resumePositionMs, resume > 0 else { return .unplayed }
+        guard let duration, duration > 0 else { return .inProgress(0) }
+        return .inProgress(min(Double(resume) / 1000 / duration, 1))
+    }
+
+    /// Seconds left to hear, or nil without a duration or when finished.
+    func remainingSeconds(_ state: PlayState? = nil) -> Double? {
+        let state = state ?? playState
+        guard let duration, duration > 0, state.fullyPlayed != true else { return nil }
+        return max(0, duration - Double(state.resumePositionMs ?? 0) / 1000)
+    }
+
+    /// Whether two items are the same thing, also when one comes from the library and one from its provider.
+    func isSame(as other: MediaItem) -> Bool {
+        if uri == other.uri { return true }
+        guard mediaType == other.mediaType else { return false }
+        let mine = Set(providerMappings.map { "\($0.providerInstance)|\($0.itemId)" } + ["\(provider)|\(itemId)"])
+        let theirs = other.providerMappings.map { "\($0.providerInstance)|\($0.itemId)" } + ["\(other.provider)|\(other.itemId)"]
+        return theirs.contains { mine.contains($0) }
+    }
+
+    /// The release date as a date; servers send ISO 8601 with or without a time zone.
+    var released: Date? {
+        guard let raw = details.releaseDate, !raw.isEmpty else { return nil }
+        if let date = try? Date(raw, strategy: .iso8601) { return date }
+        return try? Date(String(raw.prefix(10)) + "T00:00:00Z", strategy: .iso8601)
+    }
+}
+
+// MARK: Shelf
+
+/// Order of the audiobook shelf.
+public enum ShelfSort: String, CaseIterable, Sendable {
+    case recent, title, author
+}
+
+/// Which audiobooks or episodes a list shows.
+public enum ShelfFilter: String, CaseIterable, Sendable {
+    case all, inProgress, unplayed, finished
+
+    func matches(_ state: ListeningState) -> Bool {
+        switch self {
+        case .all: true
+        case .inProgress: state.isInProgress
+        case .unplayed: state == .unplayed
+        case .finished: state.isFinished
+        }
+    }
+}
+
+public enum ListeningShelf {
+    /// Filters, searches and sorts items; `recent` keeps the given order, which is the server's newest first.
+    public static func arrange(
+        _ items: [MediaItem], sort: ShelfSort = .recent, filter: ShelfFilter = .all,
+        search: String = "", states: [String: PlayState] = [:]
+    ) -> [MediaItem] {
+        let needle = search.trimmingCharacters(in: .whitespaces)
+        let kept = items.filter { item in
+            guard filter.matches(item.listeningState(states[item.uri])) else { return false }
+            guard !needle.isEmpty else { return true }
+            return ([item.name] + item.authors + item.narrators).contains { $0.localizedStandardContains(needle) }
+        }
+        func ascending(_ a: String, _ b: String) -> Bool { a.localizedStandardCompare(b) == .orderedAscending }
+        switch sort {
+        case .recent:
+            return kept
+        case .title:
+            return kept.sorted { ascending($0.name, $1.name) }
+        case .author:
+            return kept.sorted {
+                let a = $0.authors.first ?? "", b = $1.authors.first ?? ""
+                return a == b ? ascending($0.name, $1.name) : ascending(a, b)
+            }
+        }
+    }
+
+    /// Episodes that are not finished, or all of them.
+    public static func episodes(_ items: [MediaItem], unplayedOnly: Bool, states: [String: PlayState] = [:]) -> [MediaItem] {
+        unplayedOnly ? items.filter { !$0.listeningState(states[$0.uri]).isFinished } : items
+    }
+}
+
+// MARK: Show notes
+
+/// Turns the simple HTML of descriptions and show notes into readable text.
+public enum ShowNotes {
+    /// Text with paragraphs, list bullets, emphasis and tappable links.
+    public static func attributed(_ html: String) -> AttributedString {
+        var builder = Builder()
+        guard html.range(of: #"<[a-zA-Z/!]"#, options: .regularExpression) != nil else {
+            builder.append(decodeEntities(html.trimmingCharacters(in: .whitespacesAndNewlines)))
+            return builder.result
+        }
+        var rest = Substring(html)
+        while let open = rest.firstIndex(of: "<") {
+            builder.appendText(String(rest[..<open]))
+            guard let close = rest[open...].firstIndex(of: ">") else {
+                rest = rest[rest.endIndex...]
+                break
+            }
+            builder.handle(tag: String(rest[rest.index(after: open)..<close]))
+            rest = rest[rest.index(after: close)...]
+        }
+        builder.appendText(String(rest))
+        return builder.result
+    }
+
+    /// The text alone, for summaries in rows.
+    public static func plain(_ html: String) -> String {
+        String(attributed(html).characters)
+    }
+
+    private struct Builder {
+        private var out = AttributedString()
+        private var bold = 0
+        private var italic = 0
+        private var skipped = 0
+        private var links: [URL?] = []
+        private var lists: [Int?] = []
+        private var pendingBreaks = 0
+        private var endsWithSpace = true
+
+        var result: AttributedString {
+            var copy = out
+            while let last = copy.characters.last, last.isWhitespace, last != "\u{00A0}" {
+                copy.characters.removeLast()
+            }
+            return copy
+        }
+
+        mutating func append(_ text: String) {
+            guard !text.isEmpty else { return }
+            if pendingBreaks > 0, !out.characters.isEmpty {
+                while out.characters.last == " " { out.characters.removeLast() }
+                out.append(AttributedString(String(repeating: "\n", count: pendingBreaks)))
+            }
+            pendingBreaks = 0
+            var piece = AttributedString(text)
+            var intent: InlinePresentationIntent = []
+            if bold > 0 { intent.insert(.stronglyEmphasized) }
+            if italic > 0 { intent.insert(.emphasized) }
+            if !intent.isEmpty { piece.inlinePresentationIntent = intent }
+            if let link = links.last ?? nil { piece.link = link }
+            out.append(piece)
+            endsWithSpace = text.last == " "
+        }
+
+        mutating func appendText(_ raw: String) {
+            guard skipped == 0, !raw.isEmpty else { return }
+            var collapsed = raw.replacing(/[ \t\r\n]+/, with: " ")
+            if (endsWithSpace || pendingBreaks > 0), collapsed.hasPrefix(" ") { collapsed.removeFirst() }
+            append(ShowNotes.decodeEntities(collapsed))
+        }
+
+        private mutating func lineBreak(_ count: Int) {
+            pendingBreaks = max(pendingBreaks, count)
+            endsWithSpace = true
+        }
+
+        mutating func handle(tag raw: String) {
+            let closing = raw.hasPrefix("/")
+            let body = raw.drop { $0 == "/" }
+            let name = body.prefix { $0.isLetter || $0.isNumber }.lowercased()
+            switch name {
+            case "script", "style":
+                skipped = max(0, skipped + (closing ? -1 : 1))
+            case "br":
+                if pendingBreaks > 0 { pendingBreaks += 1 } else { lineBreak(1) }
+            case "p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6":
+                lineBreak(2)
+                if name.hasPrefix("h") { bold = max(0, bold + (closing ? -1 : 1)) }
+            case "div", "tr", "section", "article":
+                lineBreak(1)
+            case "ul", "ol":
+                if closing {
+                    if !lists.isEmpty { lists.removeLast() }
+                    lineBreak(lists.isEmpty ? 2 : 1)
+                } else {
+                    lineBreak(lists.isEmpty ? 2 : 1)
+                    lists.append(name == "ol" ? 0 : nil)
+                }
+            case "li":
+                lineBreak(1)
+                guard !closing else { return }
+                let indent = String(repeating: "    ", count: max(0, lists.count - 1))
+                if let last = lists.last, let number = last {
+                    lists[lists.count - 1] = number + 1
+                    append("\(indent)\(number + 1). ")
+                } else {
+                    append("\(indent)• ")
+                }
+                endsWithSpace = true
+            case "b", "strong":
+                bold = max(0, bold + (closing ? -1 : 1))
+            case "i", "em":
+                italic = max(0, italic + (closing ? -1 : 1))
+            case "a":
+                if closing {
+                    if !links.isEmpty { links.removeLast() }
+                } else {
+                    links.append(ShowNotes.href(in: String(body)))
+                }
+            default:
+                break
+            }
+        }
+    }
+
+    /// The web address of an anchor tag; anything but http(s) and mailto is dropped.
+    static func href(in tag: String) -> URL? {
+        guard let match = tag.firstMatch(of: /href\s*=\s*(?:"([^"]*)"|'([^']*)')/.ignoresCase()) else { return nil }
+        let raw = decodeEntities(String(match.1 ?? match.2 ?? "")).trimmingCharacters(in: .whitespaces)
+        guard let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+              ["http", "https", "mailto"].contains(scheme) else { return nil }
+        return url
+    }
+
+    private static let entities: [String: String] = [
+        "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{00A0}",
+        "ndash": "–", "mdash": "—", "hellip": "…", "laquo": "«", "raquo": "»",
+        "bdquo": "„", "ldquo": "“", "rdquo": "”", "lsquo": "‘", "rsquo": "’", "sbquo": "‚",
+        "auml": "ä", "ouml": "ö", "uuml": "ü", "Auml": "Ä", "Ouml": "Ö", "Uuml": "Ü", "szlig": "ß",
+        "euro": "€", "copy": "©", "reg": "®", "trade": "™", "shy": "", "bull": "•", "middot": "·"
+    ]
+
+    /// Replaces named and numeric character references.
+    static func decodeEntities(_ text: String) -> String {
+        guard text.contains("&") else { return text }
+        return text.replacing(/&(#[xX]?[0-9a-fA-F]+|[a-zA-Z]+);/) { match in
+            let name = String(match.1)
+            if name.hasPrefix("#") {
+                let digits = name.dropFirst()
+                let code = digits.first == "x" || digits.first == "X" ? UInt32(digits.dropFirst(), radix: 16) : UInt32(digits)
+                return code.flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? String(match.0)
+            }
+            return entities[name] ?? String(match.0)
+        }
+    }
+}
