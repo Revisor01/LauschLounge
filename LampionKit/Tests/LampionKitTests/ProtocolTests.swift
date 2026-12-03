@@ -62,11 +62,21 @@ struct ProtocolTests {
         #expect(address.imageURL(for: image, size: 256)?.absoluteString == "http://music.local:8095/imageproxy/p77?size=256")
     }
 
+    @Test func imageSizeSnapsToServerSizes() {
+        #expect(ServerAddress.proxySize(for: 0) == 0)
+        #expect(ServerAddress.proxySize(for: 36) == 80)
+        #expect(ServerAddress.proxySize(for: 120) == 160)
+        #expect(ServerAddress.proxySize(for: 256) == 256)
+        #expect(ServerAddress.proxySize(for: 300) == 512)
+        #expect(ServerAddress.proxySize(for: 600) == 1024)
+        #expect(ServerAddress.proxySize(for: 4000) == 1024)
+    }
+
     @Test func imageURLQuotesPathTwice() throws {
         let address = try #require(ServerAddress(userInput: "music.local"))
         let image = MediaImage(path: "/library/a b.jpg", provider: "plex--y")
         let url = address.imageURL(for: image, size: 300)?.absoluteString
-        #expect(url == "http://music.local:8095/imageproxy?path=%252Flibrary%252Fa%2520b.jpg&provider=plex--y&size=300")
+        #expect(url == "http://music.local:8095/imageproxy?path=%252Flibrary%252Fa%2520b.jpg&provider=plex--y&size=512")
     }
 
     @Test func remoteImageGoesThroughOwnServerWhenResized() throws {

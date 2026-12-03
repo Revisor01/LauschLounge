@@ -57,16 +57,32 @@ final class LibraryPager {
     private(set) var finished = false
     private(set) var failed: String?
     var filter = ""
+    private var loadedFilter: String?
     private let pageSize = 100
 
     init(section: LibrarySection) {
         self.section = section
     }
 
+    /// Loads the first page only when nothing for the current filter is shown yet.
+    func loadIfNeeded(client: MAClient?) async {
+        guard loadedFilter != filter || (items.isEmpty && failed != nil) else { return }
+        await reload(client: client)
+    }
+
     func reload(client: MAClient?) async {
-        items = []
-        finished = false
-        await loadMore(client: client)
+        guard let client else { return }
+        let wanted = filter
+        do {
+            let page = try await client.library(section, search: wanted, limit: pageSize, offset: 0)
+            guard wanted == filter else { return }
+            items = page
+            finished = page.count < pageSize
+            loadedFilter = wanted
+            failed = nil
+        } catch {
+            failed = error.localizedDescription
+        }
     }
 
     func loadMore(client: MAClient?) async {
@@ -88,14 +104,9 @@ final class LibraryPager {
 struct LibraryList: View {
     @Environment(AppModel.self) private var model
     let section: LibrarySection
-    @State private var pager: LibraryPager
-
-    init(section: LibrarySection) {
-        self.section = section
-        _pager = State(initialValue: LibraryPager(section: section))
-    }
 
     var body: some View {
+        @Bindable var pager = model.pager(for: section)
         List {
             ForEach(pager.items) { item in
                 MediaRow(item: item)
@@ -113,10 +124,9 @@ struct LibraryList: View {
         .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil)) {
             if !pager.filter.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
-            await pager.reload(client: model.client)
+            await pager.loadIfNeeded(client: model.client)
         }
         .refreshable { await pager.reload(client: model.client) }
-        .onChange(of: section) { _, new in pager = LibraryPager(section: new) }
     }
 }
 
@@ -125,18 +135,12 @@ struct LibraryGrid: View {
     @Environment(AppModel.self) private var model
     let section: LibrarySection
     var showsInProgress = false
-    @State private var pager: LibraryPager
     @State private var inProgress: [MediaItem] = []
-
-    init(section: LibrarySection, showsInProgress: Bool = false) {
-        self.section = section
-        self.showsInProgress = showsInProgress
-        _pager = State(initialValue: LibraryPager(section: section))
-    }
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
 
     var body: some View {
+        @Bindable var pager = model.pager(for: section)
         ScrollView {
             if showsInProgress, !inProgress.isEmpty, pager.filter.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
@@ -168,7 +172,7 @@ struct LibraryGrid: View {
         .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil)) {
             if !pager.filter.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
-            await pager.reload(client: model.client)
+            await pager.loadIfNeeded(client: model.client)
             if showsInProgress, let client = model.client {
                 inProgress = ((try? await client.inProgress(limit: 20)) ?? []).filter { $0.mediaType == .audiobook }
             }

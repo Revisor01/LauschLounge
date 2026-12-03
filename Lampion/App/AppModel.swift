@@ -22,6 +22,8 @@ final class AppModel {
     private(set) var client: MAClient?
     var errorMessage: String?
     var showsNowPlaying = false
+    /// Library pages survive tab switches and reconnects.
+    @ObservationIgnored private var pagers: [LibrarySection: LibraryPager] = [:]
 
     var selectedPlayerId: String? {
         didSet {
@@ -113,10 +115,18 @@ final class AppModel {
         account = nil
         players = [:]
         queues = [:]
+        pagers = [:]
         serverInfo = nil
         lastSnapshot = nil
         state = .signedOut
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func pager(for section: LibrarySection) -> LibraryPager {
+        if let pager = pagers[section] { return pager }
+        let pager = LibraryPager(section: section)
+        pagers[section] = pager
+        return pager
     }
 
     // MARK: Connection

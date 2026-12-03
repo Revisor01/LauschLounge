@@ -50,7 +50,8 @@ public struct ServerAddress: Codable, Sendable, Hashable {
     public var infoURL: URL { baseURL.appending(path: "info") }
 
     /// Artwork through the server's own image proxy; third-party resizers are never used.
-    public func imageURL(for image: MediaImage, size: Int = 0) -> URL? {
+    public func imageURL(for image: MediaImage, size requested: Int = 0) -> URL? {
+        let size = Self.proxySize(for: requested)
         if let proxyId = image.proxyId, !proxyId.isEmpty {
             var components = URLComponents(url: baseURL.appending(path: "imageproxy/\(proxyId)"), resolvingAgainstBaseURL: false)!
             components.queryItems = [URLQueryItem(name: "size", value: String(size))]
@@ -64,6 +65,15 @@ public struct ServerAddress: Codable, Sendable, Hashable {
         let twice = once.addingPercentEncoding(withAllowedCharacters: .urlQueryValueAllowed) ?? once
         let provider = image.provider.addingPercentEncoding(withAllowedCharacters: .urlQueryValueAllowed) ?? image.provider
         return URL(string: "\(baseURL.absoluteString)/imageproxy?path=\(twice)&provider=\(provider)&size=\(size)")
+    }
+
+    /// The server answers 400 for any size outside this list.
+    public static let proxySizes = [80, 160, 256, 512, 1024]
+
+    /// The smallest allowed size that covers the request; 0 keeps the original.
+    public static func proxySize(for requested: Int) -> Int {
+        guard requested > 0 else { return 0 }
+        return proxySizes.first { $0 >= requested } ?? 1024
     }
 
     /// Resolves an image URL a player reports, which may be relative to the server.
