@@ -1,0 +1,9 @@
+{"item_id": "963", "provider": "library", "name": "100.000.000 Dollar | Head Money 6", "version": "", "uri": "library://audiobook/963", "media_type": "audiobook", "is_playable": true,
+ "provider_mappings": [{"item_id": "c7b5315d-b83f-4782-90a1-a60feae57ee8", "provider_domain": "audiobookshelf", "provider_instance": "audiobookshelf--s3Bfwsay", "available": true, "in_library": true, "audio_format": {"content_type": "?", "sample_rate": 44100, "bit_depth": 16, "channels": 2}, "url": null, "details": null}],
+ "metadata": {"images": [{"type": "thumb", "path": "https://abs.example/api/items/c7b5315d/cover", "provider": "audiobookshelf--s3Bfwsay", "remotely_accessible": false, "proxy_id": "c76ecfae286e7605808348830fa6896bfbd9f93dd6fd89ad59c7f1bd3342aec8"}],
+   "description": "Ein kühner Blick auf die Welt kurz vor der sozialen Kernschmelze.", "genres": ["Krimi", "Thriller"], "links": null, "release_date": "2020-01-01T00:00:00", "languages": ["ger"],
+   "chapters": [{"position": 1, "name": "Kapitel 01", "start": 0.0, "end": 91.845}, {"position": 2, "name": "Kapitel 02", "start": 91.845, "end": 182.463333}]},
+ "favorite": false, "publisher": "Lausch",
+ "authors": [{"item_id": "473", "provider": "library", "name": "Uve Teschner", "uri": "library://artist/473", "media_type": "artist"}],
+ "narrators": [{"item_id": "1977", "provider": "library", "name": "Dayan Kodua", "uri": "library://artist/1977", "media_type": "artist"}],
+ "duration": 3324, "available": true}

@@ -151,6 +151,10 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
     public let fullyPlayed: Bool?
     public let trackNumber: Int?
     public let discNumber: Int?
+    public let providerMappings: [ProviderMapping]
+    public let narrators: [String]
+    public let publisher: String?
+    public let details: ItemDetails
 
     public var id: String { uri }
 
@@ -159,6 +163,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         case artists, album, podcast, authors, duration, year, favorite
         case resumePositionMs = "resume_position_ms", fullyPlayed = "fully_played"
         case trackNumber = "track_number", discNumber = "disc_number"
+        case providerMappings = "provider_mappings", narrators, publisher
     }
 
     enum MetadataKeys: String, CodingKey { case images }
@@ -186,6 +191,10 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         self.fullyPlayed = fullyPlayed
         self.trackNumber = nil
         self.discNumber = nil
+        self.providerMappings = []
+        self.narrators = []
+        self.publisher = nil
+        self.details = ItemDetails()
     }
 
     public init(from decoder: Decoder) throws {
@@ -215,6 +224,10 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         fullyPlayed = try? c.decodeIfPresent(Bool.self, forKey: .fullyPlayed)
         trackNumber = try? c.decodeIfPresent(Int.self, forKey: .trackNumber)
         discNumber = try? c.decodeIfPresent(Int.self, forKey: .discNumber)
+        providerMappings = (try? c.decodeIfPresent([Lossy<ProviderMapping>].self, forKey: .providerMappings))?.compactMap(\.value) ?? []
+        narrators = (try? c.decodeIfPresent([NameOrReference].self, forKey: .narrators))?.map(\.name) ?? []
+        publisher = (try? c.decodeIfPresent(String.self, forKey: .publisher)).flatMap { $0?.isEmpty == false ? $0 : nil }
+        details = (try? c.decodeIfPresent(ItemDetails.self, forKey: .metadata)) ?? ItemDetails()
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -231,6 +244,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         try c.encodeIfPresent(duration, forKey: .duration)
         try c.encodeIfPresent(resumePositionMs, forKey: .resumePositionMs)
         try c.encodeIfPresent(fullyPlayed, forKey: .fullyPlayed)
+        try c.encode(providerMappings, forKey: .providerMappings)
     }
 
     /// Whether the item comes from the server's own library rather than straight from a streaming provider.
@@ -534,6 +548,14 @@ public struct SearchResults: Codable, Sendable, Hashable {
 }
 
 /// Decodes a list element, dropping it instead of failing the whole list.
+/// One element of a list that is skipped instead of failing the whole list.
+struct Lossy<Value: Decodable>: Decodable {
+    let value: Value?
+    init(from decoder: Decoder) throws {
+        value = try? Value(from: decoder)
+    }
+}
+
 struct LossyItem: Decodable {
     let item: MediaItem?
     init(from decoder: Decoder) throws {
@@ -547,5 +569,85 @@ extension KeyedDecodingContainer {
         if let value = try? decode(String.self, forKey: key) { return value }
         if let value = try? decode(Int.self, forKey: key) { return String(value) }
         return try decode(String.self, forKey: key)
+    }
+}
+
+/// Where an item comes from: one entry per provider that has it.
+public struct ProviderMapping: Codable, Sendable, Hashable {
+    public let itemId: String
+    public let providerDomain: String
+    public let providerInstance: String
+    public let available: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case itemId = "item_id", providerDomain = "provider_domain", providerInstance = "provider_instance", available
+    }
+
+    public init(itemId: String, providerDomain: String, providerInstance: String, available: Bool = true) {
+        self.itemId = itemId
+        self.providerDomain = providerDomain
+        self.providerInstance = providerInstance
+        self.available = available
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        itemId = try c.decodeLenientString(forKey: .itemId)
+        providerDomain = try c.decode(String.self, forKey: .providerDomain)
+        providerInstance = try c.decodeIfPresent(String.self, forKey: .providerInstance) ?? providerDomain
+        available = (try? c.decodeIfPresent(Bool.self, forKey: .available)) ?? true
+    }
+}
+
+/// A chapter of an audiobook or episode, in seconds from the start.
+public struct Chapter: Codable, Sendable, Hashable, Identifiable {
+    public let position: Int
+    public let name: String
+    public let start: Double
+    public let end: Double?
+
+    public var id: Int { position }
+
+    public init(position: Int, name: String, start: Double, end: Double?) {
+        self.position = position
+        self.name = name
+        self.start = start
+        self.end = end
+    }
+}
+
+/// A web link the server knows for an item, such as an episode's show notes page.
+public struct ItemLink: Codable, Sendable, Hashable {
+    public let type: String
+    public let url: String
+}
+
+/// The descriptive part of an item's metadata.
+public struct ItemDetails: Codable, Sendable, Hashable {
+    public var description: String?
+    public var genres: [String]
+    public var chapters: [Chapter]
+    public var links: [ItemLink]
+    public var releaseDate: String?
+
+    enum CodingKeys: String, CodingKey {
+        case description, genres, chapters, links, releaseDate = "release_date"
+    }
+
+    public init(description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil) {
+        self.description = description
+        self.genres = genres
+        self.chapters = chapters
+        self.links = links
+        self.releaseDate = releaseDate
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        description = (try? c.decodeIfPresent(String.self, forKey: .description)).flatMap { $0?.isEmpty == false ? $0 : nil }
+        genres = (try? c.decodeIfPresent([String].self, forKey: .genres)) ?? []
+        chapters = ((try? c.decodeIfPresent([Lossy<Chapter>].self, forKey: .chapters)) ?? nil)?.compactMap(\.value) ?? []
+        links = ((try? c.decodeIfPresent([Lossy<ItemLink>].self, forKey: .links)) ?? nil)?.compactMap(\.value) ?? []
+        releaseDate = try? c.decodeIfPresent(String.self, forKey: .releaseDate)
     }
 }

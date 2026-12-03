@@ -9,6 +9,21 @@ func fixture(_ name: String) throws -> Data {
 
 @Suite("Modelle")
 struct ModelTests {
+    @Test func audiobookFromServerCarriesChaptersAndSources() throws {
+        let item = try JSONDecoder().decode(MediaItem.self, from: fixture("audiobook_item"))
+        #expect(item.mediaType == .audiobook)
+        #expect(item.providerMappings.map(\.providerDomain) == ["audiobookshelf"])
+        #expect(item.providerMappings.first?.providerInstance == "audiobookshelf--s3Bfwsay")
+        #expect(item.narrators == ["Dayan Kodua"])
+        #expect(item.authors == ["Uve Teschner"])
+        #expect(item.publisher == "Lausch")
+        #expect(item.details.genres == ["Krimi", "Thriller"])
+        #expect(item.details.chapters.count == 2)
+        #expect(item.details.chapters[1] == Chapter(position: 2, name: "Kapitel 02", start: 91.845, end: 182.463333))
+        #expect(item.details.links.isEmpty)
+        #expect(item.thumb?.proxyId == "c76ecfae286e7605808348830fa6896bfbd9f93dd6fd89ad59c7f1bd3342aec8")
+    }
+
     // Antwort von Music Assistant 2.10.15 (/info), abgefragt am 03.12.2026, Adresse ersetzt.
     @Test func serverInfoFromRealServer() throws {
         let info = try JSONDecoder().decode(ServerInfo.self, from: fixture("server_info"))
