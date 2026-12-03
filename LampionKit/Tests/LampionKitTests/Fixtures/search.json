@@ -1,0 +1,4 @@
+{"artists":[{"item_id":"9","provider":"library","name":"Claude Debussy","uri":"library://artist/9","media_type":"artist","metadata":{}}],
+ "albums":[],"genres":[{"item_id":"g","name":"Klassik"}],
+ "tracks":[{"item_id":"123","provider":"library","name":"Clair de Lune","uri":"library://track/123","media_type":"track","duration":311,"artists":[{"item_id":"9","provider":"library","name":"Claude Debussy"}],"metadata":{}},{"bad":true}],
+ "playlists":[],"radio":[],"audiobooks":[],"podcasts":[]}

@@ -1,0 +1,551 @@
+import Foundation
+
+/// An enum backed by server strings that survives values added in later server versions.
+public protocol LenientStringEnum: RawRepresentable, Codable, Sendable, Hashable where RawValue == String {
+    static var unknown: Self { get }
+}
+
+public extension LenientStringEnum {
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = Self(rawValue: raw) ?? .unknown
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}
+
+/// Playback state of a player or queue.
+public enum PlaybackState: String, LenientStringEnum {
+    case idle, paused, playing, unknown
+}
+
+/// Repeat mode of a queue.
+public enum RepeatMode: String, LenientStringEnum, CaseIterable {
+    case off, one, all, unknown
+}
+
+/// How new media joins a queue.
+public enum QueueOption: String, LenientStringEnum {
+    case play, replace, next
+    case replaceNext = "replace_next"
+    case add, unknown
+}
+
+/// Kind of a media item.
+public enum MediaType: String, LenientStringEnum {
+    case artist, album, track, playlist, radio, audiobook, podcast
+    case podcastEpisode = "podcast_episode"
+    case folder, genre, unknown
+}
+
+/// The first message a server sends on a new connection.
+public struct ServerInfo: Codable, Sendable, Equatable {
+    public let serverId: String
+    public let serverVersion: String
+    public let schemaVersion: Int
+    public let minSupportedSchemaVersion: Int?
+    public let baseUrl: String?
+    public let internalUrl: String?
+    public let externalUrl: String?
+    public let name: String?
+    public let onboardDone: Bool?
+    public let homeassistantAddon: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case serverId = "server_id", serverVersion = "server_version", schemaVersion = "schema_version"
+        case minSupportedSchemaVersion = "min_supported_schema_version", baseUrl = "base_url"
+        case internalUrl = "internal_url", externalUrl = "external_url", name
+        case onboardDone = "onboard_done", homeassistantAddon = "homeassistant_addon"
+    }
+
+    /// Lowest schema this app speaks: authentication arrived with schema 28.
+    public static let minimumSchema = 28
+
+    /// Whether this app can talk to the server.
+    public var isSupported: Bool { schemaVersion >= Self.minimumSchema }
+}
+
+/// An image attached to a media item.
+public struct MediaImage: Codable, Sendable, Hashable {
+    public let type: String
+    public let path: String
+    public let provider: String
+    public let remotelyAccessible: Bool
+    public let proxyId: String?
+
+    public init(type: String = "thumb", path: String, provider: String, remotelyAccessible: Bool = false, proxyId: String? = nil) {
+        self.type = type
+        self.path = path
+        self.provider = provider
+        self.remotelyAccessible = remotelyAccessible
+        self.proxyId = proxyId
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case type, path, provider, remotelyAccessible = "remotely_accessible", proxyId = "proxy_id"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        type = try c.decodeIfPresent(String.self, forKey: .type) ?? "thumb"
+        path = try c.decode(String.self, forKey: .path)
+        provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? ""
+        remotelyAccessible = try c.decodeIfPresent(Bool.self, forKey: .remotelyAccessible) ?? false
+        proxyId = try c.decodeIfPresent(String.self, forKey: .proxyId)
+    }
+}
+
+/// A light reference to another item, as servers send for artists, albums and containers.
+public struct ItemReference: Codable, Sendable, Hashable {
+    public let itemId: String
+    public let provider: String
+    public let name: String
+    public let uri: String?
+    public let mediaType: MediaType
+    public let image: MediaImage?
+
+    enum CodingKeys: String, CodingKey {
+        case itemId = "item_id", provider, name, uri, mediaType = "media_type", image
+    }
+
+    public init(itemId: String, provider: String, name: String, uri: String? = nil, mediaType: MediaType = .unknown, image: MediaImage? = nil) {
+        self.itemId = itemId
+        self.provider = provider
+        self.name = name
+        self.uri = uri
+        self.mediaType = mediaType
+        self.image = image
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        itemId = try c.decodeLenientString(forKey: .itemId)
+        provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? ""
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        uri = try c.decodeIfPresent(String.self, forKey: .uri)
+        mediaType = try c.decodeIfPresent(MediaType.self, forKey: .mediaType) ?? .unknown
+        image = try c.decodeIfPresent(MediaImage.self, forKey: .image)
+    }
+}
+
+/// A library or provider item: track, album, artist, playlist, radio station, audiobook, podcast or episode.
+public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
+    public let itemId: String
+    public let provider: String
+    public let name: String
+    public let version: String?
+    public let uri: String
+    public let mediaType: MediaType
+    public let images: [MediaImage]
+    public let artists: [ItemReference]
+    public let album: ItemReference?
+    public let podcast: ItemReference?
+    public let authors: [String]
+    public let duration: Double?
+    public let year: Int?
+    public let favorite: Bool?
+    public let resumePositionMs: Int?
+    public let fullyPlayed: Bool?
+    public let trackNumber: Int?
+    public let discNumber: Int?
+
+    public var id: String { uri }
+
+    enum CodingKeys: String, CodingKey {
+        case itemId = "item_id", provider, name, version, uri, mediaType = "media_type", metadata, image
+        case artists, album, podcast, authors, duration, year, favorite
+        case resumePositionMs = "resume_position_ms", fullyPlayed = "fully_played"
+        case trackNumber = "track_number", discNumber = "disc_number"
+    }
+
+    enum MetadataKeys: String, CodingKey { case images }
+
+    public init(
+        itemId: String, provider: String, name: String, uri: String, mediaType: MediaType,
+        images: [MediaImage] = [], artists: [ItemReference] = [], album: ItemReference? = nil,
+        duration: Double? = nil, resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil
+    ) {
+        self.itemId = itemId
+        self.provider = provider
+        self.name = name
+        self.version = nil
+        self.uri = uri
+        self.mediaType = mediaType
+        self.images = images
+        self.artists = artists
+        self.album = album
+        self.podcast = nil
+        self.authors = []
+        self.duration = duration
+        self.year = nil
+        self.favorite = nil
+        self.resumePositionMs = resumePositionMs
+        self.fullyPlayed = fullyPlayed
+        self.trackNumber = nil
+        self.discNumber = nil
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        itemId = try c.decodeLenientString(forKey: .itemId)
+        provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? ""
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        version = try c.decodeIfPresent(String.self, forKey: .version).flatMap { $0.isEmpty ? nil : $0 }
+        mediaType = try c.decodeIfPresent(MediaType.self, forKey: .mediaType) ?? .unknown
+        uri = try c.decodeIfPresent(String.self, forKey: .uri) ?? "\(provider)://\(mediaType.rawValue)/\(itemId)"
+        var images: [MediaImage] = []
+        if let metadata = try? c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata) {
+            images = (try? metadata.decodeIfPresent([MediaImage].self, forKey: .images)) ?? []
+        }
+        if images.isEmpty, let single = try? c.decodeIfPresent(MediaImage.self, forKey: .image) {
+            images = [single]
+        }
+        self.images = images
+        artists = (try? c.decodeIfPresent([ItemReference].self, forKey: .artists)) ?? []
+        album = try? c.decodeIfPresent(ItemReference.self, forKey: .album)
+        podcast = try? c.decodeIfPresent(ItemReference.self, forKey: .podcast)
+        authors = (try? c.decodeIfPresent([NameOrReference].self, forKey: .authors))?.map(\.name) ?? []
+        duration = try? c.decodeIfPresent(Double.self, forKey: .duration)
+        year = try? c.decodeIfPresent(Int.self, forKey: .year)
+        favorite = try? c.decodeIfPresent(Bool.self, forKey: .favorite)
+        resumePositionMs = try? c.decodeIfPresent(Int.self, forKey: .resumePositionMs)
+        fullyPlayed = try? c.decodeIfPresent(Bool.self, forKey: .fullyPlayed)
+        trackNumber = try? c.decodeIfPresent(Int.self, forKey: .trackNumber)
+        discNumber = try? c.decodeIfPresent(Int.self, forKey: .discNumber)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(itemId, forKey: .itemId)
+        try c.encode(provider, forKey: .provider)
+        try c.encode(name, forKey: .name)
+        try c.encode(uri, forKey: .uri)
+        try c.encode(mediaType, forKey: .mediaType)
+        var metadata = c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
+        try metadata.encode(images, forKey: .images)
+        try c.encode(artists, forKey: .artists)
+        try c.encodeIfPresent(album, forKey: .album)
+        try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(resumePositionMs, forKey: .resumePositionMs)
+        try c.encodeIfPresent(fullyPlayed, forKey: .fullyPlayed)
+    }
+
+    /// Whether the item comes from the server's own library rather than straight from a streaming provider.
+    public var isInLibrary: Bool { provider == "library" || uri.hasPrefix("library://") }
+
+    /// Artist names joined for display; for audiobooks the authors.
+    public var subtitle: String {
+        let names = artists.map(\.name).filter { !$0.isEmpty }
+        if !names.isEmpty { return names.joined(separator: ", ") }
+        if !authors.isEmpty { return authors.joined(separator: ", ") }
+        return podcast?.name ?? album?.name ?? ""
+    }
+
+    /// The preferred square artwork.
+    public var thumb: MediaImage? {
+        images.first { $0.type == "thumb" } ?? images.first ?? album?.image
+    }
+
+    /// Share of the item already heard, for audiobooks and episodes.
+    public var progress: Double? {
+        guard let resume = resumePositionMs, let duration, duration > 0, fullyPlayed != true else { return nil }
+        let value = Double(resume) / 1000 / duration
+        return value > 0 ? min(value, 1) : nil
+    }
+}
+
+/// Audiobook authors arrive as plain strings or as artist references.
+private struct NameOrReference: Decodable {
+    let name: String
+    init(from decoder: Decoder) throws {
+        if let name = try? decoder.singleValueContainer().decode(String.self) {
+            self.name = name
+        } else {
+            self.name = try ItemReference(from: decoder).name
+        }
+    }
+}
+
+/// What a player is playing right now, as the player itself reports it.
+public struct PlayerMedia: Codable, Sendable, Hashable {
+    public let uri: String
+    public let mediaType: MediaType
+    public let title: String?
+    public let artist: String?
+    public let album: String?
+    public let imageUrl: String?
+    public let duration: Double?
+    public let queueId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case uri, mediaType = "media_type", title, artist, album, imageUrl = "image_url", duration
+        case queueId = "source_id"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        uri = try c.decodeIfPresent(String.self, forKey: .uri) ?? ""
+        mediaType = try c.decodeIfPresent(MediaType.self, forKey: .mediaType) ?? .unknown
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        artist = try c.decodeIfPresent(String.self, forKey: .artist)
+        album = try c.decodeIfPresent(String.self, forKey: .album)
+        imageUrl = try c.decodeIfPresent(String.self, forKey: .imageUrl)
+        duration = try? c.decodeIfPresent(Double.self, forKey: .duration)
+        queueId = try c.decodeIfPresent(String.self, forKey: .queueId)
+    }
+}
+
+/// A speaker or group that Music Assistant can play on.
+public struct Player: Codable, Sendable, Hashable, Identifiable {
+    public let playerId: String
+    public let name: String
+    public let type: String
+    public let available: Bool
+    public let playbackState: PlaybackState
+    public let volumeLevel: Int?
+    public let volumeMuted: Bool?
+    public let powered: Bool?
+    public let activeSource: String?
+    public let currentMedia: PlayerMedia?
+    public let syncedTo: String?
+    public let groupMembers: [String]
+    public let hidden: Bool
+    public let enabled: Bool
+    public let icon: String?
+
+    public var id: String { playerId }
+
+    enum CodingKeys: String, CodingKey {
+        case playerId = "player_id", name, type, available, playbackState = "playback_state", state
+        case volumeLevel = "volume_level", volumeMuted = "volume_muted", powered
+        case activeSource = "active_source", currentMedia = "current_media", syncedTo = "synced_to"
+        case groupMembers = "group_members", hidden = "hide_in_ui", enabled, icon
+        case displayName = "display_name"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        playerId = try c.decode(String.self, forKey: .playerId)
+        let display = try c.decodeIfPresent(String.self, forKey: .displayName)
+        let plainName = try c.decodeIfPresent(String.self, forKey: .name)
+        name = display ?? plainName ?? playerId
+        type = try c.decodeIfPresent(String.self, forKey: .type) ?? "player"
+        available = try c.decodeIfPresent(Bool.self, forKey: .available) ?? true
+        // Older servers named the field "state".
+        let legacyState = try c.decodeIfPresent(PlaybackState.self, forKey: .state)
+        playbackState = try c.decodeIfPresent(PlaybackState.self, forKey: .playbackState) ?? legacyState ?? .idle
+        volumeLevel = try? c.decodeIfPresent(Int.self, forKey: .volumeLevel)
+        volumeMuted = try c.decodeIfPresent(Bool.self, forKey: .volumeMuted)
+        powered = try c.decodeIfPresent(Bool.self, forKey: .powered)
+        activeSource = try c.decodeIfPresent(String.self, forKey: .activeSource)
+        currentMedia = try? c.decodeIfPresent(PlayerMedia.self, forKey: .currentMedia)
+        syncedTo = try c.decodeIfPresent(String.self, forKey: .syncedTo)
+        groupMembers = (try? c.decodeIfPresent([String].self, forKey: .groupMembers)) ?? []
+        hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        icon = try c.decodeIfPresent(String.self, forKey: .icon)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(playerId, forKey: .playerId)
+        try c.encode(name, forKey: .name)
+        try c.encode(type, forKey: .type)
+        try c.encode(available, forKey: .available)
+        try c.encode(playbackState, forKey: .playbackState)
+        try c.encodeIfPresent(volumeLevel, forKey: .volumeLevel)
+        try c.encode(hidden, forKey: .hidden)
+        try c.encode(enabled, forKey: .enabled)
+    }
+
+    /// Whether the player belongs in a picker: enabled, visible and not a passive group member.
+    public var isSelectable: Bool { enabled && !hidden && syncedTo == nil }
+
+    /// The queue that drives this player.
+    public var queueId: String { activeSource ?? playerId }
+}
+
+/// One entry of a play queue.
+public struct QueueItem: Codable, Sendable, Hashable, Identifiable {
+    public let queueItemId: String
+    public let name: String
+    public let duration: Double?
+    public let mediaItem: MediaItem?
+    public let image: MediaImage?
+    public let index: Int?
+
+    public var id: String { queueItemId }
+
+    enum CodingKeys: String, CodingKey {
+        case queueItemId = "queue_item_id", name, duration, mediaItem = "media_item", image, index
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        queueItemId = try c.decode(String.self, forKey: .queueItemId)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        duration = try? c.decodeIfPresent(Double.self, forKey: .duration)
+        mediaItem = try? c.decodeIfPresent(MediaItem.self, forKey: .mediaItem)
+        image = try? c.decodeIfPresent(MediaImage.self, forKey: .image)
+        index = try? c.decodeIfPresent(Int.self, forKey: .index)
+    }
+
+    /// Title for display, preferring the media item's own name.
+    public var title: String { mediaItem?.name ?? name }
+
+    /// Artist line for display.
+    public var subtitle: String { mediaItem?.subtitle ?? "" }
+
+    /// Artwork for display.
+    public var artwork: MediaImage? { image ?? mediaItem?.thumb }
+}
+
+/// The play queue of a player, with its position.
+public struct PlayerQueue: Codable, Sendable, Hashable, Identifiable {
+    public let queueId: String
+    public let displayName: String
+    public let available: Bool
+    public let active: Bool
+    public let state: PlaybackState
+    public let shuffleEnabled: Bool
+    public let repeatMode: RepeatMode
+    public let currentIndex: Int?
+    public let currentItem: QueueItem?
+    public let nextItem: QueueItem?
+    public let elapsedTime: Double
+    public let elapsedTimeLastUpdated: Double?
+    public let playbackSpeed: Double
+    public let itemCount: Int
+
+    public var id: String { queueId }
+
+    enum CodingKeys: String, CodingKey {
+        case queueId = "queue_id", displayName = "display_name", available, active, state
+        case shuffleEnabled = "shuffle_enabled", repeatMode = "repeat_mode", currentIndex = "current_index"
+        case currentItem = "current_item", nextItem = "next_item", elapsedTime = "elapsed_time"
+        case elapsedTimeLastUpdated = "elapsed_time_last_updated", playbackSpeed = "playback_speed"
+        case itemCount = "items"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        queueId = try c.decode(String.self, forKey: .queueId)
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? queueId
+        available = try c.decodeIfPresent(Bool.self, forKey: .available) ?? true
+        active = try c.decodeIfPresent(Bool.self, forKey: .active) ?? false
+        state = try c.decodeIfPresent(PlaybackState.self, forKey: .state) ?? .idle
+        shuffleEnabled = try c.decodeIfPresent(Bool.self, forKey: .shuffleEnabled) ?? false
+        repeatMode = try c.decodeIfPresent(RepeatMode.self, forKey: .repeatMode) ?? .off
+        currentIndex = try? c.decodeIfPresent(Int.self, forKey: .currentIndex)
+        currentItem = try? c.decodeIfPresent(QueueItem.self, forKey: .currentItem)
+        nextItem = try? c.decodeIfPresent(QueueItem.self, forKey: .nextItem)
+        elapsedTime = (try? c.decodeIfPresent(Double.self, forKey: .elapsedTime)) ?? 0
+        elapsedTimeLastUpdated = try? c.decodeIfPresent(Double.self, forKey: .elapsedTimeLastUpdated)
+        playbackSpeed = (try? c.decodeIfPresent(Double.self, forKey: .playbackSpeed)) ?? 1
+        itemCount = (try? c.decodeIfPresent(Int.self, forKey: .itemCount)) ?? 0
+    }
+
+    /// The position in seconds at the given moment, interpolated while playing.
+    public func position(at date: Date = .now) -> Double {
+        guard state == .playing, let updated = elapsedTimeLastUpdated else { return elapsedTime }
+        let drift = max(0, date.timeIntervalSince1970 - updated) * playbackSpeed
+        let position = elapsedTime + drift
+        if let duration = currentItem?.duration, duration > 0 { return min(position, duration) }
+        return position
+    }
+
+    /// A copy with a new position, for queue_time_updated events.
+    public func withElapsedTime(_ seconds: Double, at date: Date = .now) -> PlayerQueue {
+        PlayerQueue(copying: self, elapsedTime: seconds, lastUpdated: date.timeIntervalSince1970)
+    }
+
+    private init(copying other: PlayerQueue, elapsedTime: Double, lastUpdated: Double) {
+        queueId = other.queueId
+        displayName = other.displayName
+        available = other.available
+        active = other.active
+        state = other.state
+        shuffleEnabled = other.shuffleEnabled
+        repeatMode = other.repeatMode
+        currentIndex = other.currentIndex
+        currentItem = other.currentItem
+        nextItem = other.nextItem
+        self.elapsedTime = elapsedTime
+        elapsedTimeLastUpdated = lastUpdated
+        playbackSpeed = other.playbackSpeed
+        itemCount = other.itemCount
+    }
+}
+
+/// Results of a global search, grouped by kind.
+public struct SearchResults: Codable, Sendable, Hashable {
+    public let artists: [MediaItem]
+    public let albums: [MediaItem]
+    public let tracks: [MediaItem]
+    public let playlists: [MediaItem]
+    public let radio: [MediaItem]
+    public let audiobooks: [MediaItem]
+    public let podcasts: [MediaItem]
+
+    enum CodingKeys: String, CodingKey {
+        case artists, albums, tracks, playlists, radio, audiobooks, podcasts
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func list(_ key: CodingKeys) -> [MediaItem] {
+            (try? c.decodeIfPresent([LossyItem].self, forKey: key))?.compactMap(\.item) ?? []
+        }
+        artists = list(.artists)
+        albums = list(.albums)
+        tracks = list(.tracks)
+        playlists = list(.playlists)
+        radio = list(.radio)
+        audiobooks = list(.audiobooks)
+        podcasts = list(.podcasts)
+    }
+
+    private init(_ lists: [[MediaItem]]) {
+        artists = lists[0]
+        albums = lists[1]
+        tracks = lists[2]
+        playlists = lists[3]
+        radio = lists[4]
+        audiobooks = lists[5]
+        podcasts = lists[6]
+    }
+
+    /// The same results with library items ahead of streaming results, otherwise in server order.
+    public func libraryFirst() -> SearchResults {
+        func sorted(_ items: [MediaItem]) -> [MediaItem] {
+            items.filter(\.isInLibrary) + items.filter { !$0.isInLibrary }
+        }
+        return SearchResults([artists, albums, tracks, playlists, radio, audiobooks, podcasts].map(sorted))
+    }
+
+    /// Whether nothing was found.
+    public var isEmpty: Bool {
+        artists.isEmpty && albums.isEmpty && tracks.isEmpty && playlists.isEmpty
+            && radio.isEmpty && audiobooks.isEmpty && podcasts.isEmpty
+    }
+}
+
+/// Decodes a list element, dropping it instead of failing the whole list.
+struct LossyItem: Decodable {
+    let item: MediaItem?
+    init(from decoder: Decoder) throws {
+        item = try? MediaItem(from: decoder)
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// Item ids are strings, but some providers send numbers.
+    func decodeLenientString(forKey key: Key) throws -> String {
+        if let value = try? decode(String.self, forKey: key) { return value }
+        if let value = try? decode(Int.self, forKey: key) { return String(value) }
+        return try decode(String.self, forKey: key)
+    }
+}

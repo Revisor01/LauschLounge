@@ -1,0 +1,14 @@
+[
+  {"player_id":"ap1a2b3c","provider":"airplay--x1","type":"player","name":"Küche","available":true,
+   "device_info":{"model":"HomePod mini","manufacturer":"Apple"},"supported_features":["volume_set","pause"],
+   "playback_state":"playing","elapsed_time":42.5,"elapsed_time_last_updated":1764770000.0,"powered":true,
+   "volume_level":35,"volume_muted":false,"group_members":[],"active_source":"ap1a2b3c",
+   "current_media":{"uri":"plex--y://track/123","media_type":"track","title":"Clair de Lune","artist":"Claude Debussy","album":"Suite bergamasque","image_url":"/imageproxy/abc?size=256","duration":311.0,"source_id":"ap1a2b3c"},
+   "enabled":true,"hide_in_ui":false,"icon":"mdi-speaker","future_field":{"x":1}},
+  {"player_id":"group1","provider":"player_group","type":"group","name":"Erdgeschoss","available":true,
+   "device_info":{},"playback_state":"buffering","group_members":["ap1a2b3c","ap9"],"enabled":true,"hide_in_ui":false},
+  {"player_id":"hidden1","provider":"hass","type":"player","name":"Versteckt","available":false,"device_info":{},
+   "state":"paused","enabled":true,"hide_in_ui":true},
+  {"player_id":"member9","provider":"airplay--x1","type":"player","name":"Esszimmer","available":true,"device_info":{},
+   "playback_state":"idle","synced_to":"ap1a2b3c","enabled":true}
+]

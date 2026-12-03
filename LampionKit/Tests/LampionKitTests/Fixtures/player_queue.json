@@ -1,0 +1,10 @@
+{"queue_id":"ap1a2b3c","active":true,"display_name":"Küche","available":true,"items":12,
+ "shuffle_enabled":true,"repeat_mode":"all","current_index":3,"elapsed_time":40.0,"elapsed_time_last_updated":1764770000.0,
+ "playback_speed":1.0,"state":"playing",
+ "current_item":{"queue_id":"ap1a2b3c","queue_item_id":"qi-4","name":"Claude Debussy - Clair de Lune","duration":311,"sort_index":3,
+   "media_item":{"item_id":"123","provider":"plex--y","name":"Clair de Lune","uri":"plex--y://track/123","media_type":"track","duration":311,
+     "artists":[{"item_id":"9","provider":"plex--y","name":"Claude Debussy","media_type":"artist"}],
+     "album":{"item_id":"77","provider":"plex--y","name":"Suite bergamasque","media_type":"album","image":{"type":"thumb","path":"/library/metadata/77/thumb","provider":"plex--y","remotely_accessible":false}},
+     "provider_mappings":[],"metadata":{"images":null}},
+   "image":{"type":"thumb","path":"/library/metadata/77/thumb","provider":"plex--y","remotely_accessible":false,"proxy_id":"p77"},"index":3,"available":true},
+ "next_item":null,"repeat_mode_future":"x"}
