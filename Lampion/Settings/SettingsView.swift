@@ -1,0 +1,228 @@
+import SwiftUI
+import StoreKit
+import LampionKit
+
+/// Server, account, support and the app footer.
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var showSupport = false
+    @State private var confirmsSignOut = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Server") {
+                    LabeledContent("Name", value: model.serverInfo?.name ?? model.account?.serverName ?? "–")
+                    LabeledContent("Address", value: model.address?.baseURL.absoluteString ?? "–")
+                    LabeledContent("Version", value: model.serverInfo?.serverVersion ?? "–")
+                    LabeledContent("Status", value: statusText)
+                }
+                Section("Account") {
+                    LabeledContent("User", value: model.account?.username ?? "–")
+                    Button("Sign Out", role: .destructive) { confirmsSignOut = true }
+                }
+                Section {
+                    Button {
+                        showSupport = true
+                    } label: {
+                        HStack(spacing: 16) {
+                            ZStack {
+                                Circle()
+                                    .fill(LinearGradient(colors: [.pink, .orange], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .frame(width: 44, height: 44)
+                                Image(systemName: "heart.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            }
+                            Text("settings.support.title")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } footer: {
+                    VStack(spacing: 4) {
+                        Text(verbatim: "Lampion v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                        HStack(spacing: 4) {
+                            Text("Made with")
+                            Image(systemName: "bird")
+                                .foregroundStyle(.red)
+                            Text("in Hennstedt")
+                        }
+                        Text("Friede. Schalom. Salam.")
+                            .font(.caption2)
+                            .italic()
+                            .foregroundStyle(.tertiary)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 16)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .confirmationDialog("Sign out of this server?", isPresented: $confirmsSignOut, titleVisibility: .visible) {
+                Button("Sign Out", role: .destructive) {
+                    dismiss()
+                    model.signOut()
+                }
+            }
+            .sheet(isPresented: $showSupport) { SupportView() }
+        }
+    }
+
+    private var statusText: String {
+        switch model.state {
+        case .connected: String(localized: "Connected")
+        case .connecting: String(localized: "Connecting")
+        case .failed(let reason): reason
+        case .needsSignIn: String(localized: "Sign in again")
+        case .signedOut: "–"
+        }
+    }
+}
+
+/// The voluntary tip jar, identical across the author's apps.
+struct SupportView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var products: [Product] = []
+    @State private var loading = true
+    @State private var thanked = false
+    @State private var failure: String?
+
+    private static let productIds = ["de.godsapp.lampion.support.small", "de.godsapp.lampion.support.medium", "de.godsapp.lampion.support.large"]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    VStack(spacing: 12) {
+                        Image(systemName: "heart.fill")
+                            .font(.system(size: 50))
+                            .foregroundStyle(.pink)
+                        Text("support.header")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                        Text("support.message")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
+                    .padding(.top)
+
+                    if loading {
+                        ProgressView().padding(40)
+                    } else if products.isEmpty {
+                        ContentUnavailableView("support.unavailable", systemImage: "exclamationmark.triangle", description: Text("support.unavailable.description"))
+                    } else {
+                        VStack(spacing: 12) {
+                            ForEach(products, id: \.id) { product in
+                                SupportButton(product: product) { await buy(product) }
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    Text("support.footer")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .padding(.top)
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("support.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .task {
+                let loaded = (try? await Product.products(for: Self.productIds)) ?? []
+                products = loaded.sorted { $0.price < $1.price }
+                loading = false
+            }
+            .alert("support.thankyou.title", isPresented: $thanked) {
+                Button("Done") {}
+            } message: {
+                Text("support.thankyou.message")
+            }
+            .alert("support.error", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(failure ?? "")
+            }
+        }
+    }
+
+    private func buy(_ product: Product) async {
+        do {
+            switch try await product.purchase() {
+            case .success(.verified(let transaction)):
+                await transaction.finish()
+                thanked = true
+            case .success(.unverified):
+                failure = String(localized: "support.error.unverified")
+            case .pending:
+                failure = String(localized: "support.error.pending")
+            default:
+                break
+            }
+        } catch {
+            failure = error.localizedDescription
+        }
+    }
+}
+
+private struct SupportButton: View {
+    let product: Product
+    let action: () async -> Void
+
+    var body: some View {
+        Button {
+            Task { await action() }
+        } label: {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle().fill(tier.color).frame(width: 44, height: 44)
+                    Image(systemName: tier.symbol)
+                        .font(.system(size: 20))
+                        .foregroundStyle(.white)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tier.name).font(.headline)
+                    Text(product.description).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(product.displayPrice)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color.accentColor)
+                    .clipShape(Capsule())
+            }
+            .padding()
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var tier: (name: LocalizedStringKey, color: Color, symbol: String) {
+        if product.id.hasSuffix(".large") { return ("support.large", .orange, "sparkles") }
+        if product.id.hasSuffix(".medium") { return ("support.medium", .purple, "gift.fill") }
+        return ("support.small", .blue, "cup.and.saucer.fill")
+    }
+}

@@ -1,0 +1,66 @@
+import SwiftUI
+
+/// Lampion's own look: a warm lantern accent on top of system materials and type.
+enum Theme {
+    /// The lantern amber, defined in the asset catalog for light and dark mode.
+    static let accent = Color("AccentColor")
+
+    /// Warm glow used behind the player when the artwork gives no color.
+    static let glow = Color(red: 0.93, green: 0.62, blue: 0.24)
+}
+
+/// The glow of a paper lantern behind content: a soft radial light in the artwork's color.
+struct LanternGlow: View {
+    var color: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                Color(.systemBackground)
+                RadialGradient(
+                    colors: [color.opacity(0.55), color.opacity(0.18), .clear],
+                    center: UnitPoint(x: 0.5, y: 0.28),
+                    startRadius: 0,
+                    endRadius: max(proxy.size.width, proxy.size.height) * 0.75
+                )
+            }
+        }
+        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.8), value: color)
+    }
+}
+
+/// A small dot that marks where an item comes from, without naming the provider.
+struct SourceDot: View {
+    let provider: String
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .frame(width: 6, height: 6)
+            .accessibilityLabel(Text(verbatim: provider))
+    }
+
+    private var color: Color {
+        let domain = provider.split(separator: "-").first.map(String.init) ?? provider
+        switch domain {
+        case "library", "filesystem_local", "filesystem_smb": return .secondary
+        case "spotify": return .green
+        case "plex": return .orange
+        case "audiobookshelf": return .brown
+        case "tunein", "radiobrowser", "ard_audiothek": return .teal
+        default: return .gray
+        }
+    }
+}
+
+/// Formats seconds as m:ss or h:mm:ss.
+func formatDuration(_ seconds: Double?) -> String {
+    guard let seconds, seconds.isFinite, seconds >= 0 else { return "–:––" }
+    let total = Int(seconds.rounded(.down))
+    let hours = total / 3600
+    let minutes = (total % 3600) / 60
+    let secs = total % 60
+    if hours > 0 { return String(format: "%d:%02d:%02d", hours, minutes, secs) }
+    return String(format: "%d:%02d", minutes, secs)
+}

@@ -1,0 +1,50 @@
+import SwiftUI
+import LampionKit
+
+/// The current item in one line, with play and pause.
+struct MiniPlayer: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let now = model.nowPlaying {
+            HStack(spacing: 12) {
+                ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 6)
+                    .frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(now.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text(model.selectedPlayer?.name ?? now.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    model.transport(.playPause)
+                } label: {
+                    Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.title3)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
+                Button {
+                    if now.isSpokenWord { model.skip(seconds: 30) } else { model.transport(.next) }
+                } label: {
+                    Image(systemName: now.isSpokenWord ? "goforward.30" : "forward.fill")
+                        .font(.body)
+                        .frame(width: 32, height: 36)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(now.isSpokenWord ? Text("Forward 30 seconds") : Text("Next"))
+            }
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+            .onTapGesture { model.showsNowPlaying = true }
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(named: "Open player") { model.showsNowPlaying = true }
+        }
+    }
+}
