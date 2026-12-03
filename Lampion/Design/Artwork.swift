@@ -118,12 +118,14 @@ struct ItemArtwork: View {
     let item: MediaItem
     var size: Int = 300
     var cornerRadius: CGFloat = 8
+    var onColor: ((Color) -> Void)?
 
     var body: some View {
         ArtworkView(
             url: item.thumb.flatMap { model.address?.imageURL(for: $0, size: size) },
             mediaType: item.mediaType,
-            cornerRadius: item.mediaType == .artist ? 999 : cornerRadius
+            cornerRadius: item.mediaType == .artist ? 999 : cornerRadius,
+            onColor: onColor
         )
     }
 }

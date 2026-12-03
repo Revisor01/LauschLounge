@@ -1,0 +1,16 @@
+[
+  {"item_id": "6", "provider": "library", "name": "Eule", "uri": "library://artist/6", "media_type": "artist", "favorite": false, "provider_mappings": [
+    {"item_id": "59bf2D81aHzl0ot28xzQbk", "provider_domain": "spotify", "provider_instance": "spotify--example", "available": true},
+    {"item_id": "/library/metadata/116056", "provider_domain": "plex", "provider_instance": "plex--example", "available": true}]},
+  {"item_id": "444", "provider": "library", "name": "Aart Veder", "uri": "library://artist/444", "media_type": "artist", "favorite": false, "provider_mappings": [
+    {"item_id": "4c8db382-b393-468c-8d11-26c4470cf909", "provider_domain": "audiobookshelf", "provider_instance": "audiobookshelf--example", "available": true}]},
+  {"item_id": "1704", "provider": "library", "name": "Aart Veder", "uri": "library://artist/1704", "media_type": "artist", "favorite": false, "provider_mappings": [
+    {"item_id": "QWFydCBWZWRlcg%3D%3D", "provider_domain": "audiobookshelf", "provider_instance": "audiobookshelf--example", "available": true}]},
+  {"item_id": "135", "provider": "library", "name": "AC/DC", "uri": "library://artist/135", "media_type": "artist", "favorite": false, "provider_mappings": [
+    {"item_id": "711MCceyCBcFnzjGY4Q7Un", "provider_domain": "spotify", "provider_instance": "spotify--example", "available": true}]},
+  {"item_id": "1", "provider": "library", "name": "3Berlin", "uri": "library://artist/1", "media_type": "artist", "favorite": false, "provider_mappings": [
+    {"item_id": "/library/metadata/115462", "provider_domain": "plex", "provider_instance": "plex--example", "available": true}]},
+  {"item_id": "9001", "provider": "library", "name": "Both Worlds", "uri": "library://artist/9001", "media_type": "artist", "favorite": true, "provider_mappings": [
+    {"item_id": "abs-1", "provider_domain": "audiobookshelf", "provider_instance": "audiobookshelf--example", "available": true},
+    {"item_id": "sp-1", "provider_domain": "spotify", "provider_instance": "spotify--example", "available": true}]}
+]

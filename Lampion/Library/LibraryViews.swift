@@ -1,44 +1,6 @@
 import SwiftUI
 import LampionKit
 
-/// Music tab: one library section at a time.
-struct MusicView: View {
-    @State private var section: LibrarySection = .albums
-
-    var body: some View {
-        LibraryList(section: section)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                Picker("Section", selection: $section) {
-                    Text("Albums").tag(LibrarySection.albums)
-                    Text("Artists").tag(LibrarySection.artists)
-                    Text("Playlists").tag(LibrarySection.playlists)
-                    Text("Tracks").tag(LibrarySection.tracks)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(.bar)
-            }
-            .navigationTitle("Music")
-    }
-}
-
-/// Audiobooks: what is in progress first, then the shelf.
-struct AudiobooksView: View {
-    var body: some View {
-        LibraryGrid(section: .audiobooks, showsInProgress: true)
-            .navigationTitle("Audiobooks")
-    }
-}
-
-/// Podcasts list.
-struct PodcastsView: View {
-    var body: some View {
-        LibraryList(section: .podcasts)
-            .navigationTitle("Podcasts")
-    }
-}
-
 /// Radio stations; one tap plays.
 struct RadioView: View {
     var body: some View {
@@ -57,29 +19,41 @@ final class LibraryPager {
     private(set) var finished = false
     private(set) var failed: String?
     var filter = ""
-    private var loadedFilter: String?
+    /// Provider instances the pages are limited to; empty asks for all.
+    var providers: [String] = []
+    /// Drops items that only exist on audiobook and podcast services.
+    var musicOnly = false
+    private var loadedKey: String?
+    private var fetched = 0
     private let pageSize = 100
 
     init(section: LibrarySection) {
         self.section = section
     }
 
-    /// Loads the first page only when nothing for the current filter is shown yet.
+    /// Whether the first page for the current filter and sources has arrived.
+    var hasLoaded: Bool { loadedKey == key }
+
+    private var key: String { ([filter] + providers).joined(separator: "\u{1f}") }
+
+    /// Loads the first page only when nothing for the current filter and sources is shown yet.
     func loadIfNeeded(client: MAClient?) async {
-        guard loadedFilter != filter || (items.isEmpty && failed != nil) else { return }
+        guard loadedKey != key || (items.isEmpty && failed != nil) else { return }
         await reload(client: client)
     }
 
     func reload(client: MAClient?) async {
         guard let client else { return }
-        let wanted = filter
+        let wanted = key
         do {
-            let page = try await client.library(section, search: wanted, limit: pageSize, offset: 0)
-            guard wanted == filter else { return }
-            items = page
+            let page = try await client.library(section, search: filter, providers: providers, limit: pageSize, offset: 0)
+            guard wanted == key else { return }
+            items = visible(page)
+            fetched = page.count
             finished = page.count < pageSize
-            loadedFilter = wanted
+            loadedKey = wanted
             failed = nil
+            if items.isEmpty, !finished { await loadMore(client: client) }
         } catch {
             failed = error.localizedDescription
         }
@@ -89,14 +63,26 @@ final class LibraryPager {
         guard let client, !loading, !finished else { return }
         loading = true
         defer { loading = false }
+        let wanted = key
         do {
-            let page = try await client.library(section, search: filter, limit: pageSize, offset: items.count)
-            items.append(contentsOf: page.filter { new in !items.contains { $0.uri == new.uri } })
-            finished = page.count < pageSize
+            // A page can lose every item to the music filter; the list would then never ask again.
+            for _ in 0..<20 {
+                let page = try await client.library(section, search: filter, providers: providers, limit: pageSize, offset: fetched)
+                guard wanted == key else { return }
+                let new = visible(page).filter { new in !items.contains { $0.uri == new.uri } }
+                items.append(contentsOf: new)
+                fetched += page.count
+                finished = page.count < pageSize
+                if !new.isEmpty || finished { break }
+            }
             failed = nil
         } catch {
             failed = error.localizedDescription
         }
+    }
+
+    private func visible(_ page: [MediaItem]) -> [MediaItem] {
+        musicOnly ? page.musicOnly : page
     }
 }
 
@@ -104,6 +90,8 @@ final class LibraryPager {
 struct LibraryList: View {
     @Environment(AppModel.self) private var model
     let section: LibrarySection
+    /// In the music area the list follows the source filter and leaves out spoken-word services.
+    var musicArea = false
 
     var body: some View {
         @Bindable var pager = model.pager(for: section)
@@ -121,20 +109,32 @@ struct LibraryList: View {
         .listStyle(.plain)
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("Filter"))
-        .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil)) {
+        .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil, source: musicArea ? model.music.selectedSource : nil)) {
             if !pager.filter.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
+            await pager.prepare(musicArea: musicArea, model: model)
             await pager.loadIfNeeded(client: model.client)
         }
         .refreshable { await pager.reload(client: model.client) }
     }
 }
 
-/// Covers in a grid, for audiobooks.
+extension LibraryPager {
+    /// Applies the music area's sources before a load.
+    func prepare(musicArea: Bool, model: AppModel) async {
+        guard musicArea else { return }
+        await model.loadMusicSources()
+        musicOnly = true
+        providers = model.music.scope
+    }
+}
+
+/// Covers in a grid, for albums and audiobooks.
 struct LibraryGrid: View {
     @Environment(AppModel.self) private var model
     let section: LibrarySection
     var showsInProgress = false
+    var musicArea = false
     @State private var inProgress: [MediaItem] = []
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
@@ -159,7 +159,7 @@ struct LibraryGrid: View {
             }
             LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(pager.items) { item in
-                    CoverCell(item: item)
+                    CoverCell(item: item, showsSource: musicArea)
                         .onAppear {
                             if item == pager.items.last { Task { await pager.loadMore(client: model.client) } }
                         }
@@ -169,9 +169,10 @@ struct LibraryGrid: View {
         }
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, prompt: Text("Filter"))
-        .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil)) {
+        .task(id: TaskKey(section: section, filter: pager.filter, connected: model.client != nil, source: musicArea ? model.music.selectedSource : nil)) {
             if !pager.filter.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
+            await pager.prepare(musicArea: musicArea, model: model)
             await pager.loadIfNeeded(client: model.client)
             if showsInProgress, let client = model.client {
                 inProgress = ((try? await client.inProgress(limit: 20)) ?? []).filter { $0.mediaType == .audiobook }
@@ -185,6 +186,7 @@ private struct TaskKey: Hashable {
     let section: LibrarySection
     let filter: String
     let connected: Bool
+    var source: String?
 }
 
 /// Empty, loading and error states of a library view.
@@ -194,12 +196,18 @@ private struct LibraryState: View {
 
     var body: some View {
         if pager.items.isEmpty {
-            if pager.loading || model.client == nil {
-                ProgressView()
-            } else if let failed = pager.failed {
+            if let failed = pager.failed, model.client != nil, !pager.loading {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+            } else if pager.loading || model.client == nil || !pager.hasLoaded {
+                ProgressView()
             } else if !pager.filter.isEmpty {
                 ContentUnavailableView.search(text: pager.filter)
+            } else if pager.musicOnly, let source = model.music.selectedSourceName {
+                ContentUnavailableView(
+                    "Nothing from this source",
+                    systemImage: pager.section.mediaType.symbolName,
+                    description: Text("\(source) has nothing in this part of the library.")
+                )
             } else {
                 ContentUnavailableView(
                     "Nothing here yet",
@@ -211,36 +219,55 @@ private struct LibraryState: View {
     }
 }
 
-/// A cover with title and progress.
+/// A cover with title and progress; containers open, playable items play.
 struct CoverCell: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
+    var showsSource = false
+    /// Replaces the artist line where the artist is already known.
+    var caption: String?
 
     var body: some View {
-        Button {
-            model.play(item)
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                ItemArtwork(item: item, size: 400, cornerRadius: 10)
-                    .overlay(alignment: .bottom) {
-                        if let progress = item.progress {
-                            ProgressView(value: progress)
-                                .tint(Theme.accent)
-                                .padding(8)
-                        }
+        Group {
+            if item.mediaType.opensAsCollection {
+                NavigationLink(value: item) { label }
+            } else {
+                Button { model.play(item) } label: { label }
+            }
+        }
+        .buttonStyle(.plain)
+        .contextMenu { MediaActions(item: item) }
+    }
+
+    private var label: some View {
+        VStack(alignment: item.mediaType == .artist ? .center : .leading, spacing: 6) {
+            ItemArtwork(item: item, size: 400, cornerRadius: 10)
+                .overlay(alignment: .bottom) {
+                    if let progress = item.progress {
+                        ProgressView(value: progress)
+                            .tint(Theme.accent)
+                            .padding(8)
                     }
-                Text(item.name)
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Text(item.subtitle)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if showsSource, item.mediaType != .artist {
+                        SourceBadges(item: item, size: 18, filled: true).padding(6)
+                    }
+                }
+            Text(item.name)
+                .font(.subheadline.weight(.medium))
+                .lineLimit(2)
+                .multilineTextAlignment(item.mediaType == .artist ? .center : .leading)
+            if showsSource, item.mediaType == .artist {
+                SourceBadges(item: item, size: 14)
+            } else if !(caption ?? item.subtitle).isEmpty {
+                Text(verbatim: caption ?? item.subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
-        .buttonStyle(.plain)
-        .contextMenu { MediaActions(item: item) }
+        .contentShape(Rectangle())
     }
 }
 
@@ -265,6 +292,10 @@ struct MediaRow: View {
         }
         .swipeActions(edge: .trailing) {
             Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
+            if item.canJoinLibrary, !model.music.isInLibrary(item) {
+                Button("Add to Library", systemImage: "plus") { model.addToLibrary(item) }
+                    .tint(.indigo)
+            }
         }
     }
 
@@ -283,13 +314,25 @@ struct MediaRow: View {
                 }
             }
             Spacer(minLength: 8)
-            SourceDot(provider: item.provider)
+            if model.music.isFavorite(item) {
+                Image(systemName: "heart.fill")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel("Favorite")
+            }
+            if item.canJoinLibrary, !item.isInLibrary {
+                Image(systemName: model.music.isInLibrary(item) ? "checkmark.circle" : "cloud")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(model.music.isInLibrary(item) ? Text("Added to library") : Text("Not in library"))
+            }
+            SourceBadges(item: item)
         }
         .contentShape(Rectangle())
     }
 }
 
-/// Play now, next or later.
+/// Play now, next or later; start a mix; mark as favorite; keep a streaming item.
 struct MediaActions: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
@@ -298,10 +341,39 @@ struct MediaActions: View {
         Button("Play", systemImage: "play") { model.play(item) }
         Button("Play Next", systemImage: "text.insert") { model.play(item, option: .next) }
         Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
-        if item.favorite != true {
-            Button("Add to Favorites", systemImage: "heart") {
-                model.perform { try await $0.addFavorite(item) }
+        if item.mediaType.startsRadio {
+            Button("Start Radio", systemImage: "dot.radiowaves.left.and.right") { model.startRadio(item) }
+        }
+        Divider()
+        if model.music.isFavorite(item) {
+            if item.libraryItemId != nil {
+                Button("Remove from Favorites", systemImage: "heart.slash") { model.toggleFavorite(item) }
             }
+        } else {
+            Button("Add to Favorites", systemImage: "heart") { model.toggleFavorite(item) }
+        }
+        if item.canJoinLibrary, !model.music.isInLibrary(item) {
+            Button("Add to Library", systemImage: "plus") { model.addToLibrary(item) }
+        }
+    }
+}
+
+extension MediaType {
+    /// Kinds the server can build an endless mix from.
+    var startsRadio: Bool {
+        switch self {
+        case .track, .album, .artist, .playlist: true
+        default: false
+        }
+    }
+}
+
+extension MediaItem {
+    /// Streaming results that the library can take in.
+    var canJoinLibrary: Bool {
+        switch mediaType {
+        case .track, .album, .artist, .playlist, .radio, .audiobook, .podcast: !isInLibrary
+        default: false
         }
     }
 }
