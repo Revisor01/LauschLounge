@@ -1,0 +1,19 @@
+name: iOS Release Build
+
+# Baut das Release in Xcode Cloud (Workflow-ID in XCODE_CLOUD_WORKFLOW) und wartet auf TestFlight.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    uses: Revisor01/workflows/.github/workflows/xcode-cloud.yml@20bd05cfcd9ba14fcc96912d0830ddf1d260252f # 1.5.2
+    with:
+      workflow-id: ${{ vars.XCODE_CLOUD_WORKFLOW }}
+    secrets:
+      asc-key-id: ${{ secrets.ASC_KEY_ID }}
+      asc-issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+      asc-key-p8: ${{ secrets.ASC_KEY_P8_BASE64 }}
