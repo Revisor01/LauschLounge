@@ -13,10 +13,10 @@ struct MainTabView: View {
                 tabRoot { MusicView() }
             }
             Tab("Audiobooks", systemImage: "book.closed") {
-                tabRoot { AudiobooksView() }
+                tabRoot { AudiobookShelfView() }
             }
             Tab("Podcasts", systemImage: "mic") {
-                tabRoot { PodcastsView() }
+                tabRoot { PodcastLibraryView() }
             }
             Tab("Radio", systemImage: "dot.radiowaves.left.and.right") {
                 tabRoot { RadioView() }
@@ -57,7 +57,7 @@ private struct MiniPlayerPlacement: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content.tabViewBottomAccessory {
-                if model.nowPlaying != nil { MiniPlayer() }
+                if model.nowPlaying != nil || model.isStartingPlayback { MiniPlayer() }
             }
         } else {
             content
@@ -74,7 +74,7 @@ private struct LegacyMiniPlayerInset: ViewModifier {
             content
         } else {
             content.safeAreaInset(edge: .bottom) {
-                if model.nowPlaying != nil {
+                if model.nowPlaying != nil || model.isStartingPlayback {
                     MiniPlayer()
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)

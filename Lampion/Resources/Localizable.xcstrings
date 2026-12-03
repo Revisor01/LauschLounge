@@ -1,8 +1,78 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ has nothing in this part of the library.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat in diesem Teil der Bibliothek nichts."
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %@"
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
+    },
+    "%lld Chapters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Kapitel"
+          }
+        }
+      }
+    },
+    "%lld Episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Folgen"
+          }
+        }
+      }
+    },
+    "%lld minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Minuten"
+          }
+        }
+      }
+    },
+    "%lld percent played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Prozent gehört"
+          }
+        }
+      }
+    },
+    "%lld tracks · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Titel · %@"
+          }
+        }
+      }
     },
     "Account": {
       "localizations": {
@@ -20,6 +90,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Füge in Music Assistant eine Musikquelle hinzu, dann erscheint sie hier."
+          }
+        }
+      }
+    },
+    "Add a podcast source in Music Assistant, then it shows up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge in Music Assistant eine Podcast-Quelle hinzu, dann erscheint sie hier."
+          }
+        }
+      }
+    },
+    "Add an audiobook source in Music Assistant, then it shows up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge in Music Assistant eine Hörbuch-Quelle hinzu, dann erscheint sie hier."
           }
         }
       }
@@ -44,12 +134,32 @@
         }
       }
     },
+    "Add to Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Bibliothek hinzufügen"
+          }
+        }
+      }
+    },
     "Add to Queue": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hinten anstellen"
+          }
+        }
+      }
+    },
+    "Added to library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Bibliothek hinzugefügt"
           }
         }
       }
@@ -70,6 +180,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alben"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        }
+      }
+    },
+    "All Audiobooks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Hörbücher"
+          }
+        }
+      }
+    },
+    "All Sources": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Quellen"
           }
         }
       }
@@ -114,12 +254,52 @@
         }
       }
     },
+    "Author": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor"
+          }
+        }
+      }
+    },
+    "Available on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfügbar bei"
+          }
+        }
+      }
+    },
     "Back 15 seconds": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "15 Sekunden zurück"
+          }
+        }
+      }
+    },
+    "Chapter %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitel %lld"
+          }
+        }
+      }
+    },
+    "Chapters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitel"
           }
         }
       }
@@ -140,6 +320,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Such dir etwas in der Bibliothek aus."
+          }
+        }
+      }
+    },
+    "Clear Queue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warteschlange leeren"
+          }
+        }
+      }
+    },
+    "Clear the queue?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warteschlange leeren?"
           }
         }
       }
@@ -214,6 +414,16 @@
         }
       }
     },
+    "Disc %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CD %lld"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "de": {
@@ -224,12 +434,72 @@
         }
       }
     },
+    "End of Book": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende des Buchs"
+          }
+        }
+      }
+    },
+    "End of Chapter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende des Kapitels"
+          }
+        }
+      }
+    },
+    "End of Episode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende der Folge"
+          }
+        }
+      }
+    },
+    "Favorite": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorit"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten"
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Filtern"
+          }
+        }
+      }
+    },
+    "Finished": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet"
           }
         }
       }
@@ -274,12 +544,72 @@
         }
       }
     },
+    "Home": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "In Progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angefangen"
+          }
+        }
+      }
+    },
+    "Links": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
+        }
+      }
+    },
+    "Local files": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokale Dateien"
+          }
+        }
+      }
+    },
     "Made with": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Made with"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      }
+    },
+    "More on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr bei %@"
           }
         }
       }
@@ -314,6 +644,16 @@
         }
       }
     },
+    "New Tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Titel"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "de": {
@@ -344,12 +684,72 @@
         }
       }
     },
+    "No audiobooks yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Hörbücher"
+          }
+        }
+      }
+    },
+    "No podcasts yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Podcasts"
+          }
+        }
+      }
+    },
+    "No source lists albums or tracks for this artist.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Quelle führt Alben oder Titel von diesem Künstler."
+          }
+        }
+      }
+    },
     "No speakers": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Keine Lautsprecher"
+          }
+        }
+      }
+    },
+    "Not Started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht gehört"
+          }
+        }
+      }
+    },
+    "Not in library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in der Bibliothek"
+          }
+        }
+      }
+    },
+    "Nothing from this source": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts aus dieser Quelle"
           }
         }
       }
@@ -364,12 +764,32 @@
         }
       }
     },
+    "Nothing in this filter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts in diesem Filter"
+          }
+        }
+      }
+    },
     "Nothing is playing": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Gerade läuft nichts"
+          }
+        }
+      }
+    },
+    "Now Playing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt läuft"
           }
         }
       }
@@ -474,12 +894,32 @@
         }
       }
     },
+    "Picks for You": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dich ausgesucht"
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Abspielen"
+          }
+        }
+      }
+    },
+    "Play %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ abspielen"
           }
         }
       }
@@ -500,6 +940,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abspielen oder Pause"
+          }
+        }
+      }
+    },
+    "Play something, or add it with Play Next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel etwas ab oder füge es mit „Als Nächstes spielen“ hinzu."
+          }
+        }
+      }
+    },
+    "Playback Speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabetempo"
+          }
+        }
+      }
+    },
+    "Playback on this speaker stops.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Wiedergabe auf diesem Lautsprecher stoppt."
+          }
+        }
+      }
+    },
+    "Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört"
           }
         }
       }
@@ -584,6 +1064,16 @@
         }
       }
     },
+    "Queue is empty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Warteschlange ist leer"
+          }
+        }
+      }
+    },
     "Radio": {
       "localizations": {
         "de": {
@@ -594,12 +1084,72 @@
         }
       }
     },
+    "Read by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen von %@"
+          }
+        }
+      }
+    },
+    "Recently Added": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt hinzugefügt"
+          }
+        }
+      }
+    },
+    "Recently Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gehört"
+          }
+        }
+      }
+    },
+    "Remove from Favorites": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Favoriten entfernen"
+          }
+        }
+      }
+    },
     "Repeat": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wiederholen"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsetzen"
+          }
+        }
+      }
+    },
+    "Resume %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fortsetzen"
           }
         }
       }
@@ -674,6 +1224,36 @@
         }
       }
     },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen"
+          }
+        }
+      }
+    },
+    "Show All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle anzeigen"
+          }
+        }
+      }
+    },
+    "Show Notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shownotes"
+          }
+        }
+      }
+    },
     "Shuffle": {
       "localizations": {
         "de": {
@@ -734,12 +1314,62 @@
         }
       }
     },
+    "Sleep Timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer"
+          }
+        }
+      }
+    },
     "Something went wrong": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Etwas hat nicht geklappt"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortierung"
+          }
+        }
+      }
+    },
+    "Sort and Filter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortieren und filtern"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle"
+          }
+        }
+      }
+    },
+    "Source: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle: %@"
           }
         }
       }
@@ -774,6 +1404,26 @@
         }
       }
     },
+    "Start Radio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio starten"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gestartet …"
+          }
+        }
+      }
+    },
     "Status": {
       "localizations": {
         "de": {
@@ -804,12 +1454,22 @@
         }
       }
     },
-    "The queue is empty": {
+    "Title": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Warteschlange ist leer"
+            "value": "Titel"
+          }
+        }
+      }
+    },
+    "Title, author or narrator": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, Autor oder Sprecher"
           }
         }
       }
@@ -824,12 +1484,42 @@
         }
       }
     },
+    "Turn Off Sleep Timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer ausschalten"
+          }
+        }
+      }
+    },
     "Unavailable": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erreichbar"
+          }
+        }
+      }
+    },
+    "Unplayed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungehört"
+          }
+        }
+      }
+    },
+    "Up Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
           }
         }
       }

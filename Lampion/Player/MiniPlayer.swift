@@ -6,7 +6,9 @@ struct MiniPlayer: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if let now = model.nowPlaying {
+        if model.isStartingPlayback {
+            starting
+        } else if let now = model.nowPlaying {
             HStack(spacing: 12) {
                 ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 6)
                     .frame(width: 36, height: 36)
@@ -14,7 +16,7 @@ struct MiniPlayer: View {
                     Text(now.title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
-                    Text(model.selectedPlayer?.name ?? now.subtitle)
+                    Text(verbatim: (now.isSpokenWord ? model.currentChapter()?.name : nil) ?? model.selectedPlayer?.name ?? now.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -45,6 +47,29 @@ struct MiniPlayer: View {
             .onTapGesture { model.showsNowPlaying = true }
             .accessibilityElement(children: .contain)
             .accessibilityAction(named: "Open player") { model.showsNowPlaying = true }
+            .task(id: model.currentSpokenMedia?.uri) { await model.loadSpokenItem() }
         }
+    }
+
+    /// Streaming sources can take long to start, so the tap shows at once and further taps wait.
+    private var starting: some View {
+        HStack(spacing: 12) {
+            ProgressView()
+                .frame(width: 36, height: 36)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Starting…")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if let name = model.selectedPlayer?.name {
+                    Text(verbatim: name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }

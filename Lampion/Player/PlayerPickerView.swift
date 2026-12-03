@@ -9,20 +9,26 @@ struct PlayerPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                if model.selectablePlayers.isEmpty {
-                    ContentUnavailableView(
-                        "No speakers",
-                        systemImage: "hifispeaker.slash",
-                        description: Text("Add speakers in Music Assistant under Settings › Players.")
-                    )
+                if model.localPlayer != nil || model.localPlaybackStatus != .off {
+                    Section { localRow }
+                        .listRowBackground(Theme.accent.opacity(0.12))
                 }
-                ForEach(model.selectablePlayers) { player in
-                    PlayerRow(player: player, isSelected: player.playerId == model.selectedPlayerId) {
-                        model.selectedPlayerId = player.playerId
-                        dismiss()
-                    } moveHere: {
-                        model.transfer(to: player)
-                        dismiss()
+                Section {
+                    if speakers.isEmpty {
+                        ContentUnavailableView(
+                            "No speakers",
+                            systemImage: "hifispeaker.slash",
+                            description: Text("Add speakers in Music Assistant under Settings › Players.")
+                        )
+                    }
+                    ForEach(speakers) { player in
+                        PlayerRow(player: player, isLocal: false, isSelected: player.playerId == model.selectedPlayerId) {
+                            model.choosePlayer(player)
+                            dismiss()
+                        } moveHere: {
+                            model.choosePlayer(player, moving: true)
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -35,11 +41,57 @@ struct PlayerPickerView: View {
             }
         }
     }
+
+    @ViewBuilder private var localRow: some View {
+        if let player = model.localPlayer {
+            PlayerRow(player: player, isLocal: true, isSelected: player.playerId == model.selectedPlayerId) {
+                model.choosePlayer(player)
+                dismiss()
+            } moveHere: {
+                model.choosePlayer(player, moving: true)
+                dismiss()
+            }
+        } else {
+            LocalPlayerPlaceholder(status: model.localPlaybackStatus)
+        }
+    }
+
+    /// The other speakers; this device has its own row on top.
+    private var speakers: [Player] {
+        model.selectablePlayers.filter { $0.playerId != model.localPlayerId }
+    }
+}
+
+/// The name of this device's row, by kind of device.
+@MainActor private var localPlayerTitle: LocalizedStringKey {
+    UIDevice.current.userInterfaceIdiom == .pad ? "This iPad" : "This iPhone"
+}
+
+/// Stands in for this device while the server does not list it as a player.
+private struct LocalPlayerPlaceholder: View {
+    let status: LocalPlayback.Status
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(localPlayerTitle)
+                Text(status == .unavailable ? "This server does not offer playback on this device." : "Connecting…")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .opacity(0.6)
+    }
 }
 
 private struct PlayerRow: View {
     @Environment(AppModel.self) private var model
     let player: Player
+    let isLocal: Bool
     let isSelected: Bool
     let select: () -> Void
     let moveHere: () -> Void
@@ -50,12 +102,12 @@ private struct PlayerRow: View {
         VStack(alignment: .leading, spacing: 10) {
             Button(action: select) {
                 HStack(spacing: 12) {
-                    Image(systemName: player.groupMembers.count > 1 ? "hifispeaker.2" : "hifispeaker")
+                    Image(systemName: symbol)
                         .font(.title3)
                         .foregroundStyle(isSelected ? Theme.accent : .secondary)
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(player.name)
+                        (isLocal ? Text(localPlayerTitle) : Text(player.name))
                             .font(.body.weight(isSelected ? .semibold : .regular))
                         if let detail {
                             Text(detail)
@@ -103,73 +155,15 @@ private struct PlayerRow: View {
         }
     }
 
+    private var symbol: String {
+        if isLocal { return UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone" }
+        return player.groupMembers.count > 1 ? "hifispeaker.2" : "hifispeaker"
+    }
+
     private var detail: String? {
         if !player.available { return String(localized: "Unavailable") }
         if player.playbackState == .playing, let title = player.currentMedia?.title { return title }
         if player.playbackState == .paused { return String(localized: "Paused") }
-        return nil
-    }
-}
-
-/// The upcoming items of the chosen speaker.
-struct QueueView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var items: [QueueItem] = []
-    @State private var loading = true
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(items) { item in
-                    Button {
-                        guard let queueId = model.currentQueue?.queueId else { return }
-                        model.perform { try await $0.playIndex(queueId: queueId, queueItemId: item.queueItemId) }
-                    } label: {
-                        HStack(spacing: 12) {
-                            ArtworkView(url: item.artwork.flatMap { model.address?.imageURL(for: $0, size: 120) }, cornerRadius: 4)
-                                .frame(width: 40, height: 40)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title)
-                                    .fontWeight(isCurrent(item) ? .semibold : .regular)
-                                    .foregroundStyle(isCurrent(item) ? Theme.accent : .primary)
-                                    .lineLimit(1)
-                                Text(item.subtitle)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                            Text(formatDuration(item.duration))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .overlay {
-                if loading { ProgressView() } else if items.isEmpty {
-                    ContentUnavailableView("The queue is empty", systemImage: "list.bullet")
-                }
-            }
-            .navigationTitle("Queue")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-            .task(id: model.currentQueue?.currentItem?.queueItemId) { await load() }
-        }
-    }
-
-    private func isCurrent(_ item: QueueItem) -> Bool {
-        item.queueItemId == model.currentQueue?.currentItem?.queueItemId
-    }
-
-    private func load() async {
-        defer { loading = false }
-        guard let client = model.client, let queue = model.currentQueue else { return }
-        let start = max(0, (queue.currentIndex ?? 0) - 2)
-        items = (try? await client.queueItems(queueId: queue.queueId, limit: 200, offset: start)) ?? []
+        return isLocal ? player.name : nil
     }
 }

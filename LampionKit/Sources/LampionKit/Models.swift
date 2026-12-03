@@ -329,6 +329,7 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
     public let hidden: Bool
     public let enabled: Bool
     public let icon: String?
+    public let sleepTimerExpiresAt: Double?
 
     public var id: String { playerId }
 
@@ -337,7 +338,7 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
         case volumeLevel = "volume_level", volumeMuted = "volume_muted", powered
         case activeSource = "active_source", currentMedia = "current_media", syncedTo = "synced_to"
         case groupMembers = "group_members", hidden = "hide_in_ui", enabled, icon
-        case displayName = "display_name"
+        case displayName = "display_name", sleepTimerExpiresAt = "sleep_timer_expires_at"
     }
 
     public init(from decoder: Decoder) throws {
@@ -361,6 +362,7 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
         hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         icon = try c.decodeIfPresent(String.self, forKey: .icon)
+        sleepTimerExpiresAt = try? c.decodeIfPresent(Double.self, forKey: .sleepTimerExpiresAt)
     }
 
     public func encode(to encoder: Encoder) throws {

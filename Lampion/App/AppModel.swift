@@ -112,6 +112,7 @@ final class AppModel {
         self.connection = nil
         client = nil
         store.signOut()
+        stopLocalPlayback()
         account = nil
         players = [:]
         queues = [:]
@@ -137,6 +138,7 @@ final class AppModel {
             isActive = true
             if account != nil, state != .connected, state != .needsSignIn { Task { await connect() } }
         case .background:
+            if holdsConnectionInBackground { return }
             isActive = false
             reconnectTask?.cancel()
             listenTask?.cancel()
@@ -170,6 +172,7 @@ final class AppModel {
             self.queues = Dictionary(queues.map { ($0.queueId, $0) }, uniquingKeysWith: { _, last in last })
             state = .connected
             reconnectAttempt = 0
+            startLocalPlayback()
             if selectedPlayer == nil { selectedPlayerId = preferredPlayerId() }
             publishSnapshot()
             listen(to: connection)
@@ -220,6 +223,9 @@ final class AppModel {
                 queues[id] = queue.withElapsedTime(seconds)
             }
             return
+        case "playlog_updated":
+            applyPlaylog(event)
+            return
         default:
             return
         }
@@ -249,15 +255,44 @@ final class AppModel {
         }
     }
 
+    /// True while the server resolves a start request, which can take a minute for streaming sources.
+    private(set) var isStartingPlayback = false
+
+    /// Runs a start request once and ignores further taps until the server answers.
+    func performStart(_ operation: @escaping (MAClient) async throws -> Void) {
+        guard !isStartingPlayback else { return }
+        guard let client else {
+            errorMessage = MAError.notConnected.localizedDescription
+            return
+        }
+        isStartingPlayback = true
+        Task {
+            defer { isStartingPlayback = false }
+            do {
+                try await operation(client)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     func play(_ item: MediaItem, option: QueueOption = .play) {
         guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
-        perform { try await $0.play(item, queueId: queueId, option: option) }
+        if option == .play || option == .replace {
+            performStart { try await $0.play(item, queueId: queueId, option: option) }
+        } else {
+            perform { try await $0.play(item, queueId: queueId, option: option) }
+        }
     }
 
     func play(_ items: [MediaItem], startingAt item: MediaItem? = nil, option: QueueOption = .replace) {
         guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
         let uris = items.map(\.uri)
-        perform { try await $0.play(uris: uris, queueId: queueId, option: option, startItem: item?.uri) }
+        if option == .play || option == .replace {
+            performStart { try await $0.play(uris: uris, queueId: queueId, option: option, startItem: item?.uri) }
+        } else {
+            perform { try await $0.play(uris: uris, queueId: queueId, option: option, startItem: item?.uri) }
+        }
     }
 
     func transport(_ command: MAClient.QueueCommand) {
@@ -306,9 +341,404 @@ final class AppModel {
 
     // MARK: Local playback
 
+    @ObservationIgnored private lazy var localPlayback = LocalPlayback(model: self)
+    @ObservationIgnored private let localStore = LocalPlayerStore()
+    @ObservationIgnored private var tracksLocalState = false
+
+    /// The id this device is registered under as a player, once it has one.
+    var localPlayerId: String? { localStore.playerId }
+
+    /// This device as a player, while the server lists it.
+    var localPlayer: Player? { localPlayerId.flatMap { players[$0] } }
+
+    var localPlaybackStatus: LocalPlayback.Status { localPlayback.status }
+
+    var isLocalPlaying: Bool {
+        guard let player = localPlayer else { return false }
+        return (queues[player.queueId]?.state ?? player.playbackState) == .playing
+    }
+
+    /// Playing here keeps the app awake, so the connections must outlive the move to the background.
+    var holdsConnectionInBackground: Bool { localPlayback.isStreaming || isLocalPlaying }
+
+    /// Takes the person's choice of speaker, optionally moving what plays along.
+    func choosePlayer(_ player: Player, moving: Bool = false) {
+        localStore.prefersLocal = player.playerId == localPlayerId
+        if moving { transfer(to: player) } else { selectedPlayerId = player.playerId }
+    }
+
+    /// Registers this device as a player; on first launch it also becomes the chosen one.
+    private func startLocalPlayback() {
+        guard let address, let token else { return }
+        if localStore.prefersLocal == nil { localStore.prefersLocal = selectedPlayerId == nil }
+        localPlayback.start(url: address.sendspinURL, token: token)
+        if !tracksLocalState {
+            tracksLocalState = true
+            trackLocalState()
+        }
+    }
+
+    private func stopLocalPlayback() {
+        localPlayback.stop()
+        localStore.prefersLocal = nil
+    }
+
+    /// Follows players and queues, since this device's player comes and goes with its connection.
+    private func trackLocalState() {
+        withObservationTracking {
+            syncLocalState()
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.trackLocalState() }
+        }
+    }
+
+    private func syncLocalState() {
+        guard account != nil, let player = localPlayer else {
+            localPlayback.lockScreen.markPaused()
+            return
+        }
+        if localStore.prefersLocal == true, selectedPlayerId != player.playerId { selectedPlayerId = player.playerId }
+        let queue = queues[player.queueId] ?? queues[player.playerId]
+        guard let item = queue?.currentItem else {
+            localPlayback.lockScreen.update(nil, token: nil)
+            return
+        }
+        let mediaType = item.mediaItem?.mediaType ?? .track
+        localPlayback.lockScreen.update(
+            NowPlayingCenter.State(
+                title: item.title, subtitle: item.subtitle,
+                artwork: item.artwork.flatMap { address?.imageURL(for: $0, size: 600) },
+                duration: item.duration ?? item.mediaItem?.duration, elapsed: queue?.position() ?? 0,
+                isPlaying: queue?.state == .playing,
+                isSpokenWord: mediaType == .audiobook || mediaType == .podcastEpisode
+            ),
+            token: self.token
+        )
+    }
+
+    /// Sends a transport command for this device's queue.
+    func localTransport(_ command: MAClient.QueueCommand) {
+        guard let queueId = localQueueId else { return }
+        Task { try? await sendLocal { try await $0.queue(command, queueId: queueId) } }
+    }
+
+    /// Runs a lock screen button; the app may have slept, so both connections are brought back first.
+    func localRemote(_ command: NowPlayingCenter.Command) {
+        guard let queueId = localQueueId else { return }
+        let playing = isLocalPlaying
+        Task {
+            var starts = false
+            switch command {
+            case .play: starts = true
+            case .toggle: starts = !playing
+            default: break
+            }
+            if starts {
+                localPlayback.prepareForPlayback()
+                if connection == nil { await connect() }
+                _ = await localPlayback.waitUntilReady()
+            }
+            try? await sendLocal { client in
+                switch command {
+                case .play: try await client.queue(.play, queueId: queueId)
+                case .pause: try await client.queue(.pause, queueId: queueId)
+                case .toggle: try await client.queue(playing ? .pause : .play, queueId: queueId)
+                case .next: try await client.queue(.next, queueId: queueId)
+                case .previous: try await client.queue(.previous, queueId: queueId)
+                case .skip(let seconds): try await client.skip(queueId: queueId, seconds: seconds)
+                case .seek(let position): try await client.seek(queueId: queueId, to: position)
+                }
+            }
+        }
+    }
+
+    func pairLocalPlayer(_ token: SendspinPairingToken) {
+        Task { try? await client?.pairAppPlayer(token: token) }
+    }
+
+    private var localQueueId: String? { localPlayer?.queueId ?? localPlayerId }
+
+    /// Tries the live connection first; after a sleep it can be dead, then the request goes over HTTP.
+    private func sendLocal(_ operation: @Sendable (MAClient) async throws -> Void) async throws {
+        if let client, connection != nil {
+            do {
+                return try await operation(client)
+            } catch MAError.server(let code, let details) {
+                throw MAError.server(code: code, details: details)
+            } catch {}
+        }
+        guard let http = store.httpClient() else { throw MAError.notConnected }
+        try await operation(MAClient(sender: http))
+    }
+
     // MARK: Spoken word
 
+    /// The full current audiobook or episode; queue items can lack chapters.
+    private(set) var spokenItem: MediaItem?
+    /// Play states changed during this session, by URI; newer than what loaded lists carry.
+    private(set) var playStates: [String: PlayState] = [:]
+    private(set) var sleepGoal: SleepTimerGoal?
+    private(set) var audiobooks: [MediaItem] = []
+    private(set) var continueListening: [MediaItem] = []
+    private(set) var audiobooksLoaded = false
+    private(set) var audiobooksError: String?
+    @ObservationIgnored private var sleepTask: Task<Void, Never>?
+    @ObservationIgnored private var audiobooksServer: String?
+
+    static let speedChoices: [Double] = [0.8, 1, 1.2, 1.5, 1.75, 2]
+
+    /// The audiobook or episode in the chosen player's queue, as the queue carries it.
+    var currentSpokenMedia: MediaItem? {
+        guard let media = currentQueue?.currentItem?.mediaItem,
+              media.mediaType == .audiobook || media.mediaType == .podcastEpisode else { return nil }
+        return media
+    }
+
+    var currentChapters: [Chapter] {
+        guard let media = currentSpokenMedia else { return [] }
+        if let full = spokenItem, full.isSame(as: media), !full.details.chapters.isEmpty { return full.details.chapters }
+        return media.details.chapters
+    }
+
+    func currentChapter(at date: Date = .now) -> Chapter? {
+        currentChapters.current(at: currentQueue?.position(at: date) ?? 0)
+    }
+
+    func isCurrent(_ item: MediaItem) -> Bool {
+        currentSpokenMedia.map { $0.isSame(as: item) } ?? false
+    }
+
+    /// Fetches the full item behind the current queue item once per item.
+    func loadSpokenItem() async {
+        guard let media = currentSpokenMedia, let client else { return }
+        if let spokenItem, spokenItem.isSame(as: media) { return }
+        if let full = try? await client.item(uri: media.uri), currentSpokenMedia?.uri == media.uri { spokenItem = full }
+    }
+
+    func playState(for item: MediaItem) -> PlayState {
+        playStates[item.uri] ?? item.playState
+    }
+
+    /// Listening state of an item; the item that plays right now follows the live position.
+    func listeningState(of item: MediaItem) -> ListeningState {
+        if isCurrent(item), let duration = item.duration, duration > 0, let position = currentQueue?.position(), position > 0 {
+            return .inProgress(min(position / duration, 1))
+        }
+        return item.listeningState(playStates[item.uri])
+    }
+
+    /// Seconds left to hear, live for the item that plays right now.
+    func remainingSeconds(of item: MediaItem) -> Double? {
+        if isCurrent(item), let duration = item.duration, duration > 0, let position = currentQueue?.position() {
+            return max(0, duration - position)
+        }
+        return item.remainingSeconds(playStates[item.uri])
+    }
+
+    func setPlayed(_ played: Bool, for item: MediaItem) {
+        let before = playStates[item.uri]
+        playStates[item.uri] = PlayState(resumePositionMs: 0, fullyPlayed: played)
+        guard let client else {
+            playStates[item.uri] = before
+            errorMessage = MAError.notConnected.localizedDescription
+            return
+        }
+        Task {
+            do {
+                if played { try await client.markPlayed(item) } else { try await client.markUnplayed(item) }
+                if let fresh = try? await client.continueListening() { continueListening = fresh.filter { $0.mediaType == .audiobook } }
+            } catch {
+                playStates[item.uri] = before
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    /// Takes a `playlog_updated` event, so lists follow playback on any device.
+    func applyPlaylog(_ event: MAEvent) {
+        guard let update = try? event.data.decode(PlaylogUpdate.self) else { return }
+        playStates[update.uri] = update.playState
+    }
+
+    /// Drops session overrides for items that were just loaded fresh.
+    func forgetPlayStates(for items: [MediaItem]) {
+        for item in items { playStates[item.uri] = nil }
+    }
+
+    /// Reloads the started books; cheap enough for every visit to the shelf.
+    func refreshContinueListening() async {
+        guard let client, let fresh = try? await client.continueListening() else { return }
+        continueListening = fresh.filter { $0.mediaType == .audiobook }
+        forgetPlayStates(for: continueListening)
+    }
+
+    func loadAudiobooks(force: Bool = false) async {
+        guard let client else { return }
+        // A shelf loaded from another server must not survive a change of account.
+        let server = serverInfo?.serverId
+        if server != audiobooksServer {
+            audiobooks = []
+            continueListening = []
+            playStates = [:]
+            audiobooksLoaded = false
+            audiobooksServer = server
+        }
+        guard force || !audiobooksLoaded else {
+            await refreshContinueListening()
+            return
+        }
+        do {
+            var all: [MediaItem] = []
+            let pageSize = 250
+            while true {
+                let page = try await client.audiobooks(limit: pageSize, offset: all.count)
+                all.append(contentsOf: page)
+                if page.count < pageSize || all.count >= 10_000 { break }
+            }
+            audiobooks = all
+            audiobooksLoaded = true
+            audiobooksError = nil
+            forgetPlayStates(for: all)
+        } catch {
+            audiobooksError = error.localizedDescription
+        }
+        await refreshContinueListening()
+    }
+
+    /// Jumps to a chapter; an item that is not playing yet starts first.
+    func playChapter(_ chapter: Chapter, of item: MediaItem) {
+        if isCurrent(item) {
+            seek(to: chapter.start)
+            if !isPlaying { transport(.play) }
+            return
+        }
+        guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
+        guard let client else { errorMessage = MAError.notConnected.localizedDescription; return }
+        Task {
+            do {
+                try await client.play(item, queueId: queueId)
+                // The server only accepts a seek once the item is the current one.
+                for _ in 0..<40 where !(isCurrent(item) && isPlaying) {
+                    try await Task.sleep(for: .milliseconds(250))
+                }
+                guard isCurrent(item) else { return }
+                try await client.seek(queueId: queueId, to: chapter.start)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    var playbackSpeed: Double { currentQueue?.playbackSpeed ?? 1 }
+
+    func setPlaybackSpeed(_ speed: Double) {
+        guard let queueId = selectedPlayer?.queueId else { return }
+        perform { try await $0.setPlaybackSpeed(queueId: queueId, speed: speed) }
+    }
+
+    /// When the chosen player's sleep timer stops playback, as the server reports it.
+    var sleepTimerEnd: Date? {
+        guard let expiry = selectedPlayer?.sleepTimerExpiresAt else { return nil }
+        let date = Date(timeIntervalSince1970: expiry)
+        return date > .now ? date : nil
+    }
+
+    /// Sets or clears the sleep timer; the server keeps the time, so it also fires while the app is closed.
+    func setSleepTimer(_ goal: SleepTimerGoal?) {
+        sleepTask?.cancel()
+        sleepGoal = goal
+        guard let playerId = selectedPlayer?.playerId else { return }
+        guard let goal else {
+            perform { try await $0.clearSleepTimer(playerId: playerId) }
+            return
+        }
+        sleepTask = Task { [weak self] in
+            var armed: Double?
+            while !Task.isCancelled {
+                guard let self, self.sleepGoal == goal, self.selectedPlayerId == playerId else { return }
+                let seconds = goal.seconds(
+                    position: self.currentQueue?.position() ?? 0, duration: self.nowPlaying?.duration,
+                    chapters: self.currentChapters, speed: self.playbackSpeed
+                )
+                if let seconds, let client = self.client {
+                    let wanted = Date.now.timeIntervalSince1970 + Double(seconds)
+                    // Seeking, pausing and speed changes move the end of a chapter; the timer follows.
+                    if armed.map({ abs($0 - wanted) > 3 }) ?? true {
+                        do {
+                            armed = try await client.setSleepTimer(playerId: playerId, seconds: seconds) ?? wanted
+                        } catch {
+                            self.errorMessage = error.localizedDescription
+                            self.sleepGoal = nil
+                            return
+                        }
+                    }
+                } else if armed == nil {
+                    self.sleepGoal = nil
+                    return
+                }
+                if case .minutes = goal { return }
+                try? await Task.sleep(for: .seconds(5))
+                if let armed, armed <= Date.now.timeIntervalSince1970 {
+                    self.sleepGoal = nil
+                    return
+                }
+            }
+        }
+    }
+
     // MARK: Music
+
+    /// Sources, home shelves and favorite marks of the music area.
+    let music = MusicStore()
+
+    func loadMusicSources() async {
+        await music.loadSources(client: client, server: serverInfo?.serverId)
+    }
+
+    func loadMusicHome(force: Bool = false) async {
+        await music.loadHome(client: client, server: serverInfo?.serverId, force: force)
+    }
+
+    /// Starts an endless mix from a track, album, artist or playlist.
+    func startRadio(_ item: MediaItem) {
+        guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
+        performStart { try await $0.playRadio(uris: [item.uri], queueId: queueId) }
+    }
+
+    /// Plays a container from one of its tracks, so the server queues the rest in its own order.
+    func play(_ container: MediaItem, from track: MediaItem) {
+        play([container], startingAt: track)
+    }
+
+    func toggleFavorite(_ item: MediaItem) {
+        let wanted = !music.isFavorite(item)
+        music.markFavorite(item, wanted)
+        guard let client else { music.markFavorite(item, !wanted); errorMessage = MAError.notConnected.localizedDescription; return }
+        Task {
+            do {
+                try await client.setFavorite(item, wanted)
+            } catch {
+                music.markFavorite(item, !wanted)
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func addToLibrary(_ item: MediaItem) {
+        music.markAdded(item)
+        perform { try await $0.addToLibrary(item) }
+    }
+
+    /// Bars for the waveform scrubber, with a note on whether the server measured them.
+    func waveform(for item: MediaItem, count: Int) async -> WaveformSamples {
+        if let client { return await client.waveformSamples(for: item, count: count) }
+        return WaveformSamples(values: WaveformSamples.decorative(seed: item.uri, count: count), isMeasured: false)
+    }
+
+    /// Bar heights from 0 to 1 for the waveform scrubber.
+    func waveformSamples(for item: MediaItem, count: Int) async -> [Float] {
+        await waveform(for: item, count: count).values
+    }
 
     // MARK: Widget
 

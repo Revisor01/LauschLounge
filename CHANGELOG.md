@@ -16,4 +16,13 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Warteschlange ansehen und Titel als Nächstes oder hinten anstellen.
 - Kurzbefehle und Siri für Abspielen, Pause und den nächsten Titel.
 - Widgets für Home- und Sperrbildschirm mit Abspielen, Pause und Weiter sowie ein Schalter im Kontrollzentrum.
+- Wiedergabe direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm.
+- Musik mit Startseite, Album-, Künstler- und Playlist-Seiten, Radio aus jedem Titel, Favoriten und „Zur Bibliothek hinzufügen“.
+- Jeder Titel zeigt, aus welcher Quelle er stammt, und die Musik lässt sich nach Quelle filtern; Hörbücher und Podcasts erscheinen nicht unter Musik.
+- Warteschlange umsortieren, einzelne Titel entfernen und leeren.
+- Hörbücher mit Weiterhören, Filter und Sortierung sowie einer Seite mit Kapiteln, Sprecher, Verlag und Beschreibung.
+- Podcasts mit Folgenliste, Gehört-Stand, Shownotes, Links und Kapiteln.
+- Kapitelmarken im Fortschrittsbalken, Wiedergabetempo und Schlaf-Timer bis zum Ende des Kapitels oder der Folge.
+- Fortschrittsbalken als Wellenform bei Musik.
+- Nach dem Antippen zeigt die App sofort „Wird gestartet …“, weitere Tipper starten nichts doppelt.
 - Freiwillige Unterstützung der Entwicklung.

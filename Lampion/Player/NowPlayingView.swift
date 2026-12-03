@@ -10,6 +10,8 @@ struct NowPlayingView: View {
     @State private var volume: Double?
     @State private var showsQueue = false
     @State private var showsPicker = false
+    @State private var showsChapters = false
+    @State private var waveform: [Float] = []
 
     var body: some View {
         ZStack {
@@ -21,9 +23,18 @@ struct NowPlayingView: View {
             }
         }
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showsQueue) { QueueView() }
+        .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsPicker) {
             PlayerPickerView().presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showsChapters) {
+            ChaptersSheet().presentationDetents([.medium, .large])
+        }
+        .task(id: model.currentSpokenMedia?.uri) { await model.loadSpokenItem() }
+        .task(id: model.currentQueue?.currentItem?.mediaItem?.uri) {
+            waveform = []
+            guard let item = model.currentQueue?.currentItem?.mediaItem, model.currentSpokenMedia == nil else { return }
+            waveform = await model.waveformSamples(for: item, count: 64)
         }
     }
 
@@ -44,35 +55,63 @@ struct NowPlayingView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                if now.isSpokenWord { chapterLine }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             progress(now)
             transport(now)
             volumeRow
-            bottomBar
+            if now.isSpokenWord { spokenBar } else { bottomBar }
         }
         .padding(.horizontal, 28)
         .padding(.bottom, 12)
+    }
+
+    /// The current chapter; opens the chapter list.
+    @ViewBuilder
+    private var chapterLine: some View {
+        if let chapter = model.currentChapter() {
+            Button {
+                showsChapters = true
+            } label: {
+                Label(chapter.name, systemImage: "list.bullet.indent")
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+            .padding(.top, 4)
+            .accessibilityHint("Shows all chapters")
+        }
     }
 
     @ViewBuilder
     private func progress(_ now: NowPlaying) -> some View {
         if let duration = now.duration, duration > 0 {
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                let position = scrubbing ?? model.currentQueue?.position(at: context.date) ?? 0
+                let live = model.currentQueue?.position(at: context.date) ?? 0
+                let position = scrubbing ?? live
                 VStack(spacing: 4) {
-                    Slider(
-                        value: Binding(get: { position }, set: { scrubbing = $0 }),
-                        in: 0...duration
-                    ) { editing in
-                        if !editing, let target = scrubbing {
-                            model.seek(to: target)
-                            scrubbing = nil
+                    if now.isSpokenWord {
+                        let chapters = model.currentChapters
+                        // Names the chapter under the finger while scrubbing.
+                        Text(verbatim: scrubbing.flatMap { chapters.current(at: $0)?.name } ?? " ")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .accessibilityHidden(true)
+                        ChapterScrubber(position: live, duration: duration, chapters: chapters, scrubbing: $scrubbing) {
+                            model.seek(to: $0)
                         }
+                    } else if waveform.isEmpty {
+                        // Outside sources carry no item to draw a waveform for; a plain bar still seeks.
+                        ChapterScrubber(position: live, duration: duration, chapters: [], scrubbing: $scrubbing) {
+                            model.seek(to: $0)
+                        }
+                    } else {
+                        WaveformProgress(samples: waveform, position: live, duration: duration) { model.seek(to: $0) }
                     }
-                    .accessibilityLabel("Position")
-                    .accessibilityValue(formatDuration(position))
                     HStack {
                         Text(formatDuration(position))
                         Spacer()
@@ -182,5 +221,103 @@ struct NowPlayingView: View {
         }
         .font(.title3)
         .buttonStyle(.plain)
+    }
+
+    /// Speed, sleep timer and chapters take the place of shuffle and repeat for spoken word.
+    private var spokenBar: some View {
+        HStack {
+            speedMenu
+            Spacer()
+            sleepMenu
+            Spacer()
+            Button {
+                showsPicker = true
+            } label: {
+                Label(model.selectedPlayer?.name ?? "", systemImage: "hifispeaker")
+                    .font(.subheadline)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(.primary)
+            Spacer()
+            Button {
+                showsChapters = true
+            } label: {
+                Image(systemName: "list.bullet.indent")
+            }
+            .disabled(model.currentChapters.isEmpty)
+            .accessibilityLabel("Chapters")
+            Spacer().frame(width: 20)
+            Button {
+                showsQueue = true
+            } label: {
+                Image(systemName: "list.bullet")
+            }
+            .accessibilityLabel("Queue")
+        }
+        .font(.title3)
+        .buttonStyle(.plain)
+    }
+
+    private var speedMenu: some View {
+        Menu {
+            Picker("Playback Speed", selection: Binding(get: { nearestSpeed }, set: { model.setPlaybackSpeed($0) })) {
+                ForEach(AppModel.speedChoices, id: \.self) { speed in
+                    Text(verbatim: speedLabel(speed)).tag(speed)
+                }
+            }
+        } label: {
+            Text(verbatim: speedLabel(model.playbackSpeed))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(model.playbackSpeed == 1 ? Color.secondary : Theme.accent)
+                .frame(minWidth: 40, minHeight: 32, alignment: .leading)
+        }
+        .accessibilityLabel("Playback Speed")
+        .accessibilityValue(Text(verbatim: speedLabel(model.playbackSpeed)))
+    }
+
+    private var nearestSpeed: Double {
+        AppModel.speedChoices.min { abs($0 - model.playbackSpeed) < abs($1 - model.playbackSpeed) } ?? 1
+    }
+
+    private func speedLabel(_ speed: Double) -> String {
+        speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+
+    private var sleepMenu: some View {
+        let end = model.sleepTimerEnd
+        return Menu {
+            if end != nil {
+                Button("Turn Off Sleep Timer", systemImage: "moon.zzz", role: .destructive) { model.setSleepTimer(nil) }
+            }
+            Section("Sleep Timer") {
+                ForEach(SleepTimerGoal.minuteChoices, id: \.self) { minutes in
+                    Button {
+                        model.setSleepTimer(.minutes(minutes))
+                    } label: {
+                        Text("\(minutes) minutes")
+                    }
+                }
+                if !model.currentChapters.isEmpty {
+                    Button("End of Chapter") { model.setSleepTimer(.endOfChapter) }
+                }
+                if model.nowPlaying?.mediaType == .audiobook {
+                    Button("End of Book") { model.setSleepTimer(.endOfItem) }
+                } else {
+                    Button("End of Episode") { model.setSleepTimer(.endOfItem) }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: end == nil ? "moon.zzz" : "moon.zzz.fill")
+                if let end {
+                    Text(timerInterval: Date.now...max(end, .now), countsDown: true)
+                        .font(.footnote.monospacedDigit())
+                }
+            }
+            .foregroundStyle(end == nil ? Color.secondary : Theme.accent)
+            .frame(minHeight: 32)
+        }
+        .accessibilityLabel("Sleep Timer")
+        .accessibilityValue(end == nil ? Text("Off") : Text("On"))
     }
 }

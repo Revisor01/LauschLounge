@@ -32,14 +32,17 @@ Music-Assistant-Server; ein Konto bei einem Dritten braucht sie nicht.
 
 ## Funktionen
 
-- **Bibliothek** — Künstler, Alben, Titel und Playlists, Hörbücher mit
-  „Weiterhören“, Podcasts und Radiosender
+- **Musik** — Startseite, Alben, Künstler, Titel und Playlists mit Angabe der
+  Quelle und Filter danach, Radio aus jedem Titel, Favoriten
+- **Hörbücher** — „Weiterhören“, Kapitel, Sprecher, Schlaf-Timer, Tempo
+- **Podcasts** — Folgen mit Gehört-Stand, Shownotes, Links und Kapiteln
 - **Suche** — über alle Quellen, eigene Bibliothek zuerst
 - **Jetzt läuft** — Cover, Spulen, Lautstärke, Zufall und Wiederholen; bei
   Hörbüchern und Podcasts 15 Sekunden zurück, 30 vor
-- **Lautsprecher** — wählen, Lautstärke je Gerät, Wiedergabe auf einen anderen
-  Lautsprecher verschieben
-- **Warteschlange** — ansehen, Titel „als Nächstes“ oder hinten anstellen
+- **Lautsprecher** — wählen, auch das iPhone selbst, Lautstärke je Gerät,
+  Wiedergabe auf einen anderen Lautsprecher verschieben
+- **Warteschlange** — ansehen, umsortieren, Titel „als Nächstes“ oder hinten
+  anstellen
 - **Widgets** — auf dem Home- und Sperrbildschirm mit Abspielen, Pause und
   Weiter; Schalter im Kontrollzentrum
 - **Kurzbefehle und Siri** — Abspielen oder Pause, nächster Titel

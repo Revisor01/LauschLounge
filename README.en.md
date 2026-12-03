@@ -26,13 +26,16 @@ needs no third-party account.
 
 ## Features
 
-- **Library** — artists, albums, tracks and playlists, audiobooks with
-  “Continue Listening”, podcasts and radio stations
+- **Music** — home, albums, artists, tracks and playlists with their source
+  and a filter by source, radio from any track, favorites
+- **Audiobooks** — “Continue Listening”, chapters, narrator, sleep timer, speed
+- **Podcasts** — episodes with played state, show notes, links and chapters
 - **Search** — across all sources, your library first
 - **Now Playing** — artwork, scrubbing, volume, shuffle and repeat; 15 seconds
   back and 30 forward for audiobooks and podcasts
-- **Speakers** — choose one, set volume per device, move playback elsewhere
-- **Queue** — view it, play next or add to the end
+- **Speakers** — choose one, including the iPhone itself, set volume per
+  device, move playback elsewhere
+- **Queue** — view and reorder it, play next or add to the end
 - **Widgets** — Home and Lock Screen with play, pause and next; Control Center
   toggle
 - **Shortcuts and Siri** — play or pause, next track
