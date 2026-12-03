@@ -30,6 +30,7 @@ struct NowPlayingProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NowPlayingEntry>) -> Void) {
+        let completion = UncheckedCompletion(call: completion)
         Task {
             let store = AccountStore()
             let signedIn = store.account != nil
@@ -37,8 +38,13 @@ struct NowPlayingProvider: TimelineProvider {
             if let fresh = await Self.refresh(snapshot, store: store) { snapshot = fresh }
             let entry = NowPlayingEntry(date: .now, snapshot: snapshot, signedIn: signedIn)
             let next = Date.now.addingTimeInterval(snapshot?.state == .playing ? 5 * 60 : 30 * 60)
-            completion(Timeline(entries: [entry], policy: .after(next)))
+            completion.call(Timeline(entries: [entry], policy: .after(next)))
         }
+    }
+
+    /// WidgetKit calls the completion once from any thread, but does not mark it Sendable.
+    private struct UncheckedCompletion: @unchecked Sendable {
+        let call: (Timeline<NowPlayingEntry>) -> Void
     }
 
     /// Asks the server what the chosen speaker plays now.
