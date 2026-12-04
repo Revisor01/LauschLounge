@@ -71,6 +71,16 @@
         }
       }
     },
+    "The feed could not be read: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Feed ließ sich nicht lesen: %@"
+          }
+        }
+      }
+    },
     "The server address is not valid.": {
       "localizations": {
         "de": {
@@ -117,6 +127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Anmeldung ist abgelaufen. Bitte melde dich erneut an."
+          }
+        }
+      }
+    },
+    "This address is not a podcast feed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Adresse ist kein Podcast-Feed."
           }
         }
       }
