@@ -154,6 +154,16 @@
         }
       }
     },
+    "%lld unplayed · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ungehört · %@"
+          }
+        }
+      }
+    },
     "%lld unplayed, newest first": {
       "localizations": {
         "de": {
@@ -950,6 +960,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dauer"
+          }
+        }
+      }
+    },
+    "Earlier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früher"
           }
         }
       }
@@ -1794,6 +1814,16 @@
         }
       }
     },
+    "New Episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Folgen"
+          }
+        }
+      }
+    },
     "New Podcasts": {
       "localizations": {
         "de": {
@@ -2300,16 +2330,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ abspielen"
-          }
-        }
-      }
-    },
-    "Play Newest Episodes": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neueste Folgen abspielen"
           }
         }
       }
@@ -3494,6 +3514,16 @@
         }
       }
     },
+    "This Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Monat"
+          }
+        }
+      }
+    },
     "This Plex account has no server.": {
       "localizations": {
         "de": {
@@ -3510,6 +3540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Plex-Server hat keine Musikbibliothek."
+          }
+        }
+      }
+    },
+    "This Week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Woche"
           }
         }
       }
@@ -3704,12 +3744,32 @@
         }
       }
     },
+    "Without a Date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Datum"
+          }
+        }
+      }
+    },
     "Without the server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ohne Server"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestern"
           }
         }
       }

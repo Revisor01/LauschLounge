@@ -32,7 +32,7 @@ struct AudiobookShelfView: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
-            .padding(.bottom, 8)
+            .padding(.vertical, 8)
             syncStatus
             if !search.isEmpty, section != .series {
                 allBooks

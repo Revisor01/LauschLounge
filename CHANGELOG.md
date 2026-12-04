@@ -75,6 +75,9 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Unter „Weiterhören“ stehen im Podcast-Tab die neuen Folgen als eigene Playlist mit Cover, Länge und Abspielen-Knopf, darunter gegliedert nach Heute, Gestern, Diese Woche, Diesen Monat und Früher.
+- Der Abstand zwischen Überschrift und Umschalter ist in Musik, Hörbüchern und Podcasts gleich.
+- Auf den Seiten eines Hörbuchs oder einer Folge steht keine Quelle mehr im Cover.
 - Woher ein Album, eine Playlist oder ein Titel kommt (Plex, Spotify, Audiobookshelf), steht jetzt oben links im Cover statt als Kürzel neben dem Text.
 - Alben und Playlists laden sich über einen quadratischen Knopf neben Abspielen und Zufällig, wie bei Hörbüchern; er zeigt den Fortschritt und bietet geladen das Entfernen an.
 - Die Knöpfe beim Wischen über eine Zeile zeigen nur noch ihr Symbol und sind dadurch schmal; VoiceOver liest weiter ihren Namen.

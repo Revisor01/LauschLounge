@@ -101,7 +101,7 @@ struct EpisodeDetailView: View {
                     mediaType: .podcastEpisode, cornerRadius: 8
                 )
                 .frame(width: 84, height: 84)
-                .overlay { CoverStatus(item: item, cornerRadius: 8) }
+                .overlay { CoverStatus(item: item, cornerRadius: 8, showsSource: false) }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(podcast.name)
                         .font(.footnote.weight(.medium))

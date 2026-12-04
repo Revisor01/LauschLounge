@@ -131,7 +131,7 @@ struct AudiobookDetailView: View {
             ) { glow = $0 }
                 .frame(maxWidth: 220)
                 .shadow(color: glow.opacity(0.45), radius: 24, y: 8)
-                .overlay { CoverStatus(item: book, cornerRadius: 12) }
+                .overlay { CoverStatus(item: book, cornerRadius: 12, showsSource: false) }
             VStack(spacing: 4) {
                 Text(book.bookTitle)
                     .font(.system(.title2, design: .serif).weight(.bold))

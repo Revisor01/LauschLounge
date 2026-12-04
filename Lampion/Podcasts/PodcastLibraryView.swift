@@ -40,6 +40,8 @@ struct PodcastLibraryView: View {
                 Text("Downloads").tag(Section.downloads.rawValue)
             }
             .pickerStyle(.segmented)
+            // The same gap under the title as the other tabs.
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             .listRowSeparator(.hidden)
             switch section {
             case .new: newest
@@ -115,32 +117,21 @@ struct PodcastLibraryView: View {
         // Finished episodes leave the list; the Episodes section still has them.
         let latest = EpisodeFeed.playlist(latestEpisodes, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
-        let playlist = latest
         if !latest.isEmpty {
-            Button {
-                model.play(playlist)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "play.fill")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Theme.accent, in: Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Play Newest Episodes")
-                            .font(.headline)
-                        Text("\(playlist.count) unplayed, newest first")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .disabled(playlist.isEmpty)
-            .listRowSeparator(.hidden)
+            NewEpisodesHeader(episodes: latest)
+                .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
+                .listRowSeparator(.hidden)
             loadingRow
-            ForEach(latest) { episode in
-                EpisodeRow(episode: episode, podcast: podcast(of: episode), showsPodcast: true)
+            ForEach(ReleaseGroup.split(latest), id: \.group) { group in
+                SwiftUI.Section {
+                    ForEach(group.episodes) { episode in
+                        EpisodeRow(episode: episode, podcast: podcast(of: episode), showsPodcast: true)
+                    }
+                } header: {
+                    Text(group.group.title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                }
             }
         } else {
             loadingRow
@@ -235,6 +226,75 @@ struct PodcastLibraryView: View {
             )
         } else if !search.isEmpty, section == .shows, podcasts.allSatisfy({ !matches($0) }) {
             ContentUnavailableView.search(text: search)
+        }
+    }
+}
+
+/// The newest unheard episodes as one playlist, with a cover of its own like a streaming service's.
+private struct NewEpisodesHeader: View {
+    @Environment(AppModel.self) private var model
+    let episodes: [MediaItem]
+
+    var body: some View {
+        let total = episodes.compactMap(\.duration).reduce(0, +)
+        HStack(alignment: .center, spacing: 16) {
+            PlaylistCover(title: "New Episodes", symbol: "sparkles")
+                .frame(width: Appearance.shared.cover(120), height: Appearance.shared.cover(120))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("New Episodes")
+                    .font(.title2.weight(.bold))
+                Text("\(episodes.count) unplayed · \(formatSpan(total))")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button {
+                    model.play(episodes)
+                } label: {
+                    Label("Play", systemImage: "play.fill")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(.top, 6)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// A cover drawn for a playlist that has none: the accent as a gradient, a symbol and the name.
+struct PlaylistCover: View {
+    let title: LocalizedStringKey
+    let symbol: String
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(alignment: .topLeading) {
+                Image(systemName: symbol)
+                    .font(.title2.weight(.semibold))
+                    .padding(10)
+            }
+            .overlay(alignment: .bottomLeading) {
+                Text(title)
+                    .font(.headline.weight(.heavy))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .padding(10)
+            }
+            .foregroundStyle(.white)
+            .shadow(color: Theme.accent.opacity(0.3), radius: 10, y: 4)
+            .accessibilityHidden(true)
+    }
+}
+
+extension ReleaseGroup {
+    var title: LocalizedStringKey {
+        switch self {
+        case .today: "Today"
+        case .yesterday: "Yesterday"
+        case .thisWeek: "This Week"
+        case .thisMonth: "This Month"
+        case .older: "Earlier"
+        case .undated: "Without a Date"
         }
     }
 }
