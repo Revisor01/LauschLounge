@@ -899,8 +899,8 @@ final class AppModel {
     /// Plays a downloaded item from its file when this iPhone is the speaker or there is no server; false otherwise.
     // MARK: Audiobookshelf
 
-    @ObservationIgnored private let audiobookshelfKeys = SecretStore(service: "de.godsapp.lampion.audiobookshelf")
-    private(set) var hasAudiobookshelfKey = SecretStore(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
+    @ObservationIgnored private let audiobookshelfKeys = KeychainItem(service: "de.godsapp.lampion.audiobookshelf")
+    private(set) var hasAudiobookshelfKey = KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
     private static let audiobookshelfServerKey = "audiobookshelf.server"
 
     /// The address the person entered, otherwise the one the book covers point to.

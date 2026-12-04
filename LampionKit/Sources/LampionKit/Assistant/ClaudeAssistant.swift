@@ -187,7 +187,7 @@ public actor ClaudeAssistant {
 
 /// The API key, kept in the keychain of this device only.
 public struct ClaudeKeyStore: Sendable {
-    private let store = SecretStore(service: "de.godsapp.lampion.claude")
+    private let store = KeychainItem(service: "de.godsapp.lampion.claude")
 
     public init() {}
 
