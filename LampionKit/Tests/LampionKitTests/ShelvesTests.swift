@@ -117,6 +117,27 @@ struct ShelvesTests {
         #expect(EpisodeFeed.playlist(real).map(\.name) == [real[1].name, real[2].name])
     }
 
+    @Test func newListDropsWhatWasHeardOnThisDevice() throws {
+        let real = try JSONDecoder().decode([MediaItem].self, from: fixture("podcast_episodes_page"))
+        // Heard here a moment ago, before the server's list knows it; and one marked unplayed again.
+        let states = [real[1].uri: PlayState(resumePositionMs: 0, fullyPlayed: true),
+                      real[0].uri: PlayState(resumePositionMs: 0, fullyPlayed: false)]
+        #expect(EpisodeFeed.playlist(real, states: states).map(\.name) == [real[0].name, real[2].name])
+    }
+
+    @Test func folderSizeCountsNestedFiles() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-size-\(UUID().uuidString)")
+        #expect(FolderSize.bytes(at: folder) == 0)
+        try FileManager.default.createDirectory(at: folder.appending(path: "inner"), withIntermediateDirectories: true)
+        try Data(count: 1000).write(to: folder.appending(path: "a.json"))
+        try Data(count: 2345).write(to: folder.appending(path: "inner/b.bin"))
+        #expect(FolderSize.bytes(at: folder) == 3345)
+        let cache = DiskCache(directory: folder)
+        #expect(cache.size == 3345)
+        cache.clear()
+        #expect(cache.size == 0)
+    }
+
     @Test func mixTakesSourcesInTurns() {
         let plex = (1...5).map { book($0) }
         let spotify = [book(10), book(11), book(2)]

@@ -48,8 +48,10 @@ struct PodcastLibraryView: View {
 
     @ViewBuilder
     private var newest: some View {
-        let latest = spoken.latestEpisodes.filter { matches($0, podcast: spoken.podcast(of: $0)) }
-        let playlist = EpisodeFeed.playlist(latest, states: model.playStates)
+        // Finished episodes leave the list; the Episodes section still has them.
+        let latest = EpisodeFeed.playlist(spoken.latestEpisodes, states: model.playStates)
+            .filter { matches($0, podcast: spoken.podcast(of: $0)) }
+        let playlist = latest
         if !latest.isEmpty {
             Button {
                 model.play(playlist)

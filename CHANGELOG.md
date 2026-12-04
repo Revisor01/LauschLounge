@@ -34,9 +34,14 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Eine zweite Adresse für unterwegs, auf die die App wechselt, wenn zu Hause kein Server antwortet.
 - Einstellbare Sprungweiten für Hörbücher und Podcasts sowie ein Knopf zum Leeren des Zwischenspeichers.
 - Claude als Assistent: Mit dem eigenen API-Schlüssel sucht und spielt Claude auf Zuruf Musik, Hörbücher, Podcasts und Radio, steuert die Lautstärke und gruppiert Lautsprecher.
+- Eine Speicherseite in den Einstellungen zeigt, wie viel Platz Listen und Cover belegen, und entfernt sie einzeln oder zusammen.
+- Podcastfolgen zeigen in jeder Liste ihr Cover.
 
 ### Behoben
 
+- Folgen, die schon gehört sind, verschwinden aus „Neu“.
+- Lädt das Cover einer Folge nicht, erscheint das Cover des Podcasts.
+- Der Abspielknopf bei Folgen und Hörbüchern zeigt wieder sein Symbol, und die Dauer einer neuen Folge steht nicht mehr doppelt da.
 - Bei Wiedergabe auf dem iPhone folgen Regler und Lautstärketasten derselben Lautstärke, und der Server sieht jede Änderung.
 - „Zuletzt hinzugefügt“ unter Musik mischt die Quellen, statt nach einem großen Import nur eine zu zeigen.
 - Reihen und neue Podcast-Folgen laden zu Ende, auch wenn man die Ansicht vorher verlässt; ein unvollständiger Stand gilt nicht mehr als aktuell.

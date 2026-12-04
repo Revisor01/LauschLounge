@@ -10,7 +10,6 @@ struct SettingsView: View {
     @State private var confirmsSignOut = false
     @State private var remoteText = ""
     @State private var remoteInvalid = false
-    @State private var cacheCleared = false
     @State private var claudeKey = ""
     @AppStorage(SkipSetting.backKey) private var skipBack = 15
     @AppStorage(SkipSetting.forwardKey) private var skipForward = 30
@@ -70,17 +69,13 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Button(cacheCleared ? "Cache Cleared" : "Clear Cache") {
-                        Task {
-                            await model.clearCaches()
-                            cacheCleared = true
-                        }
+                    NavigationLink {
+                        StorageView()
+                    } label: {
+                        Label("Storage", systemImage: "internaldrive")
                     }
-                    .disabled(cacheCleared)
-                } header: {
-                    Text("Storage")
                 } footer: {
-                    Text("Lists and covers kept on this iPhone load again from the server.")
+                    Text("Lists and covers kept on this iPhone, and how much space they take.")
                 }
                 Section("Account") {
                     LabeledContent("User", value: model.account?.username ?? "–")

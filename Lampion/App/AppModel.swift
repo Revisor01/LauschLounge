@@ -67,10 +67,18 @@ final class AppModel {
 
     /// Drops the lists and covers kept on this device; the next visit loads them from the server.
     func clearCaches() async {
-        diskCache?.clear()
+        clearLists()
         await ArtworkLoader.shared.clear()
+    }
+
+    /// Drops the stored lists; screens load them from the server on the next visit.
+    func clearLists() {
+        diskCache?.clear()
         restoreShelves()
     }
+
+    /// Bytes the stored lists of this server take up.
+    var listsSize: Int64 { diskCache?.size ?? 0 }
 
     /// Writes off the main thread; the shelf can be several megabytes.
     private func cacheInBackground<T: Encodable & Sendable>(_ value: T, key: String) {

@@ -118,7 +118,18 @@ struct EpisodeRow: View {
                 EpisodeDetailView(episode: episode, podcast: podcast)
             } label: {
                 HStack(spacing: 12) {
-                    ProgressRing(state: state)
+                    ArtworkView(
+                        url: (episode.thumb ?? podcast.thumb).flatMap { model.address?.imageURL(for: $0, size: 160) },
+                        fallbackURL: podcast.thumb.flatMap { model.address?.imageURL(for: $0, size: 160) },
+                        mediaType: .podcastEpisode, cornerRadius: 6
+                    )
+                    .frame(width: 52, height: 52)
+                    .overlay(alignment: .bottomTrailing) {
+                        ProgressRing(state: state, size: 18)
+                            .padding(2)
+                            .background(.background, in: Circle())
+                            .offset(x: 5, y: 5)
+                    }
                     VStack(alignment: .leading, spacing: 3) {
                         if showsPodcast, !podcast.name.isEmpty {
                             Text(podcast.name)

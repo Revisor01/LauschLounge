@@ -86,6 +86,7 @@ struct EpisodeDetailView: View {
             HStack(alignment: .top, spacing: 14) {
                 ArtworkView(
                     url: (item.thumb ?? podcast.thumb).flatMap { model.address?.imageURL(for: $0, size: 300) },
+                    fallbackURL: podcast.thumb.flatMap { model.address?.imageURL(for: $0, size: 300) },
                     mediaType: .podcastEpisode, cornerRadius: 8
                 )
                 .frame(width: 84, height: 84)
@@ -100,7 +101,8 @@ struct EpisodeDetailView: View {
                     EpisodeFacts(episode: item)
                 }
             }
-            ListeningProgress(item: item)
+            // The facts above already give the length of an unplayed episode.
+            if model.listeningState(of: item) != .unplayed { ListeningProgress(item: item) }
             SpokenPlayButton(item: item)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

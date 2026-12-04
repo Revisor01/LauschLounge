@@ -34,8 +34,26 @@ public struct DiskCache: Sendable {
         try? FileManager.default.removeItem(at: directory)
     }
 
+    /// Bytes the stored lists take up.
+    public var size: Int64 { FolderSize.bytes(at: directory) }
+
     private func url(for key: String) -> URL {
         directory.appending(path: "\(key).json")
+    }
+}
+
+/// How much a folder holds on disk.
+public enum FolderSize {
+    /// Bytes of all files below a folder; zero when it does not exist.
+    public static func bytes(at folder: URL) -> Int64 {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
+        guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys)) else { return 0 }
+        var total: Int64 = 0
+        for case let file as URL in files {
+            guard let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            total += Int64(values.fileSize ?? 0)
+        }
+        return total
     }
 }
 

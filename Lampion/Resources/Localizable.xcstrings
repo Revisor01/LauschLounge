@@ -334,6 +334,16 @@
         }
       }
     },
+    "Audiobooks, series, podcasts and episodes as last loaded, so screens fill at once. They load again from the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbücher, Reihen, Podcasts und Folgen in ihrem letzten Stand, damit die Seiten sofort gefüllt sind. Sie werden wieder vom Server geladen."
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "de": {
@@ -574,6 +584,16 @@
         }
       }
     },
+    "Cover images load again when they are shown.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover werden wieder geladen, sobald sie zu sehen sind."
+          }
+        }
+      }
+    },
     "Disc %lld": {
       "localizations": {
         "de": {
@@ -804,12 +824,12 @@
         }
       }
     },
-    "Lists and covers kept on this iPhone load again from the server.": {
+    "Lists and covers kept on this iPhone, and how much space they take.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listen und Cover auf diesem iPhone werden neu vom Server geladen."
+            "value": "Listen und Cover auf diesem iPhone und wie viel Platz sie brauchen."
           }
         }
       }
@@ -1434,12 +1454,42 @@
         }
       }
     },
+    "Remove All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles entfernen"
+          }
+        }
+      }
+    },
+    "Remove Covers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover entfernen"
+          }
+        }
+      }
+    },
     "Remove Key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schlüssel entfernen"
+          }
+        }
+      }
+    },
+    "Remove Lists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen entfernen"
           }
         }
       }
@@ -1880,6 +1930,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titel, Autor oder Sprecher"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammen"
           }
         }
       }

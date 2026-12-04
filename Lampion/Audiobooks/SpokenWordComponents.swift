@@ -175,7 +175,9 @@ struct SpokenPlayButton: View {
         Button {
             if current { model.transport(.playPause) } else { model.play(item) }
         } label: {
-            Label {
+            // A plain stack, because a list row drops the icon of a Label.
+            HStack(spacing: 8) {
+                Image(systemName: current && model.isPlaying ? "pause.fill" : "play.fill")
                 if current && model.isPlaying {
                     Text("Pause")
                 } else if model.listeningState(of: item).isInProgress {
@@ -183,9 +185,8 @@ struct SpokenPlayButton: View {
                 } else {
                     Text("Play")
                 }
-            } icon: {
-                Image(systemName: current && model.isPlaying ? "pause.fill" : "play.fill")
             }
+            .font(.headline)
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)

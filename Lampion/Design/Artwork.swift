@@ -24,6 +24,9 @@ actor ArtworkLoader {
         return folder.appending(path: digest)
     }
 
+    /// Bytes the covers on disk take up.
+    func diskSize() -> Int64 { FolderSize.bytes(at: folder) }
+
     /// Forgets every stored cover; they load again when shown.
     func clear() {
         cache.removeAllObjects()
@@ -95,6 +98,8 @@ actor ArtworkLoader {
 struct ArtworkView: View {
     @Environment(AppModel.self) private var model
     let url: URL?
+    /// Tried when the first image is missing or fails to load, such as a show's cover for its episode.
+    var fallbackURL: URL?
     var mediaType: MediaType = .track
     var cornerRadius: CGFloat = 8
     var onColor: ((Color) -> Void)?
@@ -124,9 +129,11 @@ struct ArtworkView: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(.primary.opacity(0.06), lineWidth: 0.5)
         }
-        .task(id: url) {
-            guard let url else { image = nil; return }
-            let loaded = await ArtworkLoader.shared.image(for: url, token: model.token)
+        .task(id: [url, fallbackURL]) {
+            var loaded: UIImage?
+            for candidate in [url, fallbackURL].compactMap(\.self) where loaded == nil {
+                loaded = await ArtworkLoader.shared.image(for: candidate, token: model.token)
+            }
             withAnimation(.easeOut(duration: 0.2)) { image = loaded }
             if let loaded, let onColor, let color = ArtworkLoader.averageColor(of: loaded) { onColor(color) }
         }
