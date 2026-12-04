@@ -15,20 +15,21 @@ public extension MAClient {
         return try items.decode([LossyItem].self).compactMap(\.item)
     }
 
-    /// The whole shelf, newest first, fetched as parallel pages; the server answers several at once.
-    func allAudiobooks(pageSize: Int = 500, limit: Int = 10_000) async throws -> [MediaItem] {
+    /// The whole shelf, newest first, two pages at a time.
+    func allAudiobooks(
+        pageSize: Int = 500, limit: Int = 10_000, width: Int = 2,
+        progress: (@Sendable (SyncProgress) async -> Void)? = nil
+    ) async throws -> [MediaItem] {
         let counted = try await sender.send("music/audiobooks/count", [:])
         guard case .number(let total) = counted else { throw MAError.unexpectedResponse }
         let offsets = Array(stride(from: 0, to: min(Int(total), limit), by: pageSize))
-        return try await withThrowingTaskGroup(of: (Int, [MediaItem]).self) { group in
-            for offset in offsets {
-                group.addTask { (offset, try await audiobooks(limit: pageSize, offset: offset)) }
-            }
-            var pages: [Int: [MediaItem]] = [:]
-            for try await (offset, page) in group { pages[offset] = page }
-            var seen = Set<String>()
-            return offsets.flatMap { pages[$0] ?? [] }.filter { seen.insert($0.uri).inserted }
+        await progress?(SyncProgress(total: offsets.count))
+        // A missing page would silently hide books, so any failure fails the whole list.
+        let pages = await boundedMap(offsets, width: width, progress: progress) { offset in
+            try await audiobooks(limit: pageSize, offset: offset)
         }
+        var seen = Set<String>()
+        return try pages.flatMap { try $0.get() }.filter { seen.insert($0.uri).inserted }
     }
 
     /// Started audiobooks and episodes with duration and position; the plain command only returns references.

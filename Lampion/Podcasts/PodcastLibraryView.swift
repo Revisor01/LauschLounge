@@ -143,13 +143,8 @@ struct PodcastLibraryView: View {
     @ViewBuilder
     private var loadingRow: some View {
         if spoken.feedLoading {
-            HStack(spacing: 8) {
-                ProgressView()
-                Text("Checking for new episodes…")
-                    .foregroundStyle(.secondary)
-            }
-            .font(.subheadline)
-            .listRowSeparator(.hidden)
+            SyncProgressRow(title: "Checking for new episodes…", progress: spoken.feedProgress)
+                .listRowSeparator(.hidden)
         }
     }
 

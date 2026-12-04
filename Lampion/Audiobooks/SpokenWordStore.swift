@@ -8,9 +8,15 @@ final class SpokenWordStore {
     private(set) var series: [AudiobookSeries] = []
     private(set) var seriesLoading = false
     private(set) var seriesError: String?
+    /// Set while the series load; how many folders have answered.
+    private(set) var seriesProgress: SyncProgress?
+    /// Series the last load could not reach; they show their earlier state.
+    private(set) var seriesMissing = 0
     private(set) var podcasts: [MediaItem] = []
     private(set) var podcastsError: String?
     private(set) var feedLoading = false
+    /// Set while the episode lists load; how many shows have answered.
+    private(set) var feedProgress: SyncProgress?
     private(set) var latestEpisodes: [MediaItem] = []
     private(set) var allEpisodes: [MediaItem] = []
     /// The podcast of each episode in the feed, by episode URI.
@@ -57,6 +63,8 @@ final class SpokenWordStore {
         episodes = [:]
         seriesLoaded = false
         podcastsLoaded = false
+        seriesError = nil
+        seriesMissing = 0
         seriesRefreshed = nil
         feedRefreshed = nil
         rebuildFeed()
@@ -75,19 +83,31 @@ final class SpokenWordStore {
 
     private func fetchSeries(_ client: MAClient) async {
         seriesLoading = true
-        defer { seriesLoading = false }
+        defer {
+            seriesLoading = false
+            seriesProgress = nil
+        }
         do {
-            let fresh = try await client.audiobookSeries()
+            let refresh = try await client.audiobookSeries(previous: series) { [weak self] step in
+                await self?.showSeriesProgress(step)
+            }
             guard !Task.isCancelled else { return }
-            series = fresh
+            series = refresh.series
             seriesLoaded = true
             seriesError = nil
+            seriesMissing = refresh.failed
+            store(refresh.series, key: "series")
+            // A series that did not answer is asked again on the next visit instead of hours later.
+            guard refresh.isComplete else { return }
             seriesRefreshed = .now
-            store(fresh, key: "series")
             store(Date.now, key: "series-refreshed")
         } catch {
             seriesError = error.localizedDescription
         }
+    }
+
+    private func showSeriesProgress(_ step: SyncProgress) {
+        seriesProgress = step
     }
 
     /// Loads the shows, then their episodes a few at a time; the feed fills in as they arrive.
@@ -116,6 +136,9 @@ final class SpokenWordStore {
         let shows = podcasts
         episodes = episodes.filter { key, _ in shows.contains { $0.uri == key } }
         var failed = 0
+        var answered = 0
+        feedProgress = SyncProgress(total: shows.count)
+        defer { feedProgress = nil }
         await withTaskGroup(of: (String, [MediaItem]?).self) { group in
             var next = 0
             func addNext() {
@@ -127,6 +150,8 @@ final class SpokenWordStore {
             for _ in 0..<6 { addNext() }
             for await (uri, fresh) in group {
                 if Task.isCancelled { return }
+                answered += 1
+                feedProgress = SyncProgress(done: answered, total: shows.count)
                 if let fresh {
                     episodes[uri] = fresh
                     rebuildFeed()

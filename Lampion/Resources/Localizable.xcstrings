@@ -74,6 +74,16 @@
         }
       }
     },
+    "%lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld"
+          }
+        }
+      }
+    },
     "%lld percent played": {
       "localizations": {
         "de": {
@@ -90,6 +100,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld s"
+          }
+        }
+      }
+    },
+    "%lld series did not answer. Try again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Reihen haben nicht geantwortet. Erneut versuchen"
           }
         }
       }
@@ -920,6 +940,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listen und Cover auf diesem iPhone und wie viel Platz sie brauchen."
+          }
+        }
+      }
+    },
+    "Loading audiobooks…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbücher werden geladen …"
           }
         }
       }
@@ -2130,6 +2160,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titel"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
           }
         }
       }

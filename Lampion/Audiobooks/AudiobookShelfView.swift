@@ -32,6 +32,7 @@ struct AudiobookShelfView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal)
             .padding(.bottom, 8)
+            syncStatus
             if !search.isEmpty, section != .series {
                 allBooks
             } else {
@@ -45,16 +46,15 @@ struct AudiobookShelfView: View {
         .overlay { emptyState }
         .navigationTitle("Audiobooks")
         .searchable(text: $search, prompt: section == .series ? Text("Series") : Text("Title, author or narrator"))
+        // One after the other: both at once overwhelm the server until requests time out.
         .task(id: model.client != nil) {
-            async let books: Void = model.loadAudiobooks()
-            async let series: Void = model.spoken.loadSeries(client: model.client)
-            _ = await (books, series)
+            await model.loadAudiobooks()
+            await model.spoken.loadSeries(client: model.client)
         }
         .onAppear { Task { await model.refreshContinueListening() } }
         .refreshable {
-            async let books: Void = model.loadAudiobooks(force: true)
-            async let series: Void = model.spoken.loadSeries(client: model.client, force: true)
-            _ = await (books, series)
+            await model.loadAudiobooks(force: true)
+            await model.spoken.loadSeries(client: model.client, force: true)
         }
     }
 
@@ -78,16 +78,31 @@ struct AudiobookShelfView: View {
                 shelf("Continue Series") {
                     ForEach(nextInSeries) { AudiobookCell(item: $0).frame(width: 150) }
                 }
-            } else if model.spoken.seriesLoading, model.spoken.series.isEmpty {
-                HStack(spacing: 8) {
-                    ProgressView()
-                    Text("Loading series…").foregroundStyle(.secondary)
-                }
-                .font(.subheadline)
-                .padding(.horizontal)
             }
         }
         .padding(.bottom)
+    }
+
+    /// What is loading right now, with how far it got; a short note when series stayed out.
+    @ViewBuilder
+    private var syncStatus: some View {
+        Group {
+            if model.audiobooksProgress != nil {
+                SyncProgressRow(title: "Loading audiobooks…", progress: model.audiobooksProgress)
+            } else if model.spoken.seriesLoading {
+                SyncProgressRow(title: "Loading series…", progress: model.spoken.seriesProgress)
+            } else if model.spoken.seriesMissing > 0, section != .all {
+                Button {
+                    Task { await model.spoken.loadSeries(client: model.client, force: true) }
+                } label: {
+                    Label("\(model.spoken.seriesMissing) series did not answer. Try again", systemImage: "arrow.clockwise")
+                        .font(.footnote)
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.bottom, 8)
     }
 
     private func shelf<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
@@ -181,9 +196,17 @@ struct AudiobookShelfView: View {
     @ViewBuilder
     private var emptyState: some View {
         if section == .series, search.isEmpty, model.spoken.series.isEmpty {
-            if let failed = model.spoken.seriesError {
-                ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-            } else if model.spoken.seriesLoading || !model.spoken.seriesLoaded {
+            if model.spoken.seriesLoading || model.audiobooksProgress != nil {
+                EmptyView()
+            } else if let failed = model.spoken.seriesError {
+                ContentUnavailableView {
+                    Label("Could not load", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(failed)
+                } actions: {
+                    Button("Try Again") { Task { await model.spoken.loadSeries(client: model.client, force: true) } }
+                }
+            } else if !model.spoken.seriesLoaded {
                 ProgressView()
             } else {
                 ContentUnavailableView("No series", systemImage: "books.vertical")
@@ -191,7 +214,7 @@ struct AudiobookShelfView: View {
         } else if section != .series, model.audiobooks.isEmpty, model.continueListening.isEmpty {
             if let failed = model.audiobooksError {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-            } else if !model.audiobooksLoaded {
+            } else if !model.audiobooksLoaded, model.audiobooksProgress == nil {
                 ProgressView()
             } else {
                 ContentUnavailableView(

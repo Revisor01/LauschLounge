@@ -39,9 +39,12 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Podcastfolgen lassen sich aufs iPhone laden, auch bei gesperrtem Bildschirm, und spielen dann ohne Server, etwa unterwegs ohne Netz.
 - Was ohne Server gehört wurde, kommt beim nächsten Verbinden als Hörstand beim Server an.
 - Ein eigener Reiter zeigt alle geladenen Folgen; die Speicherseite zeigt ihren Platz und entfernt sie.
+- Beim Laden von Hörbüchern, Reihen und neuen Podcast-Folgen zeigt ein Balken, wie weit es ist („34 von 95“).
+- Reihen, die beim Laden nicht geantwortet haben, behalten ihren letzten Stand und lassen sich mit einem Tipp erneut abfragen.
 
 ### Behoben
 
+- Hörbücher und Reihen laden wieder bei großen Sammlungen: Die App fragt den Server nicht mehr mit allem auf einmal an, und eine Reihe, die nicht antwortet, leert nicht mehr die ganze Übersicht.
 - Folgen, die schon gehört sind, verschwinden aus „Neu“.
 - Lädt das Cover einer Folge nicht, erscheint das Cover des Podcasts.
 - Der Abspielknopf bei Folgen und Hörbüchern zeigt wieder sein Symbol, und die Dauer einer neuen Folge steht nicht mehr doppelt da.

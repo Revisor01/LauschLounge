@@ -75,7 +75,7 @@ struct ShelvesTests {
             "music/browse \(firstPath)": try json("browse_series_books"),
             "music/browse \(secondPath)": [],
         ])
-        let series = try await MAClient(sender: sender).audiobookSeries()
+        let series = try await MAClient(sender: sender).audiobookSeries().series
         #expect(series.map(\.name) == ["Aeternum"])
         #expect(series[0].books.map(\.uri) == ["library://audiobook/2087"])
         #expect(series[0].books[0].bookTitle == "Aeternum")

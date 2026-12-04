@@ -649,6 +649,8 @@ final class AppModel {
     private(set) var continueListening: [MediaItem] = []
     private(set) var audiobooksLoaded = false
     private(set) var audiobooksError: String?
+    /// Set while the shelf loads; how many pages have arrived.
+    private(set) var audiobooksProgress: SyncProgress?
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
     @ObservationIgnored private var audiobooksServer: String?
 
@@ -763,8 +765,11 @@ final class AppModel {
             await continuing
             return
         }
+        defer { audiobooksProgress = nil }
         do {
-            let all = try await client.allAudiobooks()
+            let all = try await client.allAudiobooks { [weak self] step in
+                await self?.showAudiobooksProgress(step)
+            }
             audiobooks = all
             audiobooksLoaded = true
             audiobooksError = nil
@@ -774,6 +779,10 @@ final class AppModel {
             audiobooksError = error.localizedDescription
         }
         await continuing
+    }
+
+    private func showAudiobooksProgress(_ step: SyncProgress) {
+        audiobooksProgress = step
     }
 
     /// Jumps to a chapter; an item that is not playing yet starts first.
