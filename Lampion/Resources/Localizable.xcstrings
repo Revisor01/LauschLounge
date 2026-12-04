@@ -2044,16 +2044,6 @@
         }
       }
     },
-    "This book consists of several files; Lampion cannot play it yet.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Buch besteht aus mehreren Dateien; Lampion kann es noch nicht abspielen."
-          }
-        }
-      }
-    },
     "This item cannot be played right now.": {
       "localizations": {
         "de": {

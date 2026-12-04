@@ -90,6 +90,42 @@ struct DownloadTests {
         #expect(index.existing(in: folder).records.map(\.fileName) == ["kept.mp3"])
     }
 
+    @Test func partsGetTheirOwnFileNames() {
+        let book = episode("book", url: nil)
+        let source = URL(string: "https://cdn.example/download")!
+        let whole = DownloadRecord.fileName(for: book, source: source, format: "m4b")
+        let first = DownloadRecord.fileName(for: book, source: source, format: "m4b", part: 0)
+        let second = DownloadRecord.fileName(for: book, source: source, format: "m4b", part: 1)
+        #expect(Set([whole, first, second]).count == 3)
+        #expect(first.hasSuffix(".m4b"))
+        #expect(first == DownloadRecord.fileName(for: book, source: source, format: "m4b", part: 0))
+    }
+
+    @Test func aBookInSeveralFilesNeedsEveryFile() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-parts-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let parts = [DownloadRecord.Part(fileName: "p0.m4b", start: 0), DownloadRecord.Part(fileName: "p1.m4b", start: 33658)]
+        let book = DownloadRecord(item: episode("book", url: nil), podcast: nil, fileName: "p0.m4b", bytes: 9, added: Date(timeIntervalSince1970: 1), parts: parts)
+        let index = DownloadIndex(records: [book])
+        #expect(book.fileNames == ["p0.m4b", "p1.m4b"])
+        try Data(count: 3).write(to: folder.appending(path: "p0.m4b"))
+        #expect(index.existing(in: folder).records.isEmpty)
+        try Data(count: 3).write(to: folder.appending(path: "p1.m4b"))
+        #expect(index.existing(in: folder).records.map(\.fileName) == ["p0.m4b"])
+        let file = folder.appending(path: "index.json")
+        try index.save(to: file)
+        #expect(DownloadIndex.load(from: file).records.first?.parts == parts)
+    }
+
+    @Test func recordsFromBeforePartsStillLoad() throws {
+        let single = DownloadRecord(item: episode("old", url: nil), podcast: nil, fileName: "old.mp3", bytes: 1, added: Date(timeIntervalSince1970: 1))
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(single)) as! [String: Any]
+        json["parts"] = nil
+        let decoded = try JSONDecoder().decode(DownloadRecord.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded.parts == nil)
+        #expect(decoded.fileNames == ["old.mp3"])
+    }
+
     @Test func outboxKeepsTheLatestPerItem() {
         let a = episode("a", url: nil), b = episode("b", url: nil)
         var outbox = ProgressOutbox()

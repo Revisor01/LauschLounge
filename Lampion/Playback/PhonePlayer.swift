@@ -2,10 +2,28 @@ import AVFoundation
 import Observation
 import LampionKit
 
-/// Where an item's audio comes from: a file on the iPhone or a stream, with the headers the source wants.
+/// Where an item's audio comes from: files on the iPhone or streams, with the headers the source wants.
+/// A book can come in several files that play as one.
 struct PlaybackSource: Sendable {
-    var url: URL
-    var headers: [String: String] = [:]
+    struct Part: Sendable {
+        var url: URL
+        var headers: [String: String] = [:]
+        /// Seconds from the start of the whole item.
+        var start: Double = 0
+    }
+
+    var parts: [Part]
+
+    init(url: URL, headers: [String: String] = [:]) {
+        parts = [Part(url: url, headers: headers)]
+    }
+
+    init(parts: [Part]) {
+        self.parts = parts
+    }
+
+    var url: URL { parts[0].url }
+    var headers: [String: String] { parts[0].headers }
 }
 
 /// Plays everything on this iPhone: downloads, Plex and Audiobookshelf streams, podcast episodes and radio.
@@ -57,6 +75,11 @@ final class PhonePlayer {
     @ObservationIgnored private var lastReport: Double = -1
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var unshuffled: [Entry] = []
+    @ObservationIgnored private var parts: [PlaybackSource.Part] = []
+    @ObservationIgnored private var timeline = PartTimeline(starts: [0])
+    @ObservationIgnored private var part = 0
+    /// Set while a file is swapped or a seek lands, so the old item's clock does not move the position.
+    @ObservationIgnored private var settling = false
 
     /// How often a running episode or book reports its position, so a crash loses little.
     private static let reportEvery: Double = 15
@@ -186,6 +209,7 @@ final class PhonePlayer {
         position = start
         duration = entry.item.duration
         lastReport = -1
+        settling = true
         isBuffering = true
         isPlaying = true
         onChange?()
@@ -215,6 +239,17 @@ final class PhonePlayer {
     }
 
     private func start(_ source: PlaybackSource, from seconds: Double) {
+        parts = source.parts
+        timeline = PartTimeline(starts: source.parts.map(\.start))
+        let (index, offset) = timeline.locate(seconds)
+        open(part: index, at: offset)
+        resume()
+    }
+
+    /// Puts one file of the item into the player, at a point within that file.
+    private func open(part index: Int, at offset: Double) {
+        let source = parts[index]
+        part = index
         let asset = source.headers.isEmpty
             ? AVURLAsset(url: source.url)
             : AVURLAsset(url: source.url, options: ["AVURLAssetHTTPHeaderFieldsKey": source.headers])
@@ -225,17 +260,27 @@ final class PhonePlayer {
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.ended() }
         }
+        settling = true
         player.replaceCurrentItem(with: item)
-        if !isLive {
+        guard !isLive else { settling = false; return }
+        // With several files the whole length comes from the source; one file knows its own best.
+        if parts.count == 1 {
             let id = entry?.id
             Task { [weak self] in
                 if let length = try? await asset.load(.duration).seconds, length.isFinite, length > 0, self?.entry?.id == id {
                     self?.duration = length
                 }
             }
-            if seconds > 0 { player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)) }
         }
-        resume()
+        land(at: offset)
+    }
+
+    private func land(at offset: Double) {
+        settling = true
+        guard offset > 0 else { return player.seek(to: .zero) { [weak self] _ in Task { @MainActor in self?.settling = false } } }
+        player.seek(to: CMTime(seconds: offset, preferredTimescale: 600)) { [weak self] _ in
+            Task { @MainActor in self?.settling = false }
+        }
     }
 
     // MARK: Control
@@ -267,7 +312,14 @@ final class PhonePlayer {
         guard !isLive else { return }
         let target = max(0, min(seconds, (duration ?? .greatestFiniteMagnitude) - 1))
         position = target
-        player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
+        let (index, offset) = timeline.locate(target)
+        if index != part, parts.indices.contains(index) {
+            let wasPlaying = isPlaying
+            open(part: index, at: offset)
+            if wasPlaying { player.playImmediately(atRate: Float(speed)) }
+        } else {
+            land(at: offset)
+        }
         report(finished: false)
         onChange?()
     }
@@ -289,6 +341,9 @@ final class PhonePlayer {
         player.pause()
         report(finished: false)
         player.replaceCurrentItem(with: nil)
+        parts = []
+        timeline = PartTimeline(starts: [0])
+        part = 0
         entry = nil
         queue = []
         unshuffled = []
@@ -301,8 +356,8 @@ final class PhonePlayer {
     // MARK: Events
 
     private func ticked(_ seconds: Double) {
-        guard entry != nil, seconds.isFinite, !isLive else { return }
-        position = seconds
+        guard entry != nil, seconds.isFinite, !isLive, !settling else { return }
+        position = timeline.absolute(part: part, offset: seconds)
         if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
     }
 
@@ -318,6 +373,11 @@ final class PhonePlayer {
     }
 
     private func ended() {
+        if part + 1 < parts.count {
+            open(part: part + 1, at: 0)
+            if isPlaying { player.playImmediately(atRate: Float(speed)) }
+            return
+        }
         report(finished: true)
         if repeatMode == .one, let entry { return load(entry, from: 0) }
         if hasNext { return next() }

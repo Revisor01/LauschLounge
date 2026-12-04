@@ -1,0 +1,24 @@
+import Foundation
+
+/// The files of one book played in a row: which file holds a moment of the whole, and how far into it.
+public struct PartTimeline: Sendable, Equatable {
+    /// Where each file begins within the whole, in seconds, in playing order.
+    public let starts: [Double]
+
+    public init(starts: [Double]) {
+        self.starts = starts.isEmpty ? [0] : starts
+    }
+
+    public var count: Int { starts.count }
+
+    /// The file that holds a moment and the offset into it; moments before the start land at the top of the first.
+    public func locate(_ seconds: Double) -> (index: Int, offset: Double) {
+        let index = starts.lastIndex { $0 <= seconds } ?? 0
+        return (index, max(0, seconds - starts[index]))
+    }
+
+    /// The moment of the whole for a position within one file.
+    public func absolute(part: Int, offset: Double) -> Double {
+        starts[min(max(part, 0), starts.count - 1)] + offset
+    }
+}

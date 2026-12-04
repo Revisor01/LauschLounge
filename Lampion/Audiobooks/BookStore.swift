@@ -198,22 +198,28 @@ final class BookStore {
 
     // MARK: Playing
 
+    /// The book's files as one stream; a book in several files plays them in a row.
     func source(of item: MediaItem) async throws -> PlaybackSource {
         guard let client = link.client else { throw MAError.authenticationFailed }
-        let book = try await book(item)
-        guard let file = book.audioFiles.first else { throw MediaError.unavailable }
-        // A book in several files would need a stitched stream; until then it plays only when it is one file.
-        guard book.audioFiles.count == 1 else { throw BookError.severalFiles }
-        return PlaybackSource(url: client.streamURL(itemId: item.itemId, ino: file.ino))
+        let tracks = AudiobookshelfClient.streamTracks(try await book(item).audioFiles)
+        guard !tracks.isEmpty else { throw MediaError.unavailable }
+        return PlaybackSource(parts: tracks.map {
+            PlaybackSource.Part(url: client.streamURL(itemId: item.itemId, ino: $0.ino), start: $0.startOffset)
+        })
     }
 
-    func downloadSource(of item: MediaItem) async throws -> (MediaItem, PlaybackSource) {
+    /// What a download needs: the full item and every file with where it begins in the book.
+    func downloadParts(of item: MediaItem) async throws -> (MediaItem, [(request: URLRequest, format: String, start: Double)]) {
         guard let client = link.client else { throw MAError.authenticationFailed }
         let book = try await book(item)
-        guard let file = book.audioFiles.first else { throw MediaError.unavailable }
-        guard book.audioFiles.count == 1 else { throw BookError.severalFiles }
-        let request = client.downloadRequest(itemId: item.itemId, file: file)
-        return (book.item, PlaybackSource(url: request.url ?? client.base, headers: request.allHTTPHeaderFields ?? [:]))
+        let tracks = AudiobookshelfClient.streamTracks(book.audioFiles)
+        guard !tracks.isEmpty else { throw MediaError.unavailable }
+        let files = Dictionary(book.audioFiles.map { ($0.ino, $0) }, uniquingKeysWith: { first, _ in first })
+        let parts = try tracks.map { track in
+            guard let file = files[track.ino] else { throw MediaError.unavailable }
+            return (client.downloadRequest(itemId: item.itemId, file: file), file.ext.trimmingCharacters(in: CharacterSet(charactersIn: ".")), track.startOffset)
+        }
+        return (book.item, parts)
     }
 
     // MARK: Listening positions
@@ -265,13 +271,5 @@ final class BookStore {
         refreshed = nil
         loaded = false
         try? FileManager.default.removeItem(at: cache.directory)
-    }
-}
-
-enum BookError: LocalizedError {
-    case severalFiles
-
-    var errorDescription: String? {
-        String(localized: "This book consists of several files; Lampion cannot play it yet.")
     }
 }

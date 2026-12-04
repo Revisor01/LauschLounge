@@ -27,15 +27,32 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     public let fileName: String
     public let bytes: Int64
     public let added: Date
+    /// The files of a book that comes in several, in playing order; `fileName` is then the first of them.
+    public let parts: [Part]?
+
+    /// One file of a book in several, with where it begins within the whole book.
+    public struct Part: Codable, Sendable, Hashable {
+        public let fileName: String
+        public let start: Double
+
+        public init(fileName: String, start: Double) {
+            self.fileName = fileName
+            self.start = start
+        }
+    }
 
     public var id: String { item.uri }
 
-    public init(item: MediaItem, podcast: MediaItem?, fileName: String, bytes: Int64, added: Date) {
+    /// Every file that belongs to the item.
+    public var fileNames: [String] { parts.map { $0.map(\.fileName) } ?? [fileName] }
+
+    public init(item: MediaItem, podcast: MediaItem?, fileName: String, bytes: Int64, added: Date, parts: [Part]? = nil) {
         self.item = item
         self.podcast = podcast
         self.fileName = fileName
         self.bytes = bytes
         self.added = added
+        self.parts = parts
     }
 
     /// Album order where the tracks know it, otherwise the order they were loaded in.
@@ -46,8 +63,10 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
 
     /// A stable file name for an item, keeping the extension of the source so the player knows the format.
     /// `format` overrides the extension when the address carries none, as with Audiobookshelf's download route.
-    public static func fileName(for item: MediaItem, source: URL, format: String? = nil) -> String {
-        let digest = SHA256.hash(data: Data(item.uri.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+    /// `part` tells the files of a book in several apart.
+    public static func fileName(for item: MediaItem, source: URL, format: String? = nil, part: Int? = nil) -> String {
+        let key = part.map { "\(item.uri)#\($0)" } ?? item.uri
+        let digest = SHA256.hash(data: Data(key.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
         let ext = format?.lowercased() ?? source.pathExtension.lowercased()
         let known = ["mp3", "m4a", "aac", "mp4", "m4b", "ogg", "opus", "wav", "flac"]
         return "\(digest).\(known.contains(ext) ? ext : "mp3")"
@@ -85,7 +104,9 @@ public struct DownloadIndex: Sendable, Equatable {
 
     /// Keeps only records whose file is still there, for when the system or a restore removed files.
     public func existing(in folder: URL) -> DownloadIndex {
-        DownloadIndex(records: records.filter { FileManager.default.fileExists(atPath: folder.appending(path: $0.fileName).path()) })
+        DownloadIndex(records: records.filter { record in
+            record.fileNames.allSatisfy { FileManager.default.fileExists(atPath: folder.appending(path: $0).path()) }
+        })
     }
 
     public static func load(from file: URL) -> DownloadIndex {

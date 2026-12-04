@@ -182,7 +182,10 @@ final class AppModel {
 
     /// Finds the audio: a download first, then the source's stream.
     private func source(of item: MediaItem) async throws -> PlaybackSource {
-        if let record = downloads.record(for: item) { return PlaybackSource(url: downloads.fileURL(of: record)) }
+        if let record = downloads.record(for: item) {
+            guard let parts = record.parts else { return PlaybackSource(url: downloads.fileURL(of: record)) }
+            return PlaybackSource(parts: parts.map { PlaybackSource.Part(url: downloads.folder.appending(path: $0.fileName), start: $0.start) })
+        }
         switch item.provider {
         case "plex": return try await plexMusic.source(of: item)
         case "abs": return try await books.source(of: item)
@@ -333,8 +336,8 @@ final class AppModel {
                     downloads.download(item, podcast: collection, request: source.request, format: nil)
                 case "abs":
                     downloads.prepare(item)
-                    let (full, source) = try await books.downloadSource(of: item)
-                    downloads.download(full, podcast: nil, request: source.request, format: source.url.pathExtension.isEmpty ? nil : source.url.pathExtension)
+                    let (full, parts) = try await books.downloadParts(of: item)
+                    downloads.download(full, parts: parts)
                 default:
                     downloads.download(item, podcast: collection)
                 }

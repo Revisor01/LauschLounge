@@ -29,7 +29,16 @@ final class DownloadManager {
         let source: URL
         /// The file format when the address does not show it.
         var format: String?
+        /// For a book in several files: which file this is, where it begins, how many there are.
+        var part: Int?
+        var start: Double?
+        var total: Int?
+        /// Set once this file is in place, while the others still load.
+        var done: String?
+        var bytes: Int64?
     }
+
+    @ObservationIgnored private var partShares: [String: Double] = [:]
 
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -81,6 +90,34 @@ final class DownloadManager {
         task.resume()
     }
 
+    /// Loads a book that comes in several files; it counts as downloaded once every file is there.
+    func download(_ item: MediaItem, parts: [(request: URLRequest, format: String, start: Double)]) {
+        guard record(for: item) == nil, !tasks.keys.contains(where: { Self.owner(of: $0) == item.uri }) else { return }
+        guard parts.count > 1 else {
+            if let only = parts.first { download(item, podcast: nil, request: only.request, format: only.format) }
+            return
+        }
+        for (number, part) in parts.enumerated() {
+            guard let source = part.request.url else { continue }
+            let key = "\(item.uri)#\(number)"
+            let task = session.downloadTask(with: part.request)
+            task.taskDescription = key
+            pending[key] = PendingDownload(item: item, podcast: nil, source: source, format: part.format, part: number, start: part.start, total: parts.count)
+            tasks[key] = task
+            partShares[key] = 0
+        }
+        savePending()
+        progress[item.uri] = 0
+        failures[item.uri] = nil
+        for key in tasks.keys where Self.owner(of: key) == item.uri { tasks[key]?.resume() }
+    }
+
+    /// The item a task key belongs to: a part key carries the file number after `#`.
+    private static func owner(of key: String) -> String {
+        guard let mark = key.lastIndex(of: "#"), Int(key[key.index(after: mark)...]) != nil else { return key }
+        return String(key[..<mark])
+    }
+
     /// Shows that preparing a download already went wrong, before any file was asked for.
     func fail(_ item: MediaItem, _ message: String) {
         progress[item.uri] = nil
@@ -94,19 +131,33 @@ final class DownloadManager {
     }
 
     func cancel(_ item: MediaItem) {
-        let uri = tasks.keys.first { $0 == item.uri } ?? pending.first { $0.value.item.isSame(as: item) }?.key ?? item.uri
+        let uri = tasks.keys.first { Self.owner(of: $0) == item.uri }.map(Self.owner(of:))
+            ?? pending.first { $0.value.item.isSame(as: item) }.map { Self.owner(of: $0.key) } ?? item.uri
+        dropParts(of: uri)
         tasks.removeValue(forKey: uri)?.cancel()
         pending[uri] = nil
         savePending()
         progress[uri] = nil
     }
 
+    /// Stops every file of a book in several and removes the ones already loaded.
+    private func dropParts(of uri: String) {
+        for key in pending.keys where key != uri && Self.owner(of: key) == uri {
+            tasks.removeValue(forKey: key)?.cancel()
+            if let done = pending[key]?.done { try? FileManager.default.removeItem(at: folder.appending(path: done)) }
+            pending[key] = nil
+            partShares[key] = nil
+        }
+    }
+
     func remove(_ item: MediaItem) {
         cancel(item)
         guard let record = index.remove(item) else { return }
-        try? FileManager.default.removeItem(at: fileURL(of: record))
+        for url in fileURLs(of: record) { try? FileManager.default.removeItem(at: url) }
         save()
     }
+
+    func fileURLs(of record: DownloadRecord) -> [URL] { record.fileNames.map { folder.appending(path: $0) } }
 
     func removeAll() {
         for task in tasks.values { task.cancel() }
@@ -114,7 +165,11 @@ final class DownloadManager {
         progress = [:]
         pending = [:]
         savePending()
-        for record in index.records { try? FileManager.default.removeItem(at: fileURL(of: record)) }
+        for record in index.records {
+            for url in fileURLs(of: record) { try? FileManager.default.removeItem(at: url) }
+        }
+        for entry in pending.values { if let done = entry.done { try? FileManager.default.removeItem(at: folder.appending(path: done)) } }
+        partShares = [:]
         index = DownloadIndex()
         save()
     }
@@ -140,8 +195,13 @@ final class DownloadManager {
         }
         // Entries whose task the system no longer knows will not finish anymore.
         let known = Set(running.compactMap(\.taskDescription))
-        for uri in pending.keys where !known.contains(uri) && tasks[uri] == nil {
-            pending[uri] = nil
+        for uri in pending.keys where !known.contains(uri) && tasks[uri] == nil && pending[uri]?.done == nil {
+            if pending[uri]?.part != nil {
+                // One file of a book is lost, so the book cannot be completed.
+                dropParts(of: Self.owner(of: uri))
+            } else {
+                pending[uri] = nil
+            }
         }
         savePending()
     }
@@ -149,12 +209,20 @@ final class DownloadManager {
     // MARK: Session events
 
     fileprivate func received(_ written: Int64, of expected: Int64, uri: String) {
-        guard pending[uri] != nil, expected > 0 else { return }
-        progress[uri] = min(1, Double(written) / Double(expected))
+        guard let entry = pending[uri], expected > 0 else { return }
+        let share = min(1, Double(written) / Double(expected))
+        guard entry.part != nil, let total = entry.total else { progress[uri] = share; return }
+        partShares[uri] = share
+        let book = Self.owner(of: uri)
+        let sum = partShares.filter { Self.owner(of: $0.key) == book }.values.reduce(0, +)
+        progress[book] = min(1, sum / Double(total))
     }
 
     /// The temporary file is gone once the delegate returns, so it arrives here already moved.
     fileprivate func finished(uri: String?, file: URL?, status: Int, error: String?) {
+        if let uri, let entry = pending[uri], entry.part != nil {
+            return finishedPart(key: uri, entry: entry, file: file, status: status, error: error)
+        }
         guard let uri, let entry = pending.removeValue(forKey: uri) else {
             if let file { try? FileManager.default.removeItem(at: file) }
             return
@@ -179,6 +247,50 @@ final class DownloadManager {
             return
         }
         index.add(DownloadRecord(item: entry.item, podcast: entry.podcast, fileName: name, bytes: FolderSize.bytes(at: target), added: .now))
+        save()
+    }
+
+    /// One file of a book in several arrived; the book is recorded once the last one is there.
+    private func finishedPart(key: String, entry: PendingDownload, file: URL?, status: Int, error: String?) {
+        let book = Self.owner(of: key)
+        tasks[key] = nil
+        guard let file, error == nil, (200..<300).contains(status), let number = entry.part else {
+            if let file { try? FileManager.default.removeItem(at: file) }
+            dropParts(of: book)
+            savePending()
+            progress[book] = nil
+            if error != DownloadRelay.cancelled {
+                failures[book] = error ?? String(localized: "The download failed (\(status)).")
+            }
+            return
+        }
+        let name = DownloadRecord.fileName(for: entry.item, source: entry.source, format: entry.format, part: number)
+        let target = folder.appending(path: name)
+        try? FileManager.default.removeItem(at: target)
+        do {
+            try FileManager.default.moveItem(at: file, to: target)
+        } catch {
+            dropParts(of: book)
+            savePending()
+            progress[book] = nil
+            failures[book] = error.localizedDescription
+            return
+        }
+        pending[key]?.done = name
+        pending[key]?.bytes = FolderSize.bytes(at: target)
+        partShares[key] = 1
+        let siblings = pending.filter { Self.owner(of: $0.key) == book }.map(\.value)
+        guard let total = entry.total, siblings.count == total, siblings.allSatisfy({ $0.done != nil }) else { return savePending() }
+        let parts = siblings.sorted { ($0.part ?? 0) < ($1.part ?? 0) }
+            .compactMap { sibling in sibling.done.map { DownloadRecord.Part(fileName: $0, start: sibling.start ?? 0) } }
+        let bytes = siblings.reduce(Int64(0)) { $0 + ($1.bytes ?? 0) }
+        for key in pending.keys where Self.owner(of: key) == book {
+            pending[key] = nil
+            partShares[key] = nil
+        }
+        savePending()
+        progress[book] = nil
+        index.add(DownloadRecord(item: entry.item, podcast: nil, fileName: parts[0].fileName, bytes: bytes, added: .now, parts: parts))
         save()
     }
 }
