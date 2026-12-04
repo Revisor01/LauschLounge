@@ -14,6 +14,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Sind Plex und Spotify verbunden, wechselt ein Knopf oben im Musik-Tab zwischen beiden.
 - Mehrere Plex-Musikbibliotheken: In den Einstellungen lässt sich jede Bibliothek ein- und ausschalten, im Musik-Tab wechselt der Knopf oben zwischen ihnen, und die Suche findet in allen eingeschalteten.
 - Alle Hörbücher als Liste mit Länge oder Restzeit und Fortschritt, wahlweise als Raster; sortierbar nach neu, alt, Titel, Autor, Länge und Fortschritt.
+- Die Seite eines Hörbuchs zeigt den Fortschritt auf dem Cover, Autor, Sprecher und Genres unter dem Titel, die Restzeit im Abspielknopf, Reihe, Dauer, Erscheinungsjahr und Verlag als kleine Kacheln (die Reihe öffnet sich mit einem Tipp) und die Kapitel in einem eigenen Block.
 - Hörbücher direkt von Audiobookshelf mit Weiterhören, Reihen, allen Büchern, Kapiteln und Beschreibung; der Hörstand gleicht sich mit Audiobookshelf ab und wird nachgereicht, wenn unterwegs kein Netz da ist.
 - Radio aus dem offenen Senderverzeichnis: beliebte Sender des eigenen Landes, Suche, zuletzt gehörte Sender und Favoriten zum Umsortieren.
 - Podcasts direkt auf dem iPhone abonnieren: nach Namen suchen, eine Feed-Adresse einfügen oder die Liste aus einer anderen Podcast-App als OPML-Datei holen; die eigenen Abos lassen sich als OPML-Datei exportieren.

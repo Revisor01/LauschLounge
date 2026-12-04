@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// One audiobook: cover, people, progress, description and chapters.
+/// One audiobook: cover with progress, title and people, the play button, short facts, description and chapters.
 struct AudiobookDetailView: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
@@ -13,33 +13,35 @@ struct AudiobookDetailView: View {
     var body: some View {
         let book = book
         let chapters = book.details.chapters
-        List {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
                 header(book)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 12, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                if let description = book.details.description {
-                    ExpandableNotes(text: ShowNotes.attributed(description))
-                        .listRowSeparator(.hidden)
-                }
                 facts(book)
-                    .listRowSeparator(.hidden)
-            }
-            if !chapters.isEmpty {
-                Section {
-                    ChapterRows(
-                        chapters: chapters,
-                        currentIndex: currentIndex(in: chapters, of: book),
-                        duration: book.duration
-                    ) { model.playChapter($0, of: book) }
-                } header: {
-                    Text("\(chapters.count) Chapters")
+                if let description = book.details.description {
+                    ExpandableNotes(text: ShowNotes.attributed(description), collapsedLines: 3)
+                }
+                if !chapters.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("\(chapters.count) Chapters")
+                            .font(.title3.weight(.semibold))
+                        LazyVStack(spacing: 0) {
+                            ChapterRows(
+                                chapters: chapters,
+                                currentIndex: currentIndex(in: chapters, of: book),
+                                duration: book.duration,
+                                rowPadding: 10
+                            ) { model.playChapter($0, of: book) }
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    }
                 }
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
-        .listStyle(.plain)
-        .navigationTitle(book.name)
+        .navigationTitle(book.bookTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -63,61 +65,132 @@ struct AudiobookDetailView: View {
     }
 
     private func header(_ book: MediaItem) -> some View {
-        VStack(spacing: 16) {
+        let state = model.listeningState(of: book)
+        return VStack(spacing: 14) {
             ArtworkView(
                 url: book.thumb.flatMap { model.imageURL(for: $0, size: 600) },
                 mediaType: .audiobook, cornerRadius: 12
             ) { glow = $0 }
-                .frame(maxWidth: 260)
-                .shadow(color: glow.opacity(0.45), radius: 28, y: 10)
+                .frame(maxWidth: 220)
+                .shadow(color: glow.opacity(0.45), radius: 24, y: 8)
+                .overlay(alignment: .topTrailing) { ProgressBadge(state: state).padding(8) }
             VStack(spacing: 4) {
-                Text(book.name)
-                    .font(.title3.weight(.semibold))
+                Text(book.bookTitle)
+                    .font(.system(.title2, design: .serif).weight(.bold))
                     .multilineTextAlignment(.center)
                 if !book.authors.isEmpty {
-                    Text(book.authors.joined(separator: ", "))
+                    let authors = book.authors.joined(separator: ", ")
+                    Text("By \(authors)")
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
                 if !book.narrators.isEmpty {
-                    Text("Read by \(book.narrators.joined(separator: ", "))")
+                    let narrators = book.narrators.joined(separator: ", ")
+                    Text("Read by \(narrators)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 }
+                if !book.details.genres.isEmpty {
+                    Text(verbatim: book.details.genres.joined(separator: " · "))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 2)
+                }
             }
-            ListeningProgress(item: book)
-            SpokenPlayButton(item: book)
+            SpokenPlayButton(item: book, showsTime: true)
+            if case .inProgress(let fraction) = state {
+                ProgressView(value: fraction).tint(Theme.accent)
+            }
             DownloadStatusRow(item: book, podcast: nil)
         }
         .frame(maxWidth: .infinity)
     }
 
+    /// Short facts as a row of small tiles; the series tile opens the series.
     @ViewBuilder
     private func facts(_ book: MediaItem) -> some View {
-        let rows = factRows(book)
-        if !rows.isEmpty {
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 16, verticalSpacing: 6) {
-                ForEach(rows, id: \.value) { row in
-                    GridRow {
-                        Text(row.label).foregroundStyle(.secondary)
-                        Text(verbatim: row.value)
+        let series = model.books.series.first { $0.books.contains { $0.uri == book.uri } }
+        let tiles = factTiles(book)
+        if series != nil || !tiles.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    if let series {
+                        NavigationLink {
+                            SeriesDetailView(series: series)
+                        } label: {
+                            FactTile(label: "Book Series", value: series.name, link: true)
+                        }
+                        .buttonStyle(.plain)
                     }
+                    ForEach(tiles, id: \.value) { FactTile(label: $0.label, value: $0.value) }
                 }
             }
-            .font(.footnote)
+            .scrollClipDisabled()
         }
     }
 
-    private func factRows(_ book: MediaItem) -> [(label: LocalizedStringKey, value: String)] {
-        var rows: [(label: LocalizedStringKey, value: String)] = []
-        if let duration = book.duration, duration > 0 { rows.append(("Duration", formatSpan(duration))) }
-        if let publisher = book.publisher { rows.append(("Publisher", publisher)) }
-        if let released = book.released {
-            rows.append(("Released", released.formatted(.dateTime.year())))
+    private func factTiles(_ book: MediaItem) -> [(label: LocalizedStringKey, value: String)] {
+        var tiles: [(label: LocalizedStringKey, value: String)] = []
+        if let duration = book.duration, duration > 0 { tiles.append(("Duration", formatSpan(duration))) }
+        if let released = book.released { tiles.append(("Released", released.formatted(.dateTime.year()))) }
+        if let publisher = book.publisher { tiles.append(("Publisher", publisher)) }
+        return tiles
+    }
+}
+
+/// A small fact: label above, value below.
+private struct FactTile: View {
+    let label: LocalizedStringKey
+    let value: String
+    var link = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Text(verbatim: value)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if link {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
         }
-        if !book.details.genres.isEmpty { rows.append(("Genres", book.details.genres.joined(separator: ", "))) }
-        return rows
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: 220, alignment: .leading)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// How far the book got, on the cover: a percentage while listening, a check once finished.
+private struct ProgressBadge: View {
+    let state: ListeningState
+
+    var body: some View {
+        switch state {
+        case .inProgress(let fraction):
+            Text(verbatim: "\(Int((fraction * 100).rounded())) %")
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(.ultraThinMaterial, in: Capsule())
+                .accessibilityLabel(Text("\(Int((fraction * 100).rounded())) percent played"))
+        case .finished:
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title3)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, Theme.accent)
+                .accessibilityLabel("Finished")
+        case .unplayed:
+            EmptyView()
+        }
     }
 }

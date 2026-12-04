@@ -48,6 +48,8 @@ struct ChapterRows: View {
     let chapters: [Chapter]
     let currentIndex: Int?
     let duration: Double?
+    /// Extra height per row where the rows stand outside a list, such as in a card.
+    var rowPadding: CGFloat = 0
     let onSelect: (Chapter) -> Void
 
     var body: some View {
@@ -74,6 +76,7 @@ struct ChapterRows: View {
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
+                .padding(.vertical, rowPadding)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -169,6 +172,8 @@ struct PlayedToggle: View {
 struct SpokenPlayButton: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
+    /// Adds the time left or the length, where nothing else on the screen shows it.
+    var showsTime = false
 
     var body: some View {
         let current = model.isCurrent(item)
@@ -182,8 +187,10 @@ struct SpokenPlayButton: View {
                     Text("Pause")
                 } else if model.listeningState(of: item).isInProgress {
                     Text("Resume")
+                    if showsTime, let left = model.remainingSeconds(of: item) { Text(verbatim: "· \(formatSpan(left))") }
                 } else {
                     Text("Play")
+                    if showsTime, let duration = item.duration, duration > 0 { Text(verbatim: "· \(formatSpan(duration))") }
                 }
             }
             .font(.headline)
