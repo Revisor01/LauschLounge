@@ -196,16 +196,10 @@ public enum EpisodeFeed {
 }
 
 public extension Array where Element == [MediaItem] {
-    /// One from each list in turn, each item once, so no source hides behind another.
-    var interleaved: [MediaItem] {
-        var result: [MediaItem] = []
+    /// One list after the other, each item once; the caller puts the source it ranks last at the end.
+    var sequenced: [MediaItem] {
         var seen = Set<String>()
-        for index in 0..<(map(\.count).max() ?? 0) {
-            for list in self where index < list.count && seen.insert(list[index].uri).inserted {
-                result.append(list[index])
-            }
-        }
-        return result
+        return joined().filter { seen.insert($0.uri).inserted }
     }
 }
 

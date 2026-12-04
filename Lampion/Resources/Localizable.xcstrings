@@ -304,22 +304,22 @@
         }
       }
     },
-    "Artists, albums, stations …": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Künstler, Alben, Sender …"
-          }
-        }
-      }
-    },
     "Artists, albums, tracks, audiobooks, podcasts and stations from all sources.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Künstler, Alben, Titel, Hörbücher, Podcasts und Sender aus allen Quellen."
+          }
+        }
+      }
+    },
+    "Artists, books, podcasts …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Künstler, Bücher, Podcasts …"
           }
         }
       }
@@ -1550,6 +1550,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neu"
+          }
+        }
+      }
+    },
+    "New Podcasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Podcasts"
           }
         }
       }

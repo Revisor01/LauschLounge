@@ -140,12 +140,12 @@ struct ShelvesTests {
         #expect(try date("kein Datum") == nil)
     }
 
-    @Test func sourcesTakeTurnsAndDuplicatesGo() {
+    @Test func sourcesFollowOneAnotherAndDuplicatesGo() {
         func item(_ uri: String) -> MediaItem { MediaItem(itemId: uri, provider: "x", name: uri, uri: uri, mediaType: .album) }
-        let plex = [item("p1"), item("p2"), item("p3"), item("shared")]
-        let spotify = [item("s1"), item("shared")]
-        #expect([plex, spotify].interleaved.map(\.uri) == ["p1", "s1", "p2", "shared", "p3"])
-        #expect([[MediaItem]]().interleaved.isEmpty)
+        let plex = [item("p1"), item("p2"), item("shared")]
+        let spotify = [item("s1"), item("shared"), item("s2")]
+        #expect([plex, spotify].sequenced.map(\.uri) == ["p1", "p2", "shared", "s1", "s2"])
+        #expect([[MediaItem]]().sequenced.isEmpty)
     }
 
     @Test func sizeOfASingleFile() throws {

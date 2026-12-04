@@ -1,0 +1,205 @@
+import SwiftUI
+import LampionKit
+
+/// One field for everything: music, audiobooks, podcasts with their episodes, stations and new podcasts; Spotify after the own sources.
+struct SearchView: View {
+    @Environment(AppModel.self) private var model
+    @State private var query = ""
+    @State private var music: MusicLibrary.Found?
+    @State private var books: [MediaItem] = []
+    @State private var podcasts: [MediaItem] = []
+    @State private var episodes: [Episode] = []
+    @State private var stations: [MediaItem] = []
+    @State private var directory: [PodcastSearch.Result] = []
+    @State private var searching = false
+    @State private var open: Set<String> = []
+    @State private var following: URL?
+
+    struct Episode: Identifiable {
+        let episode: MediaItem
+        let podcast: MediaItem
+        var id: String { episode.uri }
+    }
+
+    private static let collapsed = 5
+
+    private var isEmpty: Bool {
+        (music?.isEmpty ?? true) && books.isEmpty && podcasts.isEmpty && episodes.isEmpty && stations.isEmpty && directory.isEmpty
+    }
+
+    var body: some View {
+        List {
+            if let music {
+                section("Artists", music.artists) { MediaRow(item: $0) }
+                section("Albums", music.albums) { MediaRow(item: $0) }
+                section("Tracks", music.tracks) { MediaRow(item: $0) }
+            }
+            section("Audiobooks", books) { AudiobookRow(item: $0) }
+            section("Podcasts", podcasts) { MediaRow(item: $0) }
+            section("Episodes", episodes) { EpisodeResultRow(found: $0) }
+            if let music {
+                section("Playlists", music.playlists) { MediaRow(item: $0) }
+            }
+            section("Radio", stations) { StationRow(station: $0) }
+            section("New Podcasts", directory) { result in
+                DirectoryRow(result: result, following: following) { follow(result.feed) }
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if query.trimmingCharacters(in: .whitespaces).count < 2 {
+                ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Artists, albums, tracks, audiobooks, podcasts and stations from all sources."))
+            } else if searching, isEmpty {
+                ProgressView()
+            } else if isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+        .navigationTitle("Search")
+        .searchable(text: $query, prompt: Text("Artists, books, podcasts …"))
+        .task(id: query) { await search() }
+    }
+
+    /// The first few hits, the rest on demand.
+    @ViewBuilder
+    private func section<Item: Identifiable, Row: View>(_ title: LocalizedStringKey, _ items: [Item], @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        if !items.isEmpty {
+            let key = "\(title)"
+            let showsAll = open.contains(key)
+            let total = String(items.count)
+            Section {
+                ForEach(showsAll ? items : Array(items.prefix(Self.collapsed))) { row($0) }
+                if items.count > Self.collapsed {
+                    Button {
+                        withAnimation(.snappy) {
+                            if showsAll { open.remove(key) } else { open.insert(key) }
+                        }
+                    } label: {
+                        if showsAll { Text("Show Less") } else { Text("Show All (\(total))") }
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                }
+            } header: {
+                Text(title)
+            }
+        }
+    }
+
+    private func search() async {
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard needle.count >= 2 else {
+            music = nil
+            books = []
+            podcasts = []
+            episodes = []
+            stations = []
+            directory = []
+            open = []
+            return
+        }
+        // Waits for a pause in typing, so not every letter becomes a request.
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        searching = true
+        defer { searching = false }
+        open = []
+
+        // What the app already holds shows at once; the servers' answers follow.
+        if model.showsAudiobooks { books = BookSearch.matches(needle, in: model.books.books, series: model.books.series) }
+        if model.showsPodcasts { findPodcasts(needle) }
+
+        async let foundMusic = model.showsMusic ? model.music.search(needle) : MusicLibrary.Found()
+        async let foundBooks = model.showsAudiobooks ? await model.books.search(needle)?.books ?? [] : []
+        async let foundStations = model.showsRadio ? (try? await model.radio.search(needle)) ?? [] : []
+        async let foundDirectory = model.showsPodcasts ? (try? await PodcastSearch.search(needle)) ?? [] : []
+        let results = await (foundMusic, foundBooks, foundStations, foundDirectory)
+        guard !Task.isCancelled else { return }
+        music = results.0
+        books = [books, results.1].sequenced
+        stations = Array(results.2.prefix(20))
+        directory = results.3.filter { !model.feeds.isSubscribed($0.feed) }
+    }
+
+    /// Followed shows by name or author, and their episodes by title, newest first.
+    private func findPodcasts(_ needle: String) {
+        let shows = model.feeds.podcasts
+        podcasts = shows.filter { $0.name.localizedStandardContains(needle) || $0.subtitle.localizedStandardContains(needle) }
+        episodes = shows.flatMap { show in
+            model.feeds.episodes(of: show)
+                .filter { $0.name.localizedStandardContains(needle) }
+                .map { Episode(episode: $0, podcast: show) }
+        }
+        .sorted { ($0.episode.released ?? .distantPast) > ($1.episode.released ?? .distantPast) }
+    }
+
+    private func follow(_ feed: URL) {
+        following = feed
+        Task {
+            defer { following = nil }
+            _ = try? await model.feeds.subscribe(feed)
+            findPodcasts(query.trimmingCharacters(in: .whitespaces))
+            directory.removeAll { $0.feed == feed }
+        }
+    }
+}
+
+/// An episode found in a followed podcast: opens its page.
+private struct EpisodeResultRow: View {
+    let found: SearchView.Episode
+
+    var body: some View {
+        NavigationLink {
+            EpisodeDetailView(episode: found.episode, podcast: found.podcast)
+        } label: {
+            HStack(spacing: 12) {
+                ItemArtwork(item: found.episode.thumb == nil ? found.podcast : found.episode, size: 120, cornerRadius: 6)
+                    .frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: found.episode.name)
+                        .lineLimit(2)
+                    let date = found.episode.released.map { formatDay($0) }
+                    Text(verbatim: [found.podcast.name, date].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+}
+
+/// A podcast from the directory, followed with one tap.
+private struct DirectoryRow: View {
+    let result: PodcastSearch.Result
+    let following: URL?
+    let follow: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ArtworkView(url: result.artwork, mediaType: .podcast, cornerRadius: 6)
+                .frame(width: 48, height: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: result.name).lineLimit(2)
+                Text(verbatim: result.author)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Button(action: follow) {
+                if following == result.feed {
+                    ProgressView()
+                } else {
+                    Image(systemName: "plus.circle.fill")
+                        .symbolRenderingMode(.hierarchical)
+                        .font(.title2)
+                        .foregroundStyle(Theme.accent)
+                }
+            }
+            .buttonStyle(.borderless)
+            .disabled(following != nil)
+            .accessibilityLabel(Text("Follow \(result.name)"))
+        }
+    }
+}

@@ -12,8 +12,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Musik von Plex: Startseite mit zuletzt gehörten und neuen Alben, dazu Alben, Künstler und Playlists; Anmeldung über plex.tv, zu Hause wie unterwegs.
 - Musik von Spotify: eigene Alben, Lieblingssongs, gefolgte Künstler und Playlists; Spotify spielt in der Spotify-App und Lampion steuert sie (mit Premium und einer eigenen Spotify-App für den persönlichen Gebrauch).
 - Spotify über eine eigene Brücke: In den Einstellungen nur Adresse und Schlüssel eintragen, dann spielt Spotify direkt auf dem iPhone, im Hintergrund, auf dem Sperrbildschirm und über AirPlay; zu sehen sind eigene Alben, Playlists, Künstler und Lieblingssongs. Wartet die Brücke noch auf ein Konto, zeigt Lampion den Code zum Verbinden. Die Alben eines Künstlers gibt es über die Brücke noch nicht.
-- „Alle Quellen“ im Musik-Tab: Startseite, Alben, Künstler und Playlists zeigen Plex und Spotify zusammen, jedes Cover mit dem Zeichen seiner Quelle; einzeln wählen lassen sich die Quellen weiter oben rechts.
-- Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, abwechselnd mit den Treffern aus Plex.
+- „Alle Quellen“ im Musik-Tab: Startseite, Alben, Künstler und Playlists zeigen Plex und Spotify zusammen, Spotify immer zuletzt, jedes Cover mit dem Zeichen seiner Quelle; einzeln wählen lassen sich die Quellen weiter oben rechts.
+- Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, nach den Treffern aus Plex.
 - Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
 - Jedes Hörbuch, Album und jede Folge zeigt seinen Verlauf: wann es in die Bibliothek kam, wann und wie lange es gehört wurde, auch auf anderen Abspielern, und was dieses iPhone dazu weiß.
@@ -47,7 +47,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Alles spielt direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm; über AirPlay geht der Ton an jeden AirPlay-Lautsprecher.
 - Tabs erscheinen nur für verbundene Quellen: Musik mit Plex oder Spotify, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.
 - Eine Begrüßung beim ersten Start, auf der sich die Quellen gleich verbinden lassen.
-- Eine Suche über Musik aller Quellen, Hörbücher, abonnierte Podcasts und Radiosender.
+- Eine Suche über Musik aller Quellen, Hörbücher (auch nach Reihe, Autor und Sprecher), abonnierte Podcasts mit ihren Folgen, neue Podcasts zum Abonnieren und Radiosender; jeder Bereich zeigt erst fünf Treffer und klappt auf.
 - Wiedergabe mit Cover, Spulen, Lautstärke, Zufall und Wiederholen, bei Hörbüchern und Podcasts mit einstellbaren Sprüngen zurück und vor.
 - Warteschlange ansehen, Titel als Nächstes oder hinten anstellen, umsortieren, entfernen und leeren.
 - Kapitelmarken im Fortschrittsbalken, Wiedergabetempo und Schlaf-Timer bis zum Ende des Kapitels oder der Folge; Radio zeigt „Live“ statt eines Balkens.

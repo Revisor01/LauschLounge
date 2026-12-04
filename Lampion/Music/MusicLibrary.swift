@@ -148,16 +148,16 @@ final class MusicLibrary {
         }
         if loaded.isEmpty, let firstError { throw firstError }
         var home = MusicHome()
-        home.recentlyPlayed = Self.interleaved(loaded.map(\.recentlyPlayed))
-        home.recentAlbums = Self.interleaved(loaded.map(\.recentAlbums))
+        home.recentlyPlayed = Self.sequenced(loaded.map(\.recentlyPlayed))
+        home.recentAlbums = Self.sequenced(loaded.map(\.recentAlbums))
         home.savedAlbums = loaded.flatMap(\.savedAlbums)
         home.tracks = loaded.flatMap(\.tracks)
-        home.playlists = Self.interleaved(loaded.map(\.playlists))
-        home.mostPlayed = Self.interleaved(loaded.map(\.mostPlayed))
+        home.playlists = Self.sequenced(loaded.map(\.playlists))
+        home.mostPlayed = Self.sequenced(loaded.map(\.mostPlayed))
         return home
     }
 
-    static func interleaved(_ lists: [[MediaItem]]) -> [MediaItem] { lists.interleaved }
+    static func sequenced(_ lists: [[MediaItem]]) -> [MediaItem] { lists.sequenced }
 
     private func plexHome(_ library: String) async throws -> MusicHome {
         async let played = try? plex.recentlyPlayed(in: library)
@@ -316,16 +316,16 @@ final class MusicLibrary {
         async let fromBridge: SpotifyBridge.SearchResults? = bridge != nil ? try? bridge!.search(query) : nil
         var found = await fromPlex ?? Found()
         if let result = await fromSpotify {
-            found.artists = Self.interleaved([found.artists, result.artists?.items ?? []])
-            found.albums = Self.interleaved([found.albums, result.albums?.items ?? []])
-            found.tracks = Self.interleaved([found.tracks, result.tracks?.items ?? []])
-            found.playlists = Self.interleaved([found.playlists, result.playlists?.items ?? []])
+            found.artists = Self.sequenced([found.artists, result.artists?.items ?? []])
+            found.albums = Self.sequenced([found.albums, result.albums?.items ?? []])
+            found.tracks = Self.sequenced([found.tracks, result.tracks?.items ?? []])
+            found.playlists = Self.sequenced([found.playlists, result.playlists?.items ?? []])
         }
         if let result = await fromBridge {
-            found.artists = Self.interleaved([found.artists, result.artists])
-            found.albums = Self.interleaved([found.albums, result.albums])
-            found.tracks = Self.interleaved([found.tracks, result.tracks])
-            found.playlists = Self.interleaved([found.playlists, result.playlists])
+            found.artists = Self.sequenced([found.artists, result.artists])
+            found.albums = Self.sequenced([found.albums, result.albums])
+            found.tracks = Self.sequenced([found.tracks, result.tracks])
+            found.playlists = Self.sequenced([found.playlists, result.playlists])
         }
         return found
     }
