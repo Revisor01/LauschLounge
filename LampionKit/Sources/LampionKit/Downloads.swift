@@ -103,9 +103,13 @@ public struct DownloadIndex: Sendable, Equatable {
     public var totalBytes: Int64 { records.reduce(0) { $0 + $1.bytes } }
 
     /// Keeps only records whose file is still there, for when the system or a restore removed files.
+    /// The records whose files are all there; a size recorded as zero is measured again.
     public func existing(in folder: URL) -> DownloadIndex {
-        DownloadIndex(records: records.filter { record in
-            record.fileNames.allSatisfy { FileManager.default.fileExists(atPath: folder.appending(path: $0).path()) }
+        DownloadIndex(records: records.compactMap { record in
+            guard record.fileNames.allSatisfy({ FileManager.default.fileExists(atPath: folder.appending(path: $0).path()) }) else { return nil }
+            guard record.bytes == 0 else { return record }
+            let bytes = record.fileNames.reduce(Int64(0)) { $0 + FolderSize.bytes(at: folder.appending(path: $1)) }
+            return DownloadRecord(item: record.item, podcast: record.podcast, fileName: record.fileName, bytes: bytes, added: record.added, parts: record.parts)
         })
     }
 

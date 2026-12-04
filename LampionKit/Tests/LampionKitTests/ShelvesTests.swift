@@ -132,6 +132,18 @@ struct ShelvesTests {
         #expect([plex, spotify].interleaved.map(\.uri) == ["p1", "s1", "p2", "shared", "p3"])
         #expect([[MediaItem]]().interleaved.isEmpty)
     }
+
+    @Test func sizeOfASingleFile() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "folge.mp3")
+        try Data(count: 1234).write(to: file)
+        try Data(count: 66).write(to: folder.appending(path: "andere.mp3"))
+        #expect(FolderSize.bytes(at: file) == 1234)
+        #expect(FolderSize.bytes(at: folder) == 1300)
+        #expect(FolderSize.bytes(at: folder.appending(path: "fehlt.mp3")) == 0)
+    }
 }
 
 

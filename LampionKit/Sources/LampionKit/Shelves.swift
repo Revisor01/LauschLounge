@@ -44,9 +44,12 @@ public struct DiskCache: Sendable {
 
 /// How much a folder holds on disk.
 public enum FolderSize {
-    /// Bytes of all files below a folder; zero when it does not exist.
+    /// Bytes of a file, or of all files below a folder; zero when it does not exist.
     public static func bytes(at folder: URL) -> Int64 {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
+        if let values = try? folder.resourceValues(forKeys: keys), values.isRegularFile == true {
+            return Int64(values.fileSize ?? 0)
+        }
         guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys)) else { return 0 }
         var total: Int64 = 0
         for case let file as URL in files {

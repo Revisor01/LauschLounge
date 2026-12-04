@@ -142,4 +142,19 @@ struct DownloadTests {
 
 
     // Am 04.12.2026 gegen 2.10.15 geprüft: fully_played false mit seconds_played 60 ergibt resume_position_ms 60000.
+
+    @Test func aSizeRecordedAsZeroIsMeasuredAgain() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-zero-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let parts = [DownloadRecord.Part(fileName: "a.m4b", start: 0), DownloadRecord.Part(fileName: "b.m4b", start: 60)]
+        let book = DownloadRecord(item: episode("book", url: nil), podcast: nil, fileName: "a.m4b", bytes: 0, added: Date(timeIntervalSince1970: 1), parts: parts)
+        let song = DownloadRecord(item: episode("song", url: nil), podcast: nil, fileName: "s.mp3", bytes: 0, added: Date(timeIntervalSince1970: 2))
+        try Data(count: 500).write(to: folder.appending(path: "a.m4b"))
+        try Data(count: 250).write(to: folder.appending(path: "b.m4b"))
+        try Data(count: 40).write(to: folder.appending(path: "s.mp3"))
+        let fixed = DownloadIndex(records: [book, song]).existing(in: folder)
+        #expect(fixed.records.map(\.bytes) == [40, 750])
+        #expect(fixed.totalBytes == 790)
+    }
 }
