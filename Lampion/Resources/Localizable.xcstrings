@@ -104,6 +104,16 @@
         }
       }
     },
+    "%lld podcasts added.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Podcasts hinzugefügt."
+          }
+        }
+      }
+    },
     "%lld s": {
       "localizations": {
         "de": {
@@ -164,22 +174,22 @@
         }
       }
     },
+    "Add Podcast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcast hinzufügen"
+          }
+        }
+      }
+    },
     "Add a music source in Music Assistant, then it shows up here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Füge in Music Assistant eine Musikquelle hinzu, dann erscheint sie hier."
-          }
-        }
-      }
-    },
-    "Add a podcast source in Music Assistant, then it shows up here.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Füge in Music Assistant eine Podcast-Quelle hinzu, dann erscheint sie hier."
           }
         }
       }
@@ -844,6 +854,16 @@
         }
       }
     },
+    "Export as OPML": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als OPML exportieren"
+          }
+        }
+      }
+    },
     "Favorite": {
       "localizations": {
         "de": {
@@ -874,12 +894,52 @@
         }
       }
     },
+    "Find a podcast by name, paste its feed address, or import the list from another podcast app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Such einen Podcast nach Namen, füge seine Feed-Adresse ein oder hol dir die Liste aus einer anderen Podcast-App."
+          }
+        }
+      }
+    },
     "Finished": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Beendet"
+          }
+        }
+      }
+    },
+    "Follow %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ abonnieren"
+          }
+        }
+      }
+    },
+    "Follow This Feed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Feed abonnieren"
+          }
+        }
+      }
+    },
+    "Following": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonniert"
           }
         }
       }
@@ -964,6 +1024,16 @@
         }
       }
     },
+    "Import OPML File": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OPML-Datei importieren"
+          }
+        }
+      }
+    },
     "In Progress": {
       "localizations": {
         "de": {
@@ -980,6 +1050,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlüssel gespeichert"
+          }
+        }
+      }
+    },
+    "Lampion can follow your %lld podcasts itself, straight from their feeds, and keeps what you have heard. They then play on the iPhone and over AirPlay, without the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampion kann deine %lld Podcasts selbst abonnieren, direkt über ihre Feeds, und behält, was du schon gehört hast. Sie spielen dann auf dem iPhone und über AirPlay, ohne Server."
           }
         }
       }
@@ -1114,6 +1194,16 @@
         }
       }
     },
+    "Name or feed address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name oder Feed-Adresse"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "de": {
@@ -1210,6 +1300,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Musik geladen"
+          }
+        }
+      }
+    },
+    "No new podcasts in the file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine neuen Podcasts in der Datei."
           }
         }
       }
@@ -1374,6 +1474,16 @@
         }
       }
     },
+    "On this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone"
+          }
+        }
+      }
+    },
     "Only %@": {
       "localizations": {
         "de": {
@@ -1420,6 +1530,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Player öffnen"
+          }
+        }
+      }
+    },
+    "Other podcast apps export their subscriptions as an OPML file, for example in their settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Podcast-Apps exportieren ihre Abos als OPML-Datei, meist in den Einstellungen."
           }
         }
       }
@@ -1624,6 +1744,16 @@
         }
       }
     },
+    "Podcasts on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasts auf diesem iPhone"
+          }
+        }
+      }
+    },
     "Position": {
       "localizations": {
         "de": {
@@ -1820,6 +1950,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wiederholen"
+          }
+        }
+      }
+    },
+    "Results": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treffer"
           }
         }
       }
@@ -2224,6 +2364,26 @@
         }
       }
     },
+    "Take Over Podcasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasts übernehmen"
+          }
+        }
+      }
+    },
+    "Take Over from Music Assistant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Music Assistant übernehmen"
+          }
+        }
+      }
+    },
     "Tell Claude what you want to hear.": {
       "localizations": {
         "de": {
@@ -2450,6 +2610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erreichbar"
+          }
+        }
+      }
+    },
+    "Unfollow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abo beenden"
           }
         }
       }

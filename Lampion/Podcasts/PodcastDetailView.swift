@@ -10,11 +10,13 @@ struct PodcastDetailView: View {
     @State private var episodes: [MediaItem] = []
     @State private var loaded = false
     @State private var failed: String?
+    @Environment(\.dismiss) private var dismiss
 
     private var show: MediaItem { full ?? podcast }
 
     var body: some View {
-        let shown = ListeningShelf.episodes(episodes, unplayedOnly: unplayedOnly, states: model.playStates)
+        let source = podcast.isFromFeed ? model.feeds.episodes(of: podcast) : episodes
+        let shown = ListeningShelf.episodes(source, unplayedOnly: unplayedOnly, states: model.episodeStates)
         List {
             Section {
                 header
@@ -42,10 +44,10 @@ struct PodcastDetailView: View {
         }
         .listStyle(.plain)
         .overlay {
-            if episodes.isEmpty {
-                if let failed {
+            if source.isEmpty {
+                if let failed = podcast.isFromFeed ? model.feeds.failures[podcast.itemId] : failed {
                     ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-                } else if !loaded {
+                } else if !loaded, !podcast.isFromFeed {
                     ProgressView()
                 }
             }
@@ -54,6 +56,18 @@ struct PodcastDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: model.client != nil) { await load() }
         .refreshable { await load() }
+        .toolbar {
+            if podcast.isFromFeed {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu("More", systemImage: "ellipsis.circle") {
+                        Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
+                            model.feeds.unsubscribe(podcast)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private var header: some View {
@@ -88,6 +102,10 @@ struct PodcastDetailView: View {
     }
 
     private func load() async {
+        if podcast.isFromFeed {
+            full = model.feeds.subscription(of: podcast)?.mediaItem
+            return await model.feeds.refresh()
+        }
         guard let client = model.client else { return }
         async let details = try? client.item(uri: podcast.uri)
         do {

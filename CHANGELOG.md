@@ -9,6 +9,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Podcasts direkt auf dem iPhone abonnieren, ohne Music Assistant: nach Namen suchen, eine Feed-Adresse einfügen oder die Liste aus einer anderen Podcast-App als OPML-Datei holen.
+- Die Podcasts aus Music Assistant lassen sich mit einem Tipp aufs iPhone übernehmen, samt dem, was schon gehört ist.
+- Abonnierte Folgen spielen direkt auf dem iPhone, setzen an der gehörten Stelle fort und lassen sich über AirPlay auf Lautsprecher schicken.
+- Die eigenen Abos lassen sich als OPML-Datei für andere Podcast-Apps exportieren.
 - Anmeldung an einem Music-Assistant-Server, der im eigenen Netz automatisch gefunden oder per Adresse eingetragen wird.
 - Bibliothek mit Musik, Hörbüchern samt „Weiterhören“, Podcasts und Radio sowie eine Suche über alle Quellen.
 - Wiedergabe mit Cover, Spulen, Lautstärke, Zufall und Wiederholen, bei Hörbüchern und Podcasts mit 15 Sekunden zurück und 30 vor.

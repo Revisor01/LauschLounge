@@ -2,7 +2,7 @@ import AVFoundation
 import Observation
 import LampionKit
 
-/// Plays downloads from their files on this iPhone, without the server: one episode or book, or tracks in a row.
+/// Plays on this iPhone without the server: downloads from their files, followed episodes streamed from their publisher.
 @MainActor
 @Observable
 final class OfflinePlayer {
@@ -15,8 +15,10 @@ final class OfflinePlayer {
     private(set) var queue: [DownloadRecord] = []
     private(set) var index = 0
 
-    /// Where the file of a download lies.
+    /// Where the file of a download lies, or the publisher's address for an episode that streams.
     @ObservationIgnored var fileOf: ((DownloadRecord) -> URL)?
+    /// Where an episode in a row picks up; music starts from the top.
+    @ObservationIgnored var resumeOf: ((DownloadRecord) -> Double)?
 
     /// Called with what was heard: the item, the second reached and whether it ended.
     @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
@@ -50,7 +52,7 @@ final class OfflinePlayer {
     var hasPrevious: Bool { index > 0 }
 
     func play(_ record: DownloadRecord, file: URL, from seconds: Double) {
-        if let current = self.record, current.fileName == record.fileName {
+        if let current = self.record, current.item.uri == record.item.uri {
             seek(to: seconds)
             resume()
             return
@@ -65,13 +67,24 @@ final class OfflinePlayer {
         guard records.indices.contains(start), let fileOf else { return }
         queue = records
         index = start
-        load(records[start], file: fileOf(records[start]), from: 0)
+        load(records[start], file: fileOf(records[start]), from: startPoint(of: records[start]))
+    }
+
+    /// Puts items right after the current one or at the end of the row.
+    func enqueue(_ records: [DownloadRecord], next: Bool) {
+        let fresh = records.filter { record in !queue.contains { $0.item.uri == record.item.uri } }
+        guard !fresh.isEmpty else { return }
+        if next { queue.insert(contentsOf: fresh, at: min(index + 1, queue.count)) } else { queue += fresh }
     }
 
     func next() {
         guard hasNext, let fileOf else { return }
         index += 1
-        load(queue[index], file: fileOf(queue[index]), from: 0)
+        load(queue[index], file: fileOf(queue[index]), from: startPoint(of: queue[index]))
+    }
+
+    private func startPoint(of record: DownloadRecord) -> Double {
+        record.item.mediaType == .track ? 0 : resumeOf?(record) ?? 0
     }
 
     /// Back to the start of the track, or to the one before when it has only just begun.
@@ -104,7 +117,8 @@ final class OfflinePlayer {
     func resume() {
         guard record != nil else { return }
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: isMusic ? .default : .spokenAudio)
+        // Long-form routing lets AirPlay 2 speakers take the audio as a whole, like the Podcasts app does.
+        try? session.setCategory(.playback, mode: isMusic ? .default : .spokenAudio, policy: .longFormAudio)
         try? session.setActive(true)
         player.playImmediately(atRate: Float(speed))
         isPlaying = true

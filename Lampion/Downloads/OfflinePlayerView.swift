@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// The player for a downloaded episode that plays from its file on this iPhone.
+/// The player for what plays on this iPhone itself: downloads, and followed episodes streamed from their publisher.
 struct OfflinePlayerView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -22,7 +22,7 @@ struct OfflinePlayerView: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }
-                    if offline.isMusic, offline.queue.count > 1 {
+                    if offline.queue.count > 1 {
                         Section("Up Next") {
                             ForEach(Array(offline.queue.enumerated()), id: \.element.id) { index, entry in
                                 Button {
@@ -61,8 +61,13 @@ struct OfflinePlayerView: View {
                 .listStyle(.plain)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        AirPlayButton()
+                            .frame(width: 32, height: 32)
+                            .accessibilityLabel("Speaker")
+                    }
                     ToolbarItem(placement: .principal) {
-                        Label("Downloaded", systemImage: "arrow.down.circle.fill")
+                        Label(record.fileName.isEmpty ? LocalizedStringKey("On this iPhone") : LocalizedStringKey("Downloaded"), systemImage: record.fileName.isEmpty ? "iphone" : "arrow.down.circle.fill")
                             .labelStyle(.titleAndIcon)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)

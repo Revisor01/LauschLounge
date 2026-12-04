@@ -77,7 +77,7 @@ struct EpisodeDetailView: View {
             notes = item.details.description.map(ShowNotes.attributed)
         }
         .task(id: model.client != nil) {
-            guard let client = model.client else { return }
+            guard !episode.isFromFeed, let client = model.client else { return }
             if let loaded = try? await client.item(uri: episode.uri) { full = loaded }
         }
     }
