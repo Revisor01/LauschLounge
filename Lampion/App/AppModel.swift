@@ -179,6 +179,25 @@ final class AppModel {
         }
     }
 
+    /// Whether the album or playlist is what plays now.
+    func isCurrent(collection: MediaItem) -> Bool {
+        if spotifyInFront { return spotify.playback?.context?.uri == collection.uri }
+        return player.entry?.collection?.uri == collection.uri
+    }
+
+    func isPlaying(collection: MediaItem) -> Bool { isPlaying && isCurrent(collection: collection) }
+
+    /// Loads an album's or playlist's tracks and plays them from the top.
+    func playWhole(_ collection: MediaItem) async {
+        do {
+            let tracks = try await music.tracks(of: collection)
+            guard !tracks.isEmpty else { return }
+            play(collection: collection, tracks: tracks)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func isCurrent(_ item: MediaItem) -> Bool {
         if spotifyInFront { return spotify.playback?.item?.uri == item.uri }
         return player.entry?.item.uri == item.uri

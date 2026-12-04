@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Alben und Playlists haben auf ihrem Cover einen Abspielen-Knopf wie Hörbücher und Folgen; läuft das Album gerade, pausiert er es.
 - In den Einstellungen zeigt ein Wiedergabe-Protokoll, wann die Wiedergabe begonnen, angehalten oder abgebrochen hat und warum, etwa durch eine Unterbrechung, einen Wechsel des Lautsprechers oder einen Ladefehler; es lässt sich teilen und leeren.
 - Jeder Podcast kann bei neuen Folgen eine Mitteilung schicken; einschalten lässt sich das in seinen Einstellungen, ein Tipp auf die Mitteilung öffnet die Folge.
 - Podcasts haben oben „Weiterhören“ mit den angefangenen Folgen als Karten, wie bei den Hörbüchern: zuletzt gehörte zuerst, mit Fortschritt im Cover und Restzeit.

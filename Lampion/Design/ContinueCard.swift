@@ -21,19 +21,9 @@ struct ContinueCard: View {
             }
             .buttonStyle(.plain)
             .overlay(alignment: .bottomTrailing) {
-                Button {
+                CoverPlayButton(isPlaying: model.isCurrent(item) && model.isPlaying, name: item.name) {
                     if model.isCurrent(item) { model.transport(.playPause) } else { model.play(item) }
-                } label: {
-                    Image(systemName: model.isCurrent(item) && model.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(Theme.accent, in: Circle())
-                        .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
                 }
-                .buttonStyle(.plain)
-                .padding(8)
-                .accessibilityLabel(Text("Resume \(item.name)"))
             }
             Text(item.name)
                 .font(.subheadline.weight(.medium))

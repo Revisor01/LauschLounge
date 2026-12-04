@@ -181,6 +181,17 @@ struct CoverCell: View {
             }
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .topLeading) {
+            // On the cover's lower corner; the cover is as wide as the cell and square.
+            if item.mediaType == .album || item.mediaType == .playlist {
+                GeometryReader { proxy in
+                    CoverPlayButton(isPlaying: model.isPlaying(collection: item), name: item.name) {
+                        if model.isCurrent(collection: item) { model.transport(.playPause) } else { Task { await model.playWhole(item) } }
+                    }
+                    .frame(width: proxy.size.width, height: proxy.size.width, alignment: .bottomTrailing)
+                }
+            }
+        }
         .contextMenu { MediaActions(item: item) }
     }
 

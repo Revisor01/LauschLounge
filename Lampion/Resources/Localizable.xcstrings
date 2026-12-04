@@ -2324,6 +2324,16 @@
         }
       }
     },
+    "Play %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ abspielen"
+          }
+        }
+      }
+    },
     "Play Next": {
       "localizations": {
         "de": {
@@ -2850,16 +2860,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortsetzen"
-          }
-        }
-      }
-    },
-    "Resume %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ fortsetzen"
           }
         }
       }
