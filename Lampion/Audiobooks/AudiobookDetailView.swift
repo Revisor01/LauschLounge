@@ -86,12 +86,20 @@ struct AudiobookDetailView: View {
         }
     }
 
-    /// Added, every listening on another player, and what this iPhone recorded.
+    /// Added, started and finished as the server knows it, every listening on another player, and what this iPhone recorded.
     private func history(of book: MediaItem) -> [HistoryEvent] {
         let sessions = model.books.sessions(of: book).map { session in
             HistoryEvent(date: session.startedAt, symbol: "headphones", text: Text("Listened \(formatSpan(session.listened))"))
         }
-        return HistoryEvent.added(book.details.added) + sessions + HistoryEvent.onThisPhone(model.ownHistoryEntry(for: book.uri))
+        let marks = model.books.milestones[book.itemId]
+        var server: [HistoryEvent] = []
+        if let started = marks?.started { server.append(HistoryEvent(date: started, symbol: "play.circle", text: Text("Started"))) }
+        if let finished = marks?.finished { server.append(HistoryEvent(date: finished, symbol: "checkmark.circle", text: Text("Heard to the end"))) }
+        // The server's dates stand for the same moments this iPhone recorded, so those are not shown twice.
+        let own = HistoryEvent.onThisPhone(model.ownHistoryEntry(for: book.uri)).filter { event in
+            !server.contains { $0.symbol == event.symbol && abs($0.date.timeIntervalSince(event.date)) < 15 * 60 }
+        }
+        return HistoryEvent.added(book.details.added) + server + sessions + own
     }
 
     private func currentIndex(in chapters: [Chapter], of book: MediaItem) -> Int? {

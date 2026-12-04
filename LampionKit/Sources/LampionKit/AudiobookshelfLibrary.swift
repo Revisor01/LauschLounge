@@ -33,6 +33,8 @@ public extension AudiobookshelfClient {
         public let isFinished: Bool
         /// Milliseconds since 1970.
         public let lastUpdate: Int64?
+        public var started: Date?
+        public var finished: Date?
 
         public init(libraryItemId: String, currentTime: Double, duration: Double, progress: Double, isFinished: Bool, lastUpdate: Int64? = nil) {
             self.libraryItemId = libraryItemId
@@ -43,7 +45,7 @@ public extension AudiobookshelfClient {
             self.lastUpdate = lastUpdate
         }
 
-        enum CodingKeys: String, CodingKey { case libraryItemId, currentTime, duration, progress, isFinished, lastUpdate }
+        enum CodingKeys: String, CodingKey { case libraryItemId, currentTime, duration, progress, isFinished, lastUpdate, startedAt, finishedAt }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -53,6 +55,8 @@ public extension AudiobookshelfClient {
             progress = (try? c.decodeIfPresent(Double.self, forKey: .progress)) ?? 0
             isFinished = (try? c.decodeIfPresent(Bool.self, forKey: .isFinished)) ?? false
             lastUpdate = try? c.decodeIfPresent(Int64.self, forKey: .lastUpdate)
+            started = (try? c.decodeIfPresent(Double.self, forKey: .startedAt)).flatMap { $0 }.map { Date(timeIntervalSince1970: $0 / 1000) }
+            finished = (try? c.decodeIfPresent(Double.self, forKey: .finishedAt)).flatMap { $0 }.map { Date(timeIntervalSince1970: $0 / 1000) }
         }
 
         public var resumePositionMs: Int { Int((currentTime * 1000).rounded()) }

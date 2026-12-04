@@ -18,6 +18,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
 - Jedes Hörbuch, Album und jede Folge zeigt seinen Verlauf: wann es in die Bibliothek kam, wann und wie lange es gehört wurde, auch auf anderen Abspielern, und was dieses iPhone dazu weiß.
 - Kacheln für Dateigröße, Aufnahmedatum, Wiedergaben und gehörte Zeit; mehrere Genres stehen zusammen in einer Kachel.
+- Der Verlauf eines Albums zeigt jedes Hören auf jedem Gerät, mit Gerätename und wie viele Titel; Hörbücher zeigen, wann sie begonnen und zu Ende gehört wurden, auch auf anderen Abspielern.
 - Hörstatistik oben im Verlauf: heute gehört, die letzten sieben Tage als Balken, Tage am Stück, insgesamt, Lieblingstag und längster Tag, dazu wie sich die Zeit auf Musik, Hörbücher, Podcasts, Radio und andere Abspieler verteilt.
 - Neue Regale „Am meisten gespielt“ bei Musik aus Plex und „Am meisten gehört“ bei Hörbüchern, gezählt über alle Abspieler des Servers.
 - Eigene Hauptfarbe frei wählbar in den Einstellungen unter Darstellung; Flächen und Kacheln nutzen durchgehend denselben ruhigen Ton.

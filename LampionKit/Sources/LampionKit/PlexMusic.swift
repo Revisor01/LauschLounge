@@ -166,7 +166,7 @@ public struct PlexMusicClient: Sendable {
         return parts.url
     }
 
-    private func load(_ path: String, _ parameters: [String: String] = [:], start: Int? = nil, size: Int? = nil) async throws -> Data {
+    func load(_ path: String, _ parameters: [String: String] = [:], start: Int? = nil, size: Int? = nil) async throws -> Data {
         guard var parts = URLComponents(url: base.appending(path: path), resolvingAgainstBaseURL: false) else { throw MAError.unexpectedResponse }
         var query = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         if let start, let size {

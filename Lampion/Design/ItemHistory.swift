@@ -81,6 +81,23 @@ extension HistoryEvent {
     }
 }
 
+extension HistoryEvent {
+    /// "Heard on Apple TV: 8 tracks", or the one track's name.
+    init(_ played: PlexMusicStore.Listening) {
+        let titles = played.listening.titles
+        let total = String(titles.count)
+        let first = titles.first ?? ""
+        let text: Text
+        switch (played.isThisPhone, titles.count) {
+        case (true, 1): text = Text("Heard on this iPhone: \(first)")
+        case (true, _): text = Text("Heard on this iPhone: \(total) tracks")
+        case (false, 1): text = played.device.isEmpty ? Text("Heard: \(first)") : Text("Heard on \(played.device): \(first)")
+        case (false, _): text = played.device.isEmpty ? Text("Heard: \(total) tracks") : Text("Heard on \(played.device): \(total) tracks")
+        }
+        self.init(date: played.listening.started, symbol: played.isThisPhone ? "iphone" : "hifispeaker", text: text)
+    }
+}
+
 /// Byte counts as the Files app shows them.
 func formatBytes(_ bytes: Int64) -> String { bytes.formatted(.byteCount(style: .file)) }
 

@@ -1114,12 +1114,72 @@
         }
       }
     },
+    "Heard on %@: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört auf %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Heard on %@: %@ tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört auf %1$@: %2$@ Titel"
+          }
+        }
+      }
+    },
+    "Heard on this iPhone: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone gehört: %@"
+          }
+        }
+      }
+    },
+    "Heard on this iPhone: %@ tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone gehört: %@ Titel"
+          }
+        }
+      }
+    },
     "Heard to the end": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Zu Ende gehört"
+          }
+        }
+      }
+    },
+    "Heard: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört: %@"
+          }
+        }
+      }
+    },
+    "Heard: %@ tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört: %@ Titel"
           }
         }
       }

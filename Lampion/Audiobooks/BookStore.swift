@@ -75,6 +75,12 @@ final class BookStore {
     /// Listenings on other players, for the history.
     private(set) var sessions: [AudiobookshelfClient.Session] = []
     @ObservationIgnored var onSessions: (() -> Void)?
+    /// When each book was first started and last heard to the end, on any player; by item id.
+    private(set) var milestones: [String: Milestones] = [:]
+    struct Milestones: Codable, Equatable {
+        var started: Date?
+        var finished: Date?
+    }
     /// Time heard on other players of the server.
     private(set) var listeningStats: AudiobookshelfClient.ListeningStats?
     /// Series taken out of "Continue Series", as the server keeps them.
@@ -113,6 +119,7 @@ final class BookStore {
         hiddenSeries = cache.load(Set<String>.self, key: "hiddenSeries") ?? []
         sessions = cache.load([AudiobookshelfClient.Session].self, key: "sessions") ?? []
         listeningStats = cache.load(AudiobookshelfClient.ListeningStats.self, key: "listeningStats")
+        milestones = cache.load([String: Milestones].self, key: "milestones") ?? [:]
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
         loaded = !books.isEmpty
@@ -235,6 +242,13 @@ final class BookStore {
         }
         states = next
         cache.save(next, key: "states")
+        let marks = progress.compactMapValues { entry in
+            entry.started == nil && entry.finished == nil ? nil : Milestones(started: entry.started, finished: entry.isFinished ? entry.finished : nil)
+        }
+        if marks != milestones {
+            milestones = marks
+            cache.save(marks, key: "milestones")
+        }
     }
 
     func search(_ query: String) async -> AudiobookshelfClient.SearchHits? {
@@ -328,6 +342,7 @@ final class BookStore {
         hiddenSeries = []
         sessions = []
         listeningStats = nil
+        milestones = [:]
         onSessions?()
         full = [:]
         refreshed = nil

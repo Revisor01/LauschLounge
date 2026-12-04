@@ -133,6 +133,29 @@ final class PlexMusicStore {
         return found
     }
 
+    /// A listening on some device, named; this iPhone is told apart.
+    struct Listening: Identifiable {
+        let listening: Plex.Listening
+        let device: String
+        let isThisPhone: Bool
+
+        var id: String { "\(listening.deviceID)-\(listening.started.timeIntervalSince1970)" }
+    }
+
+    @ObservationIgnored private var devices: [Plex.Device]?
+
+    /// Every listening of an album or track on any device, newest first.
+    func listenings(of item: MediaItem) async -> [Listening] {
+        guard let client = try? await link.musicClient(),
+              let plays = try? await client.plays(of: item.itemId) else { return [] }
+        if devices == nil { devices = try? await client.devices() }
+        let byId = Dictionary((devices ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return plays.listenings().map { listening in
+            let device = byId[listening.deviceID]
+            return Listening(listening: listening, device: device?.name ?? "", isThisPhone: device?.clientIdentifier == link.clientId)
+        }
+    }
+
     private func remember(_ artists: [MediaItem], in library: String) {
         for artist in artists where artist.mediaType == .artist { artistLibrary[artist.itemId] = library }
     }
@@ -141,6 +164,7 @@ final class PlexMusicStore {
     func clear() {
         libraries = []
         artistLibrary = [:]
+        devices = nil
         librariesError = nil
         UserDefaults.standard.removeObject(forKey: Self.librariesKey)
     }

@@ -9,6 +9,7 @@ struct AlbumDetailView: View {
     @State private var loading = true
     @State private var failed: String?
     @State private var glow = Theme.glow
+    @State private var listenings: [PlexMusicStore.Listening] = []
 
     private var album: MediaItem { item }
 
@@ -47,6 +48,9 @@ struct AlbumDetailView: View {
             }
         }
         .task { await load() }
+        .task(id: album.uri) {
+            if album.provider == "plex" { listenings = await model.plexMusic.listenings(of: album) }
+        }
     }
 
     private var header: some View {
@@ -104,9 +108,10 @@ struct AlbumDetailView: View {
         }
     }
 
-    /// Added, the server's last play over all players, and this iPhone's plays of its tracks.
+    /// Added and every listening on any device; without the server's plays, the last play and this iPhone's.
     private var history: [HistoryEvent] {
         var events = HistoryEvent.added(album.details.added ?? tracks.compactMap(\.details.added).min())
+        if !listenings.isEmpty { return events + listenings.map(HistoryEvent.init) }
         if let last = album.details.lastPlayed ?? tracks.compactMap(\.details.lastPlayed).max() {
             events.append(HistoryEvent(date: last, symbol: "hifispeaker", text: Text("Last played on any player")))
         }

@@ -105,6 +105,16 @@ struct AudiobookshelfLibraryTests {
         #expect(done.isFinished == true)
     }
 
+    @Test func progressKnowsWhenStartedAndFinished() throws {
+        let progress = try ABS.mediaProgress(from: fixture("abs_me"))
+        let running = try #require(progress["43adfcb7-16c6-4923-bcd7-f7ab9727bfc6"])
+        #expect(running.started == Date(timeIntervalSince1970: 1_791_447_675.778))
+        #expect(running.finished == nil)
+        let done = try #require(progress["273cd5de-a6fc-44c5-b75e-fe28374bac24"])
+        #expect(done.started == Date(timeIntervalSince1970: 1_756_581_006.637))
+        #expect(done.finished == Date(timeIntervalSince1970: 1_758_027_574))
+    }
+
     @Test func continueListeningCarriesPositions() throws {
         let progress = try ABS.mediaProgress(from: fixture("abs_me"))
         let items = try ABS.inProgress(from: fixture("abs_items_in_progress"), progress: progress)
