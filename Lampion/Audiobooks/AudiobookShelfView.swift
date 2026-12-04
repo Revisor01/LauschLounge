@@ -264,7 +264,7 @@ struct SeriesCell: View {
                 }
                 Text(series.name)
                     .font(.subheadline.weight(.medium))
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                 Text("\(series.books.count) books")
                     .font(.caption)
@@ -394,37 +394,19 @@ struct AudiobookCell: View {
     let item: MediaItem
 
     var body: some View {
-        let state = model.listeningState(of: item)
         NavigationLink {
             AudiobookDetailView(item: item)
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: false)
-                    .overlay(alignment: .bottom) {
-                        if case .inProgress(let fraction) = state {
-                            ProgressView(value: fraction)
-                                .tint(Theme.accent)
-                                .padding(8)
-                        }
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if state.isFinished {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.title3)
-                                .symbolRenderingMode(.palette)
-                                .foregroundStyle(.white, Theme.accent)
-                                .padding(6)
-                                .accessibilityLabel("Finished")
-                        }
-                    }
                 Text(item.name)
                     .font(.subheadline.weight(.medium))
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                 Text(item.authors.joined(separator: ", "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(1, reservesSpace: true)
             }
         }
         .buttonStyle(.plain)

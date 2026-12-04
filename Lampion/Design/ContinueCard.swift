@@ -38,17 +38,21 @@ struct ContinueCard: View {
             Text(item.name)
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)
-            if let podcast {
-                Text(verbatim: podcast.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            // Every card keeps the same lines, so the covers in a row stay one size.
+            Text(verbatim: podcast?.name ?? item.authors.joined(separator: ", "))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1, reservesSpace: true)
+            Group {
+                if let left = model.remainingSeconds(of: item) {
+                    Text("\(formatSpan(left)) left")
+                } else {
+                    Text(verbatim: " ")
+                }
             }
-            if let left = model.remainingSeconds(of: item) {
-                Text("\(formatSpan(left)) left")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
         }
         .frame(width: Appearance.shared.cover(150))
     }

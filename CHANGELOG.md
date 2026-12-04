@@ -86,6 +86,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Cover in Regalen und Rastern sind gleich groß und stehen auf einer Linie, auch wenn ein Titel nur eine Zeile hat; Hörbücher zeigen Fortschritt und Haken nur noch einmal.
 - Nach dem Wechsel auf AirPlay lief der Ton weiter, die App zeigte aber Pause an.
 - Über der Tableiste stand eine leere Player-Leiste, auch wenn nichts lief; sie erscheint jetzt nur noch, wenn etwas spielt.
 - Cover in anderen Formaten als quadratisch machten Kacheln unterschiedlich hoch; jetzt sind alle Cover gleich groß und quadratisch, auch Weiterhören hat dieselbe Größe wie die übrigen Reihen.

@@ -124,7 +124,7 @@ struct LibraryGrid: View {
     @Environment(AppModel.self) private var model
     let pager: LibraryPager
 
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16)] }
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16, alignment: .top)] }
 
     var body: some View {
         @Bindable var pager = pager
@@ -187,16 +187,15 @@ struct CoverCell: View {
     private var label: some View {
         VStack(alignment: item.mediaType == .artist ? .center : .leading, spacing: 6) {
             ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: showsSource)
+            // Two lines kept for every title, so one-line names do not leave their cover a different size.
             Text(item.name)
                 .font(.subheadline.weight(.medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(item.mediaType == .artist ? .center : .leading)
-            if !(caption ?? item.subtitle).isEmpty {
-                Text(verbatim: caption ?? item.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+            Text(verbatim: caption ?? item.subtitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1, reservesSpace: true)
         }
         .contentShape(Rectangle())
     }
