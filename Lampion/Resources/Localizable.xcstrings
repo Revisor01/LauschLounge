@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ Before the End": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ vor dem Ende"
-          }
-        }
-      }
-    },
     "%@ Days After Hearing": {
       "localizations": {
         "de": {
@@ -184,12 +174,12 @@
         }
       }
     },
-    "A book or episode counts as heard this long before its end, so credits and outros need not play through.": {
+    "A book or episode counts as heard from this share on, so credits and outros need not play through.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "So lange vor dem Ende gilt ein Buch oder eine Folge als beendet, damit Abspann und Outro nicht durchlaufen müssen."
+            "value": "Ab diesem Anteil gilt ein Buch oder eine Folge als beendet, damit Abspann und Outro nicht durchlaufen müssen."
           }
         }
       }
@@ -1200,6 +1190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Friede. Schalom. Salam."
+          }
+        }
+      }
+    },
+    "From %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab %@"
           }
         }
       }

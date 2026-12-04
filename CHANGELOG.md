@@ -15,7 +15,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Jeder Podcast hat eigene Einstellungen: Geschwindigkeit, Intro und Outro überspringen, wann eine Folge als gehört gilt, Reihenfolge der Folgen und oben anheften, dazu wie bisher die Downloads.
 - Im Menü eines Podcasts gibt es „Website öffnen“ und „Downloads entfernen“.
 - Im Menü eines Podcasts lassen sich alle Folgen auf einmal als gehört markieren.
-- In den Einstellungen lässt sich für Hörbücher und für Podcast-Folgen getrennt wählen, wie lange vor dem Ende sie als beendet gelten, damit Abspann und Outro nicht durchlaufen müssen.
+- In den Einstellungen lässt sich für Hörbücher und für Podcast-Folgen getrennt wählen, ab wie viel Prozent sie als beendet gelten (am Ende, ab 99, 98, 95 oder 90 %), damit Abspann und Outro nicht durchlaufen müssen; jeder Podcast kann es eigens festlegen.
 - Der Hörstand-Knopf neben Play bietet immer beide Wege: als beendet markieren und auf Anfang zurücksetzen.
 - Jedes Cover zeigt selbst, wie es um sein Stück steht: ein Balken am unteren Rand, solange es angefangen ist, oben rechts ein Haken, wenn es gehört ist, und ein Pfeil, wenn es auf dem iPhone liegt.
 - Oben links zeigt ein kleiner Ring, wenn im Hintergrund etwas lädt; ein Tipp nennt, was gerade läuft und wie weit es ist.

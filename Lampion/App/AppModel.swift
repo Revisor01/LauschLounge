@@ -110,8 +110,8 @@ final class AppModel {
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
         player.speedOf = { [weak self] item in self?.ownSettings(of: item)?.speed }
         player.outroOf = { [weak self] item in self?.ownSettings(of: item)?.skipOutro }
-        player.leewayOf = { [weak self] item in
-            (self?.ownSettings(of: item)?.finishLeeway).map(Double.init) ?? FinishSetting.leeway(for: item.mediaType)
+        player.finishOf = { [weak self] item in
+            self?.ownSettings(of: item)?.finishAt ?? FinishSetting.percent(for: item.mediaType)
         }
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }

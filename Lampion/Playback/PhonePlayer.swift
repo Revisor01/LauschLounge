@@ -67,8 +67,8 @@ final class PhonePlayer {
     @ObservationIgnored var resumeOf: ((MediaItem) -> Double)?
     /// A speed of the item's own, such as a podcast's; nil plays at the general speed.
     @ObservationIgnored var speedOf: ((MediaItem) -> Double?)?
-    /// Seconds before the end that count as heard for this item.
-    @ObservationIgnored var leewayOf: ((MediaItem) -> Double)?
+    /// Percent from which this item counts as heard.
+    @ObservationIgnored var finishOf: ((MediaItem) -> Int)?
     /// Seconds before the end where the item stops and the next begins.
     @ObservationIgnored var outroOf: ((MediaItem) -> Int?)?
     @ObservationIgnored private var skippedOutro = false
@@ -527,7 +527,7 @@ final class PhonePlayer {
         guard let entry, isSpokenWord else { return }
         lastReport = position
         let early = !finished && FinishRule.isFinished(
-            position: position, duration: duration ?? 0, leeway: leewayOf?(entry.item) ?? FinishSetting.leeway(for: entry.item.mediaType)
+            position: position, duration: duration ?? 0, at: finishOf?(entry.item) ?? FinishSetting.percent(for: entry.item.mediaType)
         )
         if finished || early {
             guard heardAt == nil else { return }

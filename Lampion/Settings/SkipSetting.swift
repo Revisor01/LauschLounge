@@ -18,14 +18,15 @@ enum SkipSetting {
     }
 }
 
-/// How long before the end an audiobook or episode counts as heard.
+/// From which share an audiobook or episode counts as heard.
 enum FinishSetting {
-    static let audiobookKey = "finish.audiobook"
-    static let episodeKey = "finish.episode"
+    // New keys: the earlier ones held seconds before the end.
+    static let audiobookKey = "finish.audiobook.percent"
+    static let episodeKey = "finish.episode.percent"
 
-    static func leeway(for type: MediaType) -> Double {
+    static func percent(for type: MediaType) -> Int {
         let key = type == .audiobook ? audiobookKey : episodeKey
         let value = UserDefaults.standard.integer(forKey: key)
-        return Double(FinishRule.choices.contains(value) ? value : 0)
+        return FinishRule.choices.contains(value) ? value : 100
     }
 }

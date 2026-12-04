@@ -8,8 +8,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showSupport = false
     @AppStorage(SkipSetting.backKey) private var skipBack = 15
-    @AppStorage(FinishSetting.audiobookKey) private var finishAudiobook = 0
-    @AppStorage(FinishSetting.episodeKey) private var finishEpisode = 0
+    @AppStorage(FinishSetting.audiobookKey) private var finishAudiobook = 100
+    @AppStorage(FinishSetting.episodeKey) private var finishEpisode = 100
     @AppStorage(SkipSetting.forwardKey) private var skipForward = 30
 
     var body: some View {
@@ -28,15 +28,15 @@ struct SettingsView: View {
                         ForEach(SkipSetting.forwardChoices, id: \.self) { Text("\($0) s").tag($0) }
                     }
                     Picker("Audiobook Finished", selection: $finishAudiobook) {
-                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(seconds: $0).tag($0) }
+                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(percent: $0).tag($0) }
                     }
                     Picker("Episode Finished", selection: $finishEpisode) {
-                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(seconds: $0).tag($0) }
+                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(percent: $0).tag($0) }
                     }
                 } header: {
                     Text("Audiobooks and Podcasts")
                 } footer: {
-                    Text("A book or episode counts as heard this long before its end, so credits and outros need not play through.")
+                    Text("A book or episode counts as heard from this share on, so credits and outros need not play through.")
                 }
                 Section {
                     NavigationLink {
@@ -278,16 +278,15 @@ private struct AppearanceSection: View {
     }
 }
 
-/// "At the End" or the time before it, as a picker choice.
+/// "At the End" or the share from which it counts, as a picker choice.
 struct FinishChoice: View {
-    let seconds: Int
+    let percent: Int
 
     var body: some View {
-        if seconds == 0 {
+        if percent >= 100 {
             Text("At the End")
         } else {
-            let span = Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
-            Text("\(span) Before the End")
+            Text("From \(Double(percent) / 100, format: .percent)")
         }
     }
 }

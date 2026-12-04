@@ -52,9 +52,9 @@ struct PodcastSettingsView: View {
                         Text("Off").tag(Int?.none)
                         ForEach(Self.introChoices, id: \.self) { Text("\($0) s").tag(Int?.some($0)) }
                     }
-                    Picker("Counts as Heard", selection: binding(\.finishLeeway, settings)) {
+                    Picker("Counts as Heard", selection: binding(\.finishAt, settings)) {
                         Text("As in Settings").tag(Int?.none)
-                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(seconds: $0).tag(Int?.some($0)) }
+                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(percent: $0).tag(Int?.some($0)) }
                     }
                 } header: {
                     Text("Playback")
