@@ -266,7 +266,7 @@ struct NowPlayingView: View {
         HStack(spacing: 0) {
             sleepMenu(now).frame(maxWidth: .infinity)
             VStack(spacing: 3) {
-                AirPlayButton().frame(width: 30, height: 26)
+                AirPlayButton().font(.title3).frame(height: 26)
                 Text("Speaker").font(.caption2)
             }
             .foregroundStyle(.secondary)

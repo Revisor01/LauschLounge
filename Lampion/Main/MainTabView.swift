@@ -54,8 +54,7 @@ struct MainTabView: View {
                         BackgroundActivityButton()
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        AirPlayButton(tint: .tintColor)
-                            .frame(width: 30, height: 30)
+                        AirPlayButton(usesTint: true)
                             .accessibilityLabel("Speaker")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
