@@ -794,6 +794,23 @@ final class AppModel {
 
     /// Bytes the stored lists take up.
     var listsSize: Int64 { books.cacheSize + music.cacheSize }
+
+    /// What runs in the background right now, for the indicator at the top left.
+    var backgroundWork: [BackgroundWork] {
+        var work: [BackgroundWork] = []
+        if let progress = books.detailsProgress {
+            work.append(BackgroundWork(id: "details", title: "Saving book details", symbol: "book.closed", progress: progress.fraction, done: progress.done, total: progress.total))
+        }
+        if feeds.refreshing {
+            let progress = feeds.progress
+            work.append(BackgroundWork(id: "feeds", title: "Checking for new episodes", symbol: "mic", progress: progress?.fraction, done: progress?.done, total: progress?.total))
+        }
+        let loads = downloads.progress
+        if !loads.isEmpty {
+            work.append(BackgroundWork(id: "downloads", title: "Downloading", symbol: "arrow.down.circle", progress: loads.values.reduce(0, +) / Double(loads.count), done: nil, total: loads.count))
+        }
+        return work
+    }
 }
 
 /// Display data for the current item.

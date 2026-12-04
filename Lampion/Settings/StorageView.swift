@@ -6,6 +6,7 @@ struct StorageView: View {
     @Environment(AppModel.self) private var model
     @State private var listsBytes: Int64?
     @State private var coversBytes: Int64?
+    @State private var detailsBytes: Int64?
     @State private var confirming: MediaType?
 
     var body: some View {
@@ -58,14 +59,32 @@ struct StorageView: View {
                     }
                 }
                 .disabled(coversBytes == 0)
+                if model.showsAudiobooks {
+                    LabeledContent {
+                        if let progress = model.books.detailsProgress {
+                            Text("\(progress.done) of \(progress.total)").monospacedDigit()
+                        } else if let detailsBytes {
+                            Text(verbatim: "\(model.books.detailsCount) · \(Self.format(detailsBytes))")
+                        } else {
+                            ProgressView()
+                        }
+                    } label: {
+                        Label("Book Details", systemImage: "book.closed")
+                    }
+                    Button("Renew Book Details") {
+                        model.books.renewDetails()
+                        Task { await measure() }
+                    }
+                    .disabled(model.books.detailsProgress != nil)
+                }
             } header: {
                 Text("Lists and Covers")
             } footer: {
-                Text("Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources.")
+                Text("Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources. Book details are the chapters and files of every audiobook, kept so books open at once and without a connection.")
             }
             Section {
                 LabeledContent("Total") {
-                    Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0) + model.downloads.totalBytes))
+                    Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0) + (detailsBytes ?? 0) + model.downloads.totalBytes))
                 }
             }
         }
@@ -81,6 +100,7 @@ struct StorageView: View {
             }
         }
         .task { await measure() }
+        .onChange(of: model.books.detailsProgress == nil) { Task { await measure() } }
     }
 
     private func downloaded(_ kind: MediaType) -> some View {
@@ -109,6 +129,7 @@ struct StorageView: View {
     private func measure() async {
         listsBytes = model.listsSize
         coversBytes = await ArtworkLoader.shared.diskSize()
+        detailsBytes = model.books.detailsSize
     }
 
     static func format(_ bytes: Int64) -> String {

@@ -9,8 +9,11 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Oben links zeigt ein kleiner Ring, wenn im Hintergrund etwas lädt; ein Tipp nennt, was gerade läuft und wie weit es ist.
+- Unter Speicher stehen die gesicherten Buchdaten mit Anzahl und Größe und lassen sich dort erneuern.
 - Der Fortschrittsbalken im Player zeigt heller, wie weit der Stream schon geladen ist; bei geladenen Folgen und Büchern ist er ganz gefüllt.
 - Hörbücher bleiben auf dem Gerät: Kapitel und Dateien aller Bücher werden im Hintergrund gesichert, so öffnen sich Buchseiten sofort und auch ohne Verbindung.
+- Die Hörstatistik ist klar gegliedert: Heute, Überblick und Wohin die Zeit ging stehen jeweils in eigenen Abschnitten mit sichtbaren Karten.
 - Musik von Plex: Startseite mit zuletzt gehörten und neuen Alben, dazu Alben, Künstler und Playlists; Anmeldung über plex.tv, zu Hause wie unterwegs.
 - Musik von Spotify: eigene Alben, Lieblingssongs, gefolgte Künstler und Playlists; Spotify spielt in der Spotify-App und Lampion steuert sie (mit Premium und einer eigenen Spotify-App für den persönlichen Gebrauch).
 - Spotify über eine eigene Brücke: In den Einstellungen nur Adresse und Schlüssel eintragen, dann spielt Spotify direkt auf dem iPhone, im Hintergrund, auf dem Sperrbildschirm und über AirPlay; zu sehen sind eigene Alben, Playlists, Künstler und Lieblingssongs. Wartet die Brücke noch auf ein Konto, zeigt Lampion den Code zum Verbinden. Die Alben eines Künstlers gibt es über die Brücke noch nicht.

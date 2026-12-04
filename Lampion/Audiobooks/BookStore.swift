@@ -398,7 +398,22 @@ final class BookStore {
 
     static func uri(of itemId: String) -> String { "abs://audiobook/\(itemId)" }
 
-    var cacheSize: Int64 { cache.size + shelf.size }
+    var cacheSize: Int64 { cache.size }
+
+    /// Books whose chapters and files are on the device, and the room they take.
+    var detailsCount: Int { full.count }
+    var detailsSize: Int64 { shelf.size }
+
+    /// Drops the stored chapters and files and fetches them all again.
+    func renewDetails() {
+        detailsTask?.cancel()
+        detailsTask = nil
+        detailsProgress = nil
+        full = [:]
+        renewed = []
+        shelf.clear()
+        storeDetails()
+    }
 
     func clear() {
         books = []

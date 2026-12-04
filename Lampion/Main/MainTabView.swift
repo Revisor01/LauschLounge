@@ -50,6 +50,9 @@ struct MainTabView: View {
         NavigationStack {
             content()
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        BackgroundActivityButton()
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         AirPlayButton(tint: .tintColor)
                             .frame(width: 30, height: 30)

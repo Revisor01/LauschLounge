@@ -364,12 +364,12 @@
         }
       }
     },
-    "Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources.": {
+    "Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources. Book details are the chapters and files of every audiobook, kept so books open at once and without a connection.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbücher, Reihen, Musik-Regale und -Listen sowie Cover wie zuletzt geladen, damit Seiten sofort gefüllt sind und im Hintergrund aktualisiert werden. Sie werden aus ihren Quellen neu geladen."
+            "value": "Hörbücher, Reihen, Musikregale, Listen und Cover so, wie sie zuletzt geladen wurden, damit Seiten sofort gefüllt sind und im Hintergrund aktualisieren. Sie laden wieder von ihren Quellen. Buchdaten sind Kapitel und Dateien aller Hörbücher, gesichert, damit Bücher sofort und ohne Verbindung aufgehen."
           }
         }
       }
@@ -440,6 +440,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blau"
+          }
+        }
+      }
+    },
+    "Book Details": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchdaten"
           }
         }
       }
@@ -520,6 +530,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prüfen und sichern"
+          }
+        }
+      }
+    },
+    "Checking for new episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Folgen suchen"
           }
         }
       }
@@ -1444,6 +1464,16 @@
         }
       }
     },
+    "Loading in the Background": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt im Hintergrund"
+          }
+        }
+      }
+    },
     "Longest Day": {
       "localizations": {
         "de": {
@@ -1999,7 +2029,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übersicht"
+            "value": "Überblick"
           }
         }
       }
@@ -2524,6 +2554,16 @@
         }
       }
     },
+    "Renew Book Details": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchdaten erneuern"
+          }
+        }
+      }
+    },
     "Repeat": {
       "localizations": {
         "de": {
@@ -2564,12 +2604,12 @@
         }
       }
     },
-    "Saving chapters on this iPhone…": {
+    "Saving book details": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapitel werden auf dem iPhone gesichert …"
+            "value": "Buchdaten sichern"
           }
         }
       }
