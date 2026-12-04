@@ -69,6 +69,11 @@ final class AppModel {
     @ObservationIgnored private var forgottenAll: Date?
     @ObservationIgnored private var lastHeardURI: String?
     private static let historyFile = URL.applicationSupportDirectory.appending(path: "history.json")
+    /// How long this iPhone played, by day and kind.
+    private(set) var listeningLog: ListeningLog
+    @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind)?
+    @ObservationIgnored private var listeningClock: Task<Void, Never>?
+    private static let logFile = URL.applicationSupportDirectory.appending(path: "listening-log.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
     var isSetUp: Bool {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
@@ -91,6 +96,7 @@ final class AppModel {
         let own = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
         ownHistory = own
         history = own
+        listeningLog = (try? Data(contentsOf: Self.logFile)).flatMap { try? JSONDecoder().decode(ListeningLog.self, from: $0) } ?? ListeningLog()
         forgotten = defaults.dictionary(forKey: "history.forgotten") as? [String: Date] ?? [:]
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
@@ -361,6 +367,55 @@ final class AppModel {
         saveHistory()
     }
 
+    /// What kind of listening is going on now, if anything plays.
+    private var playingKind: ListeningLog.Kind? {
+        guard isPlaying, let now = nowPlaying else { return nil }
+        if now.source == "spotify" || player.item?.provider == Self.bridgeProvider { return .music }
+        switch now.mediaType {
+        case .audiobook: return .audiobook
+        case .podcastEpisode: return .podcast
+        case .radio: return .radio
+        default: return .music
+        }
+    }
+
+    /// Books the time since the last change; a clock keeps booking while something plays without changes.
+    private func noteTime(at now: Date = .now) {
+        if let since = listeningSince, now > since.date {
+            listeningLog.add(from: since.date, to: now, kind: since.kind)
+        }
+        let kind = playingKind
+        listeningSince = kind.map { (now, $0) }
+        if kind == nil {
+            listeningClock?.cancel()
+            listeningClock = nil
+            saveLog()
+        } else if listeningClock == nil {
+            listeningClock = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(60))
+                    guard !Task.isCancelled, let self else { return }
+                    self.noteTime()
+                    self.saveLog()
+                }
+            }
+        }
+    }
+
+    private func saveLog() {
+        let log = listeningLog, file = Self.logFile
+        Task.detached(priority: .utility) {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? JSONEncoder().encode(log).write(to: file, options: .atomic)
+        }
+    }
+
+    /// The figures above the history, with other players' time from the server.
+    var listeningSummary: ListeningSummary {
+        let elsewhere = books.listeningStats
+        return ListeningSummary(log: listeningLog, elsewhereDays: elsewhere?.days ?? [:], elsewhereTotal: elsewhere?.total ?? 0)
+    }
+
     /// Only what this iPhone recorded for an item.
     func ownHistoryEntry(for uri: String) -> ListeningHistory.Entry? { ownHistory.entry(for: uri) }
 
@@ -584,6 +639,7 @@ final class AppModel {
 
     private func playerChanged() {
         noteListening()
+        noteTime()
         if let item = player.item, item.mediaType == .podcastEpisode {
             Task { await loadChapters(of: item) }
         }
@@ -708,7 +764,11 @@ final class AppModel {
     // MARK: App life
 
     func scenePhaseChanged(_ phase: ScenePhase) {
-        if phase == .background { scheduleRefresh() }
+        if phase == .background {
+            scheduleRefresh()
+            noteTime()
+            saveLog()
+        }
         guard phase == .active else { return }
         removeHeardDownloads()
         Task {

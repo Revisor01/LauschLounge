@@ -84,3 +84,34 @@ public extension [AudiobookshelfClient.Session] {
             .sorted { $0.seconds != $1.seconds ? $0.seconds > $1.seconds : $0.itemId < $1.itemId }
     }
 }
+
+public extension AudiobookshelfClient {
+    /// Time heard on other players, by day as the server counts days, and in all.
+    struct ListeningStats: Codable, Sendable, Equatable {
+        public let total: Double
+        public let days: [String: Double]
+
+        public init(total: Double, days: [String: Double]) {
+            self.total = total
+            self.days = days
+        }
+    }
+
+    var listeningStatsRequest: URLRequest { request(path: "/api/me/listening-stats") }
+
+    static func listeningStats(from data: Data) throws -> ListeningStats {
+        let dto = try JSONDecoder().decode(ListeningStatsDTO.self, from: data)
+        return ListeningStats(total: max(0, dto.totalTime ?? 0), days: (dto.days ?? [:]).filter { $0.value > 0 })
+    }
+
+    func listeningStats() async throws -> ListeningStats {
+        let (data, response) = try await session.data(for: listeningStatsRequest)
+        try Self.check(response)
+        return try Self.listeningStats(from: data)
+    }
+}
+
+private struct ListeningStatsDTO: Decodable {
+    let totalTime: Double?
+    let days: [String: Double]?
+}

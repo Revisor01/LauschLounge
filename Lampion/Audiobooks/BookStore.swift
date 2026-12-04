@@ -75,6 +75,8 @@ final class BookStore {
     /// Listenings on other players, for the history.
     private(set) var sessions: [AudiobookshelfClient.Session] = []
     @ObservationIgnored var onSessions: (() -> Void)?
+    /// Time heard on other players of the server.
+    private(set) var listeningStats: AudiobookshelfClient.ListeningStats?
     /// Series taken out of "Continue Series", as the server keeps them.
     private(set) var hiddenSeries: Set<String> = []
     private(set) var loading = false
@@ -110,6 +112,7 @@ final class BookStore {
         continueListening = cache.load([MediaItem].self, key: "continue") ?? []
         hiddenSeries = cache.load(Set<String>.self, key: "hiddenSeries") ?? []
         sessions = cache.load([AudiobookshelfClient.Session].self, key: "sessions") ?? []
+        listeningStats = cache.load(AudiobookshelfClient.ListeningStats.self, key: "listeningStats")
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
         loaded = !books.isEmpty
@@ -141,12 +144,17 @@ final class BookStore {
             async let started = client.continueListening()
             async let hidden = client.hiddenSeries()
             async let heard = client.listeningSessions()
+            async let stats = client.listeningStats()
             let (books, series, started2) = try await (allBooks, allSeries, (try? started) ?? [])
             if let hidden = try? await hidden { keepHidden(hidden) }
             if let heard = try? await heard, heard != sessions {
                 sessions = heard
                 cache.save(heard, key: "sessions")
                 onSessions?()
+            }
+            if let stats = try? await stats, stats != listeningStats {
+                listeningStats = stats
+                cache.save(stats, key: "listeningStats")
             }
             self.books = books
             self.series = series
@@ -319,6 +327,7 @@ final class BookStore {
         continueListening = []
         hiddenSeries = []
         sessions = []
+        listeningStats = nil
         onSessions?()
         full = [:]
         refreshed = nil

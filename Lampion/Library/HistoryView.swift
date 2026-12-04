@@ -9,7 +9,15 @@ struct HistoryView: View {
 
     var body: some View {
         NavigationStack {
+            let summary = model.listeningSummary
             List {
+                if summary.total > 0 {
+                    Section {
+                        ListeningStatsView(summary: summary)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                            .listRowBackground(Color.clear)
+                    }
+                }
                 ForEach(model.history.byDay(), id: \.day) { day in
                     Section {
                         ForEach(day.entries) { entry in
@@ -24,7 +32,7 @@ struct HistoryView: View {
                 }
             }
             .overlay {
-                if model.history.entries.isEmpty {
+                if model.history.entries.isEmpty && summary.total == 0 {
                     ContentUnavailableView("Nothing heard yet", systemImage: "clock.arrow.circlepath", description: Text("What you listen to in Lampion shows up here."))
                 }
             }

@@ -274,6 +274,16 @@
         }
       }
     },
+    "All Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insgesamt"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "de": {
@@ -684,6 +694,26 @@
         }
       }
     },
+    "Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
+    "Days in a Row": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage am Stück"
+          }
+        }
+      }
+    },
     "Disc %lld": {
       "localizations": {
         "de": {
@@ -910,6 +940,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Als OPML exportieren"
+          }
+        }
+      }
+    },
+    "Favorite Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieblingstag"
           }
         }
       }
@@ -1204,6 +1244,16 @@
         }
       }
     },
+    "Last 7 Days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 7 Tage"
+          }
+        }
+      }
+    },
     "Last Played": {
       "localizations": {
         "de": {
@@ -1304,6 +1354,16 @@
         }
       }
     },
+    "Longest Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längster Tag"
+          }
+        }
+      }
+    },
     "Longest First": {
       "localizations": {
         "de": {
@@ -1340,6 +1400,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mittel"
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuten"
           }
         }
       }
@@ -1760,6 +1830,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öffne einmal die Spotify-App und versuch es dann noch mal; Spotify spielt nur auf einem Gerät, auf dem es läuft."
+          }
+        }
+      }
+    },
+    "Other Players": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Player"
           }
         }
       }
@@ -3004,6 +3084,16 @@
         }
       }
     },
+    "Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        }
+      }
+    },
     "Top Tracks": {
       "localizations": {
         "de": {
@@ -3100,6 +3190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was du in Lampion hörst, erscheint hier."
+          }
+        }
+      }
+    },
+    "Where the Time Went": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin die Zeit ging"
           }
         }
       }
