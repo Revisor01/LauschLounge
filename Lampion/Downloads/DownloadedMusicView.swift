@@ -89,6 +89,7 @@ struct DownloadedMusicView: View {
                     Button("Remove", systemImage: "trash", role: .destructive) {
                         model.removeDownloads(group.records.map(\.item))
                     }
+                    .labelStyle(.iconOnly)
                 }
             }
         }
@@ -162,6 +163,7 @@ struct DownloadedCollectionView: View {
                     .buttonStyle(.plain)
                     .swipeActions {
                         Button("Remove", systemImage: "trash", role: .destructive) { model.downloads.remove(record.item) }
+                            .labelStyle(.iconOnly)
                     }
                 }
             }

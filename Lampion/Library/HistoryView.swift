@@ -20,6 +20,7 @@ struct HistoryView: View {
                             HistoryRow(entry: entry)
                                 .swipeActions {
                                     Button("Remove", systemImage: "trash", role: .destructive) { model.removeFromHistory(entry.id) }
+                                        .labelStyle(.iconOnly)
                                 }
                         }
                     } header: {

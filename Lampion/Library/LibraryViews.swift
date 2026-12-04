@@ -226,11 +226,13 @@ struct MediaRow: View {
             if item.canQueue {
                 Button("Play Next", systemImage: "text.insert") { model.play(item, option: .next) }
                     .tint(Theme.accent)
+                    .labelStyle(.iconOnly)
             }
         }
         .swipeActions(edge: .trailing) {
             if item.canQueue {
                 Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
+                    .labelStyle(.iconOnly)
             }
         }
     }

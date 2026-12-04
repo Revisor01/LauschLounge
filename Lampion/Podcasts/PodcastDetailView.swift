@@ -175,13 +175,16 @@ struct EpisodeRow: View {
             .accessibilityLabel(model.isCurrent(episode) && model.isPlaying ? Text("Pause") : Text("Play \(episode.name)"))
         }
         .swipeActions(edge: .trailing) {
-            PlayedToggle(item: episode).tint(Theme.accent)
+            PlayedToggle(item: episode).tint(Theme.accent).labelStyle(.iconOnly)
         }
         .swipeActions(edge: .leading) {
-            DownloadActions(item: episode, podcast: podcast).tint(.blue)
-            Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
-            Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
-                .tint(.gray)
+            Group {
+                DownloadActions(item: episode, podcast: podcast).tint(.blue)
+                Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
+                Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
+                    .tint(.gray)
+            }
+            .labelStyle(.iconOnly)
         }
         .contextMenu {
             Button("Play", systemImage: "play") { model.play(episode) }
