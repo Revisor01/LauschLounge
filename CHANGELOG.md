@@ -64,6 +64,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben
+- Die App hing beim Öffnen, vor allem im Musik-Tab, und wurde vom System beendet, sobald viele Podcast-Folgen abonniert waren; das Sortieren der Folgen nach Datum dauert jetzt einen Bruchteil einer Sekunde.
 - Die Musik lädt nach dem Öffnen nicht mehr alles neu: Startseite und Listen erscheinen sofort wie zuletzt gesehen und werden im Hintergrund abgeglichen.
 
 - Cover von fremden Adressen laden ohne Anmeldedaten; die gehen nur noch an den eigenen Server.
