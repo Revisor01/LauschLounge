@@ -282,6 +282,7 @@ struct SpokenWordTests {
         settings.oldestFirst = true
         settings.skipOutro = 30
         settings.pinned = true
+        settings.notify = true
         #expect(settings.isDefault == false)
         let stored = try JSONDecoder().decode(PodcastSettings.self, from: JSONEncoder().encode(settings))
         #expect(stored == settings)
@@ -291,6 +292,7 @@ struct SpokenWordTests {
         #expect(stored.oldestFirst == true)
         #expect(stored.skipOutro == 30)
         #expect(stored.pinned == true)
+        #expect(stored.notify == true)
     }
 
     @Test func settingsStoredBeforeTheNewChoicesStillRead() throws {
@@ -303,6 +305,7 @@ struct SpokenWordTests {
         #expect(settings.oldestFirst == nil)
         #expect(settings.skipOutro == nil)
         #expect(settings.pinned == nil)
+        #expect(settings.notify == nil)
     }
 
     @Test func outroEndsTheEpisodeOnlyInsideItsStretch() {

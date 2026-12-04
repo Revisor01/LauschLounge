@@ -457,6 +457,8 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
     public var skipOutro: Int?
     /// Listed above the other podcasts.
     public var pinned: Bool?
+    /// A notification for each new episode.
+    public var notify: Bool?
 
     public init(keep: Int? = nil, removal: RemovalPolicy? = nil) {
         self.keep = keep
@@ -465,7 +467,7 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
 
     public var isDefault: Bool {
         keep == nil && removal == nil && speed == nil && skipIntro == nil && finishLeeway == nil && oldestFirst == nil
-            && skipOutro == nil && pinned == nil
+            && skipOutro == nil && pinned == nil && notify == nil
     }
 
     /// Whether playing has reached the outro to skip; pieces shorter than twice the outro play through.
