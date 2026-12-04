@@ -38,6 +38,12 @@ struct RootView: View {
             }
         }
         .tint(Theme.accent)
+        // Menus, pickers and sheets take the window's tint, which SwiftUI does not update when the accent changes.
+        .onChange(of: Theme.accent, initial: true) { _, color in
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                for window in scene.windows { window.tintColor = UIColor(color) }
+            }
+        }
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }),
