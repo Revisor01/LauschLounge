@@ -141,11 +141,7 @@ public extension MediaItem {
     }
 
     /// The release date as a date; servers send ISO 8601 with or without a time zone.
-    var released: Date? {
-        guard let raw = details.releaseDate, !raw.isEmpty else { return nil }
-        if let date = try? Date(raw, strategy: .iso8601) { return date }
-        return try? Date(String(raw.prefix(10)) + "T00:00:00Z", strategy: .iso8601)
-    }
+    var released: Date? { ReleaseDate.parse(details.releaseDate) }
 }
 
 // MARK: Shelf
@@ -394,14 +390,14 @@ public enum AutoDownload {
     /// The newest episodes of one podcast to have on the device: up to `keep` that are not finished, minus those already there.
     public static func due(_ episodes: [MediaItem], keep: Int, isFinished: (MediaItem) -> Bool, isPresent: (MediaItem) -> Bool) -> [MediaItem] {
         guard keep > 0 else { return [] }
-        let newest = episodes.enumerated().sorted { a, b in
-            switch (a.element.released, b.element.released) {
+        let newest = episodes.enumerated().map { (offset: $0.offset, date: $0.element.released, item: $0.element) }.sorted { a, b in
+            switch (a.date, b.date) {
             case let (x?, y?) where x != y: x > y
             case (_?, nil): true
             case (nil, _?): false
             default: a.offset < b.offset
             }
-        }.map(\.element)
+        }.map(\.item)
         return Array(newest.filter { !isFinished($0) }.prefix(keep)).filter { !isPresent($0) }
     }
 }
@@ -444,4 +440,17 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
 
     public func keep(general: Int) -> Int { keep ?? general }
     public func removal(general: RemovalPolicy) -> RemovalPolicy { removal ?? general }
+}
+
+/// Reads release dates as feeds and servers send them: with zone, with fractions of a second, without zone, or just the day.
+enum ReleaseDate {
+    private static let plain = Date.ISO8601FormatStyle()
+    private static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let local = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().dateTimeSeparator(.standard).time(includingFractionalSeconds: false)
+    private static let day = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
+
+    static func parse(_ raw: String?) -> Date? {
+        guard let raw, !raw.isEmpty else { return nil }
+        return (try? plain.parse(raw)) ?? (try? fractional.parse(raw)) ?? (try? local.parse(raw)) ?? (try? day.parse(String(raw.prefix(10))))
+    }
 }

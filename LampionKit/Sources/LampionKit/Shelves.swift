@@ -173,26 +173,19 @@ public enum EpisodeFeed {
         Array(sortedNewestFirst(episodes).prefix(keptPerPodcast))
     }
 
+    /// Each date is read once; reading it inside the comparison took a minute for a few thousand episodes.
     public static func sortedNewestFirst(_ items: [MediaItem]) -> [MediaItem] {
-        items.enumerated().sorted { a, b in
-            let da = releaseDate(a.element), db = releaseDate(b.element)
-            if da != db { return (da ?? .distantPast) > (db ?? .distantPast) }
-            return a.offset < b.offset
-        }.map(\.element)
+        items.enumerated()
+            .map { (offset: $0.offset, date: releaseDate($0.element), item: $0.element) }
+            .sorted { a, b in
+                if a.date != b.date { return (a.date ?? .distantPast) > (b.date ?? .distantPast) }
+                return a.offset < b.offset
+            }
+            .map(\.item)
     }
 
     /// The release date of an episode; servers send it with or without fractions of a second.
-    public static func releaseDate(_ item: MediaItem) -> Date? {
-        guard let raw = item.details.releaseDate else { return nil }
-        let plain = ISO8601DateFormatter()
-        if let date = plain.date(from: raw) { return date }
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = fractional.date(from: raw) { return date }
-        let local = ISO8601DateFormatter()
-        local.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
-        return local.date(from: raw)
-    }
+    public static func releaseDate(_ item: MediaItem) -> Date? { item.released }
 }
 
 public extension Array where Element == [MediaItem] {
