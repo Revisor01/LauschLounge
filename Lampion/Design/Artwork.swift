@@ -150,6 +150,8 @@ struct ItemArtwork: View {
     var size: Int = 300
     var cornerRadius: CGFloat = 8
     var onColor: ((Color) -> Void)?
+    /// A small mark in the corner when the item is on the iPhone.
+    var marksDownload = true
 
     var body: some View {
         ArtworkView(
@@ -158,6 +160,26 @@ struct ItemArtwork: View {
             cornerRadius: item.mediaType == .artist ? 999 : cornerRadius,
             onColor: onColor
         )
+        .overlay(alignment: .bottomTrailing) {
+            if marksDownload, model.downloads.record(for: item) != nil {
+                DownloadedBadge()
+                    .padding(4)
+            }
+        }
+    }
+}
+
+/// White arrow on the accent in the corner of a cover.
+private struct DownloadedBadge: View {
+    var body: some View {
+        Image(systemName: "arrow.down")
+            .font(.system(size: 9, weight: .heavy))
+            .foregroundStyle(.white)
+            .frame(width: 18, height: 18)
+            .background(Theme.accent, in: Circle())
+            .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            .accessibilityLabel(Text("Downloaded"))
     }
 }
 
