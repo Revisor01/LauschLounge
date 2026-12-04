@@ -72,6 +72,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Listen und Cover bleiben auf dem Gerät gespeichert und erscheinen beim Start sofort; eine Speicherseite zeigt, wie viel Platz sie belegen, und entfernt sie.
 - Freiwillige Unterstützung der Entwicklung.
 
+### Geändert
+
+- Die Knöpfe beim Wischen über eine Zeile zeigen nur noch ihr Symbol und sind dadurch schmal; VoiceOver liest weiter ihren Namen.
+
 ### Entfernt
 
 - Lampion braucht keinen Music-Assistant-Server mehr und verbindet sich direkt mit Plex, Spotify, Audiobookshelf, Podcast-Feeds und Radiosendern; damit entfallen die Lautsprecherwahl des Servers, Lautsprechergruppen, Favoriten und Radio aus einem Titel.
