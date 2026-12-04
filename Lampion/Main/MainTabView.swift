@@ -44,6 +44,24 @@ struct MainTabView: View {
         .sheet(isPresented: $showsHistory) {
             HistoryView()
         }
+        .sheet(isPresented: openingEpisode) {
+            if let uri = notifications.opening, let episode = model.feeds.episode(uri: uri) {
+                NavigationStack {
+                    EpisodeDetailView(episode: episode, podcast: model.feeds.podcast(of: episode))
+                }
+            }
+        }
+    }
+
+    private var notifications: EpisodeNotifications { .shared }
+
+    /// Shows the episode a tapped notification points to, once its podcast is known here.
+    private var openingEpisode: Binding<Bool> {
+        Binding {
+            notifications.opening.flatMap { model.feeds.episode(uri: $0) } != nil
+        } set: { shown in
+            if !shown { notifications.opening = nil }
+        }
     }
 
     private func tabRoot<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {

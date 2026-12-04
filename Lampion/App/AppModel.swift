@@ -124,6 +124,7 @@ final class AppModel {
         feeds.onEpisodes = { [weak self] in
             self?.removeHeardDownloads()
             self?.downloadNewEpisodes()
+            self?.announceNewEpisodes()
         }
         Task { [feeds] in await feeds.load() }
     }
@@ -772,8 +773,18 @@ final class AppModel {
     }
 
     /// Asks the system to wake the app now and then to look for new episodes.
+    /// Posts what is new in the shows that asked for it.
+    private func announceNewEpisodes() {
+        EpisodeNotifications.shared.announce(
+            podcasts: feeds.podcasts,
+            episodes: { [feeds] in feeds.episodes(of: $0) },
+            wants: { [podcastSettings] in podcastSettings[$0.uri]?.notify == true }
+        )
+    }
+
     func scheduleRefresh() {
-        guard autoDownloadCount > 0 || podcastSettings.values.contains(where: { ($0.keep ?? 0) > 0 }) else {
+        let notifies = podcastSettings.values.contains { $0.notify == true }
+        guard notifies || autoDownloadCount > 0 || podcastSettings.values.contains(where: { ($0.keep ?? 0) > 0 }) else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshTask)
             return
         }

@@ -184,6 +184,16 @@
         }
       }
     },
+    "A short note when a new episode appears. The iPhone decides how often Lampion may look in the background.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine kurze Mitteilung, wenn eine neue Folge erscheint. Wie oft Lampion im Hintergrund nachsehen darf, entscheidet das iPhone."
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "de": {
@@ -1764,6 +1774,16 @@
         }
       }
     },
+    "New Episode Notifications": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei neuen Folgen benachrichtigen"
+          }
+        }
+      }
+    },
     "New Podcasts": {
       "localizations": {
         "de": {
@@ -1950,6 +1970,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gerade läuft nichts"
+          }
+        }
+      }
+    },
+    "Notifications for Lampion are off in the iPhone's Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen für Lampion sind in den Einstellungen des iPhones ausgeschaltet."
           }
         }
       }

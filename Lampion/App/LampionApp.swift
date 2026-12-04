@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import LampionKit
 
 /// Entry point of Lampion.
@@ -6,6 +7,11 @@ import LampionKit
 struct LampionApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        // Set before launch ends, so a tap that opened the app still reaches it.
+        UNUserNotificationCenter.current().delegate = EpisodeNotifications.shared
+    }
 
     var body: some Scene {
         WindowGroup {

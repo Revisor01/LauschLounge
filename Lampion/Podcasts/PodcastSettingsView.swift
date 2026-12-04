@@ -6,6 +6,7 @@ struct PodcastSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let podcast: MediaItem
+    @State private var notificationsDenied = false
 
     var body: some View {
         let settings = model.settings(of: podcast)
@@ -14,6 +15,28 @@ struct PodcastSettingsView: View {
         let records = model.downloads.index.records.filter { ($0.podcast ?? model.feeds.podcast(of: $0.item)).uri == podcast.uri }
         NavigationStack {
             Form {
+                Section {
+                    Toggle("New Episode Notifications", isOn: Binding(
+                        get: { settings.notify == true },
+                        set: { on in
+                            guard on else {
+                                binding(\.notify, settings).wrappedValue = nil
+                                return
+                            }
+                            Task {
+                                let allowed = await EpisodeNotifications.shared.allow()
+                                notificationsDenied = !allowed
+                                if allowed { binding(\.notify, model.settings(of: podcast)).wrappedValue = true }
+                            }
+                        }
+                    ))
+                } footer: {
+                    if notificationsDenied {
+                        Text("Notifications for Lampion are off in the iPhone's Settings.")
+                    } else {
+                        Text("A short note when a new episode appears. The iPhone decides how often Lampion may look in the background.")
+                    }
+                }
                 Section {
                     Picker("Speed", selection: binding(\.speed, settings)) {
                         Text("As in the Player").tag(Double?.none)
