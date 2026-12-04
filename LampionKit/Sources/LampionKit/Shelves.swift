@@ -115,8 +115,9 @@ public extension MediaItem {
 
 public enum SeriesShelf {
     /// The next book of each series where a book is finished and none is started.
-    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:]) -> [MediaItem] {
+    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = []) -> [MediaItem] {
         series.compactMap { series in
+            guard !hidden.contains(series.id) else { return nil }
             let listening = series.books.map { $0.listeningState(states[$0.uri]) }
             guard !listening.contains(where: \.isInProgress),
                   let lastFinished = listening.lastIndex(where: \.isFinished) else { return nil }

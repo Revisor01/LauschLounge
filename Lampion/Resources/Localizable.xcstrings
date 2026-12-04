@@ -1024,6 +1024,36 @@
         }
       }
     },
+    "Hidden Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeblendete Reihen"
+          }
+        }
+      }
+    },
+    "Hidden series stay in the library and in Audiobookshelf; they only leave the shelf of series to continue, on every device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeblendete Reihen bleiben in der Bibliothek und in Audiobookshelf; sie verschwinden nur aus „Reihe fortsetzen“, auf allen Geräten."
+          }
+        }
+      }
+    },
+    "Hide from Continue Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus „Reihe fortsetzen“ ausblenden"
+          }
+        }
+      }
+    },
     "History": {
       "localizations": {
         "de": {
@@ -1310,6 +1340,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nächster Titel"
+          }
+        }
+      }
+    },
+    "No Hidden Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine ausgeblendeten Reihen"
           }
         }
       }
@@ -2224,6 +2264,16 @@
         }
       }
     },
+    "Show Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder zeigen"
+          }
+        }
+      }
+    },
     "Show All": {
       "localizations": {
         "de": {
@@ -2260,6 +2310,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Als Liste zeigen"
+          }
+        }
+      }
+    },
+    "Show in Continue Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In „Reihe fortsetzen“ zeigen"
           }
         }
       }

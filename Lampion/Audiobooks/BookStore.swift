@@ -72,6 +72,8 @@ final class BookStore {
     private(set) var books: [MediaItem] = []
     private(set) var series: [AudiobookSeries] = []
     private(set) var continueListening: [MediaItem] = []
+    /// Series taken out of "Continue Series", as the server keeps them.
+    private(set) var hiddenSeries: Set<String> = []
     private(set) var loading = false
     private(set) var loaded = false
     private(set) var error: String?
@@ -103,6 +105,7 @@ final class BookStore {
         books = cache.load([MediaItem].self, key: "books") ?? []
         series = cache.load([AudiobookSeries].self, key: "series") ?? []
         continueListening = cache.load([MediaItem].self, key: "continue") ?? []
+        hiddenSeries = cache.load(Set<String>.self, key: "hiddenSeries") ?? []
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
         loaded = !books.isEmpty
@@ -132,7 +135,9 @@ final class BookStore {
             async let allBooks = client.allBooks(library: library, progress: progress)
             async let allSeries = client.allSeries(library: library, progress: progress)
             async let started = client.continueListening()
+            async let hidden = client.hiddenSeries()
             let (books, series, started2) = try await (allBooks, allSeries, (try? started) ?? [])
+            if let hidden = try? await hidden { keepHidden(hidden) }
             self.books = books
             self.series = series
             continueListening = started2
@@ -158,6 +163,28 @@ final class BookStore {
             continueListening = started
             cache.save(started, key: "continue")
         }
+        if let hidden = try? await client.hiddenSeries() { keepHidden(hidden) }
+    }
+
+    /// Takes a series out of "Continue Series" or brings it back; shown at once, undone if the server says no.
+    func setHidden(_ series: AudiobookSeries, _ hidden: Bool) async {
+        guard let client = link.client else { return }
+        let before = hiddenSeries
+        if hidden { hiddenSeries.insert(series.id) } else { hiddenSeries.remove(series.id) }
+        do {
+            keepHidden(try await client.setSeries(series.id, hidden: hidden))
+            error = nil
+        } catch {
+            hiddenSeries = before
+            self.error = error.localizedDescription
+        }
+    }
+
+    func series(of book: MediaItem) -> AudiobookSeries? { series.first { $0.books.contains { $0.uri == book.uri } } }
+
+    private func keepHidden(_ hidden: Set<String>) {
+        hiddenSeries = hidden
+        cache.save(hidden, key: "hiddenSeries")
     }
 
     private func libraryId(_ client: AudiobookshelfClient) async throws -> String {
@@ -267,6 +294,7 @@ final class BookStore {
         books = []
         series = []
         continueListening = []
+        hiddenSeries = []
         full = [:]
         refreshed = nil
         loaded = false

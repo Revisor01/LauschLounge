@@ -114,6 +114,11 @@ public extension AudiobookshelfClient {
 
     func meRequest() -> URLRequest { request(path: "/api/me") }
 
+    /// The server keeps the listener's choice, so the web player hides the same series.
+    func continueSeriesRequest(seriesId: String, hidden: Bool) -> URLRequest {
+        request(path: "/api/me/series/\(seriesId)/\(hidden ? "remove-from" : "readd-to")-continue-listening")
+    }
+
     func bookRequest(itemId: String) -> URLRequest { request(path: "/api/items/\(itemId)", query: ["expanded": "1"]) }
 
     func progressRequest(itemId: String) -> URLRequest { request(path: "/api/me/progress/\(itemId)") }
@@ -196,6 +201,16 @@ public extension AudiobookshelfClient {
         return try Self.inProgress(from: await items, progress: progress)
     }
 
+    /// Series the listener took out of "Continue Series".
+    func hiddenSeries() async throws -> Set<String> {
+        try Self.hiddenSeries(from: await load(meRequest()))
+    }
+
+    /// Hides a series from "Continue Series" or brings it back; answers the list as the server now has it.
+    func setSeries(_ seriesId: String, hidden: Bool) async throws -> Set<String> {
+        try Self.hiddenSeries(from: await load(continueSeriesRequest(seriesId: seriesId, hidden: hidden)))
+    }
+
     /// Every progress of the listener, keyed by library item id.
     func mediaProgress() async throws -> [String: Progress] {
         try Self.mediaProgress(from: await load(meRequest()))
@@ -252,6 +267,10 @@ public extension AudiobookshelfClient {
     static func inProgress(from data: Data, progress: [String: Progress] = [:]) throws -> [MediaItem] {
         try JSONDecoder().decode(InProgressDTO.self, from: data).libraryItems.compactMap(\.value).filter(\.isBook)
             .map { $0.mediaItem(progress: progress[$0.id]) }
+    }
+
+    static func hiddenSeries(from data: Data) throws -> Set<String> {
+        Set(try JSONDecoder().decode(HiddenSeriesDTO.self, from: data).seriesHideFromContinueListening ?? [])
     }
 
     static func mediaProgress(from data: Data) throws -> [String: Progress] {
@@ -325,6 +344,10 @@ private struct PageDTO<Element: Decodable>: Decodable {
 
 private struct InProgressDTO: Decodable {
     let libraryItems: [Lossy<LibraryItemDTO>]
+}
+
+private struct HiddenSeriesDTO: Decodable {
+    let seriesHideFromContinueListening: [String]?
 }
 
 private struct MeDTO: Decodable {

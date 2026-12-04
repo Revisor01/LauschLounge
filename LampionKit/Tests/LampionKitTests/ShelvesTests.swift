@@ -63,6 +63,13 @@ struct ShelvesTests {
         #expect(SeriesShelf.continuing([series], states: states).map(\.itemId) == ["2"])
     }
 
+    @Test func continueSeriesLeavesOutHiddenSeries() {
+        let first = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
+        let second = AudiobookSeries(id: "b", name: "B", books: [book(3, finished: true), book(4)])
+        #expect(SeriesShelf.continuing([first, second], hidden: ["a"]).map(\.itemId) == ["4"])
+        #expect(SeriesShelf.continuing([first, second], hidden: []).map(\.itemId) == ["2", "4"])
+    }
+
     @Test func bookTitleWithoutSeries() {
         #expect(book(3).bookTitle == "Folge 3")
         #expect(MediaItem(itemId: "1", provider: "library", name: "Ohne Reihe", uri: "x", mediaType: .audiobook).bookTitle == "Ohne Reihe")

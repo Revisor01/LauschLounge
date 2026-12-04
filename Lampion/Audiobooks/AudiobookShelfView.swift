@@ -56,7 +56,7 @@ struct AudiobookShelfView: View {
 
     private var overview: some View {
         let recent = Array(model.books.books.prefix(20))
-        let nextInSeries = SeriesShelf.continuing(model.books.series, states: model.bookStates)
+        let nextInSeries = SeriesShelf.continuing(model.books.series, states: model.bookStates, hidden: model.books.hiddenSeries)
         return VStack(alignment: .leading, spacing: 20) {
             if !model.books.continueListening.isEmpty {
                 shelf("Continue Listening") {
@@ -76,7 +76,17 @@ struct AudiobookShelfView: View {
             }
             if !nextInSeries.isEmpty {
                 shelf("Continue Series") {
-                    ForEach(nextInSeries) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
+                    ForEach(nextInSeries) { book in
+                        AudiobookCell(item: book)
+                            .frame(width: Appearance.shared.cover(150))
+                            .contextMenu {
+                                if let series = model.books.series(of: book) {
+                                    Button("Hide from Continue Series", systemImage: "eye.slash") {
+                                        Task { await model.books.setHidden(series, true) }
+                                    }
+                                }
+                            }
+                    }
                 }
             }
         }
@@ -311,6 +321,17 @@ struct SeriesDetailView: View {
         }
         .navigationTitle(series.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Toggle("Show in Continue Series", systemImage: "rectangle.stack", isOn: Binding {
+                        !model.books.hiddenSeries.contains(series.id)
+                    } set: { shown in
+                        Task { await model.books.setHidden(series, !shown) }
+                    })
+                }
+            }
+        }
     }
 }
 

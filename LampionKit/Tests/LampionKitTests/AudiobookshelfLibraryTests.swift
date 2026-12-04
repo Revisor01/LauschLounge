@@ -205,6 +205,20 @@ struct AudiobookshelfLibraryTests {
 
     // MARK: Anfragen
 
+    @Test func hiddenSeriesComeFromTheListener() throws {
+        #expect(try ABS.hiddenSeries(from: fixture("abs_me")).isEmpty)
+        let me = Data(#"{"id":"u1","seriesHideFromContinueListening":["s1","s2"],"mediaProgress":[]}"#.utf8)
+        #expect(try ABS.hiddenSeries(from: me) == ["s1", "s2"])
+    }
+
+    @Test func continueSeriesRequestsHideAndBringBack() {
+        #expect(client.continueSeriesRequest(seriesId: "s1", hidden: true).url?.absoluteString
+                == "https://abs.example/api/me/series/s1/remove-from-continue-listening")
+        #expect(client.continueSeriesRequest(seriesId: "s1", hidden: false).url?.absoluteString
+                == "https://abs.example/api/me/series/s1/readd-to-continue-listening")
+        #expect(client.continueSeriesRequest(seriesId: "s1", hidden: true).httpMethod == "GET")
+    }
+
     @Test func readRequestsHitTheRightRoutes() {
         let lib = "L1"
         #expect(client.librariesRequest().url?.absoluteString == "https://abs.example/api/libraries")

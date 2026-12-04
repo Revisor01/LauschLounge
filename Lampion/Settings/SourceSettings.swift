@@ -18,6 +18,13 @@ struct AudiobookshelfSettingsSection: View {
                 } label: {
                     Text(verbatim: link.server?.host() ?? "Audiobookshelf")
                 }
+                if !model.books.hiddenSeries.isEmpty {
+                    NavigationLink {
+                        HiddenSeriesView()
+                    } label: {
+                        LabeledContent("Hidden Series") { Text(verbatim: "\(model.books.hiddenSeries.count)") }
+                    }
+                }
                 Button("Disconnect", role: .destructive) {
                     link.remove()
                     model.books.clear()
