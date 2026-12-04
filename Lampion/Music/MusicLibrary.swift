@@ -2,9 +2,9 @@ import Foundation
 import Observation
 import LampionKit
 
-/// What the music tab browses: one Plex library or Spotify; one at a time, chosen at the top when there are several.
+/// What the music tab browses: everything together, one Plex library or Spotify; chosen at the top when there are several.
 struct MusicSource: Hashable, Identifiable {
-    enum Kind: String { case plex, spotify }
+    enum Kind: String { case all, plex, spotify }
 
     let kind: Kind
     /// The Plex library's key; Spotify has only one library.
@@ -17,6 +17,7 @@ struct MusicSource: Hashable, Identifiable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     static let spotify = MusicSource(kind: .spotify, library: nil, name: "Spotify")
+    static let all = MusicSource(kind: .all, library: nil, name: String(localized: "All Sources"))
 
     static func plex(_ library: Plex.Section) -> MusicSource {
         MusicSource(kind: .plex, library: library.key, name: library.title.isEmpty ? "Plex" : library.title)
@@ -32,10 +33,12 @@ enum MusicSection: String, Hashable, CaseIterable {
 struct MusicHome: Equatable, Codable {
     var recentlyPlayed: [MediaItem] = []
     var recentAlbums: [MediaItem] = []
+    /// Albums saved in Spotify; Plex has no such list.
+    var savedAlbums: [MediaItem] = []
     var tracks: [MediaItem] = []
     var playlists: [MediaItem] = []
 
-    var isEmpty: Bool { recentlyPlayed.isEmpty && recentAlbums.isEmpty && tracks.isEmpty && playlists.isEmpty }
+    var isEmpty: Bool { recentlyPlayed.isEmpty && recentAlbums.isEmpty && savedAlbums.isEmpty && tracks.isEmpty && playlists.isEmpty }
 }
 
 /// One page of a list, with what to ask for the next.
@@ -54,7 +57,7 @@ final class MusicLibrary {
 
     /// The id of the source picked at the top.
     var chosen: String? {
-        didSet { UserDefaults.standard.set(chosen, forKey: "music.source") }
+        didSet { UserDefaults.standard.set(chosen, forKey: "music.shown") }
     }
 
     @ObservationIgnored var pagers: [String: LibraryPager] = [:]
@@ -66,10 +69,16 @@ final class MusicLibrary {
         self.plexLink = plexLink
         self.plex = plex
         self.spotify = spotify
-        chosen = UserDefaults.standard.string(forKey: "music.source")
+        chosen = UserDefaults.standard.string(forKey: "music.shown")
     }
 
+    /// Every connected library, then all of them together in front when there are several.
     var sources: [MusicSource] {
+        let real = connected
+        return real.count > 1 ? [.all] + real : real
+    }
+
+    private var connected: [MusicSource] {
         var all = plexLink.isSignedIn ? plex.enabled.map(MusicSource.plex) : []
         if spotify.isSignedIn { all.append(.spotify) }
         return all
@@ -91,16 +100,47 @@ final class MusicLibrary {
         homeLoading = true
         defer { homeLoading = false }
         do {
-            homes[source.id] = if let library = source.library {
-                try await plexHome(library)
-            } else {
-                try await spotifyHome()
-            }
+            homes[source.id] = try await home(of: source)
             homeError = nil
         } catch {
             homeError = Self.message(error)
         }
     }
+
+    private func home(of source: MusicSource) async throws -> MusicHome {
+        switch source.kind {
+        case .plex: try await plexHome(source.library ?? "")
+        case .spotify: try await spotifyHome()
+        case .all: try await combinedHome()
+        }
+    }
+
+    /// The shelves of every source side by side; a source that fails leaves the others standing.
+    private func combinedHome() async throws -> MusicHome {
+        let parts = connected
+        let tasks = parts.map { part in Task { try await self.home(of: part) } }
+        var loaded: [MusicHome] = []
+        var firstError: Error?
+        for (part, task) in zip(parts, tasks) {
+            do {
+                let home = try await task.value
+                loaded.append(home)
+                homes[part.id] = home
+            } catch {
+                firstError = firstError ?? error
+            }
+        }
+        if loaded.isEmpty, let firstError { throw firstError }
+        var home = MusicHome()
+        home.recentlyPlayed = Self.interleaved(loaded.map(\.recentlyPlayed))
+        home.recentAlbums = Self.interleaved(loaded.map(\.recentAlbums))
+        home.savedAlbums = loaded.flatMap(\.savedAlbums)
+        home.tracks = loaded.flatMap(\.tracks)
+        home.playlists = Self.interleaved(loaded.map(\.playlists))
+        return home
+    }
+
+    static func interleaved(_ lists: [[MediaItem]]) -> [MediaItem] { lists.interleaved }
 
     private func plexHome(_ library: String) async throws -> MusicHome {
         async let played = try? plex.recentlyPlayed(in: library)
@@ -121,7 +161,7 @@ final class MusicLibrary {
         async let liked = try? client.savedTracks(limit: 30).items
         async let lists = try? client.playlists(limit: 20).items
         var home = MusicHome()
-        home.recentAlbums = try await albums.items
+        home.savedAlbums = try await albums.items
         home.recentlyPlayed = (await played ?? []).uniqued
         home.tracks = await liked ?? []
         home.playlists = await lists ?? []
@@ -134,7 +174,7 @@ final class MusicLibrary {
         async let lists = try? bridge.library(.playlists, limit: 20).items
         async let liked = try? bridge.tracks(of: Self.likedSongs)
         var home = MusicHome()
-        home.recentAlbums = try await albums.items
+        home.savedAlbums = try await albums.items
         home.playlists = await lists ?? []
         home.tracks = Array((await liked ?? []).prefix(30))
         return home
@@ -145,6 +185,7 @@ final class MusicLibrary {
     // MARK: Lists
 
     func page(_ section: MusicSection, source: MusicSource, after cursor: String?) async throws -> LibraryPage {
+        if source.kind == .all { return try await combinedPage(section, after: cursor) }
         let offset = cursor.flatMap(Int.init) ?? 0
         switch (source.kind, section) {
         case (.plex, .albums):
@@ -170,9 +211,24 @@ final class MusicLibrary {
         case (.spotify, .artists):
             let page = try await spotify.client.followedArtists(after: cursor)
             return LibraryPage(items: page.items, next: page.hasMore ? page.cursor : nil)
-        case (_, .home):
+        case (_, .home), (.all, _):
             return LibraryPage(items: [], next: nil)
         }
+    }
+
+    /// The sources one after another; the cursor says which source and where in it. Plex playlists belong to the server, so they come once.
+    private func combinedPage(_ section: MusicSection, after cursor: String?) async throws -> LibraryPage {
+        var parts = connected
+        if section == .playlists, let firstPlex = parts.firstIndex(where: { $0.kind == .plex }) {
+            parts = parts.enumerated().filter { $0.offset == firstPlex || $0.element.kind != .plex }.map(\.element)
+        }
+        let split = cursor?.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+        let index = split.flatMap { Int($0[0]) } ?? 0
+        let inner = split.flatMap { $0.count > 1 && !$0[1].isEmpty ? String($0[1]) : nil }
+        guard parts.indices.contains(index) else { return LibraryPage(items: [], next: nil) }
+        let page = try await self.page(section, source: parts[index], after: inner)
+        let next = page.next.map { "\(index):\($0)" } ?? (index + 1 < parts.count ? "\(index + 1):" : nil)
+        return LibraryPage(items: page.items, next: next)
     }
 
     private static func offsetPage(_ page: Spotify.Page, from offset: Int) -> LibraryPage {
@@ -235,14 +291,22 @@ final class MusicLibrary {
     /// Searches every connected music source; one that fails leaves the others standing.
     func search(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
-        let webSearch = spotify.hasWebToken && !spotify.usesBridge
+        let bridge = spotify.bridge
+        let webSearch = spotify.hasWebToken && bridge == nil
         async let fromSpotify: Spotify.SearchResults? = webSearch ? try? spotify.client.search(query) : nil
+        async let fromBridge: SpotifyBridge.SearchResults? = bridge != nil ? try? bridge!.search(query) : nil
         var found = await fromPlex ?? Found()
         if let result = await fromSpotify {
-            found.artists += result.artists?.items ?? []
-            found.albums += result.albums?.items ?? []
-            found.tracks += result.tracks?.items ?? []
-            found.playlists += result.playlists?.items ?? []
+            found.artists = Self.interleaved([found.artists, result.artists?.items ?? []])
+            found.albums = Self.interleaved([found.albums, result.albums?.items ?? []])
+            found.tracks = Self.interleaved([found.tracks, result.tracks?.items ?? []])
+            found.playlists = Self.interleaved([found.playlists, result.playlists?.items ?? []])
+        }
+        if let result = await fromBridge {
+            found.artists = Self.interleaved([found.artists, result.artists])
+            found.albums = Self.interleaved([found.albums, result.albums])
+            found.tracks = Self.interleaved([found.tracks, result.tracks])
+            found.playlists = Self.interleaved([found.playlists, result.playlists])
         }
         return found
     }

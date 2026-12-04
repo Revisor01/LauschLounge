@@ -31,8 +31,8 @@ public struct SpotifyBridge: Sendable {
         public let albumName: String
         public let albumUri: String?
         public let albumCoverUrl: String?
-        /// Milliseconds.
-        public let position: Int
+        /// Milliseconds; search results carry none.
+        public let position: Int?
         public let duration: Int
         public var trackNumber: Int? = nil
         public var discNumber: Int? = nil
@@ -58,6 +58,13 @@ public struct SpotifyBridge: Sendable {
 
     public enum Library: String, Sendable {
         case albums, playlists, artists
+    }
+
+    public struct SearchResults: Sendable, Equatable {
+        public var tracks: [MediaItem] = []
+        public var albums: [MediaItem] = []
+        public var artists: [MediaItem] = []
+        public var playlists: [MediaItem] = []
     }
 
     /// The code to enter at spotify.com/pair while the receiver waits for an account.
@@ -94,6 +101,11 @@ public struct SpotifyBridge: Sendable {
 
     public func contextTracksRequest(uri: String) -> URLRequest {
         call("context/tracks", query: [URLQueryItem(name: "uri", value: uri)])
+    }
+
+    /// Search by kind: tracks, albums, artists or playlists.
+    public func searchRequest(_ kind: String, query: String, limit: Int = 10) -> URLRequest {
+        call("search/\(kind)", query: [URLQueryItem(name: "q", value: query), URLQueryItem(name: "limit", value: String(limit))])
     }
 
     public func request(_ command: Command) -> URLRequest {
@@ -151,6 +163,20 @@ public struct SpotifyBridge: Sendable {
 
     public func library(_ library: Library, offset: Int = 0, limit: Int = 50, session: URLSession = .shared) async throws -> Page {
         try Self.page(try await data(for: libraryRequest(library, offset: offset, limit: limit), session: session), library: library)
+    }
+
+    /// The four kinds at once; a kind that fails stays empty.
+    public func search(_ query: String, limit: Int = 10, session: URLSession = .shared) async throws -> SearchResults {
+        async let tracks = data(for: searchRequest("tracks", query: query, limit: limit), session: session)
+        async let albums = try? data(for: searchRequest("albums", query: query, limit: limit), session: session)
+        async let artists = try? data(for: searchRequest("artists", query: query, limit: limit), session: session)
+        async let playlists = try? data(for: searchRequest("playlists", query: query, limit: limit), session: session)
+        var results = SearchResults()
+        results.tracks = try Self.searchTracks(try await tracks)
+        if let data = await albums { results.albums = (try? Self.page(data, library: .albums).items) ?? [] }
+        if let data = await artists { results.artists = (try? Self.page(data, library: .artists).items) ?? [] }
+        if let data = await playlists { results.playlists = (try? Self.page(data, library: .playlists).items) ?? [] }
+        return results
     }
 
     /// Asks until the receiver has gathered every track, a few seconds at most.
@@ -219,6 +245,13 @@ public struct SpotifyBridge: Sendable {
         let offset = response.offset ?? 0
         let received = response.items?.count ?? 0
         return Page(items: items, offset: offset, total: response.total ?? offset + received, received: received)
+    }
+
+    public static func searchTracks(_ data: Data) throws -> [MediaItem] {
+        struct Response: Decodable { let items: [Lossy<Track>]? }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return (try decoder.decode(Response.self, from: data).items ?? []).compactMap(\.value).map(mediaItem)
     }
 
     public static func contextTracks(_ data: Data) throws -> ContextTracks {

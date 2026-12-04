@@ -124,6 +124,14 @@ struct ShelvesTests {
         #expect(try date("2026-12-01T14:30:00") != nil)
         #expect(try date("kein Datum") == nil)
     }
+
+    @Test func sourcesTakeTurnsAndDuplicatesGo() {
+        func item(_ uri: String) -> MediaItem { MediaItem(itemId: uri, provider: "x", name: uri, uri: uri, mediaType: .album) }
+        let plex = [item("p1"), item("p2"), item("p3"), item("shared")]
+        let spotify = [item("s1"), item("shared")]
+        #expect([plex, spotify].interleaved.map(\.uri) == ["p1", "s1", "p2", "shared", "p3"])
+        #expect([[MediaItem]]().interleaved.isEmpty)
+    }
 }
 
 

@@ -234,6 +234,16 @@
         }
       }
     },
+    "All Sources": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Quellen"
+          }
+        }
+      }
+    },
     "Artists": {
       "localizations": {
         "de": {

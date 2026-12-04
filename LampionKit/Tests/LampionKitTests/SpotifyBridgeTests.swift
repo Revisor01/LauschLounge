@@ -153,4 +153,20 @@ struct SpotifyBridgeTests {
         #expect(request.httpMethod == "POST")
         #expect(try body(request) == ["uri": .string("spotify:track:abc")])
     }
+
+    @Test func searchAsksByKind() throws {
+        let url = try #require(bridge.searchRequest("albums", query: "Kind of Blue", limit: 5).url?.absoluteString)
+        #expect(url == "https://bridge.example/api/search/albums?q=Kind%20of%20Blue&limit=5")
+    }
+
+    @Test func searchedTracksHaveNoPosition() throws {
+        let tracks = try SpotifyBridge.searchTracks(try fixture("bridge_search_tracks"))
+        #expect(tracks.count == 2)
+        let first = try #require(tracks.first)
+        #expect(first.uri == "spotify:track:1YbnBYmic26L9xPLwEsF4n")
+        #expect(first.mediaType == .track)
+        #expect(first.duration == 78.667)
+        #expect(first.album?.name == "Kind of Blue")
+        #expect(first.artists.map(\.name) == ["The New York Jazz Trio"])
+    }
 }

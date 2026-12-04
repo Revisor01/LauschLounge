@@ -190,3 +190,17 @@ public enum EpisodeFeed {
         return local.date(from: raw)
     }
 }
+
+public extension Array where Element == [MediaItem] {
+    /// One from each list in turn, each item once, so no source hides behind another.
+    var interleaved: [MediaItem] {
+        var result: [MediaItem] = []
+        var seen = Set<String>()
+        for index in 0..<(map(\.count).max() ?? 0) {
+            for list in self where index < list.count && seen.insert(list[index].uri).inserted {
+                result.append(list[index])
+            }
+        }
+        return result
+    }
+}

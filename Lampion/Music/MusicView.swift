@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// Music tab: a start screen with shelves, then albums, artists and playlists of the chosen source.
+/// Music tab: a start screen with shelves, then albums, artists and playlists, of all sources together or of one.
 struct MusicView: View {
     @Environment(AppModel.self) private var model
     @State private var section: MusicSection = .home
@@ -57,7 +57,7 @@ struct MusicView: View {
     }
 }
 
-/// Switches between the Plex libraries and Spotify when there is more than one.
+/// Switches between all sources together, the Plex libraries and Spotify when there is more than one.
 struct SourceMenu: View {
     @Environment(AppModel.self) private var model
 
@@ -75,8 +75,14 @@ struct SourceMenu: View {
             } label: {
                 if let source = music.source {
                     HStack(spacing: 6) {
-                        SourceBadge(source: MediaSource(domain: source.kind.rawValue), size: 24, filled: true)
-                        if music.sources.filter({ $0.kind == .plex }).count > 1 {
+                        if source.kind == .all {
+                            Image(systemName: "square.stack.3d.up.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .frame(width: 24, height: 24)
+                        } else {
+                            SourceBadge(source: MediaSource(domain: source.kind.rawValue), size: 24, filled: true)
+                        }
+                        if source.kind == .plex, music.sources.filter({ $0.kind == .plex }).count > 1 {
                             Text(verbatim: source.name).font(.subheadline).lineLimit(1)
                         }
                     }
@@ -94,16 +100,18 @@ struct MusicHomeView: View {
 
     var body: some View {
         let home = model.music.home
+        let mixed = model.music.source?.kind == .all
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
                 DownloadedShelf()
                 if let home {
-                    Shelf(title: "Recently Played", items: home.recentlyPlayed)
-                    Shelf(title: model.music.source?.kind == .spotify ? "Your Albums" : "Recently Added", items: home.recentAlbums) { open(.albums) }
+                    Shelf(title: "Recently Played", items: home.recentlyPlayed, showsSource: mixed)
+                    Shelf(title: "Recently Added", items: home.recentAlbums, showsSource: mixed) { open(.albums) }
+                    Shelf(title: "Your Albums", items: home.savedAlbums) { open(.albums) }
                     if !home.tracks.isEmpty {
                         TrackShelf(title: "Liked Songs", tracks: home.tracks)
                     }
-                    Shelf(title: "Playlists", items: home.playlists) { open(.playlists) }
+                    Shelf(title: "Playlists", items: home.playlists, showsSource: mixed) { open(.playlists) }
                 }
             }
             .padding(.vertical, 12)
@@ -128,6 +136,7 @@ struct MusicHomeView: View {
 struct Shelf: View {
     let title: LocalizedStringKey
     let items: [MediaItem]
+    var showsSource = false
     var showAll: (() -> Void)?
 
     var body: some View {
@@ -144,7 +153,7 @@ struct Shelf: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(items) { item in
-                            CoverCell(item: item).frame(width: 140)
+                            CoverCell(item: item, showsSource: showsSource).frame(width: 140)
                         }
                     }
                     .padding(.horizontal)

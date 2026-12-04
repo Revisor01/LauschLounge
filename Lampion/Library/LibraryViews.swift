@@ -107,7 +107,7 @@ struct LibraryGrid: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(pager.shown) { item in
-                    CoverCell(item: item)
+                    CoverCell(item: item, showsSource: pager.source.kind == .all)
                         .onAppear { if item == pager.items.last { Task { await pager.loadMore(model.music) } } }
                 }
             }
