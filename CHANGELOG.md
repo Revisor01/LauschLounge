@@ -41,6 +41,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Ein eigener Reiter zeigt alle geladenen Folgen; die Speicherseite zeigt ihren Platz und entfernt sie.
 - Beim Laden von Hörbüchern, Reihen und neuen Podcast-Folgen zeigt ein Balken, wie weit es ist („34 von 95“).
 - Reihen, die beim Laden nicht geantwortet haben, behalten ihren letzten Stand und lassen sich mit einem Tipp erneut abfragen.
+- Die Wellenform bei Musik ist feiner, füllt sich flüssig, zeigt einen Abspielkopf, beim Spulen die Zielzeit und unter dem Balken auch die Gesamtdauer.
 
 ### Behoben
 

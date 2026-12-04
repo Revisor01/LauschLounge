@@ -1,60 +1,60 @@
 import SwiftUI
 import LampionKit
 
-/// A scrubber drawn as a waveform: the played part in the accent color, the rest muted; drag or tap to seek.
+/// A scrubber drawn as a waveform: the played part fills bar by bar in the accent color, a playhead marks the spot,
+/// and while dragging the bars grow and a bubble names the time under the finger.
 struct WaveformProgress: View {
     private let samples: [Float]
     private let position: Double
     private let duration: Double
+    @Binding private var scrubbing: Double?
     private let onSeek: (Double) -> Void
 
-    @State private var dragged: Double?
-
     /// - Parameter samples: bar heights from 0 to 1.
-    init(samples: [Float], position: Double, duration: Double, onSeek: @escaping (Double) -> Void) {
+    init(samples: [Float], position: Double, duration: Double, scrubbing: Binding<Double?>, onSeek: @escaping (Double) -> Void) {
         self.samples = samples
         self.position = position
         self.duration = duration
+        _scrubbing = scrubbing
         self.onSeek = onSeek
     }
 
     private var fraction: Double {
         guard duration > 0 else { return 0 }
-        return min(max((dragged ?? position) / duration, 0), 1)
+        return min(max((scrubbing ?? position) / duration, 0), 1)
     }
 
     var body: some View {
         GeometryReader { proxy in
-            Canvas { context, size in
-                guard !samples.isEmpty else { return }
-                let step = size.width / CGFloat(samples.count)
-                let width = max(step * 0.62, 1)
-                let playedX = size.width * fraction
-                for (index, sample) in samples.enumerated() {
-                    let height = max(CGFloat(sample) * size.height, 2)
-                    let x = CGFloat(index) * step + (step - width) / 2
-                    let bar = Path(roundedRect: CGRect(x: x, y: (size.height - height) / 2, width: width, height: height), cornerRadius: width / 2)
-                    let played = x + width / 2 <= playedX
-                    context.fill(bar, with: .color(played ? Theme.accent : Color.primary.opacity(0.22)))
+            let size = proxy.size
+            ZStack(alignment: .topLeading) {
+                Canvas { context, size in
+                    draw(in: &context, size: size)
+                }
+                .scaleEffect(y: scrubbing == nil ? 1 : 1.25, anchor: .center)
+                .animation(.spring(duration: 0.25), value: scrubbing == nil)
+                if let scrubbing {
+                    bubble(scrubbing, width: size.width)
                 }
             }
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
-                        guard duration > 0, proxy.size.width > 0 else { return }
-                        dragged = min(max(value.location.x / proxy.size.width, 0), 1) * duration
+                        guard duration > 0, size.width > 0 else { return }
+                        scrubbing = min(max(value.location.x / size.width, 0), 1) * duration
                     }
                     .onEnded { _ in
-                        if let dragged { onSeek(dragged) }
-                        dragged = nil
+                        if let scrubbing { onSeek(scrubbing) }
+                        scrubbing = nil
                     }
             )
+            .sensoryFeedback(.selection, trigger: scrubbing == nil)
         }
-        .frame(height: 44)
+        .frame(height: 56)
         .accessibilityElement()
         .accessibilityLabel("Position")
-        .accessibilityValue(Text(verbatim: "\(formatDuration(dragged ?? position)) / \(formatDuration(duration))"))
+        .accessibilityValue(Text(verbatim: "\(formatDuration(scrubbing ?? position)) / \(formatDuration(duration))"))
         .accessibilityAdjustableAction { direction in
             guard duration > 0 else { return }
             let step = max(duration / 20, 5)
@@ -64,5 +64,46 @@ struct WaveformProgress: View {
             @unknown default: break
             }
         }
+    }
+
+    private func draw(in context: inout GraphicsContext, size: CGSize) {
+        guard !samples.isEmpty, size.width > 0 else { return }
+        let step = size.width / CGFloat(samples.count)
+        let barWidth = max(step * 0.6, 1)
+        let middle = size.height / 2
+        var bars = Path()
+        for (index, sample) in samples.enumerated() {
+            let height = max(CGFloat(sample) * size.height * 0.9, 3)
+            let x = CGFloat(index) * step + (step - barWidth) / 2
+            bars.addRoundedRect(in: CGRect(x: x, y: middle - height / 2, width: barWidth, height: height), cornerSize: CGSize(width: barWidth / 2, height: barWidth / 2))
+        }
+        let playedX = size.width * fraction
+        context.fill(bars, with: .color(Color.primary.opacity(0.18)))
+        // The played part is cut at the exact spot, so the fill moves smoothly inside a bar instead of jumping bar by bar.
+        var played = context
+        played.clip(to: Path(CGRect(x: 0, y: 0, width: playedX, height: size.height)))
+        played.fill(bars, with: .linearGradient(
+            Gradient(colors: [Theme.accent.opacity(0.75), Theme.accent]),
+            startPoint: .zero, endPoint: CGPoint(x: max(playedX, 1), y: 0)
+        ))
+        let head = Path(roundedRect: CGRect(x: playedX - 1, y: 0, width: 2, height: size.height), cornerRadius: 1)
+        context.fill(head, with: .color(Theme.accent))
+        let knob = scrubbing == nil ? 6.0 : 9.0
+        context.fill(Path(ellipseIn: CGRect(x: playedX - knob, y: middle - knob, width: knob * 2, height: knob * 2)), with: .color(Theme.accent))
+    }
+
+    private func bubble(_ seconds: Double, width: CGFloat) -> some View {
+        let x = width * fraction
+        return Text(formatDuration(seconds))
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Theme.accent, in: Capsule())
+            .fixedSize()
+            .alignmentGuide(.leading) { $0.width / 2 - min(max(x, $0.width / 2), width - $0.width / 2) }
+            .offset(y: -30)
+            .allowsHitTesting(false)
+            .transition(.opacity)
     }
 }

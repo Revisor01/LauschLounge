@@ -39,7 +39,7 @@ struct NowPlayingView: View {
         .task(id: model.currentQueue?.currentItem?.mediaItem?.uri) {
             waveform = []
             guard let item = model.currentQueue?.currentItem?.mediaItem, model.currentSpokenMedia == nil else { return }
-            waveform = await model.waveformSamples(for: item, count: 64)
+            waveform = await model.waveformSamples(for: item, count: 120)
         }
     }
 
@@ -94,7 +94,8 @@ struct NowPlayingView: View {
     @ViewBuilder
     private func progress(_ now: NowPlaying) -> some View {
         if let duration = now.duration, duration > 0 {
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            // Music refreshes often enough for the waveform fill to glide; spoken word only needs the clock.
+            TimelineView(.periodic(from: .now, by: now.isSpokenWord ? 0.5 : 0.1)) { context in
                 let live = model.currentQueue?.position(at: context.date) ?? 0
                 let position = scrubbing ?? live
                 VStack(spacing: 4) {
@@ -115,15 +116,21 @@ struct NowPlayingView: View {
                             model.seek(to: $0)
                         }
                     } else {
-                        WaveformProgress(samples: waveform, position: live, duration: duration) { model.seek(to: $0) }
+                        WaveformProgress(samples: waveform, position: live, duration: duration, scrubbing: $scrubbing) {
+                            model.seek(to: $0)
+                        }
                     }
                     HStack {
                         Text(formatDuration(position))
+                            .foregroundStyle(scrubbing == nil ? Color.secondary : Theme.accent)
+                        Spacer()
+                        Text(formatDuration(duration))
+                            .foregroundStyle(.tertiary)
                         Spacer()
                         Text("-" + formatDuration(max(0, duration - position)))
+                            .foregroundStyle(.secondary)
                     }
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
                 }
             }
         }
