@@ -2,12 +2,25 @@ import Foundation
 import Observation
 import LampionKit
 
-/// A music service the music tab browses; one at a time, chosen at the top when both are connected.
-enum MusicSource: String, CaseIterable, Identifiable, Codable {
-    case plex, spotify
+/// What the music tab browses: one Plex library or Spotify; one at a time, chosen at the top when there are several.
+struct MusicSource: Hashable, Identifiable {
+    enum Kind: String { case plex, spotify }
 
-    var id: String { rawValue }
-    var name: String { self == .plex ? "Plex" : "Spotify" }
+    let kind: Kind
+    /// The Plex library's key; Spotify has only one library.
+    let library: String?
+    let name: String
+
+    var id: String { library.map { "\(kind.rawValue).\($0)" } ?? kind.rawValue }
+
+    static func == (a: MusicSource, b: MusicSource) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    static let spotify = MusicSource(kind: .spotify, library: nil, name: "Spotify")
+
+    static func plex(_ library: Plex.Section) -> MusicSource {
+        MusicSource(kind: .plex, library: library.key, name: library.title.isEmpty ? "Plex" : library.title)
+    }
 }
 
 /// The parts of the music tab.
@@ -35,12 +48,13 @@ struct LibraryPage {
 @MainActor
 @Observable
 final class MusicLibrary {
-    private(set) var homes: [MusicSource: MusicHome] = [:]
+    private(set) var homes: [String: MusicHome] = [:]
     private(set) var homeError: String?
     private(set) var homeLoading = false
 
-    var chosen: MusicSource? {
-        didSet { UserDefaults.standard.set(chosen?.rawValue, forKey: "music.source") }
+    /// The id of the source picked at the top.
+    var chosen: String? {
+        didSet { UserDefaults.standard.set(chosen, forKey: "music.source") }
     }
 
     @ObservationIgnored var pagers: [String: LibraryPager] = [:]
@@ -52,31 +66,35 @@ final class MusicLibrary {
         self.plexLink = plexLink
         self.plex = plex
         self.spotify = spotify
-        chosen = UserDefaults.standard.string(forKey: "music.source").flatMap(MusicSource.init(rawValue:))
+        chosen = UserDefaults.standard.string(forKey: "music.source")
     }
 
     var sources: [MusicSource] {
-        MusicSource.allCases.filter { $0 == .plex ? plexLink.isSignedIn : spotify.isSignedIn }
+        var all = plexLink.isSignedIn ? plex.enabled.map(MusicSource.plex) : []
+        if spotify.isSignedIn { all.append(.spotify) }
+        return all
     }
 
     /// The source shown: the chosen one while it is connected, else the first connected.
     var source: MusicSource? {
-        if let chosen, sources.contains(chosen) { return chosen }
-        return sources.first
+        let all = sources
+        if let chosen, let found = all.first(where: { $0.id == chosen }) { return found }
+        return all.first
     }
 
-    var home: MusicHome? { source.flatMap { homes[$0] } }
+    var home: MusicHome? { source.flatMap { homes[$0.id] } }
 
     // MARK: Start screen
 
     func loadHome(force: Bool = false) async {
-        guard let source, force || homes[source] == nil, !homeLoading else { return }
+        guard let source, force || homes[source.id] == nil, !homeLoading else { return }
         homeLoading = true
         defer { homeLoading = false }
         do {
-            homes[source] = switch source {
-            case .plex: try await plexHome()
-            case .spotify: try await spotifyHome()
+            homes[source.id] = if let library = source.library {
+                try await plexHome(library)
+            } else {
+                try await spotifyHome()
             }
             homeError = nil
         } catch {
@@ -84,9 +102,9 @@ final class MusicLibrary {
         }
     }
 
-    private func plexHome() async throws -> MusicHome {
-        async let played = try? plex.recentlyPlayed()
-        async let added = plex.recentlyAdded()
+    private func plexHome(_ library: String) async throws -> MusicHome {
+        async let played = try? plex.recentlyPlayed(in: library)
+        async let added = plex.recentlyAdded(in: library)
         async let lists = try? plex.playlists(size: 20).items
         var home = MusicHome()
         home.recentAlbums = try await added
@@ -113,12 +131,12 @@ final class MusicLibrary {
 
     func page(_ section: MusicSection, source: MusicSource, after cursor: String?) async throws -> LibraryPage {
         let offset = cursor.flatMap(Int.init) ?? 0
-        switch (source, section) {
+        switch (source.kind, section) {
         case (.plex, .albums):
-            let page = try await plex.albums(start: offset)
+            let page = try await plex.albums(in: source.library ?? "", start: offset)
             return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
         case (.plex, .artists):
-            let page = try await plex.artists(start: offset)
+            let page = try await plex.artists(in: source.library ?? "", start: offset)
             return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
         case (.plex, .playlists):
             let page = try await plex.playlists(start: offset)
@@ -189,15 +207,9 @@ final class MusicLibrary {
 
     /// Searches every connected music source; one that fails leaves the others standing.
     func search(_ query: String) async -> Found {
-        async let fromPlex: Plex.SearchResults? = plexLink.isSignedIn ? try? plex.search(query) : nil
+        async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
         async let fromSpotify: Spotify.SearchResults? = spotify.isSignedIn ? try? spotify.client.search(query) : nil
-        var found = Found()
-        if let result = await fromPlex {
-            found.artists += result.artists
-            found.albums += result.albums
-            found.tracks += result.tracks
-            found.playlists += result.playlists
-        }
+        var found = await fromPlex ?? Found()
         if let result = await fromSpotify {
             found.artists += result.artists?.items ?? []
             found.albums += result.albums?.items ?? []

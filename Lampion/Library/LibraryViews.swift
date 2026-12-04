@@ -65,7 +65,7 @@ final class LibraryPager {
 extension MusicLibrary {
     /// Lists stay while the tab changes, so going back keeps the place.
     func pager(_ section: MusicSection, _ source: MusicSource) -> LibraryPager {
-        let key = "\(source.rawValue).\(section.rawValue)"
+        let key = "\(source.id).\(section.rawValue)"
         if let known = pagers[key] { return known }
         let pager = LibraryPager(section: section, source: source)
         pagers[key] = pager

@@ -2,7 +2,7 @@ import Foundation
 
 public extension Plex {
     /// A library of the server; only music libraries are browsed.
-    struct Section: Sendable, Equatable, Identifiable {
+    struct Section: Sendable, Equatable, Identifiable, Codable {
         public let key: String
         public let title: String
         public let type: String

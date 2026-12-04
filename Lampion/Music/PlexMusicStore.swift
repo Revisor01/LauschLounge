@@ -2,15 +2,50 @@ import Foundation
 import Observation
 import LampionKit
 
-/// Browsing and playing the Plex music library; one music library is used, the first the server has.
+/// Browsing and playing the Plex music libraries; the listener picks which of the server's libraries show up.
 @MainActor
 @Observable
 final class PlexMusicStore {
+    /// Every music library of the server, kept on disk so the tab knows them before the server answers.
+    private(set) var libraries: [Plex.Section]
+    /// Libraries switched off in Settings; a library the server adds later shows up on its own.
+    private(set) var hidden: Set<String>
+    private(set) var librariesError: String?
+
     @ObservationIgnored private let link: PlexLink
-    @ObservationIgnored private var section: String?
+    /// Where an artist was seen, so its albums are asked for in the right library.
+    @ObservationIgnored private var artistLibrary: [String: String] = [:]
+
+    private static let librariesKey = "plex.libraries"
+    private static let hiddenKey = "plex.libraries.hidden"
 
     init(link: PlexLink) {
         self.link = link
+        libraries = UserDefaults.standard.data(forKey: Self.librariesKey)
+            .flatMap { try? JSONDecoder().decode([Plex.Section].self, from: $0) } ?? []
+        hidden = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenKey) ?? [])
+    }
+
+    /// The libraries shown in the music tab, in the server's order.
+    var enabled: [Plex.Section] { libraries.filter { !hidden.contains($0.key) } }
+
+    func isEnabled(_ library: Plex.Section) -> Bool { !hidden.contains(library.key) }
+
+    func setEnabled(_ library: Plex.Section, _ on: Bool) {
+        if on { hidden.remove(library.key) } else { hidden.insert(library.key) }
+        UserDefaults.standard.set(hidden.sorted(), forKey: Self.hiddenKey)
+    }
+
+    func loadLibraries() async {
+        guard link.isSignedIn else { return }
+        do {
+            let found = try await link.musicClient().sections()
+            libraries = found
+            librariesError = found.isEmpty ? String(localized: "This Plex server has no music library.") : nil
+            UserDefaults.standard.set(try? JSONEncoder().encode(found), forKey: Self.librariesKey)
+        } catch {
+            librariesError = error.localizedDescription
+        }
     }
 
     func imageURL(path: String, size: Int) -> URL? {
@@ -23,24 +58,14 @@ final class PlexMusicStore {
         return PlaybackSource(url: url)
     }
 
-    private func music() async throws -> (PlexMusicClient, String) {
-        let client = try await link.musicClient()
-        if let section { return (client, section) }
-        guard let first = try await client.sections().first else {
-            throw MAError.server(code: 0, details: String(localized: "This Plex server has no music library."))
-        }
-        section = first.key
-        return (client, first.key)
+    func albums(in library: String, sort: Plex.AlbumSort = .title, start: Int = 0, size: Int = 60) async throws -> Plex.Page {
+        try await link.musicClient().albums(section: library, sort: sort, start: start, size: size)
     }
 
-    func albums(sort: Plex.AlbumSort = .title, start: Int = 0, size: Int = 60) async throws -> Plex.Page {
-        let (client, section) = try await music()
-        return try await client.albums(section: section, sort: sort, start: start, size: size)
-    }
-
-    func artists(start: Int = 0, size: Int = 100) async throws -> Plex.Page {
-        let (client, section) = try await music()
-        return try await client.artists(section: section, start: start, size: size)
+    func artists(in library: String, start: Int = 0, size: Int = 100) async throws -> Plex.Page {
+        let page = try await link.musicClient().artists(section: library, start: start, size: size)
+        remember(page.items, in: library)
+        return page
     }
 
     func playlists(start: Int = 0, size: Int = 60) async throws -> Plex.Page {
@@ -60,33 +85,63 @@ final class PlexMusicStore {
                 start = page.nextOffset
             }
         case .artist:
-            let (_, section) = try await music()
-            return try await client.tracks(artist: collection.itemId, section: section, popular: true, size: 20)
+            return try await firstFound(for: collection) { try await client.tracks(artist: collection.itemId, section: $0, popular: true, size: 20) }
         default:
             return try await client.tracks(album: collection.itemId)
         }
     }
 
     func albums(of artist: MediaItem) async throws -> [MediaItem] {
-        let (client, section) = try await music()
-        return try await client.albums(artist: artist.itemId, section: section)
+        let client = try await link.musicClient()
+        return try await firstFound(for: artist) { try await client.albums(artist: artist.itemId, section: $0) }
     }
 
-    func recentlyAdded(size: Int = 20) async throws -> [MediaItem] {
-        let (client, section) = try await music()
-        return try await client.recentlyAddedAlbums(section: section, size: size)
+    /// Plex answers an artist's albums only inside its library; an artist from a shelf may come from any of them.
+    private func firstFound(for artist: MediaItem, _ load: (String) async throws -> [MediaItem]) async throws -> [MediaItem] {
+        var candidates = artistLibrary[artist.itemId].map { [$0] } ?? []
+        candidates += (enabled.isEmpty ? libraries : enabled).map(\.key).filter { !candidates.contains($0) }
+        for library in candidates {
+            let items = try await load(library)
+            if !items.isEmpty {
+                artistLibrary[artist.itemId] = library
+                return items
+            }
+        }
+        return []
     }
 
-    func recentlyPlayed(size: Int = 20) async throws -> [MediaItem] {
-        try await albums(sort: .recentlyPlayed, size: size).items
+    func recentlyAdded(in library: String, size: Int = 20) async throws -> [MediaItem] {
+        try await link.musicClient().recentlyAddedAlbums(section: library, size: size)
     }
 
-    func search(_ query: String) async throws -> Plex.SearchResults {
-        let (client, section) = try await music()
-        return try await client.search(query, section: section)
+    func recentlyPlayed(in library: String, size: Int = 20) async throws -> [MediaItem] {
+        try await albums(in: library, sort: .recentlyPlayed, size: size).items
     }
 
+    /// Searches every library shown; playlists belong to the server, so they come once.
+    func search(_ query: String) async throws -> MusicLibrary.Found {
+        let client = try await link.musicClient()
+        var found = MusicLibrary.Found()
+        for library in enabled {
+            let result = try await client.search(query, section: library.key)
+            remember(result.artists, in: library.key)
+            found.artists += result.artists
+            found.albums += result.albums
+            found.tracks += result.tracks
+            if found.playlists.isEmpty { found.playlists = result.playlists }
+        }
+        return found
+    }
+
+    private func remember(_ artists: [MediaItem], in library: String) {
+        for artist in artists where artist.mediaType == .artist { artistLibrary[artist.itemId] = library }
+    }
+
+    /// Forgets the server's libraries on sign-out; the choice of hidden ones stays for the next sign-in.
     func clear() {
-        section = nil
+        libraries = []
+        artistLibrary = [:]
+        librariesError = nil
+        UserDefaults.standard.removeObject(forKey: Self.librariesKey)
     }
 }

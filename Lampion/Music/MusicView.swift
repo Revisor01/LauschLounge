@@ -21,6 +21,7 @@ struct MusicView: View {
             }
         }
         .id(model.music.source)
+        .task { await model.plexMusic.loadLibraries() }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack(spacing: 10) {
                 Picker("Section", selection: $section) {
@@ -56,7 +57,7 @@ struct MusicView: View {
     }
 }
 
-/// Switches between Plex and Spotify when both are connected.
+/// Switches between the Plex libraries and Spotify when there is more than one.
 struct SourceMenu: View {
     @Environment(AppModel.self) private var model
 
@@ -66,14 +67,19 @@ struct SourceMenu: View {
             Menu {
                 ForEach(music.sources) { source in
                     Button {
-                        music.chosen = source
+                        music.chosen = source.id
                     } label: {
                         if music.source == source { Label(source.name, systemImage: "checkmark") } else { Text(source.name) }
                     }
                 }
             } label: {
                 if let source = music.source {
-                    SourceBadge(source: MediaSource(domain: source.rawValue), size: 24, filled: true)
+                    HStack(spacing: 6) {
+                        SourceBadge(source: MediaSource(domain: source.kind.rawValue), size: 24, filled: true)
+                        if music.sources.filter({ $0.kind == .plex }).count > 1 {
+                            Text(verbatim: source.name).font(.subheadline).lineLimit(1)
+                        }
+                    }
                 }
             }
             .accessibilityLabel(Text("Source: \(music.source?.name ?? "")"))
@@ -93,7 +99,7 @@ struct MusicHomeView: View {
                 DownloadedShelf()
                 if let home {
                     Shelf(title: "Recently Played", items: home.recentlyPlayed)
-                    Shelf(title: model.music.source == .spotify ? "Your Albums" : "Recently Added", items: home.recentAlbums) { open(.albums) }
+                    Shelf(title: model.music.source?.kind == .spotify ? "Your Albums" : "Recently Added", items: home.recentAlbums) { open(.albums) }
                     if !home.tracks.isEmpty {
                         TrackShelf(title: "Liked Songs", tracks: home.tracks)
                     }

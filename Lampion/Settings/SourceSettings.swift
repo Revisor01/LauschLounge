@@ -115,6 +115,7 @@ struct PlexSettingsSection: View {
                 } label: {
                     Text("Connected to \(plex.serverName ?? "Plex")")
                 }
+                PlexLibraryToggles()
                 Button("Sign Out of Plex", role: .destructive) {
                     plex.signOut()
                     model.plexMusic.clear()
@@ -136,7 +137,7 @@ struct PlexSettingsSection: View {
         } header: {
             Text("Plex")
         } footer: {
-            Text("Your music library from your Plex server, at home and on the go. You sign in at plex.tv; the token stays in this iPhone's keychain.")
+            Text("Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. You sign in at plex.tv; the token stays in this iPhone's keychain.")
         }
         .sheet(isPresented: Binding(
             get: { if case .waiting = plex.signIn { true } else { false } },
@@ -146,6 +147,29 @@ struct PlexSettingsSection: View {
                 SafariView(url: url).ignoresSafeArea()
             }
         }
+    }
+}
+
+/// Which of the server's music libraries the music tab shows; each one becomes a source of its own.
+struct PlexLibraryToggles: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let store = model.plexMusic
+        Group {
+            ForEach(store.libraries) { library in
+                Toggle(isOn: Binding(
+                    get: { store.isEnabled(library) },
+                    set: { store.setEnabled(library, $0) }
+                )) {
+                    Label { Text(verbatim: library.title) } icon: { Image(systemName: "music.note.house") }
+                }
+            }
+            if let failed = store.librariesError {
+                Text(failed).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .task { await store.loadLibraries() }
     }
 }
 
