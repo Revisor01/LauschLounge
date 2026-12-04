@@ -179,7 +179,10 @@ struct PodcastLibraryView: View {
 
     @ViewBuilder
     private var shows: some View {
-        ForEach(podcasts.filter { matches($0) }) { podcast in
+        // Pinned shows first, otherwise in the store's order.
+        let pinned = podcasts.filter { model.settings(of: $0).pinned == true }
+        let others = podcasts.filter { model.settings(of: $0).pinned != true }
+        ForEach((pinned + others).filter { matches($0) }) { podcast in
             NavigationLink {
                 PodcastDetailView(podcast: podcast)
             } label: {

@@ -25,6 +25,10 @@ struct PodcastSettingsView: View {
                         Text("Off").tag(Int?.none)
                         ForEach(Self.introChoices, id: \.self) { Text("\($0) s").tag(Int?.some($0)) }
                     }
+                    Picker("Skip Outro", selection: binding(\.skipOutro, settings)) {
+                        Text("Off").tag(Int?.none)
+                        ForEach(Self.introChoices, id: \.self) { Text("\($0) s").tag(Int?.some($0)) }
+                    }
                     Picker("Counts as Heard", selection: binding(\.finishLeeway, settings)) {
                         Text("As in Settings").tag(Int?.none)
                         ForEach(FinishRule.choices, id: \.self) { FinishChoice(seconds: $0).tag(Int?.some($0)) }
@@ -32,13 +36,17 @@ struct PodcastSettingsView: View {
                 } header: {
                     Text("Playback")
                 } footer: {
-                    Text("An episode played from the top starts after the intro. Its own speed applies only to this podcast; the player's speed stays for everything else.")
+                    Text("An episode played from the top starts after the intro and ends before the outro, then the next one plays. Its own speed applies only to this podcast; the player's speed stays for everything else.")
                 }
                 Section {
                     Picker("Order", selection: binding(\.oldestFirst, settings)) {
                         Text("Newest First").tag(Bool?.none)
                         Text("Oldest First").tag(Bool?.some(true))
                     }
+                    Toggle("Pin to Top", isOn: Binding(
+                        get: { settings.pinned == true },
+                        set: { pinned in binding(\.pinned, settings).wrappedValue = pinned ? true : nil }
+                    ))
                 } header: {
                     Text("Episodes")
                 }

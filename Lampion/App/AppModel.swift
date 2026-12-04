@@ -109,6 +109,7 @@ final class AppModel {
         }
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
         player.speedOf = { [weak self] item in self?.ownSettings(of: item)?.speed }
+        player.outroOf = { [weak self] item in self?.ownSettings(of: item)?.skipOutro }
         player.leewayOf = { [weak self] item in
             (self?.ownSettings(of: item)?.finishLeeway).map(Double.init) ?? FinishSetting.leeway(for: item.mediaType)
         }

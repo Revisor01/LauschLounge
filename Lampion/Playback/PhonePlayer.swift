@@ -69,6 +69,9 @@ final class PhonePlayer {
     @ObservationIgnored var speedOf: ((MediaItem) -> Double?)?
     /// Seconds before the end that count as heard for this item.
     @ObservationIgnored var leewayOf: ((MediaItem) -> Double)?
+    /// Seconds before the end where the item stops and the next begins.
+    @ObservationIgnored var outroOf: ((MediaItem) -> Int?)?
+    @ObservationIgnored private var skippedOutro = false
     /// The speed chosen for everything without one of its own.
     @ObservationIgnored private var generalSpeed: Double = 1
     /// Called with what was heard: the item, the second reached and whether it ended.
@@ -222,6 +225,7 @@ final class PhonePlayer {
     private func load(_ entry: Entry, from seconds: Double?) {
         report(finished: false)
         heardAt = nil
+        skippedOutro = false
         loadTask?.cancel()
         self.entry = entry
         speed = speedOf?(entry.item) ?? generalSpeed
@@ -399,6 +403,12 @@ final class PhonePlayer {
     private func ticked(_ seconds: Double) {
         guard entry != nil, seconds.isFinite, !isLive, !settling else { return }
         position = timeline.absolute(part: part, offset: seconds)
+        if !skippedOutro, parts.count == 1, let entry, let duration,
+           PodcastSettings.reachesOutro(position: position, duration: duration, outro: outroOf?(entry.item)) {
+            skippedOutro = true
+            player.pause()
+            return ended()
+        }
         if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
     }
 

@@ -304,12 +304,12 @@
         }
       }
     },
-    "An episode played from the top starts after the intro. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
+    "An episode played from the top starts after the intro and ends before the outro, then the next one plays. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Folge von vorn beginnt nach dem Intro. Die eigene Geschwindigkeit gilt nur für diesen Podcast; für alles andere bleibt die des Players."
+            "value": "Eine Folge von vorn beginnt nach dem Intro und endet vor dem Outro, dann kommt die nächste. Die eigene Geschwindigkeit gilt nur für diesen Podcast; für alles andere bleibt die des Players."
           }
         }
       }
@@ -2094,6 +2094,16 @@
         }
       }
     },
+    "Open Website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website öffnen"
+          }
+        }
+      }
+    },
     "Open an album or playlist from Plex and tap Download. It then plays without the server, also on the go.": {
       "localizations": {
         "de": {
@@ -2200,6 +2210,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je Podcast werden die neuesten noch nicht gehörten Folgen geladen, sobald sie erscheinen, ab und zu auch im Hintergrund. Gehörte Folgen werden nicht erneut geladen. Jeder Podcast kann in seinem Menü anders wählen."
+          }
+        }
+      }
+    },
+    "Pin to Top": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben anheften"
           }
         }
       }
@@ -2610,6 +2630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download entfernen"
+          }
+        }
+      }
+    },
+    "Remove Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads entfernen"
           }
         }
       }
@@ -3040,6 +3070,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intro überspringen"
+          }
+        }
+      }
+    },
+    "Skip Outro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro überspringen"
           }
         }
       }

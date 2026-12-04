@@ -67,8 +67,16 @@ struct PodcastDetailView: View {
             if podcast.isFromFeed {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
+                        if let website = show.details.links.first(where: { $0.type == "website" }).flatMap({ URL(string: $0.url) }) {
+                            Link(destination: website) { Label("Open Website", systemImage: "safari") }
+                        }
                         Button("Mark All as Played", systemImage: "checkmark.circle") { confirmsAllPlayed = true }
                             .disabled(source.allSatisfy { model.listeningState(of: $0).isFinished })
+                        let records = model.downloads.index.records.filter { ($0.podcast ?? model.feeds.podcast(of: $0.item)).uri == podcast.uri }
+                        Button("Remove Downloads", systemImage: "trash") {
+                            for record in records { model.downloads.remove(record.item) }
+                        }
+                        .disabled(records.isEmpty)
                         Button("Podcast Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
                         Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
                             model.feeds.unsubscribe(podcast)
