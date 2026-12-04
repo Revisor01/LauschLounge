@@ -77,6 +77,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Cover in anderen Formaten als quadratisch machten Kacheln unterschiedlich hoch; jetzt sind alle Cover gleich groß und quadratisch, auch Weiterhören hat dieselbe Größe wie die übrigen Reihen.
+- Auf dem Abspielen-Knopf brach das Wort um, wenn die Dauer danebenstand; die Zeit steht jetzt klein darunter.
 - Über AirPlay auf einem Apple TV ließ sich die Lautstärke vom iPhone aus nicht steuern.
 - Das AirPlay-Symbol war kleiner als die Symbole daneben.
 - Ein zu Ende gehörtes Buch oder eine Folge konnte beim Weiterspielen des nächsten Stücks wieder als nicht beendet gelten.

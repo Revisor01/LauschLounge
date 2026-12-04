@@ -199,24 +199,40 @@ struct SpokenPlayButton: View {
         Button {
             if current { model.transport(.playPause) } else { model.play(item) }
         } label: {
-            // A plain stack, because a list row drops the icon of a Label.
-            HStack(spacing: 8) {
+            // A plain stack, because a list row drops the icon of a Label; the time goes below so the word never breaks.
+            HStack(spacing: 10) {
                 Image(systemName: current && model.isPlaying ? "pause.fill" : "play.fill")
-                if current && model.isPlaying {
-                    Text("Pause")
-                } else if model.listeningState(of: item).isInProgress {
-                    Text("Resume")
-                    if showsTime, let left = model.remainingSeconds(of: item) { Text(verbatim: "· \(formatSpan(left))") }
-                } else {
-                    Text("Play")
-                    if showsTime, let duration = item.duration, duration > 0 { Text(verbatim: "· \(formatSpan(duration))") }
+                    .font(.headline)
+                VStack(alignment: .leading, spacing: 0) {
+                    Group {
+                        if current && model.isPlaying {
+                            Text("Pause")
+                        } else if model.listeningState(of: item).isInProgress {
+                            Text("Resume")
+                        } else {
+                            Text("Play")
+                        }
+                    }
+                    .font(.headline)
+                    if showsTime, !(current && model.isPlaying), let time = shownTime {
+                        Text(verbatim: formatSpan(time))
+                            .font(.caption.weight(.medium))
+                            .opacity(0.85)
+                    }
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
-            .font(.headline)
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+    }
+
+    /// Time left once started, otherwise the whole length.
+    private var shownTime: Double? {
+        if model.listeningState(of: item).isInProgress { return model.remainingSeconds(of: item) }
+        return item.duration.flatMap { $0 > 0 ? $0 : nil }
     }
 }
 

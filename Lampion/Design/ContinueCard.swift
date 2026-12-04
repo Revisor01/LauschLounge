@@ -50,6 +50,6 @@ struct ContinueCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: Appearance.shared.cover(170))
+        .frame(width: Appearance.shared.cover(150))
     }
 }
