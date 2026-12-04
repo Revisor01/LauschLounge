@@ -249,8 +249,12 @@ private struct NewEpisodesHeader: View {
                 Button {
                     model.play(episodes)
                 } label: {
-                    Label("Play", systemImage: "play.fill")
-                        .font(.subheadline.weight(.semibold))
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Play")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
                 }
                 .buttonStyle(.borderedProminent)
                 .padding(.top, 6)

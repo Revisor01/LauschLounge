@@ -41,7 +41,13 @@ struct PlayButtons<Accessory: View>: View {
     var body: some View {
         HStack(spacing: 10) {
             Button(action: play) {
-                Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity)
+                // A plain stack, because a list row drops the icon of a Label on a filled button.
+                HStack(spacing: 8) {
+                    Image(systemName: "play.fill")
+                    Text("Play")
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             Button(action: shuffle) {
