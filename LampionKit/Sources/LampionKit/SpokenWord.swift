@@ -166,6 +166,21 @@ public enum ShelfFilter: String, CaseIterable, Sendable {
 }
 
 public enum ListeningShelf {
+    /// Episodes or books begun and not finished, the last heard first; those never heard here follow by their order.
+    public static func started(_ items: [MediaItem], states: [String: PlayState], lastHeard: [String: Date], limit: Int = 20) -> [MediaItem] {
+        let begun = items.filter { $0.listeningState(states[$0.uri]).isInProgress }
+        let ranked = begun.enumerated().sorted { lhs, rhs in
+            let left = lastHeard[lhs.element.uri], right = lastHeard[rhs.element.uri]
+            switch (left, right) {
+            case let (l?, r?): return l > r
+            case (_?, nil): return true
+            case (nil, _?): return false
+            case (nil, nil): return lhs.offset < rhs.offset
+            }
+        }
+        return Array(ranked.prefix(limit).map(\.element))
+    }
+
     /// Filters, searches and sorts items; `recent` keeps the given order, which is the server's newest first.
     public static func arrange(
         _ items: [MediaItem], sort: ShelfSort = .recent, filter: ShelfFilter = .all,
@@ -430,13 +445,23 @@ public enum RemovalPolicy: Codable, Sendable, Hashable {
 public struct PodcastSettings: Codable, Sendable, Hashable {
     public var keep: Int?
     public var removal: RemovalPolicy?
+    /// Playing speed for this podcast's episodes; nil plays at the general speed.
+    public var speed: Double?
+    /// Seconds an episode starts in when played from the top, past jingles and intros.
+    public var skipIntro: Int?
+    /// Seconds before the end that count as heard; nil follows the general setting.
+    public var finishLeeway: Int?
+    /// Episodes listed oldest first, for series heard in order.
+    public var oldestFirst: Bool?
 
     public init(keep: Int? = nil, removal: RemovalPolicy? = nil) {
         self.keep = keep
         self.removal = removal
     }
 
-    public var isDefault: Bool { keep == nil && removal == nil }
+    public var isDefault: Bool {
+        keep == nil && removal == nil && speed == nil && skipIntro == nil && finishLeeway == nil && oldestFirst == nil
+    }
 
     public func keep(general: Int) -> Int { keep ?? general }
     public func removal(general: RemovalPolicy) -> RemovalPolicy { removal ?? general }

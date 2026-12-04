@@ -273,4 +273,46 @@ struct SpokenWordTests {
         let stored = try JSONDecoder().decode(PodcastSettings.self, from: JSONEncoder().encode(settings))
         #expect(stored == settings)
     }
+
+    @Test func aPodcastsOwnPlayingChoicesAreKept() throws {
+        var settings = PodcastSettings()
+        settings.speed = 1.5
+        settings.skipIntro = 45
+        settings.finishLeeway = 60
+        settings.oldestFirst = true
+        #expect(settings.isDefault == false)
+        let stored = try JSONDecoder().decode(PodcastSettings.self, from: JSONEncoder().encode(settings))
+        #expect(stored == settings)
+        #expect(stored.speed == 1.5)
+        #expect(stored.skipIntro == 45)
+        #expect(stored.finishLeeway == 60)
+        #expect(stored.oldestFirst == true)
+    }
+
+    @Test func settingsStoredBeforeTheNewChoicesStillRead() throws {
+        let old = Data(#"{"keep":2}"#.utf8)
+        let settings = try JSONDecoder().decode(PodcastSettings.self, from: old)
+        #expect(settings.keep == 2)
+        #expect(settings.speed == nil)
+        #expect(settings.skipIntro == nil)
+        #expect(settings.finishLeeway == nil)
+        #expect(settings.oldestFirst == nil)
+    }
+
+    @Test func startedEpisodesComeLastHeardFirst() {
+        func episode(_ id: String, ms: Int, duration: Double = 1000) -> MediaItem {
+            MediaItem(itemId: id, provider: "feed", name: id, uri: id, mediaType: .podcastEpisode, duration: duration)
+        }
+        let items = [episode("a", ms: 100_000), episode("b", ms: 0), episode("c", ms: 300_000), episode("d", ms: 50_000), episode("e", ms: 900_000)]
+        let states: [String: PlayState] = [
+            "a": PlayState(resumePositionMs: 100_000, fullyPlayed: false),
+            "c": PlayState(resumePositionMs: 300_000, fullyPlayed: false),
+            "d": PlayState(resumePositionMs: 50_000, fullyPlayed: false),
+            "e": PlayState(resumePositionMs: 0, fullyPlayed: true),
+        ]
+        let heard: [String: Date] = ["a": Date(timeIntervalSince1970: 10), "c": Date(timeIntervalSince1970: 30)]
+        let started = ListeningShelf.started(items, states: states, lastHeard: heard)
+        #expect(started.map(\.uri) == ["c", "a", "d"])
+        #expect(ListeningShelf.started(items, states: states, lastHeard: heard, limit: 1).map(\.uri) == ["c"])
+    }
 }
