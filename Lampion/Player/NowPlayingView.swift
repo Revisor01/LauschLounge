@@ -62,7 +62,7 @@ struct NowPlayingView: View {
             if now.isLive { liveBadge } else { progress(now) }
             transport(now)
             volumeRow
-            if now.isSpokenWord { spokenBar } else { bottomBar }
+            toolbar(now)
         }
         .padding(.horizontal, 28)
         .padding(.bottom, 12)
@@ -131,43 +131,107 @@ struct NowPlayingView: View {
         }
     }
 
+    /// Play in the middle, skipping beside it, the playing mode at the edges: shuffle and repeat for music, speed and chapters for spoken word.
     private func transport(_ now: NowPlaying) -> some View {
-        HStack {
-            Spacer()
+        HStack(spacing: 0) {
             if now.isLive {
-                EmptyView()
-            } else if now.isSpokenWord {
-                transportButton("gobackward.\(skipBack)", label: "Back \(skipBack) seconds") { model.skip(seconds: -skipBack) }
+                Spacer()
+                playButton(now)
+                Spacer()
             } else {
-                transportButton("backward.fill", label: "Previous") { model.transport(.previous) }
+                Group {
+                    if now.isSpokenWord { speedMenu } else { shuffleButton }
+                }
+                .frame(maxWidth: .infinity)
+                Group {
+                    if now.isSpokenWord {
+                        transportButton("gobackward.\(skipBack)", label: "Back \(skipBack) seconds") { model.skip(seconds: -skipBack) }
+                    } else {
+                        transportButton("backward.fill", label: "Previous") { model.transport(.previous) }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                playButton(now)
+                Group {
+                    if now.isSpokenWord {
+                        transportButton("goforward.\(skipForward)", label: "Forward \(skipForward) seconds") { model.skip(seconds: skipForward) }
+                    } else {
+                        transportButton("forward.fill", label: "Next") { model.transport(.next) }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                Group {
+                    if now.isSpokenWord { chaptersButton } else { repeatButton }
+                }
+                .frame(maxWidth: .infinity)
             }
-            Spacer()
-            Button {
-                model.transport(.playPause)
-            } label: {
-                Image(systemName: model.isPlaying ? (now.isLive ? "stop.fill" : "pause.fill") : "play.fill")
-                    .font(.system(size: 44))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 72, height: 72)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
-            Spacer()
-            if now.isLive {
-                EmptyView()
-            } else if now.isSpokenWord {
-                transportButton("goforward.\(skipForward)", label: "Forward \(skipForward) seconds") { model.skip(seconds: skipForward) }
-            } else {
-                transportButton("forward.fill", label: "Next") { model.transport(.next) }
-            }
-            Spacer()
         }
+    }
+
+    /// The one filled shape on the screen, in the accent color.
+    private func playButton(_ now: NowPlaying) -> some View {
+        Button {
+            model.transport(.playPause)
+        } label: {
+            Image(systemName: model.isPlaying ? (now.isLive ? "stop.fill" : "pause.fill") : "play.fill")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(.white)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 76, height: 76)
+                .background(Theme.accent, in: Circle())
+                .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 6)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
+    }
+
+    private var shuffleButton: some View {
+        Button {
+            model.toggleShuffle()
+        } label: {
+            Image(systemName: "shuffle")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(model.isShuffled ? Theme.accent : .secondary)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Shuffle")
+        .accessibilityValue(model.isShuffled ? Text("On") : Text("Off"))
+    }
+
+    private var repeatButton: some View {
+        let mode = model.repeatState
+        return Button {
+            model.cycleRepeat()
+        } label: {
+            Image(systemName: mode == .one ? "repeat.1" : "repeat")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(mode == .off || mode == .unknown ? .secondary : Theme.accent)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Repeat")
+        .accessibilityValue(mode == .one ? Text("One") : mode == .all ? Text("All") : Text("Off"))
+    }
+
+    private var chaptersButton: some View {
+        Button {
+            showsChapters = true
+        } label: {
+            Image(systemName: "list.bullet.indent")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(model.currentChapters.isEmpty ? .tertiary : .secondary)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .disabled(model.currentChapters.isEmpty)
+        .accessibilityLabel("Chapters")
     }
 
     private func transportButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.title)
+                .font(.title.weight(.medium))
                 .frame(width: 56, height: 56)
         }
         .buttonStyle(.plain)
@@ -197,69 +261,33 @@ struct NowPlayingView: View {
         .foregroundStyle(.secondary)
     }
 
-    private var speakerButton: some View {
-        AirPlayButton()
-            .frame(width: 36, height: 36)
+    /// Timer, speaker and queue the same for everything, in equal places on one quiet surface.
+    private func toolbar(_ now: NowPlaying) -> some View {
+        HStack(spacing: 0) {
+            sleepMenu(now).frame(maxWidth: .infinity)
+            VStack(spacing: 3) {
+                AirPlayButton().frame(width: 30, height: 26)
+                Text("Speaker").font(.caption2)
+            }
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel("Speaker")
+            toolbarButton("list.bullet", "Queue") { showsQueue = true }
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
     }
 
-    private var bottomBar: some View {
-        HStack {
-            Button {
-                model.player.toggleShuffle()
-            } label: {
-                Image(systemName: "shuffle")
-                    .foregroundStyle(model.player.shuffled ? Theme.accent : .secondary)
+    private func toolbarButton(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.title3).frame(height: 26)
+                Text(title).font(.caption2)
             }
-            .accessibilityLabel("Shuffle")
-            .accessibilityValue(model.player.shuffled ? Text("On") : Text("Off"))
-            Spacer()
-            speakerButton
-            Spacer()
-            Button {
-                showsQueue = true
-            } label: {
-                Image(systemName: "list.bullet")
-            }
-            .accessibilityLabel("Queue")
-            Spacer().frame(width: 20)
-            Button {
-                model.player.cycleRepeat()
-            } label: {
-                Image(systemName: model.player.repeatMode == .one ? "repeat.1" : "repeat")
-                    .foregroundStyle(model.player.repeatMode == .off ? .secondary : Theme.accent)
-            }
-            .accessibilityLabel("Repeat")
+            .foregroundStyle(.secondary)
         }
-        .font(.title3)
-        .buttonStyle(.plain)
-    }
-
-    /// Speed, sleep timer and chapters take the place of shuffle and repeat for spoken word.
-    private var spokenBar: some View {
-        HStack {
-            speedMenu
-            Spacer()
-            sleepMenu
-            Spacer()
-            speakerButton
-            Spacer()
-            Button {
-                showsChapters = true
-            } label: {
-                Image(systemName: "list.bullet.indent")
-            }
-            .disabled(model.currentChapters.isEmpty)
-            .accessibilityLabel("Chapters")
-            Spacer().frame(width: 20)
-            Button {
-                showsQueue = true
-            } label: {
-                Image(systemName: "list.bullet")
-            }
-            .accessibilityLabel("Queue")
-        }
-        .font(.title3)
         .buttonStyle(.plain)
     }
 
@@ -274,7 +302,7 @@ struct NowPlayingView: View {
             Text(verbatim: speedLabel(model.playbackSpeed))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(model.playbackSpeed == 1 ? Color.secondary : Theme.accent)
-                .frame(minWidth: 40, minHeight: 32, alignment: .leading)
+                .frame(minWidth: 44, minHeight: 44)
         }
         .accessibilityLabel("Playback Speed")
         .accessibilityValue(Text(verbatim: speedLabel(model.playbackSpeed)))
@@ -288,10 +316,10 @@ struct NowPlayingView: View {
         speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
     }
 
-    private var sleepMenu: some View {
+    private func sleepMenu(_ now: NowPlaying) -> some View {
         let end = model.sleepTimerEnd
         return Menu {
-            if end != nil {
+            if model.sleepGoal != nil {
                 Button("Turn Off Sleep Timer", systemImage: "moon.zzz", role: .destructive) { model.setSleepTimer(nil) }
             }
             Section("Sleep Timer") {
@@ -305,22 +333,24 @@ struct NowPlayingView: View {
                 if !model.currentChapters.isEmpty {
                     Button("End of Chapter") { model.setSleepTimer(.endOfChapter) }
                 }
-                if model.nowPlaying?.mediaType == .audiobook {
-                    Button("End of Book") { model.setSleepTimer(.endOfItem) }
-                } else {
-                    Button("End of Episode") { model.setSleepTimer(.endOfItem) }
+                switch now.mediaType {
+                case .audiobook: Button("End of Book") { model.setSleepTimer(.endOfItem) }
+                case .podcastEpisode: Button("End of Episode") { model.setSleepTimer(.endOfItem) }
+                case .radio: EmptyView()
+                default: Button("End of Track") { model.setSleepTimer(.endOfItem) }
                 }
             }
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: end == nil ? "moon.zzz" : "moon.zzz.fill")
+            VStack(spacing: 3) {
+                Image(systemName: end == nil ? "moon.zzz" : "moon.zzz.fill").font(.title3).frame(height: 26)
                 if let end {
                     Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-                        .font(.footnote.monospacedDigit())
+                        .font(.caption2.monospacedDigit())
+                } else {
+                    Text("Timer").font(.caption2)
                 }
             }
             .foregroundStyle(end == nil ? Color.secondary : Theme.accent)
-            .frame(minHeight: 32)
         }
         .accessibilityLabel("Sleep Timer")
         .accessibilityValue(end == nil ? Text("Off") : Text("On"))

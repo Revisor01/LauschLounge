@@ -214,6 +214,25 @@ final class AppModel {
         play(tracks, startingAt: start, collection: collection, shuffle: shuffle)
     }
 
+    var isShuffled: Bool { spotifyInFront ? spotify.shuffleOn : player.shuffled }
+
+    var repeatState: RepeatMode {
+        if spotifyInFront { return spotify.repeatState }
+        return switch player.repeatMode {
+        case .off: .off
+        case .all: .all
+        case .one: .one
+        }
+    }
+
+    func toggleShuffle() {
+        if spotifyInFront { spotify.setShuffle(!spotify.shuffleOn) } else { player.toggleShuffle() }
+    }
+
+    func cycleRepeat() {
+        if spotifyInFront { spotify.cycleRepeat() } else { player.cycleRepeat() }
+    }
+
     func transport(_ command: TransportCommand) {
         if spotifyInFront { return spotify.transport(command) }
         switch command {

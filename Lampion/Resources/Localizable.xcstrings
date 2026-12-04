@@ -824,6 +824,16 @@
         }
       }
     },
+    "End of Track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende des Titels"
+          }
+        }
+      }
+    },
     "Enter the address and the key of your bridge.": {
       "localizations": {
         "de": {
@@ -1560,6 +1570,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sobald gehört"
+          }
+        }
+      }
+    },
+    "One": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einer"
           }
         }
       }
@@ -2780,6 +2800,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das lässt sich gerade nicht abspielen."
+          }
+        }
+      }
+    },
+    "Timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer"
           }
         }
       }

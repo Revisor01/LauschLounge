@@ -319,6 +319,29 @@ final class SpotifyLink: NSObject {
         }
     }
 
+    var shuffleOn: Bool { playback?.shuffle ?? false }
+    var repeatState: RepeatMode { playback?.repeatMode ?? .off }
+
+    func setShuffle(_ on: Bool) {
+        if let bridge { return sendToBridge(bridge, .shuffle(on), optimistic: nil) }
+        send(Spotify.shuffle(on), optimistic: nil)
+    }
+
+    /// Off, then the whole album or playlist, then the one track.
+    func cycleRepeat() {
+        let next: RepeatMode = switch repeatState {
+        case .off, .unknown: .all
+        case .all: .one
+        case .one: .off
+        }
+        if let bridge {
+            sendToBridge(bridge, .repeatTrack(next == .one), optimistic: nil)
+            sendToBridge(bridge, .repeatContext(next == .all), optimistic: nil)
+            return
+        }
+        send(Spotify.repeatMode(next), optimistic: nil)
+    }
+
     func seek(to seconds: Double) {
         if let bridge { return sendToBridge(bridge, .seek(positionMs: Int(seconds * 1000)), optimistic: nil) }
         send(Spotify.seek(positionMs: Int(seconds * 1000)), optimistic: nil)
