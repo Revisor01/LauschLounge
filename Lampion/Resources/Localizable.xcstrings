@@ -424,6 +424,16 @@
         }
       }
     },
+    "Check Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut prüfen"
+          }
+        }
+      }
+    },
     "Check and Save": {
       "localizations": {
         "de": {
@@ -684,6 +694,16 @@
         }
       }
     },
+    "Enter the address and the key of your bridge.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib die Adresse und den Schlüssel deiner Brücke ein."
+          }
+        }
+      }
+    },
     "Enter the client ID of your Spotify app first.": {
       "localizations": {
         "de": {
@@ -850,6 +870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Angefangen"
+          }
+        }
+      }
+    },
+    "Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel"
           }
         }
       }
@@ -1260,6 +1290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übersicht"
+          }
+        }
+      }
+    },
+    "Pair the bridge with your Spotify account: open the page below and enter this code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde die Brücke mit deinem Spotify-Konto: Öffne die Seite unten und gib diesen Code ein."
           }
         }
       }
@@ -2004,6 +2044,16 @@
         }
       }
     },
+    "Spotify without a Bridge": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify ohne Brücke"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "de": {
@@ -2070,6 +2120,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Adresse führt nicht zu einer Audiodatei."
+          }
+        }
+      }
+    },
+    "The bridge answered with error %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brücke hat mit Fehler %@ geantwortet."
+          }
+        }
+      }
+    },
+    "The bridge answers, but its Spotify receiver does not run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brücke antwortet, aber ihr Spotify-Empfänger läuft nicht."
+          }
+        }
+      }
+    },
+    "The bridge does not accept this key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brücke nimmt diesen Schlüssel nicht an."
           }
         }
       }
@@ -2234,6 +2314,16 @@
         }
       }
     },
+    "With your own Spotify bridge the sound plays right here on the iPhone, also over AirPlay; that needs Premium. Enter the bridge's address and key; they stay in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit deiner eigenen Spotify-Brücke spielt der Ton direkt hier auf dem iPhone, auch über AirPlay; dafür brauchst du Premium. Gib Adresse und Schlüssel der Brücke ein; sie bleiben im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
     "Without the server": {
       "localizations": {
         "de": {
@@ -2270,6 +2360,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "https://audiobookshelf.example"
+          }
+        }
+      }
+    },
+    "https://spotify.example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://spotify.example"
           }
         }
       }

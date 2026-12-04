@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "artist_names": [
+    "Rea Garvey"
+   ],
+   "image_url": "https://i.scdn.co/image/ab67616d00001e02e8e51a69a74db673e231e689",
+   "name": "Christmas Calling",
+   "uri": "spotify:album:1spdqLmSmZvXSDUzppPwIr",
+   "year": 2026
+  },
+  {
+   "artist_names": [
+    "Joy Denalane"
+   ],
+   "image_url": "https://i.scdn.co/image/ab67616d00001e022a6a04f854551fd5c5465b79",
+   "name": "A Joyful Christmas",
+   "uri": "spotify:album:5xNlh7jrBgNiM0U9aueO0Y",
+   "year": 2026
+  }
+ ],
+ "limit": 2,
+ "offset": 0,
+ "total": 19
+}

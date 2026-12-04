@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "can_edit": true,
+   "collaborative": false,
+   "description": "",
+   "folder": [],
+   "image_url": "https://i.scdn.co/image/ab676d630000e1f0295fc8c9021dd33b7662ba2f",
+   "length": 5,
+   "name": "Sonntagsmusik",
+   "owner_username": "example",
+   "uri": "spotify:playlist:2LVlJ0bfNfyvEdwrs16xjb"
+  },
+  {
+   "can_edit": true,
+   "collaborative": false,
+   "description": "",
+   "folder": [],
+   "image_url": "https://i.scdn.co/image/ab676d630000e1f008a7a7c751129c6454270fe9",
+   "length": 3,
+   "name": "Ruhige Lieder",
+   "owner_username": "example",
+   "uri": "spotify:playlist:1OS2WIZSeXxXmwMeFGakWb"
+  },
+  {
+   "can_edit": true,
+   "collaborative": false,
+   "description": "",
+   "folder": [],
+   "image_url": null,
+   "length": 0,
+   "name": "Ordner",
+   "owner_username": "example",
+   "uri": "spotify:start-group:abc:Ordner"
+  }
+ ],
+ "limit": 2,
+ "offset": 0,
+ "total": 86
+}

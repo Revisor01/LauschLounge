@@ -53,6 +53,7 @@ final class AppModel {
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }
         spotify.onChange = { [weak self] in self?.spotifyChanged() }
+        spotify.onStream = { [weak self] on in self?.bridgeStream(on) }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
         Task { [feeds] in await feeds.load() }
@@ -134,7 +135,7 @@ final class AppModel {
     func play(_ items: [MediaItem], startingAt start: MediaItem? = nil, collection: MediaItem? = nil, option: QueueOption = .play, shuffle: Bool = false) {
         guard let first = items.first else { return }
         if first.provider == "spotify" {
-            if player.isPlaying { player.pause() }
+            if player.isPlaying, !spotify.usesBridge { player.pause() }
             return spotify.play(items, startingAt: start, context: collection, shuffle: shuffle) { [weak self] message in self?.errorMessage = message }
         }
         if spotify.isPlaying { spotify.pause() }
@@ -189,6 +190,9 @@ final class AppModel {
         switch item.provider {
         case "plex": return try await plexMusic.source(of: item)
         case "abs": return try await books.source(of: item)
+        case Self.bridgeProvider:
+            guard let bridge = spotify.bridge else { throw MediaError.unavailable }
+            return PlaybackSource(url: bridge.streamURL)
         case "radio":
             radio.played(item)
             guard let url = item.providerMappings.first?.url.flatMap(URL.init(string:)) else { throw MediaError.unavailable }
@@ -426,6 +430,19 @@ final class AppModel {
 
     /// Called by Spotify's state, which changes outside the app.
     func spotifyChanged() { playerChanged() }
+
+    private static let bridgeProvider = "spotify-bridge"
+
+    /// The bridge's sound as a live entry; what plays is shown from the bridge's own state.
+    private func bridgeStream(_ on: Bool) {
+        guard on else {
+            if player.entry?.item.provider == Self.bridgeProvider { player.pause() }
+            return
+        }
+        if player.entry?.item.provider == Self.bridgeProvider { return player.resume() }
+        let stream = MediaItem(itemId: "stream", provider: Self.bridgeProvider, name: "Spotify", uri: "\(Self.bridgeProvider)://stream", mediaType: .radio)
+        player.play([PhonePlayer.Entry(stream)])
+    }
 
     private func publishSnapshot() {
         let now = nowPlaying

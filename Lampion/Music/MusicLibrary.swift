@@ -114,6 +114,7 @@ final class MusicLibrary {
     }
 
     private func spotifyHome() async throws -> MusicHome {
+        if let bridge = spotify.bridge { return try await bridgeHome(bridge) }
         let client = spotify.client
         async let played = try? client.recentlyPlayed(limit: 30).items
         async let albums = client.savedAlbums(limit: 20)
@@ -126,6 +127,20 @@ final class MusicLibrary {
         home.playlists = await lists ?? []
         return home
     }
+
+    /// The bridge knows no history; the start screen shows the saved albums, the playlists and the liked songs.
+    private func bridgeHome(_ bridge: SpotifyBridge) async throws -> MusicHome {
+        async let albums = bridge.library(.albums, limit: 20)
+        async let lists = try? bridge.library(.playlists, limit: 20).items
+        async let liked = try? bridge.tracks(of: Self.likedSongs)
+        var home = MusicHome()
+        home.recentAlbums = try await albums.items
+        home.playlists = await lists ?? []
+        home.tracks = Array((await liked ?? []).prefix(30))
+        return home
+    }
+
+    private static let likedSongs = "spotify:collection:tracks"
 
     // MARK: Lists
 
@@ -140,6 +155,13 @@ final class MusicLibrary {
             return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
         case (.plex, .playlists):
             let page = try await plex.playlists(start: offset)
+            return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
+        case (.spotify, .albums) where spotify.usesBridge,
+             (.spotify, .playlists) where spotify.usesBridge,
+             (.spotify, .artists) where spotify.usesBridge:
+            guard let bridge = spotify.bridge else { return LibraryPage(items: [], next: nil) }
+            let library: SpotifyBridge.Library = section == .albums ? .albums : section == .playlists ? .playlists : .artists
+            let page = try await bridge.library(library, offset: offset)
             return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
         case (.spotify, .albums):
             return Self.offsetPage(try await spotify.client.savedAlbums(offset: offset), from: offset)
@@ -164,6 +186,10 @@ final class MusicLibrary {
         switch collection.provider {
         case "plex": return try await plex.tracks(of: collection)
         case Spotify.provider:
+            if let bridge = spotify.bridge {
+                let tracks = try await bridge.tracks(of: collection.uri)
+                return collection.mediaType == .artist ? Array(tracks.prefix(20)) : tracks
+            }
             switch collection.mediaType {
             case .album: return try await all { try await self.spotify.client.albumTracks(album: collection, offset: $0) }
             case .playlist: return try await all { try await self.spotify.client.playlistItems(playlistId: collection.itemId, offset: $0) }
@@ -176,6 +202,7 @@ final class MusicLibrary {
     func albums(of artist: MediaItem) async throws -> [MediaItem] {
         switch artist.provider {
         case "plex": return try await plex.albums(of: artist)
+        case Spotify.provider where spotify.usesBridge: return []
         case Spotify.provider: return try await all { try await self.spotify.client.artistAlbums(artistId: artist.itemId, offset: $0) }
         default: return []
         }
@@ -208,7 +235,8 @@ final class MusicLibrary {
     /// Searches every connected music source; one that fails leaves the others standing.
     func search(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
-        async let fromSpotify: Spotify.SearchResults? = spotify.isSignedIn ? try? spotify.client.search(query) : nil
+        let webSearch = spotify.hasWebToken && !spotify.usesBridge
+        async let fromSpotify: Spotify.SearchResults? = webSearch ? try? spotify.client.search(query) : nil
         var found = await fromPlex ?? Found()
         if let result = await fromSpotify {
             found.artists += result.artists?.items ?? []
@@ -225,7 +253,7 @@ final class MusicLibrary {
     }
 
     static func message(_ error: Error) -> String {
-        error is SpotifyError ? SpotifyLink.message(for: error) : error.localizedDescription
+        error is SpotifyError || error is SpotifyBridgeError ? SpotifyLink.message(for: error) : error.localizedDescription
     }
 }
 

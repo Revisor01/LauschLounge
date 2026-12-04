@@ -11,6 +11,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 - Musik von Plex: Startseite mit zuletzt gehörten und neuen Alben, dazu Alben, Künstler und Playlists; Anmeldung über plex.tv, zu Hause wie unterwegs.
 - Musik von Spotify: eigene Alben, Lieblingssongs, gefolgte Künstler und Playlists; Spotify spielt in der Spotify-App und Lampion steuert sie (mit Premium und einer eigenen Spotify-App für den persönlichen Gebrauch).
+- Spotify über eine eigene Brücke: In den Einstellungen nur Adresse und Schlüssel eintragen, dann spielt Spotify direkt auf dem iPhone, im Hintergrund, auf dem Sperrbildschirm und über AirPlay; zu sehen sind eigene Alben, Playlists, Künstler und Lieblingssongs. Wartet die Brücke noch auf ein Konto, zeigt Lampion den Code zum Verbinden. Die Suche in Spotify und die Alben eines Künstlers gibt es über die Brücke noch nicht.
 - Sind Plex und Spotify verbunden, wechselt ein Knopf oben im Musik-Tab zwischen beiden.
 - Mehrere Plex-Musikbibliotheken: In den Einstellungen lässt sich jede Bibliothek ein- und ausschalten, im Musik-Tab wechselt der Knopf oben zwischen ihnen, und die Suche findet in allen eingeschalteten.
 - Alle Hörbücher als Liste mit Länge oder Restzeit und Fortschritt, wahlweise als Raster; sortierbar nach neu, alt, Titel, Autor, Länge und Fortschritt.

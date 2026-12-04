@@ -34,6 +34,30 @@ public struct SpotifyBridge: Sendable {
         /// Milliseconds.
         public let position: Int
         public let duration: Int
+        public var trackNumber: Int? = nil
+        public var discNumber: Int? = nil
+    }
+
+    /// One page of the library: saved albums, playlists or followed artists.
+    public struct Page: Sendable, Equatable {
+        public let items: [MediaItem]
+        public let offset: Int
+        public let total: Int
+        /// Entries the receiver sent, folders included, so the next page starts where this one ended.
+        public let received: Int
+
+        public var nextOffset: Int { offset + received }
+        public var hasMore: Bool { received > 0 && nextOffset < total }
+    }
+
+    /// The tracks of an album, playlist, artist or the liked songs; the receiver gathers them first and says when it is done.
+    public struct ContextTracks: Sendable, Equatable {
+        public let tracks: [MediaItem]
+        public let ready: Bool
+    }
+
+    public enum Library: String, Sendable {
+        case albums, playlists, artists
     }
 
     /// The code to enter at spotify.com/pair while the receiver waits for an account.
@@ -50,6 +74,7 @@ public struct SpotifyBridge: Sendable {
         case shuffle(Bool)
         case repeatContext(Bool)
         case repeatTrack(Bool)
+        case addToQueue(uri: String)
     }
 
     /// The sound; the key travels in the address because players cannot add headers to every request.
@@ -62,6 +87,14 @@ public struct SpotifyBridge: Sendable {
     public func statusRequest() -> URLRequest { call("status") }
 
     public func pairingCodeRequest() -> URLRequest { call("auth/code") }
+
+    public func libraryRequest(_ library: Library, offset: Int = 0, limit: Int = 50) -> URLRequest {
+        call("library/\(library.rawValue)", query: [URLQueryItem(name: "offset", value: String(offset)), URLQueryItem(name: "limit", value: String(limit))])
+    }
+
+    public func contextTracksRequest(uri: String) -> URLRequest {
+        call("context/tracks", query: [URLQueryItem(name: "uri", value: uri)])
+    }
 
     public func request(_ command: Command) -> URLRequest {
         switch command {
@@ -78,11 +111,14 @@ public struct SpotifyBridge: Sendable {
         case let .shuffle(on): return call("player/shuffle_context", body: ["shuffle_context": .bool(on)])
         case let .repeatContext(on): return call("player/repeat_context", body: ["repeat_context": .bool(on)])
         case let .repeatTrack(on): return call("player/repeat_track", body: ["repeat_track": .bool(on)])
+        case let .addToQueue(uri): return call("player/add_to_queue", body: ["uri": .string(uri)])
         }
     }
 
-    private func call(_ path: String, body: [String: JSONValue]? = nil) -> URLRequest {
-        var request = URLRequest(url: base.appending(path: "api/" + path), timeoutInterval: 10)
+    private func call(_ path: String, query: [URLQueryItem] = [], body: [String: JSONValue]? = nil) -> URLRequest {
+        var url = base.appending(path: "api/" + path)
+        if !query.isEmpty { url.append(queryItems: query) }
+        var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         if let body {
             request.httpMethod = "POST"
@@ -113,6 +149,21 @@ public struct SpotifyBridge: Sendable {
         _ = try await data(for: request(command), session: session)
     }
 
+    public func library(_ library: Library, offset: Int = 0, limit: Int = 50, session: URLSession = .shared) async throws -> Page {
+        try Self.page(try await data(for: libraryRequest(library, offset: offset, limit: limit), session: session), library: library)
+    }
+
+    /// Asks until the receiver has gathered every track, a few seconds at most.
+    public func tracks(of uri: String, session: URLSession = .shared) async throws -> [MediaItem] {
+        var result = ContextTracks(tracks: [], ready: false)
+        for attempt in 0..<12 {
+            if attempt > 0 { try await Task.sleep(for: .milliseconds(attempt < 4 ? 250 : 600)) }
+            result = try Self.contextTracks(try await data(for: contextTracksRequest(uri: uri), session: session))
+            if result.ready { break }
+        }
+        return result.tracks
+    }
+
     private func data(for request: URLRequest, session: URLSession) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -132,6 +183,57 @@ public struct SpotifyBridge: Sendable {
         return try decoder.decode(Status.self, from: data)
     }
 
+    public static func page(_ data: Data, library: Library) throws -> Page {
+        struct Entry: Decodable {
+            let uri: String
+            let name: String
+            let imageUrl: String?
+            let artistNames: [String]?
+            let year: Int?
+            let description: String?
+        }
+        struct Response: Decodable {
+            let items: [Lossy<Entry>]?
+            let offset: Int?
+            let total: Int?
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let response = try decoder.decode(Response.self, from: data)
+        let type: MediaType = switch library {
+        case .albums: .album
+        case .playlists: .playlist
+        case .artists: .artist
+        }
+        let items = (response.items ?? []).compactMap(\.value).compactMap { entry -> MediaItem? in
+            // Folders and local files carry no Spotify id and cannot be opened.
+            guard let id = Spotify.id(fromURI: entry.uri), entry.uri.hasPrefix("spotify:\(type == .album ? "album" : type == .playlist ? "playlist" : "artist"):") else { return nil }
+            return MediaItem(
+                itemId: id, provider: Spotify.provider, name: entry.name, uri: entry.uri, mediaType: type,
+                images: entry.imageUrl.map { [MediaImage(type: "thumb", path: $0, provider: Spotify.provider, remotelyAccessible: true)] } ?? [],
+                artists: (entry.artistNames ?? []).map { ItemReference(itemId: $0, provider: Spotify.provider, name: $0, mediaType: .artist) },
+                details: ItemDetails(description: entry.description.flatMap { $0.isEmpty ? nil : $0 }),
+                year: entry.year
+            )
+        }
+        let offset = response.offset ?? 0
+        let received = response.items?.count ?? 0
+        return Page(items: items, offset: offset, total: response.total ?? offset + received, received: received)
+    }
+
+    public static func contextTracks(_ data: Data) throws -> ContextTracks {
+        struct Entry: Decodable { let track: Track? }
+        struct Response: Decodable {
+            let ready: Bool?
+            let tracks: [Lossy<Entry>]?
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let response = try decoder.decode(Response.self, from: data)
+        let tracks = (response.tracks ?? []).compactMap { $0.value?.track }.map(mediaItem)
+        return ContextTracks(tracks: tracks, ready: response.ready ?? true)
+    }
+
     public static func mediaItem(_ track: Track) -> MediaItem {
         let id = Spotify.id(fromURI: track.uri) ?? track.uri
         let artists = track.artistNames.enumerated().map { index, name in
@@ -147,7 +249,8 @@ public struct SpotifyBridge: Sendable {
             images: cover.map { [$0] } ?? [],
             artists: artists,
             album: album,
-            duration: Double(track.duration) / 1000
+            duration: Double(track.duration) / 1000,
+            trackNumber: track.trackNumber, discNumber: track.discNumber
         )
     }
 

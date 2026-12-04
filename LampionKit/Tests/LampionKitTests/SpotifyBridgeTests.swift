@@ -79,4 +79,78 @@ struct SpotifyBridgeTests {
         #expect(status.stopped)
         #expect(SpotifyBridge.playbackState(status) == nil)
     }
+
+    @Test func libraryAsksPageByPage() throws {
+        let request = bridge.libraryRequest(.playlists, offset: 50, limit: 25)
+        let url = try #require(request.url?.absoluteString)
+        #expect(url == "https://bridge.example/api/library/playlists?offset=50&limit=25")
+        #expect(request.httpMethod == "GET")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer geheim")
+    }
+
+    @Test func savedAlbumsBecomeAlbums() throws {
+        let page = try SpotifyBridge.page(try fixture("bridge_library_albums"), library: .albums)
+        #expect(page.total == 19)
+        #expect(page.offset == 0)
+        #expect(page.nextOffset == 2)
+        #expect(page.hasMore)
+        let album = try #require(page.items.first)
+        #expect(album.mediaType == .album)
+        #expect(album.itemId == "1spdqLmSmZvXSDUzppPwIr")
+        #expect(album.uri == "spotify:album:1spdqLmSmZvXSDUzppPwIr")
+        #expect(album.name == "Christmas Calling")
+        #expect(album.artists.map(\.name) == ["Rea Garvey"])
+        #expect(album.year == 2026)
+        #expect(album.thumb?.path == "https://i.scdn.co/image/ab67616d00001e02e8e51a69a74db673e231e689")
+        #expect(album.provider == "spotify")
+    }
+
+    @Test func playlistFoldersAreLeftOut() throws {
+        let page = try SpotifyBridge.page(try fixture("bridge_library_playlists"), library: .playlists)
+        #expect(page.items.map(\.name) == ["Sonntagsmusik", "Ruhige Lieder"])
+        #expect(page.items.allSatisfy { $0.mediaType == .playlist })
+        #expect(page.total == 86)
+        #expect(page.nextOffset == 3)
+    }
+
+    @Test func lastPageHasNoMore() throws {
+        let data = Data(#"{"items":[{"name":"A","uri":"spotify:artist:abc"}],"offset":9,"total":10}"#.utf8)
+        let page = try SpotifyBridge.page(data, library: .artists)
+        #expect(page.items.first?.mediaType == .artist)
+        #expect(page.items.first?.itemId == "abc")
+        #expect(page.hasMore == false)
+    }
+
+    @Test func contextTracksInOrder() throws {
+        let result = try SpotifyBridge.contextTracks(try fixture("bridge_context_tracks"))
+        #expect(result.ready)
+        #expect(result.tracks.count == 5)
+        let first = try #require(result.tracks.first)
+        #expect(first.uri == "spotify:track:7q3kkfAVpmcZ8g6JUThi3o")
+        #expect(first.duration == 547.983)
+        #expect(first.trackNumber == 1)
+        #expect(first.discNumber == 1)
+        #expect(first.album?.name == "Kind Of Blue")
+        #expect(first.artists.count == 4)
+        #expect(first.artists.first?.itemId == "0kbYTNQb4Pb1rPbbaF0pT4")
+    }
+
+    @Test func contextNotReadyYet() throws {
+        let data = Data(#"{"cached":0,"length":12,"ready":false,"tracks":[],"uri":"spotify:collection:tracks"}"#.utf8)
+        let result = try SpotifyBridge.contextTracks(data)
+        #expect(result.ready == false)
+        #expect(result.tracks.isEmpty)
+    }
+
+    @Test func contextRequestCarriesTheURI() throws {
+        let url = try #require(bridge.contextTracksRequest(uri: "spotify:collection:tracks").url?.absoluteString)
+        #expect(url == "https://bridge.example/api/context/tracks?uri=spotify:collection:tracks")
+    }
+
+    @Test func addToQueue() throws {
+        let request = bridge.request(.addToQueue(uri: "spotify:track:abc"))
+        #expect(request.url?.path == "/api/player/add_to_queue")
+        #expect(request.httpMethod == "POST")
+        #expect(try body(request) == ["uri": .string("spotify:track:abc")])
+    }
 }

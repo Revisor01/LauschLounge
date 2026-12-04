@@ -4,12 +4,17 @@ import Observation
 import UIKit
 import LampionKit
 
-/// Spotify through its Web API: the library to browse, and Spotify Connect to play in the Spotify app.
-/// The person registers their own app at Spotify and enters its client ID; Spotify allows that for personal use.
+/// Spotify in one of two ways: through one's own bridge, a receiver on a server whose sound comes to the iPhone as a stream,
+/// or through the Web API with an app the person registers at Spotify, which plays in the Spotify app.
 @MainActor
 @Observable
 final class SpotifyLink: NSObject {
-    private(set) var isSignedIn: Bool
+    private(set) var hasWebToken: Bool
+    /// The bridge, once its address and key are saved; it then takes the place of the Web API.
+    private(set) var bridge: SpotifyBridge?
+    /// The code to pair the bridge with an account, while it waits for one.
+    private(set) var pairing: SpotifyBridge.PairingCode?
+    private(set) var bridgeError: String?
     private(set) var playback: Spotify.PlaybackState?
     private(set) var signInError: String?
     /// Set when Spotify was started from Lampion after the iPhone's own player, so it is what the app shows.
@@ -20,8 +25,11 @@ final class SpotifyLink: NSObject {
 
     /// Called whenever the playback state changes.
     @ObservationIgnored var onChange: (() -> Void)?
+    /// With the bridge, its sound has to run on the iPhone while it plays: true starts the stream, false stops it.
+    @ObservationIgnored var onStream: ((Bool) -> Void)?
 
     @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.spotify")
+    @ObservationIgnored private let bridgeKeychain = KeychainItem(service: "de.godsapp.lampion.spotify.bridge")
     @ObservationIgnored private var token: Spotify.Token?
     @ObservationIgnored private var refreshing: Task<Spotify.Token, Error>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -30,6 +38,7 @@ final class SpotifyLink: NSObject {
 
     static let redirectURI = "lampion://spotify-callback"
     private static let clientIdKey = "spotify.clientId"
+    private static let bridgeAddressKey = "spotify.bridge"
 
     override init() {
         clientId = UserDefaults.standard.string(forKey: Self.clientIdKey) ?? ""
@@ -37,8 +46,61 @@ final class SpotifyLink: NSObject {
             .flatMap { $0.data(using: .utf8) }
             .flatMap { try? JSONDecoder().decode(Spotify.Token.self, from: $0) }
         token = stored
-        isSignedIn = stored != nil
+        hasWebToken = stored != nil
+        if let address = UserDefaults.standard.string(forKey: Self.bridgeAddressKey), let base = URL(string: address),
+           let key = KeychainItem(service: "de.godsapp.lampion.spotify.bridge").value, !key.isEmpty {
+            bridge = SpotifyBridge(base: base, key: key)
+        }
         super.init()
+    }
+
+    var isSignedIn: Bool { hasWebToken || bridge != nil }
+    var usesBridge: Bool { bridge != nil }
+    var bridgeAddress: String { bridge?.base.absoluteString ?? "" }
+
+    // MARK: Bridge
+
+    /// Checks address and key against the bridge and keeps them; a receiver without an account shows its pairing code.
+    @discardableResult
+    func saveBridge(address: String, key: String) async -> Bool {
+        bridgeError = nil
+        var text = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.contains("://") { text = "https://" + text }
+        let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let base = URL(string: text.hasSuffix("/") ? text : text + "/"), base.host() != nil, !key.isEmpty else {
+            bridgeError = String(localized: "Enter the address and the key of your bridge.")
+            return false
+        }
+        let candidate = SpotifyBridge(base: base, key: key)
+        do {
+            pairing = try await candidate.pairingCode()
+        } catch {
+            bridgeError = Self.message(for: error)
+            return false
+        }
+        UserDefaults.standard.set(base.absoluteString, forKey: Self.bridgeAddressKey)
+        bridgeKeychain.save(key)
+        bridge = candidate
+        await refreshPlayback()
+        return true
+    }
+
+    /// Asks again whether the receiver has been paired meanwhile.
+    func checkPairing() async {
+        guard let bridge else { return }
+        pairing = try? await bridge.pairingCode()
+    }
+
+    func removeBridge() {
+        pollTask?.cancel()
+        bridge = nil
+        pairing = nil
+        bridgeError = nil
+        bridgeKeychain.save("")
+        UserDefaults.standard.removeObject(forKey: Self.bridgeAddressKey)
+        playback = nil
+        startedLast = false
+        onChange?()
     }
 
     var client: SpotifyClient {
@@ -84,7 +146,7 @@ final class SpotifyLink: NSObject {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw SpotifyError.invalidResponse }
             store(try Spotify.token(from: data))
-            isSignedIn = true
+            hasWebToken = true
             await refreshPlayback()
         } catch {
             signInError = Self.message(for: error)
@@ -95,7 +157,8 @@ final class SpotifyLink: NSObject {
         pollTask?.cancel()
         token = nil
         keychain.save("")
-        isSignedIn = false
+        hasWebToken = false
+        guard bridge == nil else { return }
         playback = nil
         startedLast = false
         onChange?()
@@ -150,7 +213,11 @@ final class SpotifyLink: NSObject {
     func refreshPlayback() async {
         guard isSignedIn else { return }
         do {
-            let state = try await client.playbackState()
+            let state = if let bridge {
+                SpotifyBridge.playbackState(try await bridge.status())
+            } else {
+                try await client.playbackState()
+            }
             receivedAt = .now
             if state != playback {
                 playback = state
@@ -158,17 +225,17 @@ final class SpotifyLink: NSObject {
             }
             if state?.isPlaying == true { keepPolling() }
         } catch {
-            if case SpotifyError.unauthorized = error { signOut() }
+            if case SpotifyError.unauthorized = error, bridge == nil { signOut() }
         }
     }
 
-    /// Asks every few seconds while Spotify plays, so title and position follow what happens in its app.
+    /// Asks every few seconds while Spotify plays, so title and position follow; the bridge's sound plays here, so it is asked in the background too.
     private func keepPolling() {
         guard pollTask == nil else { return }
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(5))
-                guard let self, !Task.isCancelled, UIApplication.shared.applicationState == .active else { break }
+                try? await Task.sleep(for: .seconds(self?.usesBridge == true ? 3 : 5))
+                guard let self, !Task.isCancelled, self.usesBridge || UIApplication.shared.applicationState == .active else { break }
                 await self.refreshPlayback()
                 if self.playback?.isPlaying != true { break }
             }
@@ -179,6 +246,7 @@ final class SpotifyLink: NSObject {
     /// Plays in the Spotify app: an album or playlist as a whole, or single tracks.
     func play(_ items: [MediaItem], startingAt start: MediaItem?, context: MediaItem?, shuffle: Bool, onError: @escaping (String) -> Void) {
         startedLast = true
+        if let bridge { return playOnBridge(bridge, items, startingAt: start, context: context, shuffle: shuffle, onError: onError) }
         Task {
             do {
                 let device = try await targetDevice()
@@ -202,6 +270,30 @@ final class SpotifyLink: NSObject {
         }
     }
 
+    /// A whole album, playlist, artist or the liked songs plays as its context; loose tracks play one after another from the queue.
+    private func playOnBridge(_ bridge: SpotifyBridge, _ items: [MediaItem], startingAt start: MediaItem?, context: MediaItem?, shuffle: Bool, onError: @escaping (String) -> Void) {
+        let tracks = items.filter { $0.mediaType == .track }
+        let first = start ?? (shuffle ? tracks.randomElement() : tracks.first)
+        onStream?(true)
+        Task {
+            do {
+                try await bridge.send(.shuffle(shuffle))
+                if let context, context.uri.hasPrefix("spotify:"), context.mediaType != .track {
+                    try await bridge.send(.play(uri: context.uri, skipTo: first?.uri, positionMs: 0))
+                } else if let first {
+                    try await bridge.send(.play(uri: first.uri, skipTo: nil, positionMs: 0))
+                    for track in tracks.prefix(100) where track.uri != first.uri {
+                        try await bridge.send(.addToQueue(uri: track.uri))
+                    }
+                }
+                try? await Task.sleep(for: .milliseconds(600))
+                await refreshPlayback()
+            } catch {
+                onError(Self.message(for: error))
+            }
+        }
+    }
+
     /// The device that plays: the active one, else this iPhone's Spotify app, else any.
     private func targetDevice() async throws -> String? {
         if playback?.device?.isActive == true, let id = playback?.device?.deviceId { return id }
@@ -212,10 +304,12 @@ final class SpotifyLink: NSObject {
     }
 
     func pause() {
+        if bridge != nil { return transport(.pause) }
         send(Spotify.pause(), optimistic: false)
     }
 
     func transport(_ command: TransportCommand) {
+        if let bridge { return bridgeTransport(bridge, command) }
         switch command {
         case .play: send(Spotify.play(), optimistic: true)
         case .pause, .stop: send(Spotify.pause(), optimistic: false)
@@ -226,7 +320,39 @@ final class SpotifyLink: NSObject {
     }
 
     func seek(to seconds: Double) {
+        if let bridge { return sendToBridge(bridge, .seek(positionMs: Int(seconds * 1000)), optimistic: nil) }
         send(Spotify.seek(positionMs: Int(seconds * 1000)), optimistic: nil)
+    }
+
+    private func bridgeTransport(_ bridge: SpotifyBridge, _ command: TransportCommand) {
+        let playing = switch command {
+        case .play: true
+        case .pause, .stop: false
+        case .playPause: !isPlaying
+        case .next, .previous: isPlaying
+        }
+        switch command {
+        case .play, .pause, .stop, .playPause: sendToBridge(bridge, playing ? .resume : .pause, optimistic: playing)
+        case .next: sendToBridge(bridge, .next, optimistic: nil)
+        case .previous: sendToBridge(bridge, .previous, optimistic: nil)
+        }
+    }
+
+    /// The stream follows the bridge: it stops with a pause and starts fresh on resume, so no old sound waits in its buffer.
+    private func sendToBridge(_ bridge: SpotifyBridge, _ command: SpotifyBridge.Command, optimistic playing: Bool?) {
+        if let playing {
+            onStream?(playing)
+            if let current = playback {
+                playback = current.with(isPlaying: playing, progressMs: Int(position * 1000))
+                receivedAt = .now
+                onChange?()
+            }
+        }
+        Task {
+            try? await bridge.send(command)
+            try? await Task.sleep(for: .milliseconds(500))
+            await refreshPlayback()
+        }
     }
 
     /// Sends a command; the shown state flips at once and is checked against Spotify a moment later.
@@ -246,7 +372,13 @@ final class SpotifyLink: NSObject {
     // MARK: Messages
 
     static func message(for error: Error) -> String {
-        switch error as? SpotifyError {
+        switch error as? SpotifyBridgeError {
+        case .unauthorized: return String(localized: "The bridge does not accept this key.")
+        case .receiverUnreachable: return String(localized: "The bridge answers, but its Spotify receiver does not run.")
+        case .http(let status, _): return String(localized: "The bridge answered with error \(String(status)).")
+        case nil: break
+        }
+        return switch error as? SpotifyError {
         case .http(_, _, "NO_ACTIVE_DEVICE"):
             String(localized: "Open the Spotify app once, then try again; Spotify plays only on a device where it runs.")
         case .http(_, _, "PREMIUM_REQUIRED"), .http(403, _, _):

@@ -1,0 +1,143 @@
+{
+ "cached": 5,
+ "length": 5,
+ "ready": true,
+ "tracks": [
+  {
+   "track": {
+    "album_cover_url": "https://i.scdn.co/image/ab67616d00001e02387a29c90de3b2398c29c34f",
+    "album_name": "Kind Of Blue",
+    "album_uri": "spotify:album:1weenld61qoidwYuZ1GESA",
+    "artist_names": [
+     "Miles Davis",
+     "John Coltrane",
+     "Cannonball Adderley",
+     "Bill Evans"
+    ],
+    "artist_uris": [
+     "spotify:artist:0kbYTNQb4Pb1rPbbaF0pT4",
+     "spotify:artist:2hGh5VOeeqimQFxqXvfCUf",
+     "spotify:artist:5v74mT11KGJqadf9sLw4dA",
+     "spotify:artist:4jXfFzeP66Zy67HM2mvIIF"
+    ],
+    "disc_number": 1,
+    "duration": 547983,
+    "name": "So What (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+    "position": 0,
+    "release_date": "year:1959  month:8  day:17",
+    "track_number": 1,
+    "uri": "spotify:track:7q3kkfAVpmcZ8g6JUThi3o"
+   },
+   "uri": "spotify:track:7q3kkfAVpmcZ8g6JUThi3o"
+  },
+  {
+   "track": {
+    "album_cover_url": "https://i.scdn.co/image/ab67616d00001e02387a29c90de3b2398c29c34f",
+    "album_name": "Kind Of Blue",
+    "album_uri": "spotify:album:1weenld61qoidwYuZ1GESA",
+    "artist_names": [
+     "Miles Davis",
+     "John Coltrane",
+     "Cannonball Adderley",
+     "Wynton Kelly",
+     "Paul Chambers"
+    ],
+    "artist_uris": [
+     "spotify:artist:0kbYTNQb4Pb1rPbbaF0pT4",
+     "spotify:artist:2hGh5VOeeqimQFxqXvfCUf",
+     "spotify:artist:5v74mT11KGJqadf9sLw4dA",
+     "spotify:artist:5ncBRFyyylFng7kQJaRXN0",
+     "spotify:artist:0M1UOBJZ9tcKJbrbnVlHZG"
+    ],
+    "disc_number": 1,
+    "duration": 588410,
+    "name": "Freddie Freeloader (feat. John Coltrane, Cannonball Adderley, Wynton Kelly & Paul Chambers)",
+    "position": 0,
+    "release_date": "year:1959  month:8  day:17",
+    "track_number": 2,
+    "uri": "spotify:track:3NvYPUNu6nwQgN31UnoDbn"
+   },
+   "uri": "spotify:track:3NvYPUNu6nwQgN31UnoDbn"
+  },
+  {
+   "track": {
+    "album_cover_url": "https://i.scdn.co/image/ab67616d00001e02387a29c90de3b2398c29c34f",
+    "album_name": "Kind Of Blue",
+    "album_uri": "spotify:album:1weenld61qoidwYuZ1GESA",
+    "artist_names": [
+     "Miles Davis",
+     "John Coltrane",
+     "Bill Evans"
+    ],
+    "artist_uris": [
+     "spotify:artist:0kbYTNQb4Pb1rPbbaF0pT4",
+     "spotify:artist:2hGh5VOeeqimQFxqXvfCUf",
+     "spotify:artist:4jXfFzeP66Zy67HM2mvIIF"
+    ],
+    "disc_number": 1,
+    "duration": 335938,
+    "name": "Blue in Green (feat. John Coltrane & Bill Evans)",
+    "position": 0,
+    "release_date": "year:1959  month:8  day:17",
+    "track_number": 3,
+    "uri": "spotify:track:6bP4GyrKNbcKPMDqWJqpxI"
+   },
+   "uri": "spotify:track:6bP4GyrKNbcKPMDqWJqpxI"
+  },
+  {
+   "track": {
+    "album_cover_url": "https://i.scdn.co/image/ab67616d00001e02387a29c90de3b2398c29c34f",
+    "album_name": "Kind Of Blue",
+    "album_uri": "spotify:album:1weenld61qoidwYuZ1GESA",
+    "artist_names": [
+     "Miles Davis",
+     "John Coltrane",
+     "Cannonball Adderley",
+     "Bill Evans"
+    ],
+    "artist_uris": [
+     "spotify:artist:0kbYTNQb4Pb1rPbbaF0pT4",
+     "spotify:artist:2hGh5VOeeqimQFxqXvfCUf",
+     "spotify:artist:5v74mT11KGJqadf9sLw4dA",
+     "spotify:artist:4jXfFzeP66Zy67HM2mvIIF"
+    ],
+    "disc_number": 1,
+    "duration": 692896,
+    "name": "All Blues (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+    "position": 0,
+    "release_date": "year:1959  month:8  day:17",
+    "track_number": 4,
+    "uri": "spotify:track:0TUa7gBg7LJH6B8dkNVioU"
+   },
+   "uri": "spotify:track:0TUa7gBg7LJH6B8dkNVioU"
+  },
+  {
+   "track": {
+    "album_cover_url": "https://i.scdn.co/image/ab67616d00001e02387a29c90de3b2398c29c34f",
+    "album_name": "Kind Of Blue",
+    "album_uri": "spotify:album:1weenld61qoidwYuZ1GESA",
+    "artist_names": [
+     "Miles Davis",
+     "John Coltrane",
+     "Cannonball Adderley",
+     "Bill Evans"
+    ],
+    "artist_uris": [
+     "spotify:artist:0kbYTNQb4Pb1rPbbaF0pT4",
+     "spotify:artist:2hGh5VOeeqimQFxqXvfCUf",
+     "spotify:artist:5v74mT11KGJqadf9sLw4dA",
+     "spotify:artist:4jXfFzeP66Zy67HM2mvIIF"
+    ],
+    "disc_number": 1,
+    "duration": 561104,
+    "name": "Flamenco Sketches (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+    "position": 0,
+    "release_date": "year:1959  month:8  day:17",
+    "track_number": 5,
+    "uri": "spotify:track:3R3fcrKaeBr3U6s9R2belr"
+   },
+   "uri": "spotify:track:3R3fcrKaeBr3U6s9R2belr"
+  }
+ ],
+ "uri": "spotify:album:1weenld61qoidwYuZ1GESA"
+}
