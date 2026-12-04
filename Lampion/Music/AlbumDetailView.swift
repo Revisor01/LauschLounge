@@ -72,18 +72,16 @@ struct AlbumDetailView: View {
                 }
                 .font(.body.weight(.medium))
                 .lineLimit(1)
-                SourceBadges(item: album, size: 14)
             }
             PlayButtons(
                 play: { model.play(collection: album, tracks: tracks) },
                 shuffle: { model.play(collection: album, tracks: tracks, shuffle: true) },
                 shuffleDisabled: tracks.isEmpty
-            )
+            ) {
+                if album.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: album) }
+            }
             .disabled(tracks.isEmpty)
             facts
-            if album.provider != Spotify.provider {
-                CollectionDownloadButton(tracks: tracks, collection: album)
-            }
         }
         .padding()
     }

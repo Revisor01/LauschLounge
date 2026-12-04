@@ -91,7 +91,7 @@ struct PodcastDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 16) {
-                ItemArtwork(item: show, size: 400, cornerRadius: 10)
+                ItemArtwork(item: show, size: 400, cornerRadius: 10, showsSource: false)
                     .frame(width: 120, height: 120)
                     .shadow(color: .black.opacity(0.15), radius: 12, y: 6)
                 VStack(alignment: .leading, spacing: 4) {

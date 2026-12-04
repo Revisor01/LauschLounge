@@ -17,7 +17,7 @@ struct ContinueCard: View {
                     AudiobookDetailView(item: item)
                 }
             } label: {
-                ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast)
+                ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast, showsSource: false)
             }
             .buttonStyle(.plain)
             .overlay(alignment: .bottomTrailing) {

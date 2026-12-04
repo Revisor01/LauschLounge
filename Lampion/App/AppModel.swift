@@ -624,6 +624,17 @@ final class AppModel {
         tracks.filter { canDownload($0) && downloads.record(for: $0) == nil && !downloads.isDownloading($0) }
     }
 
+    /// Finished tracks count whole, running ones by their share.
+    func downloadShare(of tracks: [MediaItem]) -> Double {
+        let loadable = tracks.filter { canDownload($0) || downloads.record(for: $0) != nil }
+        guard !loadable.isEmpty else { return 0 }
+        let sum = loadable.reduce(0.0) { total, track in
+            if downloads.record(for: track) != nil { return total + 1 }
+            return total + (downloads.progress[track.uri] ?? 0)
+        }
+        return sum / Double(loadable.count)
+    }
+
     func downloadState(of tracks: [MediaItem]) -> (done: Int, loading: Int, total: Int) {
         let loadable = tracks.filter { canDownload($0) || downloads.record(for: $0) != nil }
         return (loadable.filter { downloads.record(for: $0) != nil }.count, loadable.filter { downloads.isDownloading($0) }.count, loadable.count)

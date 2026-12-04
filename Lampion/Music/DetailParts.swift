@@ -30,11 +30,13 @@ struct DetailPage<Content: View>: View {
 }
 
 /// Play, shuffle and radio under a detail header.
-struct PlayButtons: View {
+struct PlayButtons<Accessory: View>: View {
     var play: () -> Void
     var shuffle: () -> Void
     var radio: (() -> Void)?
     var shuffleDisabled = false
+    /// A square button at the end, such as loading the whole album.
+    @ViewBuilder var accessory: Accessory
 
     var body: some View {
         HStack(spacing: 10) {
@@ -54,8 +56,15 @@ struct PlayButtons: View {
                 .buttonStyle(.bordered)
                 .accessibilityLabel("Start Radio")
             }
+            accessory
         }
         .controlSize(.large)
+    }
+}
+
+extension PlayButtons where Accessory == EmptyView {
+    init(play: @escaping () -> Void, shuffle: @escaping () -> Void, radio: (() -> Void)? = nil, shuffleDisabled: Bool = false) {
+        self.init(play: play, shuffle: shuffle, radio: radio, shuffleDisabled: shuffleDisabled) { EmptyView() }
     }
 }
 

@@ -26,7 +26,6 @@ struct PlaylistDetailView: View {
                         if !tracks.isEmpty {
                             Text("\(tracks.count) tracks · \(totalDuration(tracks))")
                         }
-                        SourceBadges(item: playlist, size: 14)
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -35,11 +34,10 @@ struct PlaylistDetailView: View {
                     play: { model.play(collection: playlist, tracks: tracks) },
                     shuffle: { model.play(collection: playlist, tracks: tracks, shuffle: true) },
                     shuffleDisabled: tracks.isEmpty
-                )
-                .disabled(tracks.isEmpty)
-                if playlist.provider != Spotify.provider {
-                    CollectionDownloadButton(tracks: tracks, collection: playlist)
+                ) {
+                    if playlist.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: playlist) }
                 }
+                .disabled(tracks.isEmpty)
             }
             .padding()
             ForEach(Array(tracks.enumerated()), id: \.offset) { _, track in

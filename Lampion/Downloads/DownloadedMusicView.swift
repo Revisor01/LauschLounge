@@ -2,7 +2,8 @@ import SwiftUI
 import LampionKit
 
 /// Loads an album or playlist onto the iPhone and shows how far it got; nothing when none of it can be loaded.
-struct CollectionDownloadButton: View {
+/// The square load button beside Play, as on a book: load all, the share while it runs, or loaded with a menu to remove.
+struct CollectionDownloadIconButton: View {
     @Environment(AppModel.self) private var model
     let tracks: [MediaItem]
     let collection: MediaItem
@@ -12,49 +13,40 @@ struct CollectionDownloadButton: View {
         if state.total > 0 {
             if state.done == state.total {
                 Menu {
+                    Text("Downloaded")
                     Button("Remove Download", systemImage: "trash", role: .destructive) { model.removeDownloads(tracks) }
                 } label: {
-                    Label("Downloaded", systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                    SideButton { Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.accent) }
                 }
+                .accessibilityLabel(Text("Downloaded"))
             } else if state.loading > 0 {
-                HStack(spacing: 10) {
-                    ProgressRing(state: .inProgress(share))
-                        .accessibilityHidden(true)
-                    Text("\(state.done) of \(state.total) downloaded")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.numericText(value: Double(state.done)))
-                    Button("Cancel", systemImage: "xmark.circle.fill") {
-                        for track in tracks where model.downloads.isDownloading(track) { model.downloads.cancel(track) }
-                    }
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.secondary)
-                }
-                .animation(.default, value: state.done)
-            } else {
                 Button {
-                    model.downloadAll(tracks, collection: collection)
+                    for track in tracks where model.downloads.isDownloading(track) { model.downloads.cancel(track) }
                 } label: {
-                    Label(state.done == 0 ? LocalizedStringKey("Download") : LocalizedStringKey("Download the Rest"), systemImage: "arrow.down.circle")
-                        .font(.subheadline.weight(.semibold))
+                    SideButton {
+                        ZStack {
+                            Circle().stroke(Theme.accent.opacity(0.25), lineWidth: 3)
+                            Circle().trim(from: 0, to: model.downloadShare(of: tracks))
+                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                            Image(systemName: "stop.fill").font(.caption2).foregroundStyle(Theme.accent)
+                        }
+                        .frame(width: 24, height: 24)
+                    }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Cancel Download"))
+                .accessibilityValue(Text("\(state.done) of \(state.total) downloaded"))
+            } else {
+                Button { model.downloadAll(tracks, collection: collection) } label: {
+                    SideButton {
+                        Image(systemName: state.done == 0 ? "arrow.down.circle" : "arrow.down.circle.dotted").foregroundStyle(Theme.accent)
+                    }
+                }
+                .buttonStyle(.plain)
                 .sensoryFeedback(.start, trigger: state.loading > 0)
+                .accessibilityLabel(state.done == 0 ? Text("Download") : Text("Download the Rest"))
             }
         }
-    }
-
-    /// Finished tracks count whole, running ones by their share.
-    private var share: Double {
-        let loadable = tracks.filter { model.canDownload($0) || model.downloads.record(for: $0) != nil }
-        guard !loadable.isEmpty else { return 0 }
-        let sum = loadable.reduce(0.0) { total, track in
-            if model.downloads.record(for: track) != nil { return total + 1 }
-            return total + (model.downloads.progress[track.uri] ?? 0)
-        }
-        return sum / Double(loadable.count)
     }
 }
 

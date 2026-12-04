@@ -82,7 +82,7 @@ struct StationRow: View {
         HStack(spacing: 12) {
             Button { model.play(station) } label: {
                 HStack(spacing: 12) {
-                    ItemArtwork(item: station, size: 120, cornerRadius: 6)
+                    ItemArtwork(item: station, size: 120, cornerRadius: 6, showsSource: false)
                         .frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(station.name).lineLimit(1)

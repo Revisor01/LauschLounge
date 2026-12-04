@@ -187,7 +187,7 @@ struct PodcastLibraryView: View {
                 PodcastDetailView(podcast: podcast)
             } label: {
                 HStack(spacing: 12) {
-                    ItemArtwork(item: podcast, size: 200, cornerRadius: 8)
+                    ItemArtwork(item: podcast, size: 200, cornerRadius: 8, showsSource: false)
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(podcast.name)

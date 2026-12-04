@@ -77,6 +77,7 @@ private struct QueueRow: View {
                 mediaType: entry.item.mediaType, cornerRadius: 4
             )
             .frame(width: 44, height: 44)
+            .overlay { CoverStatus(item: entry.item, cornerRadius: 4) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.item.name)
                     .lineLimit(1)
@@ -90,7 +91,6 @@ private struct QueueRow: View {
                 }
             }
             Spacer(minLength: 8)
-            SourceBadges(item: entry.item, size: 14)
             if let duration = entry.item.duration {
                 Text(formatDuration(duration))
                     .font(.caption.monospacedDigit())

@@ -58,7 +58,6 @@ struct TrackRow: View {
             }
             Spacer(minLength: 8)
             DownloadBadge(item: item)
-            SourceBadges(item: item, size: 14)
             Text(formatDuration(item.duration))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)

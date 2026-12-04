@@ -260,7 +260,7 @@ struct SeriesCell: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 if let cover = series.cover {
-                    ItemArtwork(item: cover, size: 400, cornerRadius: 10)
+                    ItemArtwork(item: cover, size: 400, cornerRadius: 10, showsSource: false)
                 }
                 Text(series.name)
                     .font(.subheadline.weight(.medium))
@@ -300,7 +300,7 @@ struct SeriesDetailView: View {
                         AudiobookDetailView(item: book)
                     } label: {
                         HStack(spacing: 12) {
-                            ItemArtwork(item: book, size: 200, cornerRadius: 6)
+                            ItemArtwork(item: book, size: 200, cornerRadius: 6, showsSource: false)
                                 .frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(book.bookTitle)
@@ -352,7 +352,7 @@ struct AudiobookRow: View {
             AudiobookDetailView(item: item)
         } label: {
             HStack(spacing: 12) {
-                ItemArtwork(item: item, size: 200, cornerRadius: 6)
+                ItemArtwork(item: item, size: 200, cornerRadius: 6, showsSource: false)
                     .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.name)
@@ -399,7 +399,7 @@ struct AudiobookCell: View {
             AudiobookDetailView(item: item)
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                ItemArtwork(item: item, size: 400, cornerRadius: 10)
+                ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: false)
                     .overlay(alignment: .bottom) {
                         if case .inProgress(let fraction) = state {
                             ProgressView(value: fraction)

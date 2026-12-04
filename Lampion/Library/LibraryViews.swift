@@ -186,12 +186,7 @@ struct CoverCell: View {
 
     private var label: some View {
         VStack(alignment: item.mediaType == .artist ? .center : .leading, spacing: 6) {
-            ItemArtwork(item: item, size: 400, cornerRadius: 10)
-                .overlay(alignment: .bottomTrailing) {
-                    if showsSource, item.mediaType != .artist {
-                        SourceBadges(item: item, size: 18, filled: true).padding(6)
-                    }
-                }
+            ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: showsSource)
             Text(item.name)
                 .font(.subheadline.weight(.medium))
                 .lineLimit(2)
@@ -253,7 +248,6 @@ struct MediaRow: View {
                 }
             }
             Spacer(minLength: 8)
-            SourceBadges(item: item)
         }
         .contentShape(Rectangle())
     }

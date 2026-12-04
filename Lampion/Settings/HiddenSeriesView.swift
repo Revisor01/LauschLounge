@@ -12,7 +12,7 @@ struct HiddenSeriesView: View {
                 ForEach(hidden) { series in
                     HStack(spacing: 12) {
                         if let cover = series.cover {
-                            ItemArtwork(item: cover, size: 200, cornerRadius: 6)
+                            ItemArtwork(item: cover, size: 200, cornerRadius: 6, showsSource: false)
                                 .frame(width: 44, height: 44)
                         }
                         Text(series.name)

@@ -75,6 +75,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Woher ein Album, eine Playlist oder ein Titel kommt (Plex, Spotify, Audiobookshelf), steht jetzt oben links im Cover statt als Kürzel neben dem Text.
+- Alben und Playlists laden sich über einen quadratischen Knopf neben Abspielen und Zufällig, wie bei Hörbüchern; er zeigt den Fortschritt und bietet geladen das Entfernen an.
 - Die Knöpfe beim Wischen über eine Zeile zeigen nur noch ihr Symbol und sind dadurch schmal; VoiceOver liest weiter ihren Namen.
 
 ### Entfernt

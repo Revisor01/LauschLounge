@@ -261,7 +261,7 @@ struct SpokenActionRow: View {
 }
 
 /// A square button beside the play button, the size of its height.
-private struct SideButton<Label: View>: View {
+struct SideButton<Label: View>: View {
     @ViewBuilder var label: Label
 
     var body: some View {

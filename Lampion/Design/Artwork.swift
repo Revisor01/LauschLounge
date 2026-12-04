@@ -156,6 +156,8 @@ struct ItemArtwork: View {
     var fallback: MediaItem?
     /// Progress, heard and downloaded marked on the cover itself.
     var showsStatus = true
+    /// The source's badge, left out where every cover comes from the same one.
+    var showsSource = true
 
     var body: some View {
         ArtworkView(
@@ -166,22 +168,25 @@ struct ItemArtwork: View {
             onColor: onColor
         )
         .overlay {
-            if showsStatus { CoverStatus(item: item, cornerRadius: item.mediaType == .artist ? 999 : cornerRadius) }
+            if showsStatus { CoverStatus(item: item, cornerRadius: item.mediaType == .artist ? 999 : cornerRadius, showsSource: showsSource) }
         }
     }
 }
 
-/// What a cover tells about its item, scaled to the cover: a bar along the bottom while started, and at the top right a check once heard and an arrow when on the iPhone.
+/// What a cover tells about its item, scaled to the cover: a bar along the bottom while started,
+/// at the top left the source, and at the top right a check once heard and an arrow when on the iPhone.
 struct CoverStatus: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
     var cornerRadius: CGFloat = 8
+    var showsSource = true
 
     var body: some View {
         let spoken = item.mediaType == .audiobook || item.mediaType == .podcastEpisode
         let state = spoken ? model.listeningState(of: item) : .unplayed
         let downloaded = model.downloads.record(for: item) != nil
-        if state != .unplayed || downloaded {
+        let sources = showsSource && item.mediaType != .artist ? item.sources.filter { Self.badged.contains($0.kind) } : []
+        if state != .unplayed || downloaded || !sources.isEmpty {
             GeometryReader { proxy in
                 let side = min(proxy.size.width, proxy.size.height)
                 let badge = min(max(side * 0.14, 14), 26)
@@ -196,6 +201,12 @@ struct CoverStatus: View {
                             .frame(height: max(3, side * 0.03))
                         }
                     }
+                    HStack(spacing: badge * 0.2) {
+                        ForEach(sources.prefix(3)) { SourceBadge(source: $0, size: badge, filled: true) }
+                    }
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .padding(min(max(side * 0.05, 3), 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     HStack(spacing: badge * 0.25) {
                         if state.isFinished { StatusBadge(symbol: "checkmark", size: badge) }
                         if downloaded { StatusBadge(symbol: "arrow.down", size: badge) }
@@ -207,12 +218,15 @@ struct CoverStatus: View {
             }
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(accessibility(state, downloaded: downloaded))
+            .accessibilityLabel(accessibility(state, downloaded: downloaded, sources: sources))
         }
     }
 
-    private func accessibility(_ state: ListeningState, downloaded: Bool) -> Text {
-        var parts: [Text] = []
+    /// Sources worth telling apart; built-in and local ones go without a badge.
+    private static let badged: Set<MediaSource.Kind> = [.plex, .spotify, .spokenWord]
+
+    private func accessibility(_ state: ListeningState, downloaded: Bool, sources: [MediaSource]) -> Text {
+        var parts: [Text] = sources.map { Text(verbatim: $0.name) }
         switch state {
         case .finished: parts.append(Text("Heard"))
         case .inProgress: parts.append(Text("Started"))
