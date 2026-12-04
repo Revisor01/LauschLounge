@@ -27,6 +27,8 @@ final class DownloadManager {
         let item: MediaItem
         let podcast: MediaItem?
         let source: URL
+        /// The file format when the address does not show it.
+        var format: String?
     }
 
     init() {
@@ -62,15 +64,33 @@ final class DownloadManager {
     func fileURL(of record: DownloadRecord) -> URL { folder.appending(path: record.fileName) }
 
     func download(_ item: MediaItem, podcast: MediaItem?) {
-        guard record(for: item) == nil, tasks[item.uri] == nil, let source = item.downloadURL else { return }
-        let task = session.downloadTask(with: source)
+        guard let source = item.downloadURL else { return }
+        download(item, podcast: podcast, request: URLRequest(url: source), format: nil)
+    }
+
+    /// Starts a download from a prepared request, such as one signed for Audiobookshelf.
+    func download(_ item: MediaItem, podcast: MediaItem?, request: URLRequest, format: String?) {
+        guard record(for: item) == nil, tasks[item.uri] == nil, let source = request.url else { return }
+        let task = session.downloadTask(with: request)
         task.taskDescription = item.uri
-        pending[item.uri] = PendingDownload(item: item, podcast: podcast, source: source)
+        pending[item.uri] = PendingDownload(item: item, podcast: podcast, source: source, format: format)
         savePending()
         tasks[item.uri] = task
         progress[item.uri] = 0
         failures[item.uri] = nil
         task.resume()
+    }
+
+    /// Shows that preparing a download already went wrong, before any file was asked for.
+    func fail(_ item: MediaItem, _ message: String) {
+        progress[item.uri] = nil
+        failures[item.uri] = message
+    }
+
+    /// Shows a download as started while its address is still being looked up.
+    func prepare(_ item: MediaItem) {
+        failures[item.uri] = nil
+        progress[item.uri] = 0
     }
 
     func cancel(_ item: MediaItem) {
@@ -149,7 +169,7 @@ final class DownloadManager {
             }
             return
         }
-        let name = DownloadRecord.fileName(for: entry.item, source: entry.source)
+        let name = DownloadRecord.fileName(for: entry.item, source: entry.source, format: entry.format)
         let target = folder.appending(path: name)
         try? FileManager.default.removeItem(at: target)
         do {

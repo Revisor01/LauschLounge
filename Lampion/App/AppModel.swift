@@ -137,9 +137,9 @@ final class AppModel {
     var nowPlaying: NowPlaying? {
         if offlineInFront, let record = offline.record {
             return NowPlaying(
-                title: record.item.name, subtitle: record.podcast?.name ?? "",
+                title: record.item.name, subtitle: record.podcast?.name ?? record.item.authors.joined(separator: ", "),
                 artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
-                duration: offline.duration, mediaType: .podcastEpisode
+                duration: offline.duration, mediaType: record.item.mediaType
             )
         }
         guard let player = selectedPlayer else { return nil }
@@ -897,6 +897,84 @@ final class AppModel {
     }
 
     /// Plays a downloaded item from its file when this iPhone is the speaker or there is no server; false otherwise.
+    // MARK: Audiobookshelf
+
+    @ObservationIgnored private let audiobookshelfKeys = SecretStore(service: "de.godsapp.lampion.audiobookshelf")
+    private(set) var hasAudiobookshelfKey = SecretStore(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
+    private static let audiobookshelfServerKey = "audiobookshelf.server"
+
+    /// The address the person entered, otherwise the one the book covers point to.
+    var audiobookshelfServer: URL? {
+        if let saved = UserDefaults.standard.string(forKey: Self.audiobookshelfServerKey), let url = URL(string: saved) { return url }
+        return audiobooks.lazy.compactMap(\.audiobookshelfServer).first
+    }
+
+    private var audiobookshelf: AudiobookshelfClient? {
+        guard let server = audiobookshelfServer, let key = audiobookshelfKeys.value, !key.isEmpty else { return nil }
+        return AudiobookshelfClient(base: server, key: key)
+    }
+
+    /// Checks address and key against the server and keeps them only when they work; returns what went wrong.
+    func saveAudiobookshelf(server: String, key: String) async -> String? {
+        let trimmed = server.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed), url.scheme?.hasPrefix("http") == true, url.host() != nil else {
+            return String(localized: "The address is not valid.")
+        }
+        do {
+            try await AudiobookshelfClient(base: url, key: key.trimmingCharacters(in: .whitespacesAndNewlines)).verify()
+        } catch MAError.invalidCredentials {
+            return String(localized: "Audiobookshelf does not accept this key.")
+        } catch {
+            return error.localizedDescription
+        }
+        UserDefaults.standard.set(trimmed, forKey: Self.audiobookshelfServerKey)
+        audiobookshelfKeys.save(key)
+        hasAudiobookshelfKey = true
+        return nil
+    }
+
+    func removeAudiobookshelfKey() {
+        audiobookshelfKeys.save("")
+        UserDefaults.standard.removeObject(forKey: Self.audiobookshelfServerKey)
+        hasAudiobookshelfKey = false
+    }
+
+    /// Whether an item can go onto the device: episodes from their publisher, books with an Audiobookshelf key.
+    func canDownload(_ item: MediaItem) -> Bool {
+        if downloads.canDownload(item) { return true }
+        return item.audiobookshelfId != nil && hasAudiobookshelfKey
+    }
+
+    /// A book needs its file looked up first; the full item comes along for its chapters.
+    func download(_ item: MediaItem, podcast: MediaItem?) {
+        guard item.mediaType == .audiobook, let id = item.audiobookshelfId else {
+            downloads.download(item, podcast: podcast)
+            return
+        }
+        guard let abs = audiobookshelf else {
+            downloads.fail(item, String(localized: "Add your Audiobookshelf key in Settings to download books."))
+            return
+        }
+        downloads.prepare(item)
+        let client = client
+        Task {
+            do {
+                let files = try await abs.audioFiles(of: id)
+                guard let file = files.first else { throw MAError.unexpectedResponse }
+                guard files.count == 1 else {
+                    downloads.fail(item, String(localized: "This book consists of several files; Lampion can only download books in one file so far."))
+                    return
+                }
+                guard downloads.isDownloading(item) else { return }
+                let full = (try? await client?.item(uri: item.uri)) ?? item
+                downloads.cancel(item)
+                downloads.download(full, podcast: nil, request: abs.downloadRequest(itemId: id, file: file), format: file.ext)
+            } catch {
+                downloads.fail(item, error.localizedDescription)
+            }
+        }
+    }
+
     func playOffline(_ item: MediaItem) -> Bool {
         guard let record = downloads.record(for: item),
               client == nil || selectedPlayerId == nil || selectedPlayerId == localPlayerId else { return false }

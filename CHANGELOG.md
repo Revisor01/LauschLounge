@@ -42,6 +42,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Beim Laden von Hörbüchern, Reihen und neuen Podcast-Folgen zeigt ein Balken, wie weit es ist („34 von 95“).
 - Reihen, die beim Laden nicht geantwortet haben, behalten ihren letzten Stand und lassen sich mit einem Tipp erneut abfragen.
 - Die Wellenform bei Musik ist feiner, füllt sich flüssig, zeigt einen Abspielkopf, beim Spulen die Zielzeit und unter dem Balken auch die Gesamtdauer.
+- Hörbücher von Audiobookshelf lassen sich aufs iPhone laden und ohne Server hören; dafür trägt man einmal einen eigenen Audiobookshelf-Schlüssel in den Einstellungen ein.
+- Geladene Hörbücher erscheinen in der Hörbuch-Übersicht unter „Geladen“.
 
 ### Behoben
 

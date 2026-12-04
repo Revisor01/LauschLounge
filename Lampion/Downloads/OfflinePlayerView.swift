@@ -54,12 +54,12 @@ struct OfflinePlayerView: View {
             ArtworkView(
                 url: (record.item.thumb ?? record.podcast?.thumb).flatMap { model.address?.imageURL(for: $0, size: 600) },
                 fallbackURL: record.podcast?.thumb.flatMap { model.address?.imageURL(for: $0, size: 600) },
-                mediaType: .podcastEpisode, cornerRadius: 14
+                mediaType: record.item.mediaType, cornerRadius: 14
             )
             .frame(maxWidth: 300)
             .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
             VStack(spacing: 4) {
-                if let show = record.podcast?.name, !show.isEmpty {
+                if let show = record.podcast?.name ?? (record.item.authors.isEmpty ? nil : record.item.authors.joined(separator: ", ")), !show.isEmpty {
                     Text(show)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.accent)

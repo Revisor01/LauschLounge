@@ -107,7 +107,7 @@ struct PodcastLibraryView: View {
 
     @ViewBuilder
     private var downloaded: some View {
-        let records = model.downloads.index.records.filter { matches($0.item, podcast: $0.podcast) }
+        let records = model.downloads.index.records.filter { $0.item.mediaType == .podcastEpisode && matches($0.item, podcast: $0.podcast) }
         ForEach(records) { record in
             EpisodeRow(episode: record.item, podcast: record.podcast ?? spoken.podcast(of: record.item), showsPodcast: true)
         }
@@ -161,7 +161,7 @@ struct PodcastLibraryView: View {
                     description: Text("Add a podcast source in Music Assistant, then it shows up here.")
                 )
             }
-        } else if section == .downloads, model.downloads.index.records.isEmpty {
+        } else if section == .downloads, !model.downloads.index.records.contains(where: { $0.item.mediaType == .podcastEpisode }) {
             ContentUnavailableView(
                 "No downloads", systemImage: "arrow.down.circle",
                 description: Text("Swipe right on an episode or open it to download. Downloads play without the server, also on the go.")

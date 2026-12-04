@@ -1,0 +1,15 @@
+{
+  "id": "c7b5315d-b83f-4782-90a1-a60feae57ee8",
+  "mediaType": "book",
+  "media": {
+    "audioFiles": [
+      {
+        "index": 1,
+        "ino": "244230",
+        "mimeType": "audio/mp4",
+        "duration": 3324.903333,
+        "metadata": { "ext": ".m4b", "size": 53790161, "filename": "Buch.m4b" }
+      }
+    ]
+  }
+}

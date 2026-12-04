@@ -11,6 +11,10 @@ struct SettingsView: View {
     @State private var remoteText = ""
     @State private var remoteInvalid = false
     @State private var claudeKey = ""
+    @State private var absServer = ""
+    @State private var absKey = ""
+    @State private var absMessage: String?
+    @State private var absChecking = false
     @AppStorage(SkipSetting.backKey) private var skipBack = 15
     @AppStorage(SkipSetting.forwardKey) private var skipForward = 30
 
@@ -59,6 +63,42 @@ struct SettingsView: View {
                     Text("Claude")
                 } footer: {
                     Text("With your own API key, Claude searches and plays for you: tap the sparkles at the top. Requests go from this iPhone straight to Anthropic, with your wish, speaker names and search results, and are billed to your account. The key stays in this iPhone's keychain.")
+                }
+                Section {
+                    TextField("https://audiobookshelf.example", text: $absServer)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField(model.hasAudiobookshelfKey ? String(localized: "Key saved") : String(localized: "API key"), text: $absKey)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    if !absKey.isEmpty {
+                        Button {
+                            Task { await saveAudiobookshelf() }
+                        } label: {
+                            HStack {
+                                Text("Check and Save")
+                                if absChecking { Spacer(); ProgressView() }
+                            }
+                        }
+                        .disabled(absChecking)
+                    }
+                    if let absMessage {
+                        Text(absMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
+                    if model.hasAudiobookshelfKey {
+                        Button("Remove Key", role: .destructive) {
+                            absKey = ""
+                            model.removeAudiobookshelfKey()
+                            absServer = model.audiobookshelfServer?.absoluteString ?? ""
+                        }
+                    }
+                } header: {
+                    Text("Audiobookshelf")
+                } footer: {
+                    Text("To download books onto this iPhone, Lampion fetches them straight from Audiobookshelf, because Music Assistant only streams them. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.")
                 }
                 Section("Audiobooks and Podcasts") {
                     Picker("Skip Back", selection: $skipBack) {
@@ -138,12 +178,22 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showSupport) { SupportView() }
-            .onAppear { remoteText = model.account?.remoteAddress?.baseURL.absoluteString ?? "" }
+            .onAppear {
+                remoteText = model.account?.remoteAddress?.baseURL.absoluteString ?? ""
+                absServer = model.audiobookshelfServer?.absoluteString ?? ""
+            }
             .onDisappear {
                 saveClaudeKey()
                 if remoteText != (model.account?.remoteAddress?.baseURL.absoluteString ?? "") { _ = model.setRemoteAddress(remoteText) }
             }
         }
+    }
+
+    private func saveAudiobookshelf() async {
+        absChecking = true
+        defer { absChecking = false }
+        absMessage = await model.saveAudiobookshelf(server: absServer, key: absKey)
+        if absMessage == nil { absKey = "" }
     }
 
     private func saveClaudeKey() {

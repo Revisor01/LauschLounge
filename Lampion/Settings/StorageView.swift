@@ -37,7 +37,7 @@ struct StorageView: View {
                 Button("Remove Downloads", role: .destructive) { confirmsDownloads = true }
                     .disabled(model.downloads.index.records.isEmpty)
             } footer: {
-                Text("\(model.downloads.index.records.count) episodes for listening without the server. They stay until you remove them.")
+                Text("\(model.downloads.index.records.count) downloads for listening without the server. They stay until you remove them.")
             }
             Section {
                 LabeledContent("Total") {

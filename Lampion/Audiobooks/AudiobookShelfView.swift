@@ -69,6 +69,12 @@ struct AudiobookShelfView: View {
                     ForEach(model.continueListening) { ContinueCard(item: $0) }
                 }
             }
+            let downloaded = model.downloads.index.records.filter { $0.item.mediaType == .audiobook }.map(\.item)
+            if !downloaded.isEmpty {
+                shelf("Downloaded") {
+                    ForEach(downloaded) { AudiobookCell(item: $0).frame(width: 150) }
+                }
+            }
             if !recent.isEmpty {
                 shelf("Recently Added") {
                     ForEach(recent) { AudiobookCell(item: $0).frame(width: 150) }

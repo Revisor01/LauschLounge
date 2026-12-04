@@ -39,9 +39,10 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     }
 
     /// A stable file name for an item, keeping the extension of the source so the player knows the format.
-    public static func fileName(for item: MediaItem, source: URL) -> String {
+    /// `format` overrides the extension when the address carries none, as with Audiobookshelf's download route.
+    public static func fileName(for item: MediaItem, source: URL, format: String? = nil) -> String {
         let digest = SHA256.hash(data: Data(item.uri.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
-        let ext = source.pathExtension.lowercased()
+        let ext = format?.lowercased() ?? source.pathExtension.lowercased()
         let known = ["mp3", "m4a", "aac", "mp4", "m4b", "ogg", "opus", "wav", "flac"]
         return "\(digest).\(known.contains(ext) ? ext : "mp3")"
     }

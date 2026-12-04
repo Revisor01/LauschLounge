@@ -54,12 +54,12 @@
         }
       }
     },
-    "%lld episodes for listening without the server. They stay until you remove them.": {
+    "%lld downloads for listening without the server. They stay until you remove them.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Folgen zum Hören ohne Server. Sie bleiben, bis du sie entfernst."
+            "value": "%lld Downloads zum Hören ohne Server. Sie bleiben, bis du sie entfernst."
           }
         }
       }
@@ -130,6 +130,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld ungehört, neueste zuerst"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel"
           }
         }
       }
@@ -210,6 +220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hinten anstellen"
+          }
+        }
+      }
+    },
+    "Add your Audiobookshelf key in Settings to download books.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trag in den Einstellungen deinen Audiobookshelf-Schlüssel ein, um Bücher zu laden."
           }
         }
       }
@@ -364,6 +384,26 @@
         }
       }
     },
+    "Audiobookshelf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiobookshelf"
+          }
+        }
+      }
+    },
+    "Audiobookshelf does not accept this key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiobookshelf nimmt diesen Schlüssel nicht an."
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "de": {
@@ -450,6 +490,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapitel"
+          }
+        }
+      }
+    },
+    "Check and Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen und sichern"
           }
         }
       }
@@ -2094,6 +2144,16 @@
         }
       }
     },
+    "The address is not valid.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse ist ungültig."
+          }
+        }
+      }
+    },
     "The address you use to open Music Assistant in a browser. Away from home, use a VPN such as Tailscale or the server's own remote access.": {
       "localizations": {
         "de": {
@@ -2110,6 +2170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Laden ist fehlgeschlagen (%lld)."
+          }
+        }
+      }
+    },
+    "This book consists of several files; Lampion can only download books in one file so far.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Buch besteht aus mehreren Dateien; Lampion kann bisher nur Bücher aus einer Datei laden."
           }
         }
       }
@@ -2150,6 +2220,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titel, Autor oder Sprecher"
+          }
+        }
+      }
+    },
+    "To download books onto this iPhone, Lampion fetches them straight from Audiobookshelf, because Music Assistant only streams them. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Bücher aufs iPhone zu laden, holt Lampion sie direkt von Audiobookshelf, denn Music Assistant streamt sie nur. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "To download books, add your Audiobookshelf key in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Bücher zu laden, trag in den Einstellungen deinen Audiobookshelf-Schlüssel ein."
           }
         }
       }
@@ -2300,6 +2390,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Musik, Hörbücher, Podcasts und Radio aus Music Assistant, auf jedem Lautsprecher im Haus."
+          }
+        }
+      }
+    },
+    "https://audiobookshelf.example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://audiobookshelf.example"
           }
         }
       }

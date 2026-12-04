@@ -1,0 +1,98 @@
+import Foundation
+
+/// Direct access to an Audiobookshelf server, for loading books onto the device; the music server only streams them.
+public struct AudiobookshelfClient: Sendable {
+    public let base: URL
+    private let key: String
+    private let session: URLSession
+
+    public init(base: URL, key: String, session: URLSession = .shared) {
+        self.base = base
+        self.key = key
+        self.session = session
+    }
+
+    /// One audio file of a book.
+    public struct AudioFile: Decodable, Sendable, Equatable {
+        public let ino: String
+        public let index: Int
+        public let mimeType: String?
+        public let duration: Double?
+        public let ext: String
+        public let size: Int64
+
+        enum CodingKeys: String, CodingKey { case ino, index, mimeType, duration, metadata }
+        enum MetadataKeys: String, CodingKey { case ext, size }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            ino = try c.decode(String.self, forKey: .ino)
+            index = try c.decodeIfPresent(Int.self, forKey: .index) ?? 0
+            mimeType = try c.decodeIfPresent(String.self, forKey: .mimeType)
+            duration = try c.decodeIfPresent(Double.self, forKey: .duration)
+            let m = try c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
+            ext = (try m.decodeIfPresent(String.self, forKey: .ext) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased()
+            size = try m.decodeIfPresent(Int64.self, forKey: .size) ?? 0
+        }
+    }
+
+    private struct Item: Decodable {
+        struct Media: Decodable { let audioFiles: [AudioFile]? }
+        let media: Media
+    }
+
+    /// The audio files of a book in playing order.
+    public static func audioFiles(from data: Data) throws -> [AudioFile] {
+        try JSONDecoder().decode(Item.self, from: data).media.audioFiles?.sorted { $0.index < $1.index } ?? []
+    }
+
+    public func audioFiles(of itemId: String) async throws -> [AudioFile] {
+        let (data, response) = try await session.data(for: request(path: "/api/items/\(itemId)"))
+        try Self.check(response)
+        return try Self.audioFiles(from: data)
+    }
+
+    /// Whether address and key work.
+    public func verify() async throws {
+        let (_, response) = try await session.data(for: request(path: "/api/me"))
+        try Self.check(response)
+    }
+
+    /// The request for one file, signed with the key; it suits a background download.
+    public func downloadRequest(itemId: String, file: AudioFile) -> URLRequest {
+        request(path: "/api/items/\(itemId)/file/\(file.ino)/download", timeout: 120)
+    }
+
+    private func request(path: String, timeout: TimeInterval = 20) -> URLRequest {
+        var request = URLRequest(url: base.appending(path: path), timeoutInterval: timeout)
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        return request
+    }
+
+    private static func check(_ response: URLResponse) throws {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401 || status == 403 { throw MAError.invalidCredentials }
+        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "") }
+    }
+}
+
+public extension MediaItem {
+    /// The book's id at Audiobookshelf, when it comes from there.
+    var audiobookshelfId: String? {
+        guard mediaType == .audiobook else { return nil }
+        return providerMappings.first { $0.providerDomain == "audiobookshelf" }?.itemId
+    }
+
+    /// The Audiobookshelf server a cover points to; the music server passes those addresses through unchanged.
+    var audiobookshelfServer: URL? {
+        for image in images where image.provider.hasPrefix("audiobookshelf") {
+            guard let url = URL(string: image.path), let scheme = url.scheme, scheme.hasPrefix("http"), let host = url.host() else { continue }
+            var parts = URLComponents()
+            parts.scheme = scheme
+            parts.host = host
+            parts.port = url.port
+            return parts.url
+        }
+        return nil
+    }
+}

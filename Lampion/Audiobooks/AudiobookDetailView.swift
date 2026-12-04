@@ -93,6 +93,7 @@ struct AudiobookDetailView: View {
             }
             ListeningProgress(item: book)
             SpokenPlayButton(item: book)
+            DownloadStatusRow(item: book, podcast: nil)
         }
         .frame(maxWidth: .infinity)
     }

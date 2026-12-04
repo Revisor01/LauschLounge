@@ -187,31 +187,12 @@ public actor ClaudeAssistant {
 
 /// The API key, kept in the keychain of this device only.
 public struct ClaudeKeyStore: Sendable {
-    private let service = "de.godsapp.lampion.claude"
+    private let store = SecretStore(service: "de.godsapp.lampion.claude")
 
     public init() {}
 
-    public var key: String? {
-        var query = baseQuery
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
+    public var key: String? { store.value }
 
     /// Saves the key; an empty one removes it.
-    public func save(_ key: String) {
-        SecItemDelete(baseQuery as CFDictionary)
-        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        var item = baseQuery
-        item[kSecValueData as String] = Data(trimmed.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(item as CFDictionary, nil)
-    }
-
-    private var baseQuery: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "default"]
-    }
+    public func save(_ key: String) { store.save(key) }
 }
