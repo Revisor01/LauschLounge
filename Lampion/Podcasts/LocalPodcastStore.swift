@@ -187,6 +187,12 @@ final class LocalPodcastStore {
         saveStates()
     }
 
+    /// Many at once, written to disk once.
+    func setState(_ state: PlayState, for uris: [String]) {
+        for uri in uris { states[uri] = state }
+        saveStates()
+    }
+
     // MARK: Storage
 
     private func changed() {

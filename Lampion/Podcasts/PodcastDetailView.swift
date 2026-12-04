@@ -11,6 +11,7 @@ struct PodcastDetailView: View {
     @State private var loaded = false
     @State private var failed: String?
     @State private var showsSettings = false
+    @State private var confirmsAllPlayed = false
     @Environment(\.dismiss) private var dismiss
 
     private var show: MediaItem { full ?? podcast }
@@ -58,10 +59,15 @@ struct PodcastDetailView: View {
         .task { await load() }
         .refreshable { await load() }
         .sheet(isPresented: $showsSettings) { PodcastSettingsView(podcast: podcast) }
+        .confirmationDialog("Mark all episodes as played?", isPresented: $confirmsAllPlayed, titleVisibility: .visible) {
+            Button("Mark All as Played") { model.markAllPlayed(source) }
+        }
         .toolbar {
             if podcast.isFromFeed {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
+                        Button("Mark All as Played", systemImage: "checkmark.circle") { confirmsAllPlayed = true }
+                            .disabled(source.allSatisfy { model.listeningState(of: $0).isFinished })
                         Button("Downloads", systemImage: "arrow.down.circle") { showsSettings = true }
                         Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
                             model.feeds.unsubscribe(podcast)

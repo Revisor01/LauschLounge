@@ -327,6 +327,14 @@ final class AppModel {
         return item.remainingSeconds(storedState(of: item))
     }
 
+    /// Marks every episode of a followed podcast as heard.
+    func markAllPlayed(_ episodes: [MediaItem]) {
+        let open = episodes.filter { $0.provider == LocalFeed.provider && !listeningState(of: $0).isFinished }
+        guard !open.isEmpty else { return }
+        feeds.setState(PlayState(resumePositionMs: 0, fullyPlayed: true), for: open.map(\.uri))
+        removeHeardDownloads()
+    }
+
     func setPlayed(_ played: Bool, for item: MediaItem) {
         defer { if played { removeHeardDownloads() } }
         let state = PlayState(resumePositionMs: 0, fullyPlayed: played)

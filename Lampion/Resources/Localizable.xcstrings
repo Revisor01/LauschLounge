@@ -1564,6 +1564,26 @@
         }
       }
     },
+    "Mark All as Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle als gehört markieren"
+          }
+        }
+      }
+    },
+    "Mark all episodes as played?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Folgen als gehört markieren?"
+          }
+        }
+      }
+    },
     "Mark as Finished": {
       "localizations": {
         "de": {
