@@ -1,0 +1,29 @@
+{
+ "resultCount": 2,
+ "results": [
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 476856034,
+   "collectionName": "Logbuch:Netzpolitik",
+   "artistName": "Metaebene Personal Media - Tim Pritlove",
+   "feedUrl": "https://feeds.metaebene.me/lnp/mp3",
+   "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts4/v4/73/ae/d5/73aed511-3266-3a5c-b2d1-6c5093ee275a/mza_3826130949345842894.jpg/100x100bb.jpg",
+   "artworkUrl600": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts4/v4/73/ae/d5/73aed511-3266-3a5c-b2d1-6c5093ee275a/mza_3826130949345842894.jpg/600x600bb.jpg",
+   "trackCount": 568,
+   "genres": [
+    "Nachrichten",
+    "Podcasts",
+    "Gesellschaft und Kultur"
+   ],
+   "releaseDate": "2026-11-28T01:13:00Z"
+  },
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 1,
+   "collectionName": "Ohne Feed",
+   "artistName": "x"
+  }
+ ]
+}

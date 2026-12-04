@@ -204,3 +204,27 @@ struct FeedFetcherTests {
         }
     }
 }
+
+@Suite("Podcast-Suche")
+struct PodcastSearchTests {
+    // Antwort der iTunes-Suche vom 04.12.2026, gekürzt; der zweite Eintrag ohne Feed ist ergänzt.
+    @Test func readsShowsWithFeedOnly() throws {
+        let results = try PodcastSearch.results(from: fixture("itunes_search"))
+        #expect(results.count == 1)
+        #expect(results[0].name == "Logbuch:Netzpolitik")
+        #expect(results[0].author == "Metaebene Personal Media - Tim Pritlove")
+        #expect(results[0].feed.absoluteString == "https://feeds.metaebene.me/lnp/mp3")
+        #expect(results[0].episodeCount == 568)
+        #expect(results[0].artwork?.absoluteString.hasSuffix("600x600bb.jpg") == true)
+    }
+
+    @Test func requestAsksForShowsInTheCountry() throws {
+        let request = try #require(PodcastSearch.request(term: "Lage der Nation", country: "DE"))
+        let url = try #require(request.url)
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items.first { $0.name == "term" }?.value == "Lage der Nation")
+        #expect(items.first { $0.name == "country" }?.value == "DE")
+        #expect(items.first { $0.name == "entity" }?.value == "podcast")
+        #expect(request.url?.host() == "itunes.apple.com")
+    }
+}
