@@ -76,6 +76,8 @@ final class PhonePlayer {
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var rangesObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastReport: Double = -1
+    /// Where the current entry was reported as heard, so it counts once and a later report does not undo it.
+    @ObservationIgnored private var heardAt: Double?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var unshuffled: [Entry] = []
     @ObservationIgnored private var parts: [PlaybackSource.Part] = []
@@ -211,6 +213,7 @@ final class PhonePlayer {
 
     private func load(_ entry: Entry, from seconds: Double?) {
         report(finished: false)
+        heardAt = nil
         loadTask?.cancel()
         self.entry = entry
         failure = nil
@@ -417,7 +420,18 @@ final class PhonePlayer {
         // Music and radio keep no listening position.
         guard let entry, isSpokenWord else { return }
         lastReport = position
-        onProgress?(entry.item, Int(position.rounded()), finished)
+        let early = !finished && FinishRule.isFinished(
+            position: position, duration: duration ?? 0, leeway: FinishSetting.leeway(for: entry.item.mediaType)
+        )
+        if finished || early {
+            guard heardAt == nil else { return }
+            heardAt = position
+            return onProgress?(entry.item, Int(position.rounded()), true) ?? ()
+        }
+        // Only a jump back before that point makes it unheard again.
+        if let heardAt, position >= heardAt - 1 { return }
+        heardAt = nil
+        onProgress?(entry.item, Int(position.rounded()), false)
     }
 }
 

@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Before the End": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vor dem Ende"
+          }
+        }
+      }
+    },
     "%@ Days After Hearing": {
       "localizations": {
         "de": {
@@ -160,6 +170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ist das an, verschwindet ein Buch vom iPhone, sobald es zu Ende gehört oder als beendet markiert ist."
+          }
+        }
+      }
+    },
+    "A book or episode counts as heard this long before its end, so credits and outros need not play through.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lange vor dem Ende gilt ein Buch oder eine Folge als beendet, damit Abspann und Outro nicht durchlaufen müssen."
           }
         }
       }
@@ -330,6 +350,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wie in den Einstellungen: %@"
+          }
+        }
+      }
+    },
+    "At the End": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Ende"
+          }
+        }
+      }
+    },
+    "Audiobook Finished": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbuch gilt als beendet"
           }
         }
       }
@@ -930,6 +970,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Folge"
+          }
+        }
+      }
+    },
+    "Episode Finished": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folge gilt als gehört"
           }
         }
       }

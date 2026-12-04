@@ -347,7 +347,8 @@ final class AppModel {
         if finished {
             ownHistory.finished(item)
             saveHistory()
-            if let record = downloads.record(for: item), removal(of: record) == .whenHeard { downloads.remove(item) }
+            // While its last minutes still play the file stays; the later sweep takes it.
+            if item.uri != player.item?.uri, let record = downloads.record(for: item), removal(of: record) == .whenHeard { downloads.remove(item) }
         }
         switch item.provider {
         case LocalFeed.provider:

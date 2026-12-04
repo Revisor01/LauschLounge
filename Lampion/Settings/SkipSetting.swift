@@ -1,4 +1,5 @@
 import Foundation
+import LampionKit
 
 /// How far the skip buttons jump in audiobooks and podcasts.
 enum SkipSetting {
@@ -14,5 +15,17 @@ enum SkipSetting {
     private static func stored(_ key: String, choices: [Int], fallback: Int) -> Int {
         let value = UserDefaults.standard.integer(forKey: key)
         return choices.contains(value) ? value : fallback
+    }
+}
+
+/// How long before the end an audiobook or episode counts as heard.
+enum FinishSetting {
+    static let audiobookKey = "finish.audiobook"
+    static let episodeKey = "finish.episode"
+
+    static func leeway(for type: MediaType) -> Double {
+        let key = type == .audiobook ? audiobookKey : episodeKey
+        let value = UserDefaults.standard.integer(forKey: key)
+        return Double(FinishRule.choices.contains(value) ? value : 0)
     }
 }
