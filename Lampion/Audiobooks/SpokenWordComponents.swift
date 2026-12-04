@@ -170,13 +170,18 @@ struct PlayedToggle: View {
     var finishedWording = false
 
     var body: some View {
+        // Spelled out, so each title is its own translated text.
         if model.listeningState(of: item).isFinished {
-            Button(finishedWording ? "Mark as Unfinished" : "Mark as Unplayed", systemImage: "circle") {
-                model.setPlayed(false, for: item)
+            if finishedWording {
+                Button("Mark as Unfinished", systemImage: "circle") { model.setPlayed(false, for: item) }
+            } else {
+                Button("Mark as Unplayed", systemImage: "circle") { model.setPlayed(false, for: item) }
             }
         } else {
-            Button(finishedWording ? "Mark as Finished" : "Mark as Played", systemImage: "checkmark.circle") {
-                model.setPlayed(true, for: item)
+            if finishedWording {
+                Button("Mark as Finished", systemImage: "checkmark.circle") { model.setPlayed(true, for: item) }
+            } else {
+                Button("Mark as Played", systemImage: "checkmark.circle") { model.setPlayed(true, for: item) }
             }
         }
     }
@@ -212,6 +217,104 @@ struct SpokenPlayButton: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+    }
+}
+
+/// Play with two small buttons beside it: load onto the iPhone, and the listening state to change.
+struct SpokenActionRow: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+    let podcast: MediaItem?
+    var showsTime = false
+    var finishedWording = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                SpokenPlayButton(item: item, showsTime: showsTime)
+                DownloadIconButton(item: item, podcast: podcast)
+                StateButton(item: item, finishedWording: finishedWording)
+            }
+            if let failure = model.downloads.failures[item.uri] {
+                Text(failure)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+}
+
+/// A square button beside the play button, the size of its height.
+private struct SideButton<Label: View>: View {
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        label
+            .font(.title3)
+            .frame(width: 52, height: 52)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+    }
+}
+
+/// Load, the share loaded while it runs, or loaded with a menu to remove it.
+struct DownloadIconButton: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+    let podcast: MediaItem?
+
+    var body: some View {
+        let downloads = model.downloads
+        if let share = downloads.progress[item.uri] {
+            Button { downloads.cancel(item) } label: {
+                SideButton {
+                    ZStack {
+                        Circle().stroke(Theme.accent.opacity(0.25), lineWidth: 3)
+                        Circle().trim(from: 0, to: share).stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                        Image(systemName: "stop.fill").font(.caption2).foregroundStyle(Theme.accent)
+                    }
+                    .frame(width: 24, height: 24)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Cancel Download"))
+            .accessibilityValue(Text(share.formatted(.percent.precision(.fractionLength(0)))))
+        } else if let record = downloads.record(for: item) {
+            Menu {
+                Text("Downloaded · \(record.bytes.formatted(.byteCount(style: .file)))")
+                Button("Remove Download", systemImage: "trash", role: .destructive) { downloads.remove(item) }
+            } label: {
+                SideButton { Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.accent) }
+            }
+            .accessibilityLabel(Text("Downloaded"))
+        } else if model.canDownload(item) {
+            Button { model.download(item, collection: podcast) } label: {
+                SideButton {
+                    Image(systemName: downloads.failures[item.uri] == nil ? "arrow.down.circle" : "exclamationmark.arrow.circlepath")
+                        .foregroundStyle(downloads.failures[item.uri] == nil ? Theme.accent : .red)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Download"))
+        }
+    }
+}
+
+/// The listening state as a symbol; tapping offers to change it.
+struct StateButton: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+    var finishedWording = false
+
+    var body: some View {
+        let state = model.listeningState(of: item)
+        Menu {
+            PlayedToggle(item: item, finishedWording: finishedWording)
+        } label: {
+            SideButton { ProgressRing(state: state, size: 24) }
+        }
+        .accessibilityLabel(Text("Listening State"))
+        .accessibilityValue(state.isFinished ? Text("Heard") : state.isInProgress ? Text("Started") : Text("New"))
     }
 }
 

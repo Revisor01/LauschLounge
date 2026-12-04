@@ -75,7 +75,6 @@ struct AudiobookDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("More", systemImage: "ellipsis.circle") {
-                    PlayedToggle(item: book, finishedWording: true)
                     Button("Play Next", systemImage: "text.insert") { model.play(book, option: .next) }
                     Button("Add to Queue", systemImage: "text.append") { model.play(book, option: .add) }
                 }
@@ -100,6 +99,20 @@ struct AudiobookDetailView: View {
             !server.contains { $0.symbol == event.symbol && abs($0.date.timeIntervalSince(event.date)) < 15 * 60 }
         }
         return HistoryEvent.added(book.details.added) + server + sessions + own
+    }
+
+    /// "Heard on 3 Dec 2026 · 2×": when, from the server or this iPhone, and how often.
+    private func heardLine(of book: MediaItem) -> Text? {
+        let entry = model.history.entry(for: book.uri)
+        let finishes = entry?.finishes ?? 0
+        let times = String(finishes)
+        guard let date = model.books.milestones[book.itemId]?.finished ?? entry?.lastFinished else {
+            if finishes > 1 { return Text("Heard \(times)×") }
+            return Text("Heard")
+        }
+        let day = formatDay(date)
+        if finishes > 1 { return Text("Heard on \(day) · \(times)×") }
+        return Text("Heard on \(day)")
     }
 
     private func currentIndex(in chapters: [Chapter], of book: MediaItem) -> Int? {
@@ -137,17 +150,21 @@ struct AudiobookDetailView: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 }
-                if state.isFinished {
-                    HeardLabel(count: model.history.entry(for: book.uri)?.finishes ?? 0)
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.top, 4)
+                if state.isFinished, let line = heardLine(of: book) {
+                    Label {
+                        line
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
                 }
             }
-            SpokenPlayButton(item: book, showsTime: true)
+            SpokenActionRow(item: book, podcast: nil, showsTime: true, finishedWording: true)
             if case .inProgress(let fraction) = state {
                 ProgressView(value: fraction).tint(Theme.accent)
             }
-            DownloadStatusRow(item: book, podcast: nil)
         }
         .frame(maxWidth: .infinity)
     }

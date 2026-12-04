@@ -114,8 +114,7 @@ struct EpisodeDetailView: View {
             }
             // The facts above already give the length of an unplayed episode.
             if model.listeningState(of: item) != .unplayed { ListeningProgress(item: item) }
-            SpokenPlayButton(item: item)
-            DownloadStatusRow(item: item, podcast: podcast)
+            SpokenActionRow(item: item, podcast: podcast)
             let heard = model.history.entry(for: item.uri)
             let bytes = model.downloads.record(for: item)?.bytes ?? item.details.bytes
             if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil {

@@ -14,7 +14,9 @@ struct FactTile: View {
             HStack(spacing: 4) {
                 Text(verbatim: value)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if link {
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
@@ -24,7 +26,8 @@ struct FactTile: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+        // Every tile keeps room for two lines, so all are the same size.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
     }
 }

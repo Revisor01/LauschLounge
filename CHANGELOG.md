@@ -19,6 +19,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Jedes Hörbuch, Album und jede Folge zeigt seinen Verlauf: wann es in die Bibliothek kam, wann und wie lange es gehört wurde, auch auf anderen Abspielern, und was dieses iPhone dazu weiß.
 - Kacheln für Dateigröße, Aufnahmedatum, Wiedergaben und gehörte Zeit; mehrere Genres stehen zusammen in einer Kachel.
 - Der Verlauf eines Albums zeigt jedes Hören auf jedem Gerät, mit Gerätename und wie viele Titel; Hörbücher zeigen, wann sie begonnen und zu Ende gehört wurden, auch auf anderen Abspielern.
+- Buch- und Folgenseite: neben „Abspielen“ sitzen zwei kleine Knöpfe zum Laden und für den Hörstand (gehört, begonnen, neu); unter dem Titel steht, wann zuletzt zu Ende gehört und wie oft. Alle Kacheln sind gleich groß.
 - Hörstatistik oben im Verlauf: heute gehört, die letzten sieben Tage als Balken, Tage am Stück, insgesamt, Lieblingstag und längster Tag, dazu wie sich die Zeit auf Musik, Hörbücher, Podcasts, Radio und andere Abspieler verteilt.
 - Neue Regale „Am meisten gespielt“ bei Musik aus Plex und „Am meisten gehört“ bei Hörbüchern, gezählt über alle Abspieler des Servers.
 - Eigene Hauptfarbe frei wählbar in den Einstellungen unter Darstellung; Flächen und Kacheln nutzen durchgehend denselben ruhigen Ton.
@@ -64,6 +65,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben
+- „Als beendet markieren“ und „Als nicht beendet markieren“ stehen jetzt auf Deutsch da.
 - Die App hing beim Öffnen, vor allem im Musik-Tab, und wurde vom System beendet, sobald viele Podcast-Folgen abonniert waren; das Sortieren der Folgen nach Datum dauert jetzt einen Bruchteil einer Sekunde.
 - Die Musik lädt nach dem Öffnen nicht mehr alles neu: Startseite und Listen erscheinen sofort wie zuletzt gesehen und werden im Hintergrund abgeglichen.
 
