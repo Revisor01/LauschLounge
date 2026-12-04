@@ -1504,6 +1504,16 @@
         }
       }
     },
+    "Open Chapter Link": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link des Kapitels öffnen"
+          }
+        }
+      }
+    },
     "Open Lampion and play something first.": {
       "localizations": {
         "de": {

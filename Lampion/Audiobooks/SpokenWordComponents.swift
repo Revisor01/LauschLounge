@@ -67,11 +67,25 @@ struct ChapterRows: View {
                     }
                     .font(.footnote.monospacedDigit())
                     .frame(width: 26)
+                    if let picture = chapter.image.flatMap(URL.init(string:)) {
+                        ArtworkView(url: picture, mediaType: .podcastEpisode, cornerRadius: 4)
+                            .frame(width: 36, height: 36)
+                    }
                     Text(chapter.name.isEmpty ? String(localized: "Chapter \(index + 1)") : chapter.name)
                         .fontWeight(index == currentIndex ? .semibold : .regular)
                         .foregroundStyle(index == currentIndex ? Theme.accent : .primary)
                         .lineLimit(2)
                     Spacer(minLength: 8)
+                    if let link = chapter.url.flatMap(URL.init(string:)) {
+                        Link(destination: link) {
+                            Image(systemName: "link")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                                .frame(width: 28, height: 28)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text("Open Chapter Link"))
+                    }
                     Text(length(of: index))
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)

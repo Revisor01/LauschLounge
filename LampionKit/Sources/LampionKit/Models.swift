@@ -637,14 +637,20 @@ public struct Chapter: Codable, Sendable, Hashable, Identifiable {
     public let name: String
     public let start: Double
     public let end: Double?
+    /// A picture for the chapter, shown in place of the cover while it plays.
+    public var image: String?
+    /// A web page the chapter points to.
+    public var url: String?
 
     public var id: Int { position }
 
-    public init(position: Int, name: String, start: Double, end: Double?) {
+    public init(position: Int, name: String, start: Double, end: Double?, image: String? = nil, url: String? = nil) {
         self.position = position
         self.name = name
         self.start = start
         self.end = end
+        self.image = image
+        self.url = url
     }
 }
 
@@ -657,6 +663,9 @@ public struct ItemLink: Codable, Sendable, Hashable {
         self.type = type
         self.url = url
     }
+
+    /// The type of a link to an episode's chapters file, which is loaded rather than shown.
+    public static let chapters = "chapters"
 }
 
 /// The descriptive part of an item's metadata.

@@ -227,4 +227,26 @@ struct PodcastSearchTests {
         #expect(items.first { $0.name == "entity" }?.value == "podcast")
         #expect(request.url?.host() == "itunes.apple.com")
     }
+
+    @Test func chaptersFromTheJSONFile() throws {
+        let chapters = try PodcastChapters.parse(try fixture("podcast_chapters"))
+        #expect(chapters.map(\.name) == ["Begrüßung", "Thema der Woche", "Werbung", "Ausblick"])
+        #expect(chapters.map(\.start) == [0, 125.5, 300, 410])
+        #expect(chapters.map(\.end) == [125.5, 300, 410, 600])
+        #expect(chapters[0].image == "https://cdn.example/kapitel1.jpg")
+        #expect(chapters[1].url == "https://example.org/thema")
+        #expect(chapters[2].image == nil)
+        #expect(chapters[3].url == nil)
+        #expect(chapters.map(\.position) == [1, 2, 3, 4])
+    }
+
+    @Test func theChaptersFileTravelsWithTheEpisode() throws {
+        var feed = try PodcastFeed.parse(try fixture("feed_logbuch", ext: "xml"))
+        feed.episodes[0].chaptersURL = URL(string: "https://cdn.example/folge.json")
+        var subscription = PodcastSubscription(feed: URL(string: "https://feed.example/rss")!, title: feed.title)
+        subscription.apply(feed, validators: nil)
+        let item = try #require(subscription.episodeItems.first { $0.itemId == feed.episodes[0].id })
+        #expect(item.chaptersURL?.absoluteString == "https://cdn.example/folge.json")
+        #expect(!item.details.links.contains { $0.type == "website" && $0.url == "https://cdn.example/folge.json" })
+    }
 }

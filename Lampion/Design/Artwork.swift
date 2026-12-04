@@ -35,6 +35,8 @@ actor ArtworkLoader {
 
     /// Raw image bytes for a URL.
     func data(for url: URL, token: String?) async -> Data? {
+        // Pictures taken from audio files already lie on the device.
+        if url.isFileURL { return try? Data(contentsOf: url) }
         let file = file(for: url)
         if let stored = try? Data(contentsOf: file) { return stored }
         if let task = running[url] { return await task.value }

@@ -1,0 +1,10 @@
+{
+  "version": "1.2.0",
+  "chapters": [
+    {"startTime": 125.5, "title": "Thema der Woche", "img": "https://cdn.example/kapitel2.jpg", "url": "https://example.org/thema"},
+    {"startTime": 0, "title": "Begrüßung", "img": "https://cdn.example/kapitel1.jpg"},
+    {"startTime": 300, "title": "Werbung", "toc": false, "img": "javascript:alert(1)"},
+    {"title": "ohne Zeit"},
+    {"startTime": 410, "endTime": 600, "title": "Ausblick", "url": "ftp://example.org/x"}
+  ]
+}

@@ -13,7 +13,7 @@ struct EpisodeDetailView: View {
 
     var body: some View {
         let item = item
-        let chapters = item.details.chapters
+        let chapters = model.chapters(of: item)
         List {
             Section {
                 header(item)
@@ -39,7 +39,7 @@ struct EpisodeDetailView: View {
                         .listRowSeparator(.hidden)
                 }
             }
-            let links = item.details.links.compactMap { link in URL(string: link.url).map { (link, $0) } }
+            let links = item.details.links.filter { $0.type != ItemLink.chapters }.compactMap { link in URL(string: link.url).map { (link, $0) } }
             if !links.isEmpty {
                 Section("Links") {
                     ForEach(links, id: \.1) { link, url in
@@ -73,6 +73,7 @@ struct EpisodeDetailView: View {
                 }
             }
         }
+        .task(id: item.uri) { await model.loadChapters(of: item) }
         .task(id: item.details.description) {
             notes = item.details.description.map(ShowNotes.attributed)
         }

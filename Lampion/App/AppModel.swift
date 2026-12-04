@@ -17,6 +17,7 @@ final class AppModel {
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
+    let episodeChapters = ChapterStore()
     let radio = RadioStore()
     let spotify = SpotifyLink()
     let music: MusicLibrary
@@ -128,9 +129,11 @@ final class AppModel {
         }
         guard let entry = player.entry else { return nil }
         let item = entry.item
+        // A chapter's own picture stands in for the cover while the chapter plays.
+        let chapterPicture = currentChapter()?.image.flatMap(URL.init(string:))
         return NowPlaying(
             title: item.name, subtitle: subtitle(of: entry),
-            artwork: (item.thumb ?? entry.collection?.thumb ?? item.podcast?.image).flatMap { imageURL(for: $0, size: 600) },
+            artwork: chapterPicture ?? (item.thumb ?? entry.collection?.thumb ?? item.podcast?.image).flatMap { imageURL(for: $0, size: 600) },
             duration: player.duration, mediaType: item.mediaType, source: item.provider
         )
     }
@@ -360,7 +363,22 @@ final class AppModel {
 
     var currentChapters: [Chapter] {
         guard !spotifyInFront, let item = player.item else { return [] }
-        return (item.provider == "abs" ? books.detailed(item) : nil)?.details.chapters ?? item.details.chapters
+        return chapters(of: item)
+    }
+
+    /// Chapters as fully known: a book's from its details, an episode's from its chapters file or audio.
+    func chapters(of item: MediaItem) -> [Chapter] {
+        switch item.provider {
+        case "abs": (books.detailed(item) ?? item).details.chapters
+        case LocalFeed.provider: episodeChapters.chapters(of: item)
+        default: item.details.chapters
+        }
+    }
+
+    /// Looks for an episode's chapters once; the downloaded file is read where there is one.
+    func loadChapters(of item: MediaItem) async {
+        let audio = downloads.record(for: item).map(downloads.fileURL(of:)) ?? item.downloadURL
+        await episodeChapters.load(item, audio: audio)
     }
 
     func currentChapter() -> Chapter? { currentChapters.current(at: position) }
@@ -491,6 +509,9 @@ final class AppModel {
 
     private func playerChanged() {
         noteListening()
+        if let item = player.item, item.mediaType == .podcastEpisode {
+            Task { await loadChapters(of: item) }
+        }
         if let now = nowPlaying {
             lockScreen.update(
                 NowPlayingCenter.State(
