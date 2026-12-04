@@ -136,43 +136,31 @@ struct EpisodeRow: View {
 
     var body: some View {
         let state = model.listeningState(of: episode)
-        HStack(spacing: 12) {
-            NavigationLink {
-                EpisodeDetailView(episode: episode, podcast: podcast)
-            } label: {
-                HStack(spacing: 12) {
-                    ArtworkView(
-                        url: (episode.thumb ?? podcast.thumb).flatMap { model.imageURL(for: $0, size: 160) },
-                        fallbackURL: podcast.thumb.flatMap { model.imageURL(for: $0, size: 160) },
-                        mediaType: .podcastEpisode, cornerRadius: 6
-                    )
-                    .frame(width: 52, height: 52)
-                    .overlay { CoverStatus(item: episode, cornerRadius: 6, showsSource: false) }
-                    VStack(alignment: .leading, spacing: 3) {
-                        if showsPodcast, !podcast.name.isEmpty {
-                            Text(podcast.name)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(Theme.accent)
-                                .lineLimit(1)
-                        }
-                        Text(episode.name)
-                            .font(.body.weight(state == .unplayed ? .semibold : .regular))
-                            .foregroundStyle(state.isFinished ? .secondary : .primary)
-                            .lineLimit(2)
-                        EpisodeFacts(episode: episode)
+        NavigationLink {
+            EpisodeDetailView(episode: episode, podcast: podcast)
+        } label: {
+            HStack(spacing: 12) {
+                ArtworkView(
+                    url: (episode.thumb ?? podcast.thumb).flatMap { model.imageURL(for: $0, size: 160) },
+                    fallbackURL: podcast.thumb.flatMap { model.imageURL(for: $0, size: 160) },
+                    mediaType: .podcastEpisode, cornerRadius: 6
+                )
+                .frame(width: 52, height: 52)
+                .overlay { CoverStatus(item: episode, cornerRadius: 6, showsSource: false) }
+                VStack(alignment: .leading, spacing: 3) {
+                    if showsPodcast, !podcast.name.isEmpty {
+                        Text(podcast.name)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
                     }
+                    Text(episode.name)
+                        .font(.body.weight(state == .unplayed ? .semibold : .regular))
+                        .foregroundStyle(state.isFinished ? .secondary : .primary)
+                        .lineLimit(2)
+                    EpisodeFacts(episode: episode)
                 }
             }
-            Button {
-                if model.isCurrent(episode) { model.transport(.playPause) } else { model.play(episode) }
-            } label: {
-                Image(systemName: model.isCurrent(episode) && model.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.title)
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Theme.accent)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(model.isCurrent(episode) && model.isPlaying ? Text("Pause") : Text("Play \(episode.name)"))
         }
         .swipeActions(edge: .trailing) {
             PlayedToggle(item: episode).tint(Theme.accent).labelStyle(.iconOnly)
