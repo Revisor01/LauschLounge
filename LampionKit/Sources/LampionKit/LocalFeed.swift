@@ -1,0 +1,161 @@
+import Foundation
+import CryptoKit
+
+/// Podcasts this iPhone follows itself, without a music server.
+public enum LocalFeed {
+    /// The provider of items made from a feed; their covers load from the publisher directly.
+    public static let provider = "feed"
+    /// A feed keeps this many of its newest episodes, so a show with thousands stays small on disk.
+    public static let episodeLimit = 300
+
+    public static func podcastURI(feed: URL) -> String {
+        "feed://podcast/\(digest(feed.absoluteString))"
+    }
+
+    public static func episodeURI(feed: URL, episode id: String) -> String {
+        "feed://episode/\(digest(feed.absoluteString + "\n" + id))"
+    }
+
+    private static func digest(_ text: String) -> String {
+        SHA256.hash(data: Data(text.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// A followed podcast with the episodes its feed listed last time.
+public struct PodcastSubscription: Codable, Sendable, Hashable, Identifiable {
+    public var feed: URL
+    public var title: String
+    public var author: String
+    public var summary: String
+    public var image: URL?
+    public var link: URL?
+    /// Newest first.
+    public var episodes: [FeedEpisode]
+    public var validators: FeedFetcher.Validators?
+    public var refreshed: Date?
+    public var added: Date
+
+    public var id: String { feed.absoluteString }
+
+    public init(feed: URL, title: String = "", added: Date = .now) {
+        self.feed = feed
+        self.title = title
+        self.author = ""
+        self.summary = ""
+        self.episodes = []
+        self.added = added
+    }
+
+    /// Takes what the feed says now; a feed without a title keeps the name it was added with.
+    public mutating func apply(_ fresh: PodcastFeed, validators: FeedFetcher.Validators?, at date: Date = .now) {
+        if !fresh.title.isEmpty { title = fresh.title }
+        author = fresh.author
+        summary = fresh.summary
+        image = fresh.image ?? image
+        link = fresh.link
+        var seen = Set<String>()
+        let unique = fresh.episodes.filter { seen.insert($0.id).inserted }
+        episodes = Array(unique.sorted { ($0.published ?? .distantPast) > ($1.published ?? .distantPast) }.prefix(LocalFeed.episodeLimit))
+        self.validators = validators
+        refreshed = date
+    }
+
+    public var uri: String { LocalFeed.podcastURI(feed: feed) }
+
+    private var cover: MediaImage? {
+        image.map { MediaImage(path: $0.absoluteString, provider: LocalFeed.provider, remotelyAccessible: true) }
+    }
+
+    /// The podcast as the podcast screens show it.
+    public var mediaItem: MediaItem {
+        MediaItem(
+            itemId: feed.absoluteString, provider: LocalFeed.provider, name: title.isEmpty ? (feed.host() ?? feed.absoluteString) : title,
+            uri: uri, mediaType: .podcast, images: cover.map { [$0] } ?? [],
+            providerMappings: [ProviderMapping(itemId: feed.absoluteString, providerDomain: LocalFeed.provider, providerInstance: LocalFeed.provider)],
+            publisher: author.isEmpty ? nil : author,
+            details: ItemDetails(description: summary.isEmpty ? nil : summary, links: link.map { [ItemLink(type: "website", url: $0.absoluteString)] } ?? [])
+        )
+    }
+
+    public func mediaItem(for episode: FeedEpisode) -> MediaItem {
+        let reference = ItemReference(itemId: feed.absoluteString, provider: LocalFeed.provider, name: mediaItem.name, uri: uri, mediaType: .podcast, image: cover)
+        return MediaItem(
+            itemId: episode.id, provider: LocalFeed.provider, name: episode.title, uri: LocalFeed.episodeURI(feed: feed, episode: episode.id),
+            mediaType: .podcastEpisode,
+            images: episode.image.map { [MediaImage(path: $0.absoluteString, provider: LocalFeed.provider, remotelyAccessible: true)] } ?? [],
+            duration: episode.duration,
+            providerMappings: [ProviderMapping(itemId: episode.id, providerDomain: LocalFeed.provider, providerInstance: LocalFeed.provider, url: episode.audio.absoluteString)],
+            podcast: reference,
+            details: ItemDetails(
+                description: episode.summary.isEmpty ? nil : episode.summary,
+                chapters: episode.chapters,
+                links: episode.link.map { [ItemLink(type: "website", url: $0.absoluteString)] } ?? [],
+                releaseDate: episode.published.map { $0.ISO8601Format() }
+            )
+        )
+    }
+
+    public var episodeItems: [MediaItem] { episodes.map(mediaItem(for:)) }
+}
+
+public extension MediaItem {
+    var isFromFeed: Bool { provider == LocalFeed.provider }
+
+    /// The feed a Music Assistant podcast was subscribed with; its RSS provider keeps it as the item's ID.
+    var subscribedFeed: URL? {
+        guard mediaType == .podcast else { return nil }
+        for mapping in providerMappings {
+            guard let url = URL(string: mapping.itemId), let scheme = url.scheme?.lowercased(),
+                  scheme == "http" || scheme == "https", url.host() != nil else { continue }
+            return url
+        }
+        return nil
+    }
+
+    /// Where a Music Assistant episode lives in a feed: its RSS provider names it "<feed> <guid>".
+    var feedEpisodeKey: (feed: URL, id: String)? {
+        guard mediaType == .podcastEpisode else { return nil }
+        for mapping in providerMappings {
+            guard let space = mapping.itemId.firstIndex(of: " ") else { continue }
+            let feed = String(mapping.itemId[..<space])
+            let id = String(mapping.itemId[mapping.itemId.index(after: space)...])
+            guard let url = URL(string: feed), url.scheme?.hasPrefix("http") == true, !id.isEmpty else { continue }
+            return (url, id)
+        }
+        return nil
+    }
+}
+
+/// How far each feed episode was heard on this iPhone, by episode URI.
+public struct LocalPlayStates: Codable, Sendable, Equatable {
+    public private(set) var states: [String: PlayState] = [:]
+
+    public init() {}
+
+    public subscript(uri: String) -> PlayState? {
+        get { states[uri] }
+        set { states[uri] = newValue }
+    }
+
+    /// Takes over what Music Assistant knew of the same episodes, without overwriting anything heard here.
+    /// - Returns: how many episodes got a state.
+    @discardableResult
+    public mutating func adopt(from episodes: [MediaItem]) -> Int {
+        var count = 0
+        for episode in episodes {
+            guard let key = episode.feedEpisodeKey else { continue }
+            let state = episode.playState
+            guard state.fullyPlayed == true || (state.resumePositionMs ?? 0) > 0 else { continue }
+            let uri = LocalFeed.episodeURI(feed: key.feed, episode: key.id)
+            guard states[uri] == nil else { continue }
+            states[uri] = state
+            count += 1
+        }
+        return count
+    }
+
+    /// Forgets episodes no feed lists anymore.
+    public mutating func keep(only uris: Set<String>) {
+        states = states.filter { uris.contains($0.key) }
+    }
+}

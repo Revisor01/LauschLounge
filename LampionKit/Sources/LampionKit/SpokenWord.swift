@@ -65,7 +65,7 @@ public enum SleepTimerGoal: Hashable, Sendable {
 // MARK: Listening state
 
 /// How far an audiobook or episode has been heard, as the server's play log stores it.
-public struct PlayState: Hashable, Sendable {
+public struct PlayState: Codable, Hashable, Sendable {
     public var resumePositionMs: Int?
     public var fullyPlayed: Bool?
 

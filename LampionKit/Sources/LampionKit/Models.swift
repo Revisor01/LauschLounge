@@ -174,7 +174,8 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         itemId: String, provider: String, name: String, uri: String, mediaType: MediaType,
         images: [MediaImage] = [], artists: [ItemReference] = [], album: ItemReference? = nil,
         duration: Double? = nil, resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil,
-        providerMappings: [ProviderMapping] = []
+        providerMappings: [ProviderMapping] = [], podcast: ItemReference? = nil, publisher: String? = nil,
+        details: ItemDetails = ItemDetails()
     ) {
         self.itemId = itemId
         self.provider = provider
@@ -185,7 +186,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         self.images = images
         self.artists = artists
         self.album = album
-        self.podcast = nil
+        self.podcast = podcast
         self.authors = []
         self.duration = duration
         self.year = nil
@@ -196,8 +197,8 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         self.discNumber = nil
         self.providerMappings = providerMappings
         self.narrators = []
-        self.publisher = nil
-        self.details = ItemDetails()
+        self.publisher = publisher
+        self.details = details
     }
 
     public init(from decoder: Decoder) throws {
@@ -650,6 +651,11 @@ public struct Chapter: Codable, Sendable, Hashable, Identifiable {
 public struct ItemLink: Codable, Sendable, Hashable {
     public let type: String
     public let url: String
+
+    public init(type: String, url: String) {
+        self.type = type
+        self.url = url
+    }
 }
 
 /// The descriptive part of an item's metadata.
