@@ -36,3 +36,52 @@ struct GroupingTests {
         #expect(sender.last?.args["volume_level"] == .number(100))
     }
 }
+
+@Suite("Gruppe planen")
+struct GroupPlanTests {
+    @Test func addAndRemoveKeepTheLeader() {
+        let plan = GroupPlan.change(leader: "iphone", followers: ["kueche"], to: ["iphone", "esszimmer"])
+        #expect(plan == GroupPlan(leader: "iphone", steps: [.setMembers(target: "iphone", add: ["esszimmer"], remove: ["kueche"])]))
+    }
+
+    @Test func unchangedGroupNeedsNoCommand() {
+        #expect(GroupPlan.change(leader: "a", followers: ["b"], to: ["b", "a"])?.steps == [])
+    }
+
+    @Test func leaderLeavesAndAFollowerTakesOver() {
+        let plan = GroupPlan.change(leader: "iphone", followers: ["esszimmer", "kueche"], to: ["kueche", "esszimmer"]) { "q-" + $0 }
+        #expect(plan?.leader == "kueche")
+        #expect(plan?.steps == [
+            .setMembers(target: "iphone", add: [], remove: ["esszimmer", "kueche"]),
+            .transfer(fromQueue: "q-iphone", toQueue: "q-kueche"),
+            .setMembers(target: "kueche", add: ["esszimmer"], remove: []),
+        ])
+    }
+
+    @Test func singleLeaderMovesToAnotherSpeaker() {
+        let plan = GroupPlan.change(leader: "iphone", followers: [], to: ["kueche"])
+        #expect(plan == GroupPlan(leader: "kueche", steps: [.transfer(fromQueue: "iphone", toQueue: "kueche")]))
+    }
+
+    @Test func nobodyLeftIsRefused() {
+        #expect(GroupPlan.change(leader: "a", followers: ["b"], to: []) == nil)
+    }
+
+    @Test func applyRunsStepsInOrder() async throws {
+        let sender = RecordingLog()
+        let plan = try #require(GroupPlan.change(leader: "a", followers: ["b"], to: ["b", "c"]))
+        try await MAClient(sender: sender).apply(plan)
+        #expect(sender.commands == ["players/cmd/set_members", "player_queues/transfer", "players/cmd/set_members"])
+    }
+}
+
+private final class RecordingLog: CommandSending, @unchecked Sendable {
+    private let lock = NSLock()
+    private var log: [String] = []
+    var commands: [String] { lock.withLock { log } }
+
+    func send(_ command: String, _ args: [String: JSONValue]) async throws -> JSONValue {
+        lock.withLock { log.append(command) }
+        return .null
+    }
+}

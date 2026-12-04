@@ -45,20 +45,18 @@ struct PlayerPickerView: View {
         }
     }
 
-    /// Speakers that play the same as the chosen one, in sync.
+    /// Which speakers play the chosen music together; each keeps its own volume.
     private func groupSection(_ leader: Player) -> some View {
-        Section {
-            ForEach(model.groupCandidates) { player in
-                Toggle(isOn: Binding(get: { model.playsAlong(player) }, set: { model.setPlaysAlong(player, $0) })) {
-                    Label {
-                        player.playerId == model.localPlayerId ? Text(localPlayerTitle) : Text(player.name)
-                    } icon: {
-                        Image(systemName: player.playerId == model.localPlayerId ? "iphone" : "hifispeaker")
-                    }
-                }
-                .tint(Theme.accent)
-                .disabled(!player.available && !model.playsAlong(player))
-                .opacity(player.available ? 1 : 0.45)
+        let members = model.groupPlayers.filter { model.playsAlong($0) }
+        return Section {
+            ForEach(model.groupPlayers) { player in
+                GroupMemberRow(
+                    player: player,
+                    isLeader: player.playerId == leader.playerId,
+                    isLocal: player.playerId == model.localPlayerId,
+                    // The last one playing cannot leave; there would be nothing left to play on.
+                    isLast: members.count == 1 && model.playsAlong(player)
+                )
             }
             HStack {
                 Button("All Speakers") { model.setAllPlayAlong(true) }
@@ -68,9 +66,9 @@ struct PlayerPickerView: View {
             }
             .buttonStyle(.borderless)
         } header: {
-            Text("Also play on")
+            Text("Play together")
         } footer: {
-            Text("These speakers play the same as \(leader.name), in sync.")
+            Text("Ticked speakers play the same, in sync. Untick the one that leads and the music moves on to another one.")
         }
     }
 
@@ -97,6 +95,67 @@ struct PlayerPickerView: View {
 /// The name of this device's row, by kind of device.
 @MainActor private var localPlayerTitle: LocalizedStringKey {
     UIDevice.current.userInterfaceIdiom == .pad ? "This iPad" : "This iPhone"
+}
+
+/// A speaker in the group list: ticked when it plays along, with its own volume while it does.
+private struct GroupMemberRow: View {
+    @Environment(AppModel.self) private var model
+    let player: Player
+    let isLeader: Bool
+    let isLocal: Bool
+    let isLast: Bool
+
+    @State private var volume: Double?
+
+    var body: some View {
+        let along = model.playsAlong(player)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                model.setPlaysAlong(player, !along)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: along ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(along ? Theme.accent : .secondary)
+                        .contentTransition(.symbolEffect(.replace))
+                    Image(systemName: isLocal ? (UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone") : "hifispeaker")
+                        .foregroundStyle(.secondary)
+                        .frame(width: 22)
+                    VStack(alignment: .leading, spacing: 1) {
+                        isLocal ? Text(localPlayerTitle) : Text(player.name)
+                        if isLeader, along {
+                            Text("Leads the group")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else if !player.available {
+                            Text("Unavailable")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isLast || (!player.available && !along))
+            if along, let level = model.volumeLevel(of: player), player.available {
+                Slider(
+                    value: Binding(get: { volume ?? Double(level) }, set: { volume = $0 }),
+                    in: 0...100
+                ) { editing in
+                    if !editing, let target = volume {
+                        model.setVolume(Int(target.rounded()), for: player.playerId)
+                        volume = nil
+                    }
+                }
+                .padding(.leading, 68)
+                .accessibilityLabel(Text("Volume \(player.name)"))
+            }
+        }
+        .opacity(player.available || along ? 1 : 0.45)
+        .sensoryFeedback(.selection, trigger: along)
+    }
 }
 
 /// Stands in for this device while the server does not list it as a player.

@@ -304,16 +304,6 @@
         }
       }
     },
-    "Also play on": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleichzeitig auch auf"
-          }
-        }
-      }
-    },
     "Artists": {
       "localizations": {
         "de": {
@@ -924,6 +914,16 @@
         }
       }
     },
+    "Leads the group": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt die Gruppe"
+          }
+        }
+      }
+    },
     "Links": {
       "localizations": {
         "de": {
@@ -1430,6 +1430,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spiel etwas ab oder füge es mit „Als Nächstes spielen“ hinzu."
+          }
+        }
+      }
+    },
+    "Play together": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinsam abspielen"
           }
         }
       }
@@ -2104,22 +2114,22 @@
         }
       }
     },
-    "These speakers play the same as %@, in sync.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Lautsprecher spielen synchron dasselbe wie %@."
-          }
-        }
-      }
-    },
     "This is not a valid address.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das ist keine gültige Adresse."
+          }
+        }
+      }
+    },
+    "Ticked speakers play the same, in sync. Untick the one that leads and the music moves on to another one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angehakte Lautsprecher spielen dasselbe, im Gleichtakt. Nimmst du den Haken beim führenden heraus, wandert die Musik zu einem anderen weiter."
           }
         }
       }

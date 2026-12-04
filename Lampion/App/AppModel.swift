@@ -445,33 +445,49 @@ final class AppModel {
     // MARK: Groups
 
     /// Speakers that can play along with the chosen one.
+    /// Speakers that can join the chosen one; this device counts too, though the server hides it from its own lists.
     var groupCandidates: [Player] {
         guard let leader = selectedPlayer else { return [] }
         return leader.canGroupWith.compactMap { players[$0] }
-            .filter { $0.enabled && !$0.hidden }
+            .filter { $0.enabled && (!$0.hidden || $0.playerId == localPlayerId) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// The chosen speaker followed by everything that could play with it.
+    var groupPlayers: [Player] {
+        guard let leader = selectedPlayer else { return [] }
+        return [leader] + groupCandidates.filter { $0.playerId != leader.playerId }
+    }
+
+    /// Whether a speaker plays in the chosen group, as its leader or as a member.
     func playsAlong(_ player: Player) -> Bool {
-        selectedPlayer?.followers.contains(player.playerId) ?? false
+        guard let leader = selectedPlayer else { return false }
+        return player.playerId == leader.playerId || leader.followers.contains(player.playerId)
     }
 
-    /// Adds a speaker to the chosen one's group or takes it out.
+    /// Adds a speaker to the group or takes it out; taking out the leader hands the music to a remaining member.
     func setPlaysAlong(_ player: Player, _ along: Bool) {
-        guard let leader = selectedPlayer?.playerId else { return }
-        let id = player.playerId
-        perform { try await $0.setGroupMembers(of: leader, adding: along ? [id] : [], removing: along ? [] : [id]) }
+        let wanted = groupPlayers.filter { $0.playerId == player.playerId ? along : playsAlong($0) }
+        changeGroup(to: wanted.map(\.playerId))
     }
 
-    /// Every available speaker plays along, or none does.
+    /// Every available speaker plays along, or only the leader.
     func setAllPlayAlong(_ along: Bool) {
         guard let leader = selectedPlayer else { return }
-        let ids = along
-            ? groupCandidates.filter { $0.available && !leader.followers.contains($0.playerId) }.map(\.playerId)
-            : leader.followers
-        guard !ids.isEmpty else { return }
-        let target = leader.playerId
-        perform { try await $0.setGroupMembers(of: target, adding: along ? ids : [], removing: along ? [] : ids) }
+        let wanted = along ? groupPlayers.filter { $0.available || playsAlong($0) } : [leader]
+        changeGroup(to: wanted.map(\.playerId))
+    }
+
+    private func changeGroup(to wanted: [String]) {
+        guard let leader = selectedPlayer,
+              let plan = GroupPlan.change(leader: leader.playerId, followers: leader.followers, to: wanted, queueOf: { [players] in players[$0]?.queueId ?? $0 }),
+              !plan.steps.isEmpty else { return }
+        if plan.leader != leader.playerId {
+            if leader.playerId == localPlayerId, offline.isPlaying { offline.pause() }
+            localStore.prefersLocal = plan.leader == localPlayerId
+            selectedPlayerId = plan.leader
+        }
+        perform { try await $0.apply(plan) }
     }
 
     /// Moves what plays on the chosen player to another one and follows it.
