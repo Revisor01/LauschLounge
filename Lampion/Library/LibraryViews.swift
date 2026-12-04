@@ -355,6 +355,9 @@ struct MediaActions: View {
         if item.canJoinLibrary, !model.music.isInLibrary(item) {
             Button("Add to Library", systemImage: "plus") { model.addToLibrary(item) }
         }
+        if item.mediaType == .track {
+            DownloadActions(item: item, podcast: nil)
+        }
     }
 }
 

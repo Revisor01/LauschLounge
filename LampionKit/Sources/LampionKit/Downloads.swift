@@ -21,7 +21,7 @@ public extension MediaItem {
 /// An episode or audiobook kept on the device for listening without the server.
 public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     public let item: MediaItem
-    /// The show of an episode, for its name and cover.
+    /// The show of an episode, or the album or playlist a track was loaded with, for its name and cover.
     public let podcast: MediaItem?
     /// Name of the file in the downloads folder.
     public let fileName: String
@@ -36,6 +36,12 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
         self.fileName = fileName
         self.bytes = bytes
         self.added = added
+    }
+
+    /// Album order where the tracks know it, otherwise the order they were loaded in.
+    public static func albumOrder(_ records: [DownloadRecord]) -> [DownloadRecord] {
+        guard records.allSatisfy({ $0.item.trackNumber != nil }) else { return records.sorted { $0.added < $1.added } }
+        return records.sorted { ($0.item.discNumber ?? 1, $0.item.trackNumber ?? 0) < ($1.item.discNumber ?? 1, $1.item.trackNumber ?? 0) }
     }
 
     /// A stable file name for an item, keeping the extension of the source so the player knows the format.

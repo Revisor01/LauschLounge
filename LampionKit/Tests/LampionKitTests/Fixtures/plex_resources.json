@@ -1,0 +1,28 @@
+[
+ {
+  "name": "Wohnzimmer-TV",
+  "provides": "player",
+  "clientIdentifier": "tv-1",
+  "connections": []
+ },
+ {
+  "name": "Heimserver",
+  "provides": "server",
+  "clientIdentifier": "0123456789abcdef0123456789abcdef01234567",
+  "accessToken": "server-token",
+  "owned": true,
+  "connections": [
+   {"protocol": "https", "address": "203.0.113.7", "port": 32400, "uri": "https://203-0-113-7.abc.plex.direct:32400", "local": false, "relay": false},
+   {"protocol": "http", "address": "192.0.2.10", "port": 32400, "uri": "http://192.0.2.10:32400", "local": true, "relay": false},
+   {"protocol": "https", "address": "198.51.100.1", "port": 8443, "uri": "https://198-51-100-1.abc.plex.direct:8443", "local": false, "relay": true}
+  ]
+ },
+ {
+  "name": "Freundesserver",
+  "provides": "server,player",
+  "clientIdentifier": "friend-1",
+  "accessToken": "friend-token",
+  "owned": false,
+  "connections": [{"protocol": "https", "uri": "https://friend.plex.direct:32400", "local": false, "relay": false}]
+ }
+]

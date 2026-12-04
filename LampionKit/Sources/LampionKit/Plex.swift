@@ -1,0 +1,211 @@
+import Foundation
+
+/// Signing in with plex.tv and loading tracks straight from a Plex server; the music server only streams them.
+public enum Plex {
+    public static let product = "Lampion"
+
+    /// The headers plex.tv expects from every app; the identifier stays the same for this installation.
+    public static func headers(clientId: String, token: String? = nil) -> [String: String] {
+        var headers = [
+            "Accept": "application/json",
+            "X-Plex-Product": product,
+            "X-Plex-Client-Identifier": clientId,
+            "X-Plex-Platform": "iOS",
+        ]
+        if let token { headers["X-Plex-Token"] = token }
+        return headers
+    }
+
+    /// A code the person confirms at plex.tv; the app then asks for it until a token comes back.
+    public struct Pin: Decodable, Sendable, Equatable {
+        public let id: Int
+        public let code: String
+        public let authToken: String?
+    }
+
+    /// The sign-in page for a code, opened in the browser.
+    public static func signInURL(code: String, clientId: String) -> URL {
+        var parts = URLComponents(string: "https://app.plex.tv/auth")!
+        var fragment = URLComponents()
+        fragment.queryItems = [
+            URLQueryItem(name: "clientID", value: clientId),
+            URLQueryItem(name: "code", value: code),
+            URLQueryItem(name: "context[device][product]", value: product),
+        ]
+        parts.fragment = "?" + (fragment.percentEncodedQuery ?? "")
+        return parts.url!
+    }
+
+    /// A media server of the account with the ways to reach it.
+    public struct Server: Decodable, Sendable, Equatable, Identifiable {
+        public struct Connection: Decodable, Sendable, Equatable {
+            public let uri: String
+            public let local: Bool
+            public let relay: Bool
+
+            enum CodingKeys: String, CodingKey { case uri, local, relay }
+
+            public init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                uri = try c.decode(String.self, forKey: .uri)
+                local = try c.decodeIfPresent(Bool.self, forKey: .local) ?? false
+                relay = try c.decodeIfPresent(Bool.self, forKey: .relay) ?? false
+            }
+        }
+
+        public let name: String
+        public let clientIdentifier: String
+        public let accessToken: String?
+        public let owned: Bool
+        public let provides: String
+        public let connections: [Connection]
+
+        public var id: String { clientIdentifier }
+
+        enum CodingKeys: String, CodingKey { case name, clientIdentifier, accessToken, owned, provides, connections }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            name = try c.decode(String.self, forKey: .name)
+            clientIdentifier = try c.decode(String.self, forKey: .clientIdentifier)
+            accessToken = try c.decodeIfPresent(String.self, forKey: .accessToken)
+            owned = try c.decodeIfPresent(Bool.self, forKey: .owned) ?? false
+            provides = try c.decodeIfPresent(String.self, forKey: .provides) ?? ""
+            connections = try c.decodeIfPresent([Connection].self, forKey: .connections) ?? []
+        }
+
+        /// Home network first, then direct remote, the slow relay last.
+        public var addressesToTry: [URL] {
+            let ordered = connections.filter { $0.local && !$0.relay } + connections.filter { !$0.local && !$0.relay } + connections.filter(\.relay)
+            return ordered.compactMap { URL(string: $0.uri) }
+        }
+    }
+
+    /// The account's servers, the own ones first.
+    public static func servers(from data: Data) throws -> [Server] {
+        try JSONDecoder().decode([Server].self, from: data)
+            .filter { $0.provides.split(separator: ",").contains("server") }
+            .sorted { $0.owned && !$1.owned }
+    }
+
+    /// The file of a track as Plex stores it.
+    public struct Part: Sendable, Equatable {
+        public let key: String
+        public let size: Int64?
+        public let format: String
+    }
+
+    /// The first file of a track's metadata.
+    public static func part(from data: Data) throws -> Part {
+        struct Response: Decodable {
+            struct Container: Decodable { let Metadata: [Item]? }
+            struct Item: Decodable { let Media: [Media]? }
+            struct Media: Decodable { let Part: [RawPart]? }
+            struct RawPart: Decodable { let key: String; let size: Int64?; let container: String? }
+            let MediaContainer: Container
+        }
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        guard let raw = response.MediaContainer.Metadata?.first?.Media?.first?.Part?.first else { throw MAError.unexpectedResponse }
+        let ext = URL(string: raw.key)?.pathExtension.lowercased() ?? ""
+        return Part(key: raw.key, size: raw.size, format: ext.isEmpty ? (raw.container == "mp4" ? "m4a" : raw.container ?? "mp3") : ext)
+    }
+}
+
+/// Talks to plex.tv for the sign-in and the list of servers.
+public struct PlexAccount: Sendable {
+    public let clientId: String
+    private let session: URLSession
+
+    public init(clientId: String, session: URLSession = .shared) {
+        self.clientId = clientId
+        self.session = session
+    }
+
+    public func createPin() async throws -> Plex.Pin {
+        var request = URLRequest(url: URL(string: "https://plex.tv/api/v2/pins?strong=true")!, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        Plex.headers(clientId: clientId).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return try JSONDecoder().decode(Plex.Pin.self, from: try await load(request))
+    }
+
+    /// The token once the person confirmed the code, nil while they have not.
+    public func token(for pin: Plex.Pin) async throws -> String? {
+        var request = URLRequest(url: URL(string: "https://plex.tv/api/v2/pins/\(pin.id)")!, timeoutInterval: 15)
+        Plex.headers(clientId: clientId).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        let token = try JSONDecoder().decode(Plex.Pin.self, from: try await load(request)).authToken
+        return token?.isEmpty == false ? token : nil
+    }
+
+    public func servers(token: String) async throws -> [Plex.Server] {
+        var request = URLRequest(url: URL(string: "https://clients.plex.tv/api/v2/resources?includeHttps=1&includeRelay=1")!, timeoutInterval: 20)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return try Plex.servers(from: try await load(request))
+    }
+
+    private func load(_ request: URLRequest) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401 { throw MAError.invalidCredentials }
+        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }
+        return data
+    }
+}
+
+/// One Plex media server, reached at one address.
+public struct PlexServerClient: Sendable {
+    public let base: URL
+    private let token: String
+    private let clientId: String
+    private let session: URLSession
+
+    public init(base: URL, token: String, clientId: String, session: URLSession = .shared) {
+        self.base = base
+        self.token = token
+        self.clientId = clientId
+        self.session = session
+    }
+
+    /// Whether the server answers at this address; a short wait, because several addresses are tried in turn.
+    public func reachable() async -> Bool {
+        var request = URLRequest(url: base.appending(path: "/identity"), timeoutInterval: 4)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        guard let (_, response) = try? await session.data(for: request) else { return false }
+        return (response as? HTTPURLResponse)?.statusCode == 200
+    }
+
+    public func part(ratingKey: String) async throws -> Plex.Part {
+        var request = URLRequest(url: base.appending(path: "/library/metadata/\(ratingKey)"), timeoutInterval: 20)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401 { throw MAError.invalidCredentials }
+        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }
+        return try Plex.part(from: data)
+    }
+
+    /// The original file, not a transcode; signed with the token for a background download.
+    public func downloadRequest(_ part: Plex.Part) -> URLRequest {
+        var parts = URLComponents(url: base.appending(path: part.key), resolvingAgainstBaseURL: false)!
+        parts.queryItems = [URLQueryItem(name: "download", value: "1")]
+        var request = URLRequest(url: parts.url!, timeoutInterval: 120)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return request
+    }
+}
+
+public extension MediaItem {
+    /// The track's key at Plex, when it comes from there.
+    var plexRatingKey: String? {
+        guard mediaType == .track,
+              let id = providerMappings.first(where: { $0.providerDomain == "plex" })?.itemId else { return nil }
+        return id.split(separator: "/").last.map(String.init)
+    }
+
+    /// The Plex server a track belongs to, as its web address names it.
+    var plexServerId: String? {
+        guard let url = providerMappings.first(where: { $0.providerDomain == "plex" })?.url,
+              let range = url.range(of: "/server/") else { return nil }
+        let rest = url[range.upperBound...]
+        return rest.split(separator: "/").first.map(String.init)
+    }
+}

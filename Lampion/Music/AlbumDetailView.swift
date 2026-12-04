@@ -30,7 +30,7 @@ struct AlbumDetailView: View {
                 }
                 ForEach(disc.tracks) { track in
                     TrackLine(track: track, numbered: true, showsArtist: track.artists.map(\.name) != albumArtists) {
-                        model.play(album, from: track)
+                        if !model.playDownloaded(tracks, from: track) { model.play(album, from: track) }
                     }
                 }
             }
@@ -78,11 +78,15 @@ struct AlbumDetailView: View {
                 .foregroundStyle(.secondary)
             }
             PlayButtons(
-                play: { model.play(album, option: .replace) },
+                play: {
+                    if let first = tracks.first, model.playDownloaded(tracks, from: first) { return }
+                    model.play(album, option: .replace)
+                },
                 shuffle: { model.play(tracks.shuffled(), option: .replace) },
                 radio: { model.startRadio(album) },
                 shuffleDisabled: tracks.isEmpty
             )
+            CollectionDownloadButton(tracks: tracks, collection: album)
         }
         .padding()
     }

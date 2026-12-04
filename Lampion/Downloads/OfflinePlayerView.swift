@@ -22,6 +22,32 @@ struct OfflinePlayerView: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }
+                    if offline.isMusic, offline.queue.count > 1 {
+                        Section("Up Next") {
+                            ForEach(Array(offline.queue.enumerated()), id: \.element.id) { index, entry in
+                                Button {
+                                    offline.play(offline.queue, startingAt: index)
+                                } label: {
+                                    HStack {
+                                        Text(entry.item.name)
+                                            .foregroundStyle(index == offline.index ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
+                                            .lineLimit(1)
+                                        Spacer()
+                                        if index == offline.index {
+                                            Image(systemName: "waveform")
+                                                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: offline.isPlaying)
+                                                .foregroundStyle(Theme.accent)
+                                        } else {
+                                            Text(formatDuration(entry.item.duration))
+                                                .font(.caption.monospacedDigit())
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
                     let chapters = record.item.details.chapters
                     if !chapters.isEmpty {
                         Section("Chapters") {
@@ -59,7 +85,7 @@ struct OfflinePlayerView: View {
             .frame(maxWidth: 300)
             .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
             VStack(spacing: 4) {
-                if let show = record.podcast?.name ?? (record.item.authors.isEmpty ? nil : record.item.authors.joined(separator: ", ")), !show.isEmpty {
+                if case let show = model.offlineSubtitle(record), !show.isEmpty {
                     Text(show)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.accent)
@@ -99,7 +125,35 @@ struct OfflinePlayerView: View {
         }
     }
 
+    @ViewBuilder
     private var controls: some View {
+        if offline.isMusic { musicControls } else { spokenControls }
+    }
+
+    private var musicControls: some View {
+        HStack(spacing: 44) {
+            Button { offline.previous() } label: {
+                Image(systemName: "backward.fill").font(.title)
+            }
+            .accessibilityLabel("Previous")
+            Button { offline.toggle() } label: {
+                Image(systemName: offline.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 64))
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityLabel(offline.isPlaying ? Text("Pause") : Text("Play"))
+            Button { offline.next() } label: {
+                Image(systemName: "forward.fill").font(.title)
+            }
+            .disabled(!offline.hasNext)
+            .accessibilityLabel("Next")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.accent)
+        .sensoryFeedback(.selection, trigger: offline.index)
+    }
+
+    private var spokenControls: some View {
         HStack(spacing: 36) {
             speedMenu
             Button { offline.skip(-back) } label: {

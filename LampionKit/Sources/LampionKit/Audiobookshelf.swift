@@ -72,7 +72,7 @@ public struct AudiobookshelfClient: Sendable {
     private static func check(_ response: URLResponse) throws {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 || status == 403 { throw MAError.invalidCredentials }
-        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "") }
+        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }
     }
 }
 

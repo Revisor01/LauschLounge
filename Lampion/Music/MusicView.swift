@@ -41,6 +41,13 @@ struct MusicView: View {
         .navigationTitle("Music")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    DownloadedMusicView()
+                } label: {
+                    Label("Downloaded", systemImage: "arrow.down.circle")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("Queue", systemImage: "list.bullet") { showsQueue = true }
             }
         }
@@ -87,6 +94,7 @@ struct MusicHomeView: View {
         let home = model.music.home
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
+                DownloadedShelf()
                 if let home {
                     Shelf(title: "Recently Played", items: home.recentlyPlayed)
                     Shelf(title: "Recently Added", items: home.recentAlbums) { open(.albums) }
@@ -99,7 +107,7 @@ struct MusicHomeView: View {
             .padding(.vertical, 12)
         }
         .overlay {
-            if home == nil {
+            if home == nil, model.downloadedMusic.isEmpty {
                 ProgressView()
             } else if home?.isEmpty == true {
                 ContentUnavailableView(

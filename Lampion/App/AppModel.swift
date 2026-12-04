@@ -50,6 +50,7 @@ final class AppModel {
         outbox = ProgressOutbox.load(from: outboxFile)
         offline.onProgress = { [weak self] item, seconds, finished in self?.heardOffline(item, seconds: seconds, finished: finished) }
         offline.onChange = { [weak self] in self?.syncLocalState() }
+        offline.fileOf = { [downloads] in downloads.fileURL(of: $0) }
     }
 
     /// Lists stored on this device for the signed-in server, so screens fill before the server answers.
@@ -137,7 +138,7 @@ final class AppModel {
     var nowPlaying: NowPlaying? {
         if offlineInFront, let record = offline.record {
             return NowPlaying(
-                title: record.item.name, subtitle: record.podcast?.name ?? record.item.authors.joined(separator: ", "),
+                title: record.item.name, subtitle: offlineSubtitle(record),
                 artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
                 duration: offline.duration, mediaType: record.item.mediaType
             )
@@ -388,7 +389,8 @@ final class AppModel {
             case .pause: offline.pause()
             case .playPause: offline.toggle()
             case .stop: offline.stop()
-            case .next, .previous: break
+            case .next: offline.next()
+            case .previous: offline.previous()
             }
             return
         }
@@ -557,9 +559,9 @@ final class AppModel {
         if let record = offline.record {
             localPlayback.lockScreen.update(
                 NowPlayingCenter.State(
-                    title: record.item.name, subtitle: record.podcast?.name ?? "",
+                    title: record.item.name, subtitle: offlineSubtitle(record),
                     artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
-                    duration: offline.duration, elapsed: offline.position, isPlaying: offline.isPlaying, isSpokenWord: true
+                    duration: offline.duration, elapsed: offline.position, isPlaying: offline.isPlaying, isSpokenWord: !offline.isMusic
                 ),
                 token: self.token
             )
@@ -603,7 +605,8 @@ final class AppModel {
             case .toggle: offline.toggle()
             case .skip(let seconds): offline.skip(seconds)
             case .seek(let position): offline.seek(to: position)
-            case .next, .previous: break
+            case .next: offline.next()
+            case .previous: offline.previous()
             }
             return
         }
@@ -942,11 +945,13 @@ final class AppModel {
     /// Whether an item can go onto the device: episodes from their publisher, books with an Audiobookshelf key.
     func canDownload(_ item: MediaItem) -> Bool {
         if downloads.canDownload(item) { return true }
+        if item.plexRatingKey != nil { return plex.isSignedIn }
         return item.audiobookshelfId != nil && hasAudiobookshelfKey
     }
 
     /// A book needs its file looked up first; the full item comes along for its chapters.
     func download(_ item: MediaItem, podcast: MediaItem?) {
+        if item.plexRatingKey != nil { return downloadFromPlex([item], collection: podcast) }
         guard item.mediaType == .audiobook, let id = item.audiobookshelfId else {
             downloads.download(item, podcast: podcast)
             return
@@ -975,6 +980,109 @@ final class AppModel {
         }
     }
 
+    // MARK: Plex
+
+    let plex = PlexLink()
+
+    /// Signs in to Plex and picks the server the music server reads from, so both use the same library.
+    func startPlexSignIn() {
+        let client = client
+        Task {
+            var preferred: String?
+            if let client, let source = try? await client.providers().first(where: { $0.domain == "plex" }) {
+                preferred = try? await client.library(.tracks, providers: [source.instanceId], limit: 1).first?.plexServerId
+            }
+            plex.startSignIn(preferredServer: preferred)
+        }
+    }
+
+    /// Tracks still missing on this iPhone, of those that can come from Plex.
+    func tracksToDownload(_ tracks: [MediaItem]) -> [MediaItem] {
+        tracks.filter { $0.plexRatingKey != nil && downloads.record(for: $0) == nil && !downloads.isDownloading($0) }
+    }
+
+    /// How many of these tracks are on this iPhone, and how many could be.
+    func downloadState(of tracks: [MediaItem]) -> (done: Int, loading: Int, total: Int) {
+        let loadable = tracks.filter { $0.plexRatingKey != nil || downloads.record(for: $0) != nil }
+        return (loadable.filter { downloads.record(for: $0) != nil }.count, loadable.filter { downloads.isDownloading($0) }.count, loadable.count)
+    }
+
+    /// Loads tracks from Plex, a few lookups at a time; the files then come in the background.
+    /// `collection` is the album or playlist they were loaded with, to find them again together.
+    func downloadFromPlex(_ tracks: [MediaItem], collection: MediaItem?) {
+        let wanted = tracksToDownload(tracks)
+        guard !wanted.isEmpty else { return }
+        guard plex.isSignedIn else {
+            for track in wanted { downloads.fail(track, String(localized: "Sign in to Plex in Settings to download music.")) }
+            return
+        }
+        for track in wanted { downloads.prepare(track) }
+        Task {
+            let server: PlexServerClient
+            do {
+                server = try await plex.client()
+            } catch {
+                for track in wanted { downloads.fail(track, error.localizedDescription) }
+                return
+            }
+            let outcomes = await boundedMap(wanted, width: 4) { track in
+                try await server.part(ratingKey: track.plexRatingKey ?? "")
+            }
+            for (track, outcome) in zip(wanted, outcomes) {
+                // Cancelled while its file was looked up.
+                guard downloads.isDownloading(track) else { continue }
+                switch outcome {
+                case .success(let part):
+                    downloads.cancel(track)
+                    downloads.download(track, podcast: collection, request: server.downloadRequest(part), format: part.format)
+                case .failure(let error):
+                    downloads.fail(track, error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    func removeDownloads(_ tracks: [MediaItem]) {
+        for track in tracks where downloads.record(for: track) != nil || downloads.isDownloading(track) { downloads.remove(track) }
+    }
+
+    /// Downloaded music, grouped by the album or playlist it was loaded with, newest first.
+    var downloadedMusic: [DownloadedCollection] {
+        let tracks = downloads.index.records.filter { $0.item.mediaType == .track }
+        var order: [String] = []
+        var groups: [String: [DownloadRecord]] = [:]
+        for record in tracks {
+            let key = record.podcast?.uri ?? record.item.album?.uri ?? record.item.album?.name ?? record.item.uri
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(record)
+        }
+        return order.map { key in
+            let records = groups[key] ?? []
+            return DownloadedCollection(id: key, collection: records.first?.podcast, records: DownloadedCollection.ordered(records))
+        }
+    }
+
+    /// Plays downloaded tracks on this iPhone without the server.
+    func playDownloaded(_ records: [DownloadRecord], startingAt start: Int = 0, shuffled: Bool = false) {
+        guard !records.isEmpty else { return }
+        if isLocalPlaying { localTransport(.pause) }
+        if let local = localPlayer, client != nil, selectedPlayerId != local.playerId {
+            localStore.prefersLocal = true
+            selectedPlayerId = local.playerId
+        }
+        let list = shuffled ? records.shuffled() : records
+        offline.play(list, startingAt: shuffled ? 0 : start)
+    }
+
+    /// Plays from a downloaded album or playlist when this iPhone plays anyway or the server is out of reach.
+    func playDownloaded(_ tracks: [MediaItem], from track: MediaItem) -> Bool {
+        guard client == nil || selectedPlayerId == nil || selectedPlayerId == localPlayerId else { return false }
+        let records = tracks.compactMap { downloads.record(for: $0) }
+        guard let start = records.firstIndex(where: { $0.item.isSame(as: track) || $0.item.uri == track.uri }) else { return false }
+        playDownloaded(records, startingAt: start)
+        return true
+    }
+
     func playOffline(_ item: MediaItem) -> Bool {
         guard let record = downloads.record(for: item),
               client == nil || selectedPlayerId == nil || selectedPlayerId == localPlayerId else { return false }
@@ -983,6 +1091,11 @@ final class AppModel {
         if isLocalPlaying { localTransport(.pause) }
         offline.play(record, file: downloads.fileURL(of: record), from: start)
         return true
+    }
+
+    /// The artist of a track, the show of an episode, the author of a book.
+    func offlineSubtitle(_ record: DownloadRecord) -> String {
+        record.item.mediaType == .podcastEpisode ? (record.podcast?.name ?? "") : record.item.subtitle
     }
 
     private func heardOffline(_ item: MediaItem, seconds: Int, finished: Bool) {

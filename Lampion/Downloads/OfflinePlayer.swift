@@ -2,7 +2,7 @@ import AVFoundation
 import Observation
 import LampionKit
 
-/// Plays a downloaded episode from its file on this iPhone, without the server.
+/// Plays downloads from their files on this iPhone, without the server: one episode or book, or tracks in a row.
 @MainActor
 @Observable
 final class OfflinePlayer {
@@ -11,6 +11,12 @@ final class OfflinePlayer {
     private(set) var position: Double = 0
     private(set) var duration: Double?
     private(set) var speed: Double = 1
+    /// What plays one after another; a single episode is a queue of one.
+    private(set) var queue: [DownloadRecord] = []
+    private(set) var index = 0
+
+    /// Where the file of a download lies.
+    @ObservationIgnored var fileOf: ((DownloadRecord) -> URL)?
 
     /// Called with what was heard: the item, the second reached and whether it ended.
     @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
@@ -39,12 +45,44 @@ final class OfflinePlayer {
 
     var isActive: Bool { record != nil }
 
+    var isMusic: Bool { record?.item.mediaType == .track }
+    var hasNext: Bool { index + 1 < queue.count }
+    var hasPrevious: Bool { index > 0 }
+
     func play(_ record: DownloadRecord, file: URL, from seconds: Double) {
         if let current = self.record, current.fileName == record.fileName {
             seek(to: seconds)
             resume()
             return
         }
+        queue = [record]
+        index = 0
+        load(record, file: file, from: seconds)
+    }
+
+    /// Plays tracks in a row, starting with the one at `start`.
+    func play(_ records: [DownloadRecord], startingAt start: Int = 0) {
+        guard records.indices.contains(start), let fileOf else { return }
+        queue = records
+        index = start
+        load(records[start], file: fileOf(records[start]), from: 0)
+    }
+
+    func next() {
+        guard hasNext, let fileOf else { return }
+        index += 1
+        load(queue[index], file: fileOf(queue[index]), from: 0)
+    }
+
+    /// Back to the start of the track, or to the one before when it has only just begun.
+    func previous() {
+        if position > 3 || !hasPrevious { return seek(to: 0) }
+        guard let fileOf else { return }
+        index -= 1
+        load(queue[index], file: fileOf(queue[index]), from: 0)
+    }
+
+    private func load(_ record: DownloadRecord, file: URL, from seconds: Double) {
         report(finished: false)
         self.record = record
         let item = AVPlayerItem(url: file)
@@ -66,7 +104,7 @@ final class OfflinePlayer {
     func resume() {
         guard record != nil else { return }
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio)
+        try? session.setCategory(.playback, mode: isMusic ? .default : .spokenAudio)
         try? session.setActive(true)
         player.playImmediately(atRate: Float(speed))
         isPlaying = true
@@ -109,6 +147,8 @@ final class OfflinePlayer {
         report(finished: false)
         player.replaceCurrentItem(with: nil)
         record = nil
+        queue = []
+        index = 0
         isPlaying = false
         onChange?()
     }
@@ -128,6 +168,10 @@ final class OfflinePlayer {
     }
 
     private func ended() {
+        if hasNext {
+            report(finished: true)
+            return next()
+        }
         isPlaying = false
         if let duration { position = duration }
         report(finished: true)
@@ -135,7 +179,8 @@ final class OfflinePlayer {
     }
 
     private func report(finished: Bool) {
-        guard let record else { return }
+        // Music keeps no listening position on the server.
+        guard let record, !isMusic else { return }
         lastReport = position
         onProgress?(record.item, Int(position.rounded()), finished)
     }

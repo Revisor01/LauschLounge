@@ -84,6 +84,16 @@
         }
       }
     },
+    "%lld of %lld downloaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld geladen"
+          }
+        }
+      }
+    },
     "%lld percent played": {
       "localizations": {
         "de": {
@@ -119,7 +129,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Titel · %@"
+            "value": "%1$lld Titel · %2$@"
           }
         }
       }
@@ -584,6 +594,16 @@
         }
       }
     },
+    "Connected to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden mit %@"
+          }
+        }
+      }
+    },
     "Connected via": {
       "localizations": {
         "de": {
@@ -730,6 +750,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laden fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Download the Rest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest laden"
           }
         }
       }
@@ -1174,6 +1204,16 @@
         }
       }
     },
+    "No music downloaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Musik geladen"
+          }
+        }
+      }
+    },
     "No podcasts yet": {
       "localizations": {
         "de": {
@@ -1360,6 +1400,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öffne Lampion und melde dich bei deinem Music-Assistant-Server an."
+          }
+        }
+      }
+    },
+    "Open an album or playlist from Plex and tap Download. It then plays without the server, also on the go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne ein Album oder eine Playlist aus Plex und tippe auf Laden. Dann spielt sie ohne Server, auch unterwegs."
           }
         }
       }
@@ -1554,6 +1604,16 @@
         }
       }
     },
+    "Plex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plex"
+          }
+        }
+      }
+    },
     "Podcasts": {
       "localizations": {
         "de": {
@@ -1744,6 +1804,16 @@
         }
       }
     },
+    "Removed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt"
+          }
+        }
+      }
+    },
     "Repeat": {
       "localizations": {
         "de": {
@@ -1904,12 +1974,32 @@
         }
       }
     },
+    "Shuffle All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles zufällig"
+          }
+        }
+      }
+    },
     "Sign In": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Anmelden"
+          }
+        }
+      }
+    },
+    "Sign In with Plex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Plex anmelden"
           }
         }
       }
@@ -1924,12 +2014,32 @@
         }
       }
     },
+    "Sign Out of Plex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Plex abmelden"
+          }
+        }
+      }
+    },
     "Sign in again": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erneut anmelden"
+          }
+        }
+      }
+    },
+    "Sign in to Plex in Settings to download music.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich in den Einstellungen bei Plex an, um Musik zu laden."
           }
         }
       }
@@ -2124,6 +2234,16 @@
         }
       }
     },
+    "The Plex server does not answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plex-Server antwortet nicht."
+          }
+        }
+      }
+    },
     "The account you use in Music Assistant. Lampion keeps only a sign-in token, never the password.": {
       "localizations": {
         "de": {
@@ -2164,12 +2284,32 @@
         }
       }
     },
+    "The code expired. Please try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Code ist abgelaufen. Bitte versuch es noch einmal."
+          }
+        }
+      }
+    },
     "The download failed (%lld).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Laden ist fehlgeschlagen (%lld)."
+          }
+        }
+      }
+    },
+    "This Plex account has no server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu diesem Plex-Konto gehört kein Server."
           }
         }
       }
@@ -2240,6 +2380,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Um Bücher zu laden, trag in den Einstellungen deinen Audiobookshelf-Schlüssel ein."
+          }
+        }
+      }
+    },
+    "To download music onto this iPhone, Lampion fetches it straight from your Plex server, because Music Assistant only streams it. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Musik aufs iPhone zu laden, holt Lampion sie direkt von deinem Plex-Server, denn Music Assistant streamt sie nur. Du meldest dich bei plex.tv an; der Zugang bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "To download music, sign in to Plex in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Musik zu laden, melde dich in den Einstellungen bei Plex an."
           }
         }
       }
@@ -2380,6 +2540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit deinem eigenen API-Schlüssel sucht und spielt Claude für dich: Tipp oben auf die Funken. Die Anfragen gehen von diesem iPhone direkt an Anthropic, mit deinem Wunsch, den Lautsprechernamen und Suchergebnissen, und laufen über dein Konto. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "Without the server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Server"
           }
         }
       }

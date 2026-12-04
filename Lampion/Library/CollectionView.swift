@@ -65,6 +65,7 @@ struct TrackRow: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityLabel("Favorite")
             }
+            DownloadBadge(item: item)
             SourceBadges(item: item, size: 14)
             Text(formatDuration(item.duration))
                 .font(.caption.monospacedDigit())

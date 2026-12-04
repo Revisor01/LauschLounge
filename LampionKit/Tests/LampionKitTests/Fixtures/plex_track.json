@@ -1,0 +1,30 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "Metadata": [
+   {
+    "ratingKey": "23843",
+    "key": "/library/metadata/23843",
+    "type": "track",
+    "title": "★",
+    "parentRatingKey": "23842",
+    "duration": 597983,
+    "Media": [
+     {
+      "container": "mp4",
+      "audioCodec": "aac",
+      "duration": 597983,
+      "Part": [
+       {
+        "key": "/library/parts/22162/1459781825/file.m4a",
+        "size": 21963637,
+        "container": "mp4",
+        "duration": 597983
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

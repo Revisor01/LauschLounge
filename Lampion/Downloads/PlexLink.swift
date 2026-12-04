@@ -1,0 +1,138 @@
+import Foundation
+import Observation
+import LampionKit
+
+/// The Plex account and server this iPhone loads music from; signed in once through plex.tv.
+@MainActor
+@Observable
+final class PlexLink {
+    enum SignIn: Equatable {
+        case idle
+        /// Waiting for the person to confirm the code at plex.tv.
+        case waiting(URL)
+        case failed(String)
+    }
+
+    private(set) var signIn: SignIn = .idle
+    private(set) var serverName: String?
+    private(set) var isSignedIn: Bool
+
+    @ObservationIgnored private let accountKey = KeychainItem(service: "de.godsapp.lampion.plex")
+    @ObservationIgnored private let serverKey = KeychainItem(service: "de.godsapp.lampion.plex.server")
+    @ObservationIgnored private var pollTask: Task<Void, Never>?
+    /// The address that answered last; tried first next time.
+    @ObservationIgnored private var reachedAddress: URL?
+
+    private static let clientIdKey = "plex.clientId"
+    private static let serverIdKey = "plex.serverId"
+    private static let serverNameKey = "plex.serverName"
+    private static let addressesKey = "plex.addresses"
+
+    /// Stays the same for this installation, so plex.tv lists Lampion as one device.
+    let clientId: String
+
+    init() {
+        let defaults = UserDefaults.standard
+        if let known = defaults.string(forKey: Self.clientIdKey) {
+            clientId = known
+        } else {
+            clientId = UUID().uuidString
+            defaults.set(clientId, forKey: Self.clientIdKey)
+        }
+        serverName = defaults.string(forKey: Self.serverNameKey)
+        isSignedIn = KeychainItem(service: "de.godsapp.lampion.plex.server").value?.isEmpty == false
+    }
+
+    /// Opens the sign-in: a code at plex.tv that the person confirms, then the server is chosen.
+    /// `preferredServer` is the one the music server uses, so both play from the same library.
+    func startSignIn(preferredServer: String?) {
+        pollTask?.cancel()
+        let account = PlexAccount(clientId: clientId)
+        pollTask = Task {
+            do {
+                let pin = try await account.createPin()
+                signIn = .waiting(Plex.signInURL(code: pin.code, clientId: clientId))
+                // plex.tv keeps a code for 30 minutes; asking every two seconds feels immediate.
+                for _ in 0..<900 {
+                    try await Task.sleep(for: .seconds(2))
+                    guard let token = try await account.token(for: pin) else { continue }
+                    try await finish(token: token, account: account, preferredServer: preferredServer)
+                    return
+                }
+                signIn = .failed(String(localized: "The code expired. Please try again."))
+            } catch is CancellationError {
+                signIn = .idle
+            } catch {
+                signIn = .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    func cancelSignIn() {
+        pollTask?.cancel()
+        pollTask = nil
+        signIn = .idle
+    }
+
+    func signOut() {
+        cancelSignIn()
+        accountKey.save("")
+        serverKey.save("")
+        for key in [Self.serverIdKey, Self.serverNameKey, Self.addressesKey] { UserDefaults.standard.removeObject(forKey: key) }
+        serverName = nil
+        reachedAddress = nil
+        isSignedIn = false
+    }
+
+    private func finish(token: String, account: PlexAccount, preferredServer: String?) async throws {
+        let servers = try await account.servers(token: token)
+        guard let server = servers.first(where: { $0.clientIdentifier == preferredServer }) ?? servers.first else {
+            signIn = .failed(String(localized: "This Plex account has no server."))
+            return
+        }
+        accountKey.save(token)
+        serverKey.save(server.accessToken ?? token)
+        let defaults = UserDefaults.standard
+        defaults.set(server.clientIdentifier, forKey: Self.serverIdKey)
+        defaults.set(server.name, forKey: Self.serverNameKey)
+        defaults.set(server.addressesToTry.map(\.absoluteString), forKey: Self.addressesKey)
+        serverName = server.name
+        reachedAddress = nil
+        isSignedIn = true
+        signIn = .idle
+    }
+
+    /// The server at the first address that answers: at home the local one, on the go the remote or relay.
+    func client() async throws -> PlexServerClient {
+        guard let token = serverKey.value, !token.isEmpty else { throw MAError.authenticationFailed }
+        let stored = (UserDefaults.standard.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
+        let addresses = (reachedAddress.map { [$0] } ?? []) + stored.filter { $0 != reachedAddress }
+        for address in addresses {
+            let candidate = PlexServerClient(base: address, token: token, clientId: clientId)
+            if await candidate.reachable() {
+                reachedAddress = address
+                return candidate
+            }
+        }
+        throw MAError.server(code: 0, details: String(localized: "The Plex server does not answer."))
+    }
+}
+
+/// Tracks loaded together, as one album or playlist.
+struct DownloadedCollection: Identifiable {
+    let id: String
+    /// The album or playlist they were loaded with; nil for single tracks.
+    let collection: MediaItem?
+    let records: [DownloadRecord]
+
+    var title: String { collection?.name ?? records.first?.item.album?.name ?? records.first?.item.name ?? "" }
+    var subtitle: String { collection?.subtitle.nilIfEmpty ?? records.first?.item.subtitle ?? "" }
+    var artwork: MediaImage? { collection?.thumb ?? records.first?.item.thumb }
+    var bytes: Int64 { records.reduce(0) { $0 + $1.bytes } }
+
+    static func ordered(_ records: [DownloadRecord]) -> [DownloadRecord] { DownloadRecord.albumOrder(records) }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
+}

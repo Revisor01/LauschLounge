@@ -44,6 +44,11 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Die Wellenform bei Musik ist feiner, füllt sich flüssig, zeigt einen Abspielkopf, beim Spulen die Zielzeit und unter dem Balken auch die Gesamtdauer.
 - Hörbücher von Audiobookshelf lassen sich aufs iPhone laden und ohne Server hören; dafür trägt man einmal einen eigenen Audiobookshelf-Schlüssel in den Einstellungen ein.
 - Geladene Hörbücher erscheinen in der Hörbuch-Übersicht unter „Geladen“.
+- Anmeldung bei Plex über plex.tv; die App wählt denselben Plex-Server, den Music Assistant nutzt, und erreicht ihn zu Hause wie unterwegs.
+- Titel, Alben und Playlists aus Plex lassen sich aufs iPhone laden, mit Fortschritt „7 von 12 geladen“.
+- Geladene Musik spielt ohne Server am Stück, mit Weiter, Zurück, „Als Nächstes“ und Sperrbildschirm.
+- Eine Seite „Geladen“ und ein Regal auf der Musik-Startseite zeigen alle geladenen Alben und Playlists, mit „Alles zufällig“.
+- Geladene Titel tragen in jeder Liste ein Zeichen.
 
 ### Behoben
 

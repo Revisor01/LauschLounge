@@ -100,6 +100,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("To download books onto this iPhone, Lampion fetches them straight from Audiobookshelf, because Music Assistant only streams them. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.")
                 }
+                PlexSettingsSection()
                 Section("Audiobooks and Podcasts") {
                     Picker("Skip Back", selection: $skipBack) {
                         ForEach(SkipSetting.backChoices, id: \.self) { Text("\($0) s").tag($0) }

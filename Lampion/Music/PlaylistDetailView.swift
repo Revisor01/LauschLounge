@@ -33,15 +33,21 @@ struct PlaylistDetailView: View {
                     .foregroundStyle(.secondary)
                 }
                 PlayButtons(
-                    play: { model.play(playlist, option: .replace) },
+                    play: {
+                        if let first = tracks.first, model.playDownloaded(tracks, from: first) { return }
+                        model.play(playlist, option: .replace)
+                    },
                     shuffle: { model.play(tracks.shuffled(), option: .replace) },
                     radio: { model.startRadio(playlist) },
                     shuffleDisabled: tracks.isEmpty
                 )
+                CollectionDownloadButton(tracks: tracks, collection: playlist)
             }
             .padding()
             ForEach(Array(tracks.enumerated()), id: \.offset) { _, track in
-                TrackLine(track: track) { model.play(playlist, from: track) }
+                TrackLine(track: track) {
+                    if !model.playDownloaded(tracks, from: track) { model.play(playlist, from: track) }
+                }
             }
             DetailState(loading: loading, failed: failed, isEmpty: tracks.isEmpty)
             if !tracks.isEmpty {
