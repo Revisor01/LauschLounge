@@ -74,6 +74,12 @@ struct AudiobookShelfView: View {
                     ForEach(recent) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
                 }
             }
+            let mostHeard = model.books.mostHeard
+            if !mostHeard.isEmpty {
+                shelf("Most Heard") {
+                    ForEach(mostHeard) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
+                }
+            }
             if !nextInSeries.isEmpty {
                 shelf("Continue Series") {
                     ForEach(nextInSeries) { book in

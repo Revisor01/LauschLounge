@@ -675,17 +675,31 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     public var chapters: [Chapter]
     public var links: [ItemLink]
     public var releaseDate: String?
+    /// Size of the file or files on the server.
+    public var bytes: Int64?
+    /// When the item came into the library.
+    public var added: Date?
+    /// How often the server counted it as played, and when last; Plex keeps this for every player.
+    public var plays: Int?
+    public var lastPlayed: Date?
 
     enum CodingKeys: String, CodingKey {
-        case description, genres, chapters, links, releaseDate = "release_date"
+        case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played"
     }
 
-    public init(description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil) {
+    public init(
+        description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
+        bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil
+    ) {
         self.description = description
         self.genres = genres
         self.chapters = chapters
         self.links = links
         self.releaseDate = releaseDate
+        self.bytes = bytes
+        self.added = added
+        self.plays = plays
+        self.lastPlayed = lastPlayed
     }
 
     public init(from decoder: Decoder) throws {
@@ -695,5 +709,9 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         chapters = ((try? c.decodeIfPresent([Lossy<Chapter>].self, forKey: .chapters)) ?? nil)?.compactMap(\.value) ?? []
         links = ((try? c.decodeIfPresent([Lossy<ItemLink>].self, forKey: .links)) ?? nil)?.compactMap(\.value) ?? []
         releaseDate = try? c.decodeIfPresent(String.self, forKey: .releaseDate)
+        bytes = (try? c.decodeIfPresent(Int64.self, forKey: .bytes)) ?? nil
+        added = (try? c.decodeIfPresent(Date.self, forKey: .added)) ?? nil
+        plays = (try? c.decodeIfPresent(Int.self, forKey: .plays)) ?? nil
+        lastPlayed = (try? c.decodeIfPresent(Date.self, forKey: .lastPlayed)) ?? nil
     }
 }

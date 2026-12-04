@@ -24,6 +24,17 @@ struct ListeningSessionsTests {
         #expect(first.heard.item.uri == "abs://audiobook/b1")
         #expect(first.heard.item.authors == ["Autorin A"])
         #expect(sessions[1].heard.item.authors.isEmpty)
+        #expect(first.listened == 1021.1)
+        #expect(sessions[1].listened == 0)
+    }
+
+    @Test func mostHeardAddsUpListeningPerBook() throws {
+        func session(_ id: String, _ item: String, _ seconds: Double) -> AudiobookshelfClient.Session {
+            AudiobookshelfClient.Session(id: id, libraryItemId: item, title: "", author: "", startedAt: .now, updatedAt: .now, listened: seconds)
+        }
+        let all = [session("1", "a", 400), session("2", "b", 3000), session("3", "a", 400), session("4", "c", 100)]
+        #expect(all.mostHeard().map(\.itemId) == ["b", "a"])
+        #expect(all.mostHeard().map(\.seconds) == [3000, 800])
     }
 
     @Test func sessionsRequestPages() {

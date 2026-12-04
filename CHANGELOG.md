@@ -16,6 +16,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, abwechselnd mit den Treffern aus Plex.
 - Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
+- Neue Regale „Am meisten gespielt“ bei Musik aus Plex und „Am meisten gehört“ bei Hörbüchern, gezählt über alle Abspieler des Servers.
 - Eigene Hauptfarbe frei wählbar in den Einstellungen unter Darstellung; Flächen und Kacheln nutzen durchgehend denselben ruhigen Ton.
 - Player neu geordnet: Wiedergabe als farbiger Knopf in der Mitte, daneben Zufall und Wiederholen bei Musik oder Tempo und Kapitel beim gesprochenen Wort; darunter eine ruhige Leiste mit Timer, Lautsprecher und Warteschlange.
 - Der Schlaftimer steht jetzt bei allem bereit, auch bei Musik (bis zum Ende des Titels) und Radio.

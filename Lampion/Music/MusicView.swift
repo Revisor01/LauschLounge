@@ -106,6 +106,7 @@ struct MusicHomeView: View {
                 DownloadedShelf()
                 if let home {
                     Shelf(title: "Recently Played", items: home.recentlyPlayed, showsSource: mixed)
+                    Shelf(title: "Most Played", items: home.mostPlayed, showsSource: mixed)
                     Shelf(title: "Recently Added", items: home.recentAlbums, showsSource: mixed) { open(.albums) }
                     Shelf(title: "Your Albums", items: home.savedAlbums) { open(.albums) }
                     if !home.tracks.isEmpty {

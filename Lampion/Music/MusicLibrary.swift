@@ -37,8 +37,10 @@ struct MusicHome: Equatable, Codable {
     var savedAlbums: [MediaItem] = []
     var tracks: [MediaItem] = []
     var playlists: [MediaItem] = []
+    /// Albums played most often, as the server counts across all players.
+    var mostPlayed: [MediaItem] = []
 
-    var isEmpty: Bool { recentlyPlayed.isEmpty && recentAlbums.isEmpty && savedAlbums.isEmpty && tracks.isEmpty && playlists.isEmpty }
+    var isEmpty: Bool { recentlyPlayed.isEmpty && recentAlbums.isEmpty && savedAlbums.isEmpty && tracks.isEmpty && playlists.isEmpty && mostPlayed.isEmpty }
 }
 
 /// One page of a list, with what to ask for the next.
@@ -151,6 +153,7 @@ final class MusicLibrary {
         home.savedAlbums = loaded.flatMap(\.savedAlbums)
         home.tracks = loaded.flatMap(\.tracks)
         home.playlists = Self.interleaved(loaded.map(\.playlists))
+        home.mostPlayed = Self.interleaved(loaded.map(\.mostPlayed))
         return home
     }
 
@@ -160,7 +163,9 @@ final class MusicLibrary {
         async let played = try? plex.recentlyPlayed(in: library)
         async let added = plex.recentlyAdded(in: library)
         async let lists = try? plex.playlists(size: 20).items
+        async let most = try? plex.albums(in: library, sort: .mostPlayed, size: 20).items
         var home = MusicHome()
+        home.mostPlayed = (await most ?? []).filter { ($0.details.plays ?? 0) > 0 }
         home.recentAlbums = try await added
         home.recentlyPlayed = await played ?? []
         home.playlists = await lists ?? []

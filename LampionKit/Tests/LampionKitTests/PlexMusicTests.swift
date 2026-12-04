@@ -153,4 +153,29 @@ struct PlexMusicTests {
         let url = client.imageURL(path: "/library/metadata/45/thumb/1700000000", size: 300)
         #expect(url?.absoluteString == "http://192.0.2.10:32400/photo/:/transcode?width=300&height=300&minSize=1&upscale=1&url=%2Flibrary%2Fmetadata%2F45%2Fthumb%2F1700000000&X-Plex-Token=tok-1")
     }
+
+    @Test func tracksCarrySizeAddedAndPlays() throws {
+        let track = try #require(try Plex.page(from: fixture("plex_album_tracks")).items.first)
+        #expect(track.details.bytes == 5_098_438)
+        #expect(track.details.added == Date(timeIntervalSince1970: 1_667_378_339))
+        #expect(track.details.plays == nil)
+        let played = Data(#"""
+        {"MediaContainer":{"size":1,"totalSize":1,"Metadata":[{"ratingKey":"7","type":"album","title":"A",
+          "addedAt":1615596166,"viewCount":"12","lastViewedAt":1796000000,"Genre":[{"tag":"Jazz"},{"tag":"Soul"}]}]}}
+        """#.utf8)
+        let album = try #require(try Plex.page(from: played).items.first)
+        #expect(album.details.plays == 12)
+        #expect(album.details.lastPlayed == Date(timeIntervalSince1970: 1_796_000_000))
+        #expect(album.details.genres == ["Jazz", "Soul"])
+    }
+
+    @Test func detailsFromEarlierCachesStillDecode() throws {
+        let old = Data(#"{"description":"x","genres":[],"chapters":[],"links":[]}"#.utf8)
+        let details = try JSONDecoder().decode(ItemDetails.self, from: old)
+        #expect(details.bytes == nil && details.added == nil && details.plays == nil)
+        var full = details
+        full.bytes = 9
+        full.added = Date(timeIntervalSince1970: 100)
+        #expect(try JSONDecoder().decode(ItemDetails.self, from: JSONEncoder().encode(full)) == full)
+    }
 }

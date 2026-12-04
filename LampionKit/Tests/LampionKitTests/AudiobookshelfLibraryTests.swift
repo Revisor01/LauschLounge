@@ -205,6 +205,12 @@ struct AudiobookshelfLibraryTests {
 
     // MARK: Anfragen
 
+    @Test func booksCarrySizeAndWhenAdded() throws {
+        let book = try #require(try ABS.books(from: fixture("abs_library_items")).items.first)
+        #expect(book.details.bytes == 77_021_363)
+        #expect(book.details.added == Date(timeIntervalSince1970: 1_698_911_489.660))
+    }
+
     @Test func hiddenSeriesComeFromTheListener() throws {
         #expect(try ABS.hiddenSeries(from: fixture("abs_me")).isEmpty)
         let me = Data(#"{"id":"u1","seriesHideFromContinueListening":["s1","s2"],"mediaProgress":[]}"#.utf8)

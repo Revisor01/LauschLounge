@@ -456,6 +456,8 @@ private struct LibraryItemDTO: Decodable {
     let libraryId: String?
     let mediaType: String?
     let media: Media
+    let size: Int64?
+    let addedAt: Double?
 
     var isBook: Bool { mediaType == nil || mediaType == "book" }
 
@@ -483,7 +485,9 @@ private struct LibraryItemDTO: Decodable {
             description: m.description.flatMap { $0.isEmpty ? nil : $0 },
             genres: m.genres ?? [],
             chapters: chapters,
-            releaseDate: m.publishedDate
+            releaseDate: m.publishedDate,
+            bytes: size,
+            added: addedAt.map { Date(timeIntervalSince1970: $0 / 1000) }
         )
         let provider = AudiobookshelfClient.provider
         return MediaItem(

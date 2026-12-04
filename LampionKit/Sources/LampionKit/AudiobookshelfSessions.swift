@@ -9,6 +9,8 @@ public extension AudiobookshelfClient {
         public let author: String
         public let startedAt: Date
         public let updatedAt: Date
+        /// Seconds actually listened in this session.
+        public let listened: Double
 
         public var heard: ListeningHistory.Heard {
             let provider = AudiobookshelfClient.provider
@@ -33,7 +35,8 @@ public extension AudiobookshelfClient {
             guard s.mediaType == "book", s.episodeId == nil, let started = s.startedAt, let updated = s.updatedAt else { return nil }
             return Session(
                 id: s.id, libraryItemId: s.libraryItemId, title: s.displayTitle ?? "", author: s.displayAuthor ?? "",
-                startedAt: Date(timeIntervalSince1970: started / 1000), updatedAt: Date(timeIntervalSince1970: updated / 1000)
+                startedAt: Date(timeIntervalSince1970: started / 1000), updatedAt: Date(timeIntervalSince1970: updated / 1000),
+                listened: max(0, s.timeListening ?? 0)
             )
         }
         return (sessions, dto.numPages ?? 1)
@@ -69,4 +72,15 @@ private struct SessionDTO: Decodable {
     let displayAuthor: String?
     let startedAt: Double?
     let updatedAt: Double?
+    let timeListening: Double?
+}
+
+public extension [AudiobookshelfClient.Session] {
+    /// Library item ids by time listened, most first; items under `minimum` seconds stay out.
+    func mostHeard(minimum: Double = 600) -> [(itemId: String, seconds: Double)] {
+        Dictionary(grouping: self, by: \.libraryItemId)
+            .map { (itemId: $0.key, seconds: $0.value.reduce(0) { $0 + $1.listened }) }
+            .filter { $0.seconds >= minimum }
+            .sorted { $0.seconds != $1.seconds ? $0.seconds > $1.seconds : $0.itemId < $1.itemId }
+    }
 }

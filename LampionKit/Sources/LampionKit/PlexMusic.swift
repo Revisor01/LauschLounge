@@ -39,6 +39,7 @@ public extension Plex {
         case year = "year:desc"
         case recentlyAdded = "addedAt:desc"
         case recentlyPlayed = "lastViewedAt:desc"
+        case mostPlayed = "viewCount:desc"
     }
 
     enum ArtistSort: String, Sendable, CaseIterable {
@@ -240,15 +241,21 @@ struct RawMetadata: Decodable {
     let year: Int?
     let parentYear: Int?
     let partKey: String?
+    let size: Int64?
+    let addedAt: Int?
+    let viewCount: Int?
+    let lastViewedAt: Int?
+    let genres: [String]
 
     enum CodingKeys: String, CodingKey {
         case ratingKey, type, title, originalTitle, parentRatingKey, parentTitle, parentThumb
         case grandparentRatingKey, grandparentTitle, grandparentThumb, thumb, composite, summary
-        case duration, index, parentIndex, year, parentYear, Media
+        case duration, index, parentIndex, year, parentYear, Media, addedAt, viewCount, lastViewedAt, Genre
     }
 
     private struct Media: Decodable { let Part: [Lossy<Part>]? }
-    private struct Part: Decodable { let key: String }
+    private struct Part: Decodable { let key: String; let size: Int64? }
+    private struct Tag: Decodable { let tag: String }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -275,13 +282,23 @@ struct RawMetadata: Decodable {
         year = c.lenientInt(.year)
         parentYear = c.lenientInt(.parentYear)
         let media = (try? c.decodeIfPresent([Lossy<Media>].self, forKey: .Media)) ?? nil
-        partKey = media?.lazy.compactMap { $0.value?.Part?.first?.value?.key }.first
+        let part = media?.lazy.compactMap { $0.value?.Part?.first?.value }.first
+        partKey = part?.key
+        size = part?.size
+        addedAt = c.lenientInt(.addedAt)
+        viewCount = c.lenientInt(.viewCount)
+        lastViewedAt = c.lenientInt(.lastViewedAt)
+        genres = ((try? c.decodeIfPresent([Lossy<Tag>].self, forKey: .Genre)) ?? nil)?.compactMap(\.value?.tag) ?? []
     }
 
     var mediaItem: MediaItem? {
         guard let kind = type.flatMap(MediaType.init(rawValue:)), [.artist, .album, .track, .playlist].contains(kind) else { return nil }
         let seconds = duration.map { Double($0) / 1000 }
-        let details = ItemDetails(description: summary)
+        let details = ItemDetails(
+            description: summary, genres: genres, bytes: size,
+            added: addedAt.map { Date(timeIntervalSince1970: Double($0)) },
+            plays: viewCount, lastPlayed: lastViewedAt.map { Date(timeIntervalSince1970: Double($0)) }
+        )
         switch kind {
         case .track:
             let artist = grandparentRatingKey.map {

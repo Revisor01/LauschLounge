@@ -190,6 +190,19 @@ final class BookStore {
         }
     }
 
+    /// Books listened to longest on any player of the server, most first.
+    var mostHeard: [MediaItem] {
+        let ranked = sessions.mostHeard().prefix(20)
+        guard !ranked.isEmpty else { return [] }
+        let byId = Dictionary(books.map { ($0.itemId, $0) }, uniquingKeysWith: { a, _ in a })
+        return ranked.compactMap { byId[$0.itemId] }
+    }
+
+    /// This book's sessions on other players, newest first.
+    func sessions(of book: MediaItem) -> [AudiobookshelfClient.Session] {
+        sessions.filter { $0.libraryItemId == book.itemId }.sorted { $0.startedAt > $1.startedAt }
+    }
+
     func series(of book: MediaItem) -> AudiobookSeries? { series.first { $0.books.contains { $0.uri == book.uri } } }
 
     private func keepHidden(_ hidden: Set<String>) {
