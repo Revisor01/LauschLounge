@@ -234,4 +234,19 @@ struct SpokenWordTests {
         #expect(ShowNotes.attributed(#"<a href="javascript:alert(1)">x</a>"#).runs.compactMap(\.link).isEmpty)
         #expect(ShowNotes.plain("") == "")
     }
+
+    @Test func autoDownloadKeepsTheNewestUnfinished() {
+        func episode(_ id: String, _ date: String?) -> MediaItem {
+            MediaItem(itemId: id, provider: "feed", name: id, uri: id, mediaType: .podcastEpisode, details: ItemDetails(releaseDate: date))
+        }
+        let episodes = [
+            episode("old", "2026-11-01"), episode("newest", "2026-12-03"), episode("heard", "2026-12-02"),
+            episode("middle", "2026-11-20"), episode("undated", nil)
+        ]
+        let due = AutoDownload.due(episodes, keep: 2, isFinished: { $0.uri == "heard" }, isPresent: { $0.uri == "middle" })
+        #expect(due.map(\.uri) == ["newest"])
+        let three = AutoDownload.due(episodes, keep: 3, isFinished: { $0.uri == "heard" }, isPresent: { _ in false })
+        #expect(three.map(\.uri) == ["newest", "middle", "old"])
+        #expect(AutoDownload.due(episodes, keep: 0, isFinished: { _ in false }, isPresent: { _ in false }).isEmpty)
+    }
 }

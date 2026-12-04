@@ -72,9 +72,13 @@ final class DownloadManager {
 
     func fileURL(of record: DownloadRecord) -> URL { folder.appending(path: record.fileName) }
 
-    func download(_ item: MediaItem, podcast: MediaItem?) {
+    /// With `waitForWiFi` the system holds the download until a network that costs nothing, such as WLAN.
+    func download(_ item: MediaItem, podcast: MediaItem?, waitForWiFi: Bool = false) {
         guard let source = item.downloadURL else { return }
-        download(item, podcast: podcast, request: URLRequest(url: source), format: nil)
+        var request = URLRequest(url: source)
+        request.allowsExpensiveNetworkAccess = !waitForWiFi
+        request.allowsConstrainedNetworkAccess = !waitForWiFi
+        download(item, podcast: podcast, request: request, format: nil)
     }
 
     /// Starts a download from a prepared request, such as one signed for Audiobookshelf.

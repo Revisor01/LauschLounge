@@ -614,6 +614,16 @@
         }
       }
     },
+    "Download Automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch laden"
+          }
+        }
+      }
+    },
     "Download failed": {
       "localizations": {
         "de": {
@@ -1024,6 +1034,16 @@
         }
       }
     },
+    "Newest %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste %lld"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "de": {
@@ -1234,6 +1254,16 @@
         }
       }
     },
+    "Only over Wi-Fi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur im WLAN"
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "de": {
@@ -1320,6 +1350,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pause"
+          }
+        }
+      }
+    },
+    "Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je Podcast werden die neuesten noch nicht gehörten Folgen geladen, sobald sie erscheinen, ab und zu auch im Hintergrund. Gehörte Folgen werden nicht erneut geladen."
           }
         }
       }
@@ -1460,6 +1500,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plex"
+          }
+        }
+      }
+    },
+    "Podcast Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcast-Downloads"
           }
         }
       }

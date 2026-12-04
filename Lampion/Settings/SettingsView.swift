@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import LampionKit
 
-/// Sources, tabs, playback, storage, support and the app footer.
+/// Sources, tabs, playback, downloads, storage, support and the app footer.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +25,7 @@ struct SettingsView: View {
                         ForEach(SkipSetting.forwardChoices, id: \.self) { Text("\($0) s").tag($0) }
                     }
                 }
+                AutoDownloadSection()
                 Section {
                     NavigationLink {
                         StorageView()
@@ -220,5 +221,28 @@ private struct SupportButton: View {
         if product.id.hasSuffix(".large") { return ("support.large", .orange, "sparkles") }
         if product.id.hasSuffix(".medium") { return ("support.medium", .purple, "gift.fill") }
         return ("support.small", .blue, "cup.and.saucer.fill")
+    }
+}
+
+/// The newest episodes of every podcast, kept on the iPhone without waiting.
+private struct AutoDownloadSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Section {
+            Picker("Download Automatically", selection: $model.autoDownloadCount) {
+                ForEach(AutoDownload.choices, id: \.self) { count in
+                    if count == 0 { Text("Off").tag(count) } else { Text("Newest \(count)").tag(count) }
+                }
+            }
+            if model.autoDownloadCount > 0 {
+                Toggle("Only over Wi-Fi", isOn: $model.autoDownloadWiFiOnly)
+            }
+        } header: {
+            Text("Podcast Downloads")
+        } footer: {
+            Text("Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.")
+        }
     }
 }

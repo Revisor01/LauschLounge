@@ -21,6 +21,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Hörbücher direkt von Audiobookshelf mit Weiterhören, Reihen, allen Büchern, Kapiteln und Beschreibung; der Hörstand gleicht sich mit Audiobookshelf ab und wird nachgereicht, wenn unterwegs kein Netz da ist.
 - Radio aus dem offenen Senderverzeichnis: beliebte Sender des eigenen Landes, Suche, zuletzt gehörte Sender und Favoriten zum Umsortieren.
 - Podcasts direkt auf dem iPhone abonnieren: nach Namen suchen, eine Feed-Adresse einfügen oder die Liste aus einer anderen Podcast-App als OPML-Datei holen; die eigenen Abos lassen sich als OPML-Datei exportieren.
+- Podcastfolgen automatisch laden: In den Einstellungen festlegen, wie viele der neuesten ungehörten Folgen je Podcast auf dem iPhone liegen (1 bis 10); neue Folgen kommen von selbst, ab und zu auch im Hintergrund, auf Wunsch nur im WLAN.
 - Podcasts mit der neuesten Folge jeder Sendung, einer Wiedergabeliste aus den neuesten ungehörten Folgen, allen Folgen, Shownotes, Links und Kapiteln.
 - Alles spielt direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm; über AirPlay geht der Ton an jeden AirPlay-Lautsprecher.
 - Tabs erscheinen nur für verbundene Quellen: Musik mit Plex oder Spotify, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.

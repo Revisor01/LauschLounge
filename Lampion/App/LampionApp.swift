@@ -21,6 +21,7 @@ struct LampionApp: App {
         }
         // The model's download session takes the finished files; the system only needs the app awake.
         .backgroundTask(.urlSession(DownloadManager.sessionIdentifier)) {}
+        .backgroundTask(.appRefresh(AppModel.refreshTask)) { [model] in await model.backgroundRefresh() }
     }
 }
 

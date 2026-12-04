@@ -23,6 +23,8 @@ final class LocalPodcastStore {
     @ObservationIgnored private var podcastOfEpisode: [String: MediaItem] = [:]
     @ObservationIgnored private var episodeByURI: [String: MediaItem] = [:]
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Called once the episodes are known or have changed, so new ones can be downloaded.
+    @ObservationIgnored var onEpisodes: (() -> Void)?
     @ObservationIgnored private let fetcher = FeedFetcher()
 
     /// Feeds change a few times a day; a visit within this time shows what is stored.
@@ -53,6 +55,7 @@ final class LocalPodcastStore {
         states = stored.1
         loaded = true
         rebuild()
+        onEpisodes?()
     }
 
     // MARK: Lookup
@@ -168,6 +171,7 @@ final class LocalPodcastStore {
             }
         }
         changed()
+        onEpisodes?()
     }
 
     private func show(_ step: SyncProgress) {

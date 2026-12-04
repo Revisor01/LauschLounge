@@ -384,3 +384,24 @@ public enum ShowNotes {
         }
     }
 }
+
+// MARK: Automatic downloads
+
+public enum AutoDownload {
+    /// Choices offered in Settings; 0 switches it off.
+    public static let choices = [0, 1, 2, 3, 5, 10]
+
+    /// The newest episodes of one podcast to have on the device: up to `keep` that are not finished, minus those already there.
+    public static func due(_ episodes: [MediaItem], keep: Int, isFinished: (MediaItem) -> Bool, isPresent: (MediaItem) -> Bool) -> [MediaItem] {
+        guard keep > 0 else { return [] }
+        let newest = episodes.enumerated().sorted { a, b in
+            switch (a.element.released, b.element.released) {
+            case let (x?, y?) where x != y: x > y
+            case (_?, nil): true
+            case (nil, _?): false
+            default: a.offset < b.offset
+            }
+        }.map(\.element)
+        return Array(newest.filter { !isFinished($0) }.prefix(keep)).filter { !isPresent($0) }
+    }
+}

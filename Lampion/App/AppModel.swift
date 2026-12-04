@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftUI
 import WidgetKit
 import LampionKit
@@ -29,6 +30,17 @@ final class AppModel {
     var showsRadio: Bool {
         didSet { UserDefaults.standard.set(showsRadio, forKey: "tabs.radio") }
     }
+    /// How many of the newest episodes of each podcast are kept on the iPhone; 0 is off.
+    var autoDownloadCount: Int {
+        didSet {
+            UserDefaults.standard.set(autoDownloadCount, forKey: "podcasts.autoDownload")
+            downloadNewEpisodes()
+            scheduleRefresh()
+        }
+    }
+    var autoDownloadWiFiOnly: Bool {
+        didSet { UserDefaults.standard.set(autoDownloadWiFiOnly, forKey: "podcasts.autoDownload.wifi") }
+    }
     /// Set once the welcome has been seen; sources can be added later in Settings.
     var isSetUp: Bool {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
@@ -41,6 +53,8 @@ final class AppModel {
         let defaults = UserDefaults.standard
         showsPodcasts = defaults.object(forKey: "tabs.podcasts") as? Bool ?? true
         showsRadio = defaults.object(forKey: "tabs.radio") as? Bool ?? true
+        autoDownloadCount = defaults.integer(forKey: "podcasts.autoDownload")
+        autoDownloadWiFiOnly = defaults.object(forKey: "podcasts.autoDownload.wifi") as? Bool ?? true
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
         music = MusicLibrary(plexLink: plex, plex: plexMusic, spotify: spotify)
@@ -56,6 +70,7 @@ final class AppModel {
         spotify.onStream = { [weak self] on in self?.bridgeStream(on) }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
+        feeds.onEpisodes = { [weak self] in self?.downloadNewEpisodes() }
         Task { [feeds] in await feeds.load() }
     }
 
@@ -478,9 +493,47 @@ final class AppModel {
         ControlCenter.shared.reloadControls(ofKind: WidgetKinds.playPauseControl)
     }
 
+    // MARK: Automatic downloads
+
+    static let refreshTask = "de.godsapp.lampion.refresh"
+
+    /// Starts the downloads of the newest episodes that are missing; the download session goes on in the background.
+    func downloadNewEpisodes() {
+        let keep = autoDownloadCount
+        guard keep > 0, feeds.loaded else { return }
+        for podcast in feeds.podcasts {
+            let due = AutoDownload.due(
+                feeds.episodes(of: podcast), keep: keep,
+                isFinished: { [feeds] in $0.listeningState(feeds.state(of: $0.uri)).isFinished },
+                isPresent: { [downloads] in downloads.record(for: $0) != nil || downloads.isDownloading($0) }
+            )
+            for episode in due where downloads.canDownload(episode) {
+                downloads.download(episode, podcast: podcast, waitForWiFi: autoDownloadWiFiOnly)
+            }
+        }
+    }
+
+    /// Asks the system to wake the app now and then to look for new episodes.
+    func scheduleRefresh() {
+        guard autoDownloadCount > 0 else {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshTask)
+            return
+        }
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTask)
+        request.earliestBeginDate = .now.addingTimeInterval(60 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    /// The system's wake-up: feeds first, the downloads start from there.
+    func backgroundRefresh() async {
+        scheduleRefresh()
+        await feeds.refresh()
+    }
+
     // MARK: App life
 
     func scenePhaseChanged(_ phase: ScenePhase) {
+        if phase == .background { scheduleRefresh() }
         guard phase == .active else { return }
         Task {
             await spotify.refreshPlayback()
