@@ -1,0 +1,91 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "librarySectionID": 4,
+    "librarySectionTitle": "Musik",
+    "title1": "Jon Batiste",
+    "title2": "Soul: Original Motion Picture Soundtrack",
+    "viewGroup": "track",
+    "Metadata": [
+      {
+        "ratingKey": "115096",
+        "key": "/library/metadata/115096",
+        "parentRatingKey": "115095",
+        "grandparentRatingKey": "115094",
+        "type": "track",
+        "title": "Born to Play",
+        "originalTitle": "Jon Batiste",
+        "parentTitle": "Soul: Original Motion Picture Soundtrack",
+        "grandparentTitle": "Jon Batiste",
+        "index": 1,
+        "parentIndex": 1,
+        "parentYear": 2020,
+        "thumb": "/library/metadata/115095/thumb/1761444230",
+        "parentThumb": "/library/metadata/115095/thumb/1761444230",
+        "grandparentThumb": "/library/metadata/115094/thumb/1796346578",
+        "duration": 120326,
+        "addedAt": 1667378339,
+        "updatedAt": 1795655474,
+        "Media": [
+          {
+            "id": 111215,
+            "duration": 120326,
+            "bitrate": 331,
+            "audioChannels": 2,
+            "audioCodec": "aac",
+            "container": "mp4",
+            "Part": [
+              {
+                "id": 113404,
+                "key": "/library/parts/113404/1667377041/file.m4a",
+                "duration": 120326,
+                "size": 5098438,
+                "container": "mp4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "ratingKey": "115098",
+        "key": "/library/metadata/115098",
+        "parentRatingKey": "115095",
+        "grandparentRatingKey": "115094",
+        "type": "track",
+        "title": "The Great Before / U Seminar",
+        "titleSort": "Great Before / U Seminar",
+        "originalTitle": "Trent Reznor and Atticus Ross",
+        "parentTitle": "Soul: Original Motion Picture Soundtrack",
+        "grandparentTitle": "Jon Batiste",
+        "index": 7,
+        "parentIndex": 1,
+        "parentYear": 2020,
+        "thumb": "/library/metadata/115095/thumb/1761444230",
+        "parentThumb": "/library/metadata/115095/thumb/1761444230",
+        "grandparentThumb": "/library/metadata/115094/thumb/1796346578",
+        "duration": 199066,
+        "addedAt": 1667378340,
+        "updatedAt": 1795655474,
+        "Media": [
+          {
+            "id": 111217,
+            "duration": 199066,
+            "bitrate": 263,
+            "audioChannels": 2,
+            "audioCodec": "aac",
+            "container": "mp4",
+            "Part": [
+              {
+                "id": 113406,
+                "key": "/library/parts/113406/1667377035/file.m4a",
+                "duration": 199066,
+                "size": 6664868,
+                "container": "mp4"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

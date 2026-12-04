@@ -175,7 +175,8 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         images: [MediaImage] = [], artists: [ItemReference] = [], album: ItemReference? = nil,
         duration: Double? = nil, resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil,
         providerMappings: [ProviderMapping] = [], podcast: ItemReference? = nil, publisher: String? = nil,
-        details: ItemDetails = ItemDetails()
+        details: ItemDetails = ItemDetails(), year: Int? = nil, trackNumber: Int? = nil, discNumber: Int? = nil,
+        authors: [String] = [], narrators: [String] = []
     ) {
         self.itemId = itemId
         self.provider = provider
@@ -187,16 +188,16 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         self.artists = artists
         self.album = album
         self.podcast = podcast
-        self.authors = []
+        self.authors = authors
         self.duration = duration
-        self.year = nil
+        self.year = year
         self.favorite = nil
         self.resumePositionMs = resumePositionMs
         self.fullyPlayed = fullyPlayed
-        self.trackNumber = nil
-        self.discNumber = nil
+        self.trackNumber = trackNumber
+        self.discNumber = discNumber
         self.providerMappings = providerMappings
-        self.narrators = []
+        self.narrators = narrators
         self.publisher = publisher
         self.details = details
     }

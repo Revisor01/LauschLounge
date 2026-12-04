@@ -1,0 +1,37 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "totalSize": 15,
+    "offset": 0,
+    "Metadata": [
+      {
+        "ratingKey": "30176",
+        "key": "/playlists/30176/items",
+        "type": "playlist",
+        "title": "❤️ Tracks",
+        "titleSort": "️ Tracks",
+        "composite": "/playlists/30176/composite/1796371672",
+        "duration": 856000,
+        "leafCount": 4,
+        "playlistType": "audio",
+        "smart": true,
+        "addedAt": 1615665372,
+        "updatedAt": 1796371672
+      },
+      {
+        "ratingKey": "30182",
+        "key": "/playlists/30182/items",
+        "type": "playlist",
+        "title": "❤️ Tracks",
+        "titleSort": "️ Tracks",
+        "composite": "/playlists/30182/composite/1796371672",
+        "duration": 856000,
+        "leafCount": 4,
+        "playlistType": "audio",
+        "smart": true,
+        "addedAt": 1615665417,
+        "updatedAt": 1796371672
+      }
+    ]
+  }
+}

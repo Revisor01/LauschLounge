@@ -1,0 +1,57 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "totalSize": 1847,
+    "offset": 0,
+    "librarySectionID": 4,
+    "librarySectionTitle": "Musik",
+    "title1": "Musik",
+    "title2": "All Artists",
+    "viewGroup": "artist",
+    "Metadata": [
+      {
+        "ratingKey": "22923",
+        "key": "/library/metadata/22923/children",
+        "parentRatingKey": "22922",
+        "type": "album",
+        "title": "( )",
+        "titleSort": ")",
+        "parentTitle": "Sigur Rós",
+        "index": 1,
+        "year": 2002,
+        "thumb": "/library/metadata/22923/thumb/1787186478",
+        "parentThumb": "/library/metadata/22922/thumb/1795919276",
+        "addedAt": 1615596166,
+        "updatedAt": 1787186478
+      },
+      {
+        "ratingKey": "14268",
+        "key": "/library/metadata/14268/children",
+        "parentRatingKey": "13894",
+        "type": "album",
+        "title": "*Unrockbar (2003)",
+        "parentTitle": "Die Ärzte",
+        "index": 1,
+        "year": 2003,
+        "thumb": "/library/metadata/14268/thumb/1656464362",
+        "parentThumb": "/library/metadata/13894/thumb/1795919164",
+        "addedAt": 1615594587,
+        "updatedAt": 1656464362
+      },
+      {
+        "ratingKey": "10719",
+        "key": "/library/metadata/10719/children",
+        "parentRatingKey": "10703",
+        "type": "album",
+        "title": "#2",
+        "parentTitle": "Thees Uhlmann",
+        "index": 1,
+        "year": 2013,
+        "thumb": "/library/metadata/10719/thumb/1784254094",
+        "parentThumb": "/library/metadata/10703/thumb/1796346806",
+        "addedAt": 1615594014,
+        "updatedAt": 1784254094
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "totalSize": 4,
+    "offset": 0,
+    "ratingKey": "30176",
+    "title": "❤️ Tracks",
+    "playlistType": "audio",
+    "leafCount": 4,
+    "duration": 856,
+    "composite": "/playlists/30176/composite/1796371672",
+    "smart": true,
+    "Metadata": [
+      {
+        "ratingKey": "19219",
+        "key": "/library/metadata/19219",
+        "parentRatingKey": "19218",
+        "grandparentRatingKey": "11797",
+        "type": "track",
+        "title": "Mit Pfefferminz Bin Ich Dein Prinz",
+        "originalTitle": "Marius Müller-Westernhagen",
+        "parentTitle": "Wunschkonzert [Live] [Disc 1]",
+        "grandparentTitle": "Marius Müller‐Westernhagen",
+        "index": 1,
+        "parentIndex": 1,
+        "parentYear": 2008,
+        "thumb": "/library/metadata/19218/thumb/1656464046",
+        "parentThumb": "/library/metadata/19218/thumb/1656464046",
+        "grandparentThumb": "/library/metadata/11797/thumb/1795919071",
+        "duration": 167531,
+        "librarySectionID": 4,
+        "addedAt": 1615595301,
+        "updatedAt": 1615597804,
+        "Media": [
+          {
+            "id": 18152,
+            "duration": 167531,
+            "bitrate": 284,
+            "audioChannels": 2,
+            "audioCodec": "aac",
+            "container": "mp4",
+            "Part": [
+              {
+                "id": 18152,
+                "key": "/library/parts/18152/1410994850/file.m4a",
+                "duration": 167531,
+                "size": 6542229,
+                "container": "mp4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "ratingKey": "28736",
+        "key": "/library/metadata/28736",
+        "parentRatingKey": "28734",
+        "grandparentRatingKey": "28731",
+        "type": "track",
+        "title": "Have You Ever Seen the Rain?",
+        "parentTitle": "Chronicle Vol. 1",
+        "grandparentTitle": "Creedence Clearwater Revival",
+        "index": 17,
+        "parentIndex": 1,
+        "parentYear": 1976,
+        "thumb": "/library/metadata/28734/thumb/1784253633",
+        "parentThumb": "/library/metadata/28734/thumb/1784253633",
+        "grandparentThumb": "/library/metadata/28731/thumb/1796346546",
+        "duration": 160055,
+        "librarySectionID": 4,
+        "addedAt": 1615597281,
+        "updatedAt": 1795655441,
+        "Media": [
+          {
+            "id": 26267,
+            "duration": 160055,
+            "bitrate": 287,
+            "audioChannels": 2,
+            "audioCodec": "aac",
+            "container": "mp4",
+            "Part": [
+              {
+                "id": 26267,
+                "key": "/library/parts/26267/1474667740/file.m4a",
+                "duration": 160055,
+                "size": 6323398,
+                "container": "mp4"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

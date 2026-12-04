@@ -1,0 +1,202 @@
+{
+  "MediaContainer": {
+    "size": 6,
+    "Hub": [
+      {
+        "title": "Artists",
+        "type": "artist",
+        "hubIdentifier": "artist",
+        "size": 1,
+        "Metadata": [
+          {
+            "ratingKey": "25737",
+            "key": "/library/metadata/25737/children",
+            "type": "artist",
+            "title": "The Beatles",
+            "titleSort": "Beatles",
+            "index": 1,
+            "thumb": "/library/metadata/25737/thumb/1795919729",
+            "childCount": 2,
+            "librarySectionID": 4,
+            "addedAt": 1615596700,
+            "updatedAt": 1795919729
+          }
+        ]
+      },
+      {
+        "title": "Albums",
+        "type": "album",
+        "hubIdentifier": "album",
+        "size": 1,
+        "Metadata": [
+          {
+            "ratingKey": "24241",
+            "key": "/library/metadata/24241/children",
+            "parentRatingKey": "24240",
+            "type": "album",
+            "title": "Chasing Yesterday",
+            "parentTitle": "Noel Gallagher’s High Flying Birds",
+            "index": 1,
+            "year": 2014,
+            "thumb": "/library/metadata/24241/thumb/1783903408",
+            "parentThumb": "/library/metadata/24240/thumb/1795919476",
+            "librarySectionID": 4,
+            "addedAt": 1615596453,
+            "updatedAt": 1783903408
+          }
+        ]
+      },
+      {
+        "title": "Tracks",
+        "type": "track",
+        "hubIdentifier": "track",
+        "size": 2,
+        "Metadata": [
+          {
+            "ratingKey": "25775",
+            "key": "/library/metadata/25775",
+            "parentRatingKey": "25765",
+            "grandparentRatingKey": "25737",
+            "type": "track",
+            "title": "Yesterday",
+            "parentTitle": "1",
+            "grandparentTitle": "The Beatles",
+            "index": 11,
+            "parentIndex": 1,
+            "parentYear": 2000,
+            "thumb": "/library/metadata/25765/thumb/1784075527",
+            "parentThumb": "/library/metadata/25765/thumb/1784075527",
+            "grandparentThumb": "/library/metadata/25737/thumb/1795919729",
+            "duration": 123576,
+            "librarySectionID": 4,
+            "addedAt": 1615596708,
+            "updatedAt": 1795919731,
+            "Media": [
+              {
+                "id": 23847,
+                "duration": 123576,
+                "bitrate": 272,
+                "audioChannels": 2,
+                "audioCodec": "aac",
+                "container": "mp4",
+                "Part": [
+                  {
+                    "id": 23847,
+                    "key": "/library/parts/23847/1474667899/file.m4a",
+                    "duration": 123576,
+                    "size": 4787160,
+                    "container": "mp4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ratingKey": "4966",
+            "key": "/library/metadata/4966",
+            "parentRatingKey": "4951",
+            "grandparentRatingKey": "4950",
+            "type": "track",
+            "title": "Yesterday",
+            "parentTitle": "Romantische Welterfolge: Die schönsten Hits für Daheim und Unterwegs",
+            "grandparentTitle": "Bruno Bertone Sound Orchestra",
+            "index": 15,
+            "parentIndex": 1,
+            "thumb": "/library/metadata/4951/thumb/1761100638",
+            "parentThumb": "/library/metadata/4951/thumb/1761100638",
+            "grandparentThumb": "/library/metadata/4950/thumb/1795655663",
+            "duration": 190519,
+            "librarySectionID": 4,
+            "addedAt": 1606827487,
+            "updatedAt": 1656382444,
+            "Media": [
+              {
+                "id": 7121,
+                "duration": 190519,
+                "bitrate": 275,
+                "audioChannels": 2,
+                "audioCodec": "aac",
+                "container": "mp4",
+                "Part": [
+                  {
+                    "id": 7121,
+                    "key": "/library/parts/7121/1606827487/file.m4a",
+                    "duration": 190519,
+                    "size": 6725279,
+                    "container": "mp4"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Playlists",
+        "type": "playlist",
+        "hubIdentifier": "playlist",
+        "size": 1,
+        "Metadata": [
+          {
+            "ratingKey": "128999",
+            "key": "/playlists/128999/items",
+            "type": "playlist",
+            "title": "❤️ Tracks",
+            "titleSort": "️ Tracks",
+            "leafCount": 0,
+            "playlistType": "audio",
+            "smart": true,
+            "addedAt": 1744628103,
+            "updatedAt": 1760732007
+          }
+        ]
+      },
+      {
+        "title": "Movies",
+        "type": "movie",
+        "hubIdentifier": "movie",
+        "size": 1,
+        "Metadata": [
+          {
+            "ratingKey": "1548",
+            "key": "/library/metadata/1548",
+            "type": "movie",
+            "title": "Yesterday",
+            "year": 2019,
+            "thumb": "/library/metadata/1548/thumb/1796094340",
+            "duration": 7002784,
+            "librarySectionID": 1,
+            "addedAt": 1572474887,
+            "updatedAt": 1796094340,
+            "Media": [
+              {
+                "id": 3489,
+                "duration": 7002784,
+                "bitrate": 6001,
+                "audioChannels": 6,
+                "audioCodec": "ac3",
+                "container": "mkv",
+                "Part": [
+                  {
+                    "id": 103898,
+                    "key": "/library/parts/103898/1572474887/file.mkv",
+                    "duration": 7002784,
+                    "size": 5253336847,
+                    "container": "mkv"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Genres",
+        "type": "genre",
+        "hubIdentifier": "genre",
+        "size": 0,
+        "Metadata": []
+      }
+    ]
+  }
+}

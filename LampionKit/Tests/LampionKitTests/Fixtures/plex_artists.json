@@ -1,0 +1,42 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "totalSize": 947,
+    "offset": 0,
+    "librarySectionID": 4,
+    "librarySectionTitle": "Musik",
+    "title1": "Musik",
+    "title2": "All Artists",
+    "viewGroup": "artist",
+    "Metadata": [
+      {
+        "ratingKey": "29675",
+        "key": "/library/metadata/29675/children",
+        "type": "artist",
+        "title": "2–4 Family",
+        "index": 1,
+        "thumb": "/library/metadata/29675/thumb/1795655502",
+        "addedAt": 1615597477,
+        "updatedAt": 1795655502
+      },
+      {
+        "ratingKey": "15546",
+        "key": "/library/metadata/15546/children",
+        "type": "artist",
+        "title": "3 Doors Down",
+        "index": 1,
+        "thumb": "/library/metadata/15546/thumb/1796347324",
+        "addedAt": 1615594747,
+        "updatedAt": 1796347324
+      },
+      {
+        "ratingKey": "116184",
+        "key": "/library/metadata/116184/children",
+        "type": "artist",
+        "title": "3Berlin & Sasha",
+        "index": 1,
+        "addedAt": 1675558914
+      }
+    ]
+  }
+}
