@@ -24,6 +24,12 @@ actor ArtworkLoader {
         return folder.appending(path: digest)
     }
 
+    /// Forgets every stored cover; they load again when shown.
+    func clear() {
+        cache.removeAllObjects()
+        try? FileManager.default.removeItem(at: folder)
+    }
+
     /// Raw image bytes for a URL.
     func data(for url: URL, token: String?) async -> Data? {
         let file = file(for: url)

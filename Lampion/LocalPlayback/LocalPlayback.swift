@@ -15,6 +15,8 @@ final class LocalPlayback {
 
     @ObservationIgnored weak var model: AppModel?
     @ObservationIgnored let lockScreen = NowPlayingCenter()
+    /// The volume of this device: the side buttons, the app and the server all set this one.
+    let systemVolume = SystemVolume()
     @ObservationIgnored private let store = LocalPlayerStore()
     @ObservationIgnored private let output = LocalAudioOutput()
     @ObservationIgnored private var connection: SendspinConnection?
@@ -36,7 +38,8 @@ final class LocalPlayback {
 
     init(model: AppModel) {
         self.model = model
-        output.setVolume(store.volume, muted: store.muted)
+        output.setMuted(store.muted)
+        systemVolume.onChange = { [weak self] level in self?.deviceVolumeChanged(level) }
         lockScreen.handler = { [weak model] in model?.localRemote($0) }
         observe()
     }
@@ -98,7 +101,7 @@ final class LocalPlayback {
             proxyToken: target.token
         )
         let session = SendspinSession(
-            configuration: configuration, credentials: store.credentials(), volume: store.volume, muted: store.muted
+            configuration: configuration, credentials: store.credentials(), volume: systemVolume.level, muted: store.muted
         )
         let queue = output.queue
         let connection = SendspinConnection(
@@ -169,6 +172,7 @@ final class LocalPlayback {
         case .streamStarted(let format):
             do {
                 try output.start(format: format)
+                systemVolume.refresh()
                 isStreaming = true
                 wantsAudio = true
             } catch {
@@ -183,10 +187,10 @@ final class LocalPlayback {
             output.pause()
         case .volume(let level):
             store.volume = level
-            output.setVolume(level, muted: store.muted)
+            if level != systemVolume.level { systemVolume.set(level) }
         case .muted(let muted):
             store.muted = muted
-            output.setVolume(store.volume, muted: muted)
+            output.setMuted(muted)
         case .credentials(let credentials):
             store.save(credentials)
         case .paired:
@@ -201,6 +205,19 @@ final class LocalPlayback {
         guard needsPairing, !pairingTried, status == .ready, let token = store.credentials().pairingToken else { return }
         pairingTried = true
         model?.pairLocalPlayer(token)
+    }
+
+    /// Sets this device's volume from the app; the change reaches the server like one from the buttons.
+    func setVolume(_ level: Int) {
+        systemVolume.set(level)
+        deviceVolumeChanged(systemVolume.level)
+    }
+
+    private func deviceVolumeChanged(_ level: Int) {
+        store.volume = level
+        let muted = store.muted
+        let connection = connection
+        Task { await connection?.setVolume(level, muted: muted) }
     }
 
     // MARK: System events
@@ -237,6 +254,7 @@ final class LocalPlayback {
 
     private func enteredForeground() {
         inForeground = true
+        systemVolume.refresh()
         attempt = 0
         if connection == nil { open() }
     }

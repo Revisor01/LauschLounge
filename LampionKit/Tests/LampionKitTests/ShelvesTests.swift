@@ -117,6 +117,15 @@ struct ShelvesTests {
         #expect(EpisodeFeed.playlist(real).map(\.name) == [real[1].name, real[2].name])
     }
 
+    @Test func mixTakesSourcesInTurns() {
+        let plex = (1...5).map { book($0) }
+        let spotify = [book(10), book(11), book(2)]
+        let mixed = ShelfMix.alternating([plex, spotify], limit: 6)
+        #expect(mixed.map(\.itemId) == ["1", "10", "2", "11", "3", "4"])
+        #expect(ShelfMix.alternating([plex, []], limit: 3).map(\.itemId) == ["1", "2", "3"])
+        #expect(ShelfMix.alternating([], limit: 3).isEmpty)
+    }
+
     @Test func releaseDateFormats() throws {
         func date(_ raw: String) throws -> Date? {
             let data = try JSONEncoder().encode(["item_id": "1", "name": "x", "media_type": "podcast_episode"].merging([:]) { a, _ in a })

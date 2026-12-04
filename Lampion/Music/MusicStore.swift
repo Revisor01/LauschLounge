@@ -78,10 +78,10 @@ final class MusicStore {
         homeLoading = true
         defer { homeLoading = false }
         async let played = try? client.recentlyPlayed(limit: 20, types: [.album, .playlist, .artist, .track])
-        async let albums = try? client.library(.albums, providers: scope, order: .recentlyAdded, limit: 20)
-        async let tracks = try? client.library(.tracks, providers: scope, order: .recentlyAdded, limit: 20)
+        async let albums = try? client.recentlyAddedMixed(.albums, providers: scope)
+        async let tracks = try? client.recentlyAddedMixed(.tracks, providers: scope)
         async let picks = try? client.library(.albums, providers: scope, order: .random, limit: 12)
-        async let playlists = try? client.library(.playlists, providers: scope, order: .recentlyAdded, limit: 20)
+        async let playlists = try? client.recentlyAddedMixed(.playlists, providers: scope)
         async let favoriteArtists = try? client.library(.artists, favoritesOnly: true, providers: scope, limit: 12)
         async let favoriteAlbums = try? client.library(.albums, favoritesOnly: true, providers: scope, limit: 12)
         async let favoritePlaylists = try? client.library(.playlists, favoritesOnly: true, providers: scope, limit: 12)

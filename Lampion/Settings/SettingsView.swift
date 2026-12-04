@@ -8,6 +8,11 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showSupport = false
     @State private var confirmsSignOut = false
+    @State private var remoteText = ""
+    @State private var remoteInvalid = false
+    @State private var cacheCleared = false
+    @AppStorage(SkipSetting.backKey) private var skipBack = 15
+    @AppStorage(SkipSetting.forwardKey) private var skipForward = 30
 
     var body: some View {
         NavigationStack {
@@ -17,6 +22,46 @@ struct SettingsView: View {
                     LabeledContent("Address", value: model.address?.baseURL.absoluteString ?? "–")
                     LabeledContent("Version", value: model.serverInfo?.serverVersion ?? "–")
                     LabeledContent("Status", value: statusText)
+                }
+                Section {
+                    TextField("https://music.example.org", text: $remoteText)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit { remoteInvalid = !model.setRemoteAddress(remoteText) }
+                    if remoteInvalid {
+                        Text("This is not a valid address.")
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                    LabeledContent("Connected via", value: model.isAway ? String(localized: "Away address") : String(localized: "Home address"))
+                } header: {
+                    Text("Away from Home")
+                } footer: {
+                    Text("Lampion tries the home address first and switches to this one when it does not answer: the HTTPS address of a reverse proxy, or the home address over a VPN.")
+                }
+                Section("Audiobooks and Podcasts") {
+                    Picker("Skip Back", selection: $skipBack) {
+                        ForEach(SkipSetting.backChoices, id: \.self) { Text("\($0) s").tag($0) }
+                    }
+                    Picker("Skip Forward", selection: $skipForward) {
+                        ForEach(SkipSetting.forwardChoices, id: \.self) { Text("\($0) s").tag($0) }
+                    }
+                }
+                Section {
+                    Button(cacheCleared ? "Cache Cleared" : "Clear Cache") {
+                        Task {
+                            await model.clearCaches()
+                            cacheCleared = true
+                        }
+                    }
+                    .disabled(cacheCleared)
+                } header: {
+                    Text("Storage")
+                } footer: {
+                    Text("Lists and covers kept on this iPhone load again from the server.")
                 }
                 Section("Account") {
                     LabeledContent("User", value: model.account?.username ?? "–")
@@ -79,6 +124,10 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showSupport) { SupportView() }
+            .onAppear { remoteText = model.account?.remoteAddress?.baseURL.absoluteString ?? "" }
+            .onDisappear {
+                if remoteText != (model.account?.remoteAddress?.baseURL.absoluteString ?? "") { _ = model.setRemoteAddress(remoteText) }
+            }
         }
     }
 

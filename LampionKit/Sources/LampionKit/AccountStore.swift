@@ -21,11 +21,23 @@ public struct Account: Codable, Sendable, Equatable {
     public let address: ServerAddress
     public let username: String
     public let serverName: String?
+    /// A second address for away from home, such as a reverse proxy or a VPN address.
+    public let remoteAddress: ServerAddress?
 
-    public init(address: ServerAddress, username: String, serverName: String?) {
+    public init(address: ServerAddress, username: String, serverName: String?, remoteAddress: ServerAddress? = nil) {
         self.address = address
         self.username = username
         self.serverName = serverName
+        self.remoteAddress = remoteAddress
+    }
+
+    /// The addresses to try, home first.
+    public var addresses: [ServerAddress] {
+        [address] + [remoteAddress].compactMap { $0 }.filter { $0 != address }
+    }
+
+    public func with(remoteAddress: ServerAddress?) -> Account {
+        Account(address: address, username: username, serverName: serverName, remoteAddress: remoteAddress)
     }
 }
 
@@ -34,6 +46,7 @@ public struct AccountStore: Sendable {
     private let service = "de.godsapp.lampion.token"
     private let accountKey = "account"
     private let selectedPlayerKey = "selectedPlayerId"
+    private let activeAddressKey = "activeAddress"
     private let accessGroup: String?
 
     /// Pass the full keychain access group (team prefix included) to share the token with extensions.
@@ -51,6 +64,23 @@ public struct AccountStore: Sendable {
     public var selectedPlayerId: String? {
         get { AppGroup.defaults.string(forKey: selectedPlayerKey) }
         nonmutating set { AppGroup.defaults.set(newValue, forKey: selectedPlayerKey) }
+    }
+
+    /// The address the app reached the server at last; widgets and intents use it too.
+    public var activeAddress: ServerAddress? {
+        get {
+            guard let account, let data = AppGroup.defaults.data(forKey: activeAddressKey),
+                  let saved = try? JSONDecoder().decode(ServerAddress.self, from: data) else { return nil }
+            return account.addresses.contains(saved) ? saved : nil
+        }
+        nonmutating set {
+            AppGroup.defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: activeAddressKey)
+        }
+    }
+
+    /// Replaces the saved account and keeps the token.
+    public func update(_ account: Account) throws {
+        AppGroup.defaults.set(try JSONEncoder().encode(account), forKey: accountKey)
     }
 
     /// The token of the saved account.
@@ -81,13 +111,14 @@ public struct AccountStore: Sendable {
         SecItemDelete(baseQuery() as CFDictionary)
         AppGroup.defaults.removeObject(forKey: accountKey)
         AppGroup.defaults.removeObject(forKey: selectedPlayerKey)
+        AppGroup.defaults.removeObject(forKey: activeAddressKey)
         NowPlayingSnapshot.remove()
     }
 
     /// An HTTP client for the saved account, for widgets and intents.
     public func httpClient() -> MAHTTPClient? {
         guard let account, let token = token() else { return nil }
-        return MAHTTPClient(address: account.address, token: token)
+        return MAHTTPClient(address: activeAddress ?? account.address, token: token)
     }
 
     private func baseQuery() -> [String: Any] {

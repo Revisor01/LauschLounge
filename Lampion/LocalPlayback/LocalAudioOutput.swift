@@ -13,7 +13,6 @@ final class LocalAudioOutput {
     private var source: AVAudioSourceNode?
     private var format: SendspinAudioFormat?
     private var wantsPlayback = false
-    private var level = 100
     private var muted = false
     private var held = false
     private var observers: [NSObjectProtocol] = []
@@ -96,15 +95,14 @@ final class LocalAudioOutput {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    /// Volume 0–100 is perceived loudness; the gain follows the curve the protocol recommends.
-    func setVolume(_ level: Int, muted: Bool) {
-        self.level = max(0, min(100, level))
+    /// The level itself is the system volume; a second gain here would let the buttons and the app disagree.
+    func setMuted(_ muted: Bool) {
         self.muted = muted
         applyVolume()
     }
 
     private func applyVolume() {
-        engine.mainMixerNode.outputVolume = muted || held ? 0 : Float(pow(Double(level) / 100, 1.5))
+        engine.mainMixerNode.outputVolume = muted || held ? 0 : 1
     }
 
     /// The time between the engine handing over a frame and the speaker playing it changes with the route.

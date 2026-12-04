@@ -22,6 +22,8 @@ final class SpokenWordStore {
     @ObservationIgnored private var cache: DiskCache?
     @ObservationIgnored private var seriesRefreshed: Date?
     @ObservationIgnored private var feedRefreshed: Date?
+    @ObservationIgnored private var seriesTask: Task<Void, Never>?
+    @ObservationIgnored private var feedTask: Task<Void, Never>?
 
     /// Series change rarely; the feed costs a full episode list per show, so it is not fetched on every visit.
     private let seriesFreshness: TimeInterval = 6 * 60 * 60
@@ -29,6 +31,10 @@ final class SpokenWordStore {
 
     /// Shows what the last visit stored for this server.
     func restore(from cache: DiskCache?) {
+        seriesTask?.cancel()
+        feedTask?.cancel()
+        seriesTask = nil
+        feedTask = nil
         self.cache = cache
         guard let cache else { reset(); return }
         series = cache.load([AudiobookSeries].self, key: "series") ?? []
@@ -42,6 +48,10 @@ final class SpokenWordStore {
     }
 
     func reset() {
+        seriesTask?.cancel()
+        feedTask?.cancel()
+        seriesTask = nil
+        feedTask = nil
         series = []
         podcasts = []
         episodes = [:]
@@ -52,13 +62,23 @@ final class SpokenWordStore {
         rebuildFeed()
     }
 
+    /// The load belongs to the store, so leaving the screen does not cut it off halfway.
     func loadSeries(client: MAClient?, force: Bool = false) async {
-        guard let client, !seriesLoading else { return }
+        if let seriesTask { return await seriesTask.value }
+        guard let client else { return }
         guard force || seriesRefreshed.map({ Date.now.timeIntervalSince($0) > seriesFreshness }) ?? true else { return }
+        let task = Task { await fetchSeries(client) }
+        seriesTask = task
+        await task.value
+        seriesTask = nil
+    }
+
+    private func fetchSeries(_ client: MAClient) async {
         seriesLoading = true
         defer { seriesLoading = false }
         do {
             let fresh = try await client.audiobookSeries()
+            guard !Task.isCancelled else { return }
             series = fresh
             seriesLoaded = true
             seriesError = nil
@@ -72,8 +92,16 @@ final class SpokenWordStore {
 
     /// Loads the shows, then their episodes a few at a time; the feed fills in as they arrive.
     func loadPodcasts(client: MAClient?, force: Bool = false) async {
-        guard let client, !feedLoading else { return }
+        if let feedTask { return await feedTask.value }
+        guard let client else { return }
         guard force || feedRefreshed.map({ Date.now.timeIntervalSince($0) > feedFreshness }) ?? true else { return }
+        let task = Task { await fetchPodcasts(client) }
+        feedTask = task
+        await task.value
+        feedTask = nil
+    }
+
+    private func fetchPodcasts(_ client: MAClient) async {
         feedLoading = true
         defer { feedLoading = false }
         do {
@@ -87,6 +115,7 @@ final class SpokenWordStore {
         }
         let shows = podcasts
         episodes = episodes.filter { key, _ in shows.contains { $0.uri == key } }
+        var failed = 0
         await withTaskGroup(of: (String, [MediaItem]?).self) { group in
             var next = 0
             func addNext() {
@@ -95,17 +124,23 @@ final class SpokenWordStore {
                 next += 1
                 group.addTask { (show.uri, try? await EpisodeFeed.trimmed(client.podcastEpisodes(show))) }
             }
-            for _ in 0..<4 { addNext() }
+            for _ in 0..<6 { addNext() }
             for await (uri, fresh) in group {
+                if Task.isCancelled { return }
                 if let fresh {
                     episodes[uri] = fresh
                     rebuildFeed()
+                } else {
+                    failed += 1
                 }
                 addNext()
             }
         }
-        feedRefreshed = .now
+        guard !Task.isCancelled else { return }
         store(episodes, key: "episodes")
+        // A show that did not answer is asked again on the next visit instead of an hour later.
+        guard failed == 0 else { return }
+        feedRefreshed = .now
         store(Date.now, key: "episodes-refreshed")
     }
 

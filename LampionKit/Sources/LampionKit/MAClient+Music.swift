@@ -37,6 +37,23 @@ public extension MAClient {
         return try await musicList("music/\(section.rawValue)/library_items", args)
     }
 
+    /// The newest additions of each source, taken in turns; one source's large import would otherwise fill the shelf.
+    func recentlyAddedMixed(_ section: LibrarySection, providers: [String], limit: Int = 20) async throws -> [MediaItem] {
+        guard providers.count > 1 else { return try await library(section, providers: providers, order: .recentlyAdded, limit: limit) }
+        let lists = try await withThrowingTaskGroup(of: (Int, [MediaItem]).self) { group in
+            for (index, provider) in providers.enumerated() {
+                group.addTask {
+                    let items = (try? await library(section, providers: [provider], order: .recentlyAdded, limit: limit)) ?? []
+                    return (index, items)
+                }
+            }
+            var all: [(Int, [MediaItem])] = []
+            for try await entry in group { all.append(entry) }
+            return all.sorted { $0.0 < $1.0 }.map(\.1)
+        }
+        return ShelfMix.alternating(lists, limit: limit)
+    }
+
     /// Tracks added to the library last.
     func recentlyAddedTracks(limit: Int = 20) async throws -> [MediaItem] {
         try await musicList("music/recently_added_tracks", ["limit": .number(Double(limit))])

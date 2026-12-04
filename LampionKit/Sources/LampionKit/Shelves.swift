@@ -130,6 +130,24 @@ public enum SeriesShelf {
     }
 }
 
+// MARK: Mixing
+
+public enum ShelfMix {
+    /// One item from each list in turn, without repeating an item that several lists hold.
+    public static func alternating(_ lists: [[MediaItem]], limit: Int) -> [MediaItem] {
+        var result: [MediaItem] = []
+        var seen = Set<String>()
+        var index = 0
+        while result.count < limit, lists.contains(where: { index < $0.count }) {
+            for list in lists where index < list.count && result.count < limit {
+                if seen.insert(list[index].uri).inserted { result.append(list[index]) }
+            }
+            index += 1
+        }
+        return result
+    }
+}
+
 // MARK: Episodes
 
 public enum EpisodeFeed {

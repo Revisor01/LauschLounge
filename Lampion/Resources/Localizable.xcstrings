@@ -74,6 +74,16 @@
         }
       }
     },
+    "%lld s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        }
+      }
+    },
     "%lld tracks · %@": {
       "localizations": {
         "de": {
@@ -244,6 +254,26 @@
         }
       }
     },
+    "All Speakers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Lautsprecher"
+          }
+        }
+      }
+    },
+    "Also play on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleichzeitig auch auf"
+          }
+        }
+      }
+    },
     "Artists": {
       "localizations": {
         "de": {
@@ -284,6 +314,16 @@
         }
       }
     },
+    "Audiobooks and Podcasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbücher und Podcasts"
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "de": {
@@ -304,12 +344,32 @@
         }
       }
     },
-    "Back 15 seconds": {
+    "Away address": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 Sekunden zurück"
+            "value": "Adresse für unterwegs"
+          }
+        }
+      }
+    },
+    "Away from Home": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs"
+          }
+        }
+      }
+    },
+    "Back %lld seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sekunden zurück"
           }
         }
       }
@@ -390,6 +450,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbunden"
+          }
+        }
+      }
+    },
+    "Connected via": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden über"
           }
         }
       }
@@ -574,6 +644,16 @@
         }
       }
     },
+    "Forward %lld seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sekunden vor"
+          }
+        }
+      }
+    },
     "Forward 30 seconds": {
       "localizations": {
         "de": {
@@ -624,6 +704,16 @@
         }
       }
     },
+    "Home address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heimadresse"
+          }
+        }
+      }
+    },
     "In Progress": {
       "localizations": {
         "de": {
@@ -634,12 +724,32 @@
         }
       }
     },
+    "Lampion tries the home address first and switches to this one when it does not answer: the HTTPS address of a reverse proxy, or the home address over a VPN.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampion versucht zuerst die Heimadresse und nimmt diese, wenn zu Hause niemand antwortet: die HTTPS-Adresse eines Reverse Proxys oder die Heimadresse über ein VPN."
+          }
+        }
+      }
+    },
     "Links": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Links"
+          }
+        }
+      }
+    },
+    "Lists and covers kept on this iPhone load again from the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen und Cover auf diesem iPhone werden neu vom Server geladen."
           }
         }
       }
@@ -930,6 +1040,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "An"
+          }
+        }
+      }
+    },
+    "Only %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur %@"
           }
         }
       }
@@ -1434,6 +1554,26 @@
         }
       }
     },
+    "Skip Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückspringen"
+          }
+        }
+      }
+    },
+    "Skip Forward": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorspringen"
+          }
+        }
+      }
+    },
     "Skips to the next item on the speaker last chosen in Lampion.": {
       "localizations": {
         "de": {
@@ -1564,6 +1704,16 @@
         }
       }
     },
+    "Storage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher"
+          }
+        }
+      }
+    },
     "The account you use in Music Assistant. Lampion keeps only a sign-in token, never the password.": {
       "localizations": {
         "de": {
@@ -1580,6 +1730,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Adresse, unter der du Music Assistant im Browser öffnest. Unterwegs hilft ein VPN wie Tailscale oder der Fernzugriff des Servers."
+          }
+        }
+      }
+    },
+    "These speakers play the same as %@, in sync.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Lautsprecher spielen synchron dasselbe wie %@."
+          }
+        }
+      }
+    },
+    "This is not a valid address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine gültige Adresse."
           }
         }
       }
@@ -1713,6 +1883,9 @@
           }
         }
       }
+    },
+    "https://music.example.org": {
+      "shouldTranslate": false
     },
     "in Hennstedt": {
       "localizations": {

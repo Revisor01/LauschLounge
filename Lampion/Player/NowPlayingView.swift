@@ -4,6 +4,8 @@ import LampionKit
 /// Large artwork, position, transport and volume of the chosen speaker.
 struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage(SkipSetting.forwardKey) private var storedForward = 30
+    @AppStorage(SkipSetting.backKey) private var storedBack = 15
     @Environment(\.dismiss) private var dismiss
     @State private var glow = Theme.glow
     @State private var scrubbing: Double?
@@ -12,6 +14,9 @@ struct NowPlayingView: View {
     @State private var showsPicker = false
     @State private var showsChapters = false
     @State private var waveform: [Float] = []
+
+    private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
+    private var skipBack: Int { SkipSetting.backChoices.contains(storedBack) ? storedBack : 15 }
 
     var body: some View {
         ZStack {
@@ -128,7 +133,7 @@ struct NowPlayingView: View {
         HStack {
             Spacer()
             if now.isSpokenWord {
-                transportButton("gobackward.15", label: "Back 15 seconds") { model.skip(seconds: -15) }
+                transportButton("gobackward.\(skipBack)", label: "Back \(skipBack) seconds") { model.skip(seconds: -skipBack) }
             } else {
                 transportButton("backward.fill", label: "Previous") { model.transport(.previous) }
             }
@@ -145,7 +150,7 @@ struct NowPlayingView: View {
             .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
             Spacer()
             if now.isSpokenWord {
-                transportButton("goforward.30", label: "Forward 30 seconds") { model.skip(seconds: 30) }
+                transportButton("goforward.\(skipForward)", label: "Forward \(skipForward) seconds") { model.skip(seconds: skipForward) }
             } else {
                 transportButton("forward.fill", label: "Next") { model.transport(.next) }
             }
@@ -165,15 +170,15 @@ struct NowPlayingView: View {
 
     @ViewBuilder
     private var volumeRow: some View {
-        if let player = model.selectedPlayer, let level = player.volumeLevel {
+        if let player = model.selectedPlayer, let level = model.volumeLevel(of: player) {
             HStack(spacing: 12) {
-                Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                Image(systemName: player.followers.isEmpty ? "speaker.fill" : "hifispeaker.2.fill").foregroundStyle(.secondary)
                 Slider(
                     value: Binding(get: { volume ?? Double(level) }, set: { volume = $0 }),
                     in: 0...100
                 ) { editing in
                     if !editing, let target = volume {
-                        model.setVolume(Int(target.rounded()), for: player.playerId)
+                        model.setPlayingVolume(Int(target.rounded()))
                         volume = nil
                     }
                 }

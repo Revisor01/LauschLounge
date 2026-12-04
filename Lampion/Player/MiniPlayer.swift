@@ -4,6 +4,9 @@ import LampionKit
 /// The current item in one line, with play and pause.
 struct MiniPlayer: View {
     @Environment(AppModel.self) private var model
+    @AppStorage(SkipSetting.forwardKey) private var storedForward = 30
+
+    private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
 
     var body: some View {
         if model.isStartingPlayback {
@@ -33,9 +36,9 @@ struct MiniPlayer: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
                 Button {
-                    if now.isSpokenWord { model.skip(seconds: 30) } else { model.transport(.next) }
+                    if now.isSpokenWord { model.skip(seconds: skipForward) } else { model.transport(.next) }
                 } label: {
-                    Image(systemName: now.isSpokenWord ? "goforward.30" : "forward.fill")
+                    Image(systemName: now.isSpokenWord ? "goforward.\(skipForward)" : "forward.fill")
                         .font(.body)
                         .frame(width: 32, height: 36)
                 }

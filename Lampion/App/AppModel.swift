@@ -36,6 +36,7 @@ final class AppModel {
     private var listenTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
     private var reconnectAttempt = 0
+    @ObservationIgnored private var connectAttempt = 0
     private var isActive = true
     private let store = AccountStore()
     private var lastSnapshot: NowPlayingSnapshot?
@@ -64,6 +65,13 @@ final class AppModel {
         music.restore(from: diskCache)
     }
 
+    /// Drops the lists and covers kept on this device; the next visit loads them from the server.
+    func clearCaches() async {
+        diskCache?.clear()
+        await ArtworkLoader.shared.clear()
+        restoreShelves()
+    }
+
     /// Writes off the main thread; the shelf can be several megabytes.
     private func cacheInBackground<T: Encodable & Sendable>(_ value: T, key: String) {
         guard let diskCache else { return }
@@ -72,7 +80,27 @@ final class AppModel {
 
     // MARK: Derived state
 
-    var address: ServerAddress? { account?.address }
+    /// The address the connection runs over: at home the home address, away the second one.
+    var address: ServerAddress? { activeAddress ?? account?.address }
+
+    private(set) var activeAddress: ServerAddress?
+
+    /// True while connected over the address for away from home.
+    var isAway: Bool { account.map { activeAddress != nil && activeAddress != $0.address } ?? false }
+
+    /// Saves the address for away; an empty text removes it. False when the text is no address.
+    func setRemoteAddress(_ text: String) -> Bool {
+        guard let account else { return false }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let remote = trimmed.isEmpty ? nil : ServerAddress(userInput: trimmed)
+        guard trimmed.isEmpty || remote != nil else { return false }
+        let updated = account.with(remoteAddress: remote)
+        guard updated != account else { return true }
+        do { try store.update(updated) } catch { errorMessage = error.localizedDescription; return false }
+        self.account = updated
+        Task { await connect() }
+        return true
+    }
 
     var token: String? { store.token() }
 
@@ -136,6 +164,7 @@ final class AppModel {
         self.connection = nil
         client = nil
         store.signOut()
+        activeAddress = nil
         stopLocalPlayback()
         diskCache?.clear()
         account = nil
@@ -184,7 +213,12 @@ final class AppModel {
         listenTask?.cancel()
         if let old = connection { await old.disconnect() }
         state = .connecting
-        let connection = MAConnection(address: account.address, token: token)
+        connectAttempt += 1
+        let attempt = connectAttempt
+        let reachable = await ServerAddress.firstReachable(account.addresses) ?? account.address
+        // A newer attempt started while this one looked for the server.
+        guard attempt == connectAttempt, self.account == account else { return }
+        let connection = MAConnection(address: reachable, token: token)
         self.connection = connection
         do {
             serverInfo = try await connection.connect()
@@ -194,6 +228,8 @@ final class AppModel {
             let (players, queues) = try await (loadedPlayers, loadedQueues)
             guard self.connection === connection else { return }
             self.client = client
+            if activeAddress != reachable { activeAddress = reachable }
+            store.activeAddress = reachable
             self.players = Dictionary(players.map { ($0.playerId, $0) }, uniquingKeysWith: { _, last in last })
             self.queues = Dictionary(queues.map { ($0.queueId, $0) }, uniquingKeysWith: { _, last in last })
             state = .connected
@@ -338,7 +374,13 @@ final class AppModel {
     }
 
     func setVolume(_ level: Int, for playerId: String) {
+        if playerId == localPlayerId { return localPlayback.setVolume(level) }
         perform { try await $0.setVolume(playerId: playerId, level: level) }
+    }
+
+    /// The volume to show; this device shows its own, which the side buttons change without the server.
+    func volumeLevel(of player: Player) -> Int? {
+        player.playerId == localPlayerId ? localPlayback.systemVolume.level : player.volumeLevel
     }
 
     func toggleShuffle() {
@@ -355,6 +397,45 @@ final class AppModel {
         default: .off
         }
         perform { try await $0.setRepeat(queueId: queue.queueId, mode: next) }
+    }
+
+    /// Sets the volume of the chosen player, or of its whole group when others play along.
+    func setPlayingVolume(_ level: Int) {
+        guard let player = selectedPlayer else { return }
+        guard !player.followers.isEmpty else { return setVolume(level, for: player.playerId) }
+        perform { try await $0.setGroupVolume(playerId: player.playerId, level: level) }
+    }
+
+    // MARK: Groups
+
+    /// Speakers that can play along with the chosen one.
+    var groupCandidates: [Player] {
+        guard let leader = selectedPlayer else { return [] }
+        return leader.canGroupWith.compactMap { players[$0] }
+            .filter { $0.enabled && !$0.hidden }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func playsAlong(_ player: Player) -> Bool {
+        selectedPlayer?.followers.contains(player.playerId) ?? false
+    }
+
+    /// Adds a speaker to the chosen one's group or takes it out.
+    func setPlaysAlong(_ player: Player, _ along: Bool) {
+        guard let leader = selectedPlayer?.playerId else { return }
+        let id = player.playerId
+        perform { try await $0.setGroupMembers(of: leader, adding: along ? [id] : [], removing: along ? [] : [id]) }
+    }
+
+    /// Every available speaker plays along, or none does.
+    func setAllPlayAlong(_ along: Bool) {
+        guard let leader = selectedPlayer else { return }
+        let ids = along
+            ? groupCandidates.filter { $0.available && !leader.followers.contains($0.playerId) }.map(\.playerId)
+            : leader.followers
+        guard !ids.isEmpty else { return }
+        let target = leader.playerId
+        perform { try await $0.setGroupMembers(of: target, adding: along ? ids : [], removing: along ? [] : ids) }
     }
 
     /// Moves what plays on the chosen player to another one and follows it.

@@ -32,6 +32,22 @@ public struct ServerAddress: Codable, Sendable, Hashable {
         self.baseURL = url
     }
 
+    /// Whether the server answers here within the time; an address of the home network fails fast elsewhere.
+    public func answers(within seconds: Double, session: URLSession = .shared) async -> Bool {
+        var request = URLRequest(url: infoURL)
+        request.timeoutInterval = seconds
+        guard let (_, response) = try? await session.data(for: request) else { return false }
+        return (response as? HTTPURLResponse)?.statusCode == 200
+    }
+
+    /// The first address that answers, tried in order; the last one when none does.
+    public static func firstReachable(_ candidates: [ServerAddress], within seconds: Double = 3) async -> ServerAddress? {
+        for candidate in candidates.dropLast() where await candidate.answers(within: seconds) {
+            return candidate
+        }
+        return candidates.last
+    }
+
     /// The WebSocket endpoint.
     public var webSocketURL: URL {
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!

@@ -108,6 +108,20 @@ public struct MAClient: Sendable {
         _ = try await sender.send("players/cmd/volume_set", ["player_id": .string(playerId), "volume_level": .number(Double(max(0, min(100, level))))])
     }
 
+    /// Lets players join or leave the group the target leads; they then play what the target plays, in sync.
+    public func setGroupMembers(of target: String, adding: [String] = [], removing: [String] = []) async throws {
+        _ = try await sender.send("players/cmd/set_members", [
+            "target_player": .string(target),
+            "player_ids_to_add": .array(adding.map { .string($0) }),
+            "player_ids_to_remove": .array(removing.map { .string($0) })
+        ])
+    }
+
+    /// Sets the volume of a whole group; the server keeps the members' levels relative to each other.
+    public func setGroupVolume(playerId: String, level: Int) async throws {
+        _ = try await sender.send("players/cmd/group_volume", ["player_id": .string(playerId), "volume_level": .number(Double(max(0, min(100, level))))])
+    }
+
     /// Mutes or unmutes a player.
     public func setMuted(playerId: String, muted: Bool) async throws {
         _ = try await sender.send("players/cmd/volume_mute", ["player_id": .string(playerId), "muted": .bool(muted)])

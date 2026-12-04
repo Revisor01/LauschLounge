@@ -93,6 +93,8 @@ final class NowPlayingCenter {
         center.previousTrackCommand.isEnabled = !spokenWord
         center.skipForwardCommand.isEnabled = spokenWord
         center.skipBackwardCommand.isEnabled = spokenWord
+        center.skipForwardCommand.preferredIntervals = [NSNumber(value: SkipSetting.forward)]
+        center.skipBackwardCommand.preferredIntervals = [NSNumber(value: SkipSetting.back)]
         center.changePlaybackPositionCommand.isEnabled = seekable
     }
 
@@ -100,15 +102,13 @@ final class NowPlayingCenter {
         guard !registered else { return }
         registered = true
         let center = MPRemoteCommandCenter.shared()
-        center.skipForwardCommand.preferredIntervals = [30]
-        center.skipBackwardCommand.preferredIntervals = [15]
         add(center.playCommand) { _ in .play }
         add(center.pauseCommand) { _ in .pause }
         add(center.togglePlayPauseCommand) { _ in .toggle }
         add(center.nextTrackCommand) { _ in .next }
         add(center.previousTrackCommand) { _ in .previous }
-        add(center.skipForwardCommand) { _ in .skip(30) }
-        add(center.skipBackwardCommand) { _ in .skip(-15) }
+        add(center.skipForwardCommand) { event in .skip(Int((event as? MPSkipIntervalCommandEvent)?.interval ?? 30)) }
+        add(center.skipBackwardCommand) { event in .skip(-Int((event as? MPSkipIntervalCommandEvent)?.interval ?? 15)) }
         add(center.changePlaybackPositionCommand) { event in
             (event as? MPChangePlaybackPositionCommandEvent).map { .seek($0.positionTime) }
         }

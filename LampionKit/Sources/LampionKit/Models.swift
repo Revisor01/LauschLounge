@@ -343,6 +343,8 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
     public let currentMedia: PlayerMedia?
     public let syncedTo: String?
     public let groupMembers: [String]
+    /// Players the server can play in sync with this one.
+    public let canGroupWith: [String]
     public let hidden: Bool
     public let enabled: Bool
     public let icon: String?
@@ -354,7 +356,7 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
         case playerId = "player_id", name, type, available, playbackState = "playback_state", state
         case volumeLevel = "volume_level", volumeMuted = "volume_muted", powered
         case activeSource = "active_source", currentMedia = "current_media", syncedTo = "synced_to"
-        case groupMembers = "group_members", hidden = "hide_in_ui", enabled, icon
+        case groupMembers = "group_members", canGroupWith = "can_group_with", hidden = "hide_in_ui", enabled, icon
         case displayName = "display_name", sleepTimerExpiresAt = "sleep_timer_expires_at"
     }
 
@@ -376,6 +378,7 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
         currentMedia = try? c.decodeIfPresent(PlayerMedia.self, forKey: .currentMedia)
         syncedTo = try c.decodeIfPresent(String.self, forKey: .syncedTo)
         groupMembers = (try? c.decodeIfPresent([String].self, forKey: .groupMembers)) ?? []
+        canGroupWith = (try? c.decodeIfPresent([String].self, forKey: .canGroupWith)) ?? []
         hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         icon = try c.decodeIfPresent(String.self, forKey: .icon)
@@ -393,6 +396,9 @@ public struct Player: Codable, Sendable, Hashable, Identifiable {
         try c.encode(hidden, forKey: .hidden)
         try c.encode(enabled, forKey: .enabled)
     }
+
+    /// The other players that play along with this one; the server lists the leader itself among the members.
+    public var followers: [String] { groupMembers.filter { $0 != playerId } }
 
     /// Whether the player belongs in a picker: enabled, visible and not a passive group member.
     public var isSelectable: Bool { enabled && !hidden && syncedTo == nil }

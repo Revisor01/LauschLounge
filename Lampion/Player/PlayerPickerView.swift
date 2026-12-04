@@ -31,6 +31,9 @@ struct PlayerPickerView: View {
                         }
                     }
                 }
+                if let leader = model.selectedPlayer, !model.groupCandidates.isEmpty {
+                    groupSection(leader)
+                }
             }
             .navigationTitle("Speakers")
             .navigationBarTitleDisplayMode(.inline)
@@ -39,6 +42,35 @@ struct PlayerPickerView: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+    }
+
+    /// Speakers that play the same as the chosen one, in sync.
+    private func groupSection(_ leader: Player) -> some View {
+        Section {
+            ForEach(model.groupCandidates) { player in
+                Toggle(isOn: Binding(get: { model.playsAlong(player) }, set: { model.setPlaysAlong(player, $0) })) {
+                    Label {
+                        player.playerId == model.localPlayerId ? Text(localPlayerTitle) : Text(player.name)
+                    } icon: {
+                        Image(systemName: player.playerId == model.localPlayerId ? "iphone" : "hifispeaker")
+                    }
+                }
+                .tint(Theme.accent)
+                .disabled(!player.available && !model.playsAlong(player))
+                .opacity(player.available ? 1 : 0.45)
+            }
+            HStack {
+                Button("All Speakers") { model.setAllPlayAlong(true) }
+                Spacer()
+                Button("Only \(leader.name)") { model.setAllPlayAlong(false) }
+                    .disabled(leader.followers.isEmpty)
+            }
+            .buttonStyle(.borderless)
+        } header: {
+            Text("Also play on")
+        } footer: {
+            Text("These speakers play the same as \(leader.name), in sync.")
         }
     }
 
@@ -127,7 +159,7 @@ private struct PlayerRow: View {
             .buttonStyle(.plain)
             .disabled(!player.available)
 
-            if let level = player.volumeLevel, player.available {
+            if let level = model.volumeLevel(of: player), player.available {
                 Slider(
                     value: Binding(get: { volume ?? Double(level) }, set: { volume = $0 }),
                     in: 0...100

@@ -1,0 +1,116 @@
+[
+ {
+  "player_id": "player1",
+  "provider": "universal_player",
+  "type": "player",
+  "name": "Phoniebox2",
+  "available": true,
+  "playback_state": "idle",
+  "volume_level": 20,
+  "volume_muted": null,
+  "synced_to": null,
+  "group_members": [],
+  "can_group_with": [
+   "player2",
+   "player3",
+   "player4",
+   "player5"
+  ],
+  "hide_in_ui": false,
+  "enabled": true,
+  "active_source": "player1",
+  "supported_features": [
+   "set_members",
+   "volume_set",
+   "volume_mute"
+  ]
+ },
+ {
+  "player_id": "player3",
+  "provider": "airplay",
+  "type": "player",
+  "name": "Esszimmer",
+  "available": true,
+  "playback_state": "idle",
+  "volume_level": 15,
+  "volume_muted": false,
+  "synced_to": null,
+  "group_members": [],
+  "can_group_with": [
+   "player2",
+   "player1",
+   "player5",
+   "player4"
+  ],
+  "hide_in_ui": false,
+  "enabled": true,
+  "active_source": "player3",
+  "supported_features": [
+   "set_members",
+   "multi_device_dsp",
+   "play_media",
+   "pause",
+   "volume_set",
+   "volume_mute"
+  ]
+ },
+ {
+  "player_id": "player5",
+  "provider": "airplay",
+  "type": "player",
+  "name": "Apple TV Wohnzimmer",
+  "available": false,
+  "playback_state": "idle",
+  "volume_level": 20,
+  "volume_muted": false,
+  "synced_to": null,
+  "group_members": [],
+  "can_group_with": [
+   "player2",
+   "player3",
+   "player1",
+   "player4"
+  ],
+  "hide_in_ui": false,
+  "enabled": true,
+  "active_source": "player5",
+  "supported_features": [
+   "set_members",
+   "multi_device_dsp",
+   "play_media",
+   "pause",
+   "volume_set",
+   "volume_mute"
+  ]
+ },
+ {
+  "player_id": "player4",
+  "provider": "airplay",
+  "type": "player",
+  "name": "Küche",
+  "available": true,
+  "playback_state": "idle",
+  "volume_level": 20,
+  "volume_muted": null,
+  "synced_to": null,
+  "group_members": [],
+  "can_group_with": [
+   "player2",
+   "player3",
+   "player1",
+   "player5"
+  ],
+  "hide_in_ui": false,
+  "enabled": true,
+  "active_source": "player4",
+  "supported_features": [
+   "set_members",
+   "multi_device_dsp",
+   "play_media",
+   "next_previous",
+   "pause",
+   "volume_set",
+   "volume_mute"
+  ]
+ }
+]

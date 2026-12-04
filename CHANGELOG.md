@@ -30,3 +30,12 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Bibliothek, Reihen, Folgen und Cover bleiben auf dem Gerät gespeichert und erscheinen beim Start sofort, frische Daten kommen im Hintergrund nach.
 - Das Hörbuchregal lädt etwa doppelt so schnell.
 - Freiwillige Unterstützung der Entwicklung.
+- Mehrere Lautsprecher spielen gleichzeitig dasselbe: einzeln zuschalten oder alle auf einmal, mit gemeinsamer Lautstärke.
+- Eine zweite Adresse für unterwegs, auf die die App wechselt, wenn zu Hause kein Server antwortet.
+- Einstellbare Sprungweiten für Hörbücher und Podcasts sowie ein Knopf zum Leeren des Zwischenspeichers.
+
+### Behoben
+
+- Bei Wiedergabe auf dem iPhone folgen Regler und Lautstärketasten derselben Lautstärke, und der Server sieht jede Änderung.
+- „Zuletzt hinzugefügt“ unter Musik mischt die Quellen, statt nach einem großen Import nur eine zu zeigen.
+- Reihen und neue Podcast-Folgen laden zu Ende, auch wenn man die Ansicht vorher verlässt; ein unvollständiger Stand gilt nicht mehr als aktuell.
