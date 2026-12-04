@@ -99,6 +99,13 @@ final class BookStore {
     @ObservationIgnored private var pending: [String: PendingProgress] = [:]
     @ObservationIgnored private var full: [String: AudiobookshelfClient.Book] = [:]
     @ObservationIgnored private let cache: DiskCache
+    // Kept outside the caches folder, so the system does not throw it away when space runs low.
+    @ObservationIgnored private let shelf: DiskCache
+    @ObservationIgnored private var detailsTask: Task<Void, Never>?
+    @ObservationIgnored private var renewed: Set<String> = []
+    @ObservationIgnored private var saving: Task<Void, Never>?
+    /// How far storing every book's chapters and files has got, while it runs.
+    private(set) var detailsProgress: SyncProgress?
 
     private let freshness: TimeInterval = 15 * 60
 
@@ -113,6 +120,8 @@ final class BookStore {
         self.link = link
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         cache = DiskCache(directory: base.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        shelf = DiskCache(directory: support.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
         books = cache.load([MediaItem].self, key: "books") ?? []
         series = cache.load([AudiobookSeries].self, key: "series") ?? []
         continueListening = cache.load([MediaItem].self, key: "continue") ?? []
@@ -123,6 +132,14 @@ final class BookStore {
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
         loaded = !books.isEmpty
+        let shelf = shelf
+        // Thousands of books take a moment to read, so it happens off the main thread.
+        detailsTask = Task {
+            let stored = await Task.detached(priority: .utility) {
+                shelf.load([String: AudiobookshelfClient.Book].self, key: "books") ?? [:]
+            }.value
+            full.merge(stored) { current, _ in current }
+        }
     }
 
     // MARK: Loading
@@ -173,6 +190,7 @@ final class BookStore {
             cache.save(books, key: "books")
             cache.save(series, key: "series")
             cache.save(started2, key: "continue")
+            storeDetails()
         } catch {
             self.error = error.localizedDescription
         }
@@ -256,13 +274,60 @@ final class BookStore {
         return try? await client.search(library: library, query: query)
     }
 
-    /// The book with chapters and files; lists carry only the short form.
+    /// The book with chapters and files; lists carry only the short form. A stored copy answers at once and is renewed once per launch.
     func book(_ item: MediaItem) async throws -> AudiobookshelfClient.Book {
-        if let known = full[item.uri] { return known }
+        if let known = full[item.uri] {
+            if let client = link.client, renewed.insert(item.uri).inserted {
+                Task {
+                    guard let fresh = try? await client.book(itemId: item.itemId), fresh != full[item.uri] else { return }
+                    full[item.uri] = fresh
+                    saveDetails()
+                }
+            }
+            return known
+        }
         guard let client = link.client else { throw MAError.authenticationFailed }
         let book = try await client.book(itemId: item.itemId)
         full[item.uri] = book
+        renewed.insert(item.uri)
+        saveDetails()
         return book
+    }
+
+    /// Fetches chapters and files of every book not yet on the device, a hundred at a time.
+    private func storeDetails() {
+        guard detailsProgress == nil, let client = link.client else { return }
+        let previous = detailsTask
+        detailsTask = Task {
+            await previous?.value
+            let missing = books.filter { full[$0.uri] == nil }.map(\.itemId)
+            guard !missing.isEmpty else { return }
+            detailsProgress = SyncProgress(total: missing.count)
+            defer { detailsProgress = nil }
+            for start in stride(from: 0, to: missing.count, by: Self.batch) {
+                guard !Task.isCancelled else { break }
+                let ids = Array(missing[start..<min(start + Self.batch, missing.count)])
+                guard let found = try? await client.books(itemIds: ids) else { break }
+                for book in found where full[book.item.uri] == nil { full[book.item.uri] = book }
+                detailsProgress?.done = min(start + ids.count, missing.count)
+                if (start / Self.batch) % 5 == 4 { saveDetails() }
+            }
+            saveDetails()
+        }
+    }
+
+    private static let batch = 100
+
+    /// Written off the main thread; the whole shelf is tens of megabytes.
+    private func saveDetails() {
+        let snapshot = full
+        let shelf = shelf
+        let previous = saving
+        // One write after the other, so an older copy never lands last.
+        saving = Task.detached(priority: .utility) {
+            await previous?.value
+            shelf.save(snapshot, key: "books")
+        }
     }
 
     /// The full item once it was opened or played, for its chapters.
@@ -333,7 +398,7 @@ final class BookStore {
 
     static func uri(of itemId: String) -> String { "abs://audiobook/\(itemId)" }
 
-    var cacheSize: Int64 { cache.size }
+    var cacheSize: Int64 { cache.size + shelf.size }
 
     func clear() {
         books = []
@@ -344,9 +409,14 @@ final class BookStore {
         listeningStats = nil
         milestones = [:]
         onSessions?()
+        detailsTask?.cancel()
+        detailsTask = nil
+        detailsProgress = nil
         full = [:]
+        renewed = []
         refreshed = nil
         loaded = false
         try? FileManager.default.removeItem(at: cache.directory)
+        shelf.clear()
     }
 }

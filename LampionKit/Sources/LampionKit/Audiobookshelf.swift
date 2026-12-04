@@ -13,7 +13,7 @@ public struct AudiobookshelfClient: Sendable {
     }
 
     /// One audio file of a book.
-    public struct AudioFile: Decodable, Sendable, Equatable {
+    public struct AudioFile: Codable, Sendable, Equatable {
         public let ino: String
         public let index: Int
         public let mimeType: String?
@@ -33,6 +33,18 @@ public struct AudiobookshelfClient: Sendable {
             let m = try c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
             ext = (try m.decodeIfPresent(String.self, forKey: .ext) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased()
             size = try m.decodeIfPresent(Int64.self, forKey: .size) ?? 0
+        }
+
+        /// Written in the server's own shape, so a stored file reads back through the same decoder.
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(ino, forKey: .ino)
+            try c.encode(index, forKey: .index)
+            try c.encodeIfPresent(mimeType, forKey: .mimeType)
+            try c.encodeIfPresent(duration, forKey: .duration)
+            var m = c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
+            try m.encode(ext, forKey: .ext)
+            try m.encode(size, forKey: .size)
         }
     }
 

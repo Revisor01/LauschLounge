@@ -63,7 +63,7 @@ public extension AudiobookshelfClient {
     }
 
     /// A book with everything needed to show and play it.
-    struct Book: Sendable, Equatable {
+    struct Book: Codable, Sendable, Equatable {
         public let item: MediaItem
         public let libraryId: String?
         /// Audio files in playing order.
@@ -234,6 +234,19 @@ public extension AudiobookshelfClient {
     }
 
     /// One book in full, with chapters, description and files.
+    func batchRequest(itemIds: [String]) -> URLRequest {
+        var request = request(path: "/api/items/batch/get")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONEncoder().encode(["libraryItemIds": itemIds])
+        return request
+    }
+
+    /// Many books in full at once, with chapters and files.
+    func books(itemIds: [String]) async throws -> [Book] {
+        try Self.books(fromBatch: await load(batchRequest(itemIds: itemIds)))
+    }
+
     func book(itemId: String, progress: Progress? = nil) async throws -> Book {
         try Self.book(from: await load(bookRequest(itemId: itemId)), progress: progress)
     }
@@ -285,6 +298,17 @@ public extension AudiobookshelfClient {
     static func book(from data: Data, progress: Progress? = nil) throws -> Book {
         let dto = try JSONDecoder().decode(LibraryItemDTO.self, from: data)
         return Book(item: dto.mediaItem(progress: progress), libraryId: dto.libraryId, audioFiles: try audioFiles(from: data))
+    }
+
+    /// Every readable book of a batch answer; one that does not read leaves the others standing.
+    static func books(fromBatch data: Data) throws -> [Book] {
+        let items = try JSONDecoder().decode(BatchDTO<Lossy<LibraryItemDTO>>.self, from: data).libraryItems
+        let files = try JSONDecoder().decode(BatchDTO<Lossy<FilesDTO>>.self, from: data).libraryItems
+        return zip(items, files).compactMap { item, files in
+            guard let dto = item.value, dto.isBook else { return nil }
+            return Book(item: dto.mediaItem(progress: nil), libraryId: dto.libraryId,
+                        audioFiles: (files.value?.media.audioFiles ?? []).compactMap(\.value).sorted { $0.index < $1.index })
+        }
     }
 
     static func search(from data: Data, progress: [String: Progress] = [:]) throws -> SearchHits {
@@ -407,6 +431,15 @@ private struct SeriesDTO: Decodable {
         }.map(\.element)
         return AudiobookSeries(id: id, name: name, books: ordered.map { $0.mediaItem(progress: progress[$0.id]) })
     }
+}
+
+private struct BatchDTO<Element: Decodable>: Decodable {
+    let libraryItems: [Element]
+}
+
+private struct FilesDTO: Decodable {
+    struct Media: Decodable { let audioFiles: [Lossy<AudiobookshelfClient.AudioFile>]? }
+    let media: Media
 }
 
 private struct LibraryItemDTO: Decodable {

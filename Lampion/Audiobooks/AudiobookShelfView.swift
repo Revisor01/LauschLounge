@@ -106,6 +106,9 @@ struct AudiobookShelfView: View {
             if model.books.loading, model.books.loaded {
                 SyncProgressRow(title: "Loading audiobooks…", progress: nil)
             }
+            else if let progress = model.books.detailsProgress {
+                SyncProgressRow(title: "Saving chapters on this iPhone…", progress: progress)
+            }
         }
         .padding(.horizontal)
         .padding(.bottom, 8)

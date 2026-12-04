@@ -167,7 +167,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
     }
 
     enum MetadataKeys: String, CodingKey {
-        case images, description, genres, chapters, links, releaseDate = "release_date"
+        case images, description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played"
     }
 
     public init(
@@ -251,6 +251,10 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         try metadata.encode(details.chapters, forKey: .chapters)
         try metadata.encode(details.links, forKey: .links)
         try metadata.encodeIfPresent(details.releaseDate, forKey: .releaseDate)
+        try metadata.encodeIfPresent(details.bytes, forKey: .bytes)
+        try metadata.encodeIfPresent(details.added, forKey: .added)
+        try metadata.encodeIfPresent(details.plays, forKey: .plays)
+        try metadata.encodeIfPresent(details.lastPlayed, forKey: .lastPlayed)
         try c.encode(artists, forKey: .artists)
         try c.encodeIfPresent(album, forKey: .album)
         try c.encodeIfPresent(podcast, forKey: .podcast)

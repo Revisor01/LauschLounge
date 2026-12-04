@@ -184,6 +184,37 @@ struct AudiobookshelfLibraryTests {
         #expect(book.item.details.chapters[1] == Chapter(position: 1, name: "Alles Sense 001", start: 16773.976667, end: 16919.478334))
     }
 
+    // Antwort von POST /api/items/batch/get am 04.12.2026 gemessen: {"libraryItems":[<volles Buch>, ...]}.
+    @Test func batchReadsEveryBookWithItsFiles() throws {
+        let one = String(decoding: try fixture("abs_item_expanded"), as: UTF8.self)
+        let two = String(decoding: try fixture("abs_item_multi"), as: UTF8.self)
+        let data = Data(#"{"libraryItems":[\#(one),{"id":"kaputt"},\#(two)]}"#.utf8)
+        let books = try ABS.books(fromBatch: data)
+        #expect(books.map(\.item.itemId) == [try ABS.book(from: fixture("abs_item_expanded")).item.itemId, try ABS.book(from: fixture("abs_item_multi")).item.itemId])
+        #expect(books[0].item.details.chapters.count == 3)
+        #expect(books[0].audioFiles.map(\.ino) == ["552466"])
+        #expect(books[1].audioFiles.map(\.ino) == ["5872", "5870", "5855"])
+    }
+
+    @Test func batchRequestAsksForTheIds() throws {
+        let client = AudiobookshelfClient(base: URL(string: "https://abs.example")!, key: "geheim")
+        let request = client.batchRequest(itemIds: ["a", "b"])
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.absoluteString == "https://abs.example/api/items/batch/get")
+        #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
+        let body = try JSONDecoder().decode([String: [String]].self, from: try #require(request.httpBody))
+        #expect(body == ["libraryItemIds": ["a", "b"]])
+    }
+
+    @Test func storedBookReadsBackTheSame() throws {
+        let book = try ABS.book(from: fixture("abs_item_multi"))
+        let again = try JSONDecoder().decode(ABS.Book.self, from: JSONEncoder().encode(book))
+        #expect(again.audioFiles == book.audioFiles)
+        #expect(again.libraryId == book.libraryId)
+        #expect(again == book)
+        #expect(ABS.streamTracks(again.audioFiles) == ABS.streamTracks(book.audioFiles))
+    }
+
     @Test func streamTracksSortByIndex() throws {
         let json = #"{"media":{"audioFiles":[{"ino":"b","index":2,"duration":5,"metadata":{"ext":".mp3","size":1}},{"ino":"a","index":1,"duration":3,"metadata":{"ext":".mp3","size":1}}]}}"#
         let tracks = ABS.streamTracks(try ABS.audioFiles(from: Data(json.utf8)))
