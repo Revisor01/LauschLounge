@@ -308,8 +308,19 @@ struct StateButton: View {
 
     var body: some View {
         let state = model.listeningState(of: item)
+        // Both choices always, so a started item can be reset as well as finished.
         Menu {
-            PlayedToggle(item: item, finishedWording: finishedWording)
+            if finishedWording {
+                Button("Mark as Finished", systemImage: "checkmark.circle") { model.setPlayed(true, for: item) }
+                    .disabled(state.isFinished)
+                Button("Mark as Unfinished", systemImage: "arrow.counterclockwise") { model.setPlayed(false, for: item) }
+                    .disabled(!state.isFinished && !state.isInProgress)
+            } else {
+                Button("Mark as Played", systemImage: "checkmark.circle") { model.setPlayed(true, for: item) }
+                    .disabled(state.isFinished)
+                Button("Mark as Unplayed", systemImage: "arrow.counterclockwise") { model.setPlayed(false, for: item) }
+                    .disabled(!state.isFinished && !state.isInProgress)
+            }
         } label: {
             SideButton { ProgressRing(state: state, size: 24) }
         }

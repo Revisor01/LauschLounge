@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Der Hörstand-Knopf neben Play bietet immer beide Wege: als beendet markieren und auf Anfang zurücksetzen.
 - Geladene Titel, Folgen und Bücher tragen ein kleines Zeichen unten rechts auf dem Cover.
 - Oben links zeigt ein kleiner Ring, wenn im Hintergrund etwas lädt; ein Tipp nennt, was gerade läuft und wie weit es ist.
 - Unter Speicher stehen die gesicherten Buchdaten mit Anzahl und Größe und lassen sich dort erneuern.
