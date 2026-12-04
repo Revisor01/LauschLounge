@@ -75,7 +75,12 @@ private struct MiniPlayerPlacement: ViewModifier {
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 26.1, *) {
+            // Switched off rather than left out, so the tabs keep their state when playing starts.
+            content.tabViewBottomAccessory(isEnabled: model.nowPlaying != nil) {
+                MiniPlayer()
+            }
+        } else if #available(iOS 26, *) {
             content.tabViewBottomAccessory {
                 if model.nowPlaying != nil { MiniPlayer() }
             }

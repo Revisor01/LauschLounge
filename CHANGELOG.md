@@ -78,6 +78,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Über der Tableiste stand eine leere Player-Leiste, auch wenn nichts lief; sie erscheint jetzt nur noch, wenn etwas spielt.
 - Cover in anderen Formaten als quadratisch machten Kacheln unterschiedlich hoch; jetzt sind alle Cover gleich groß und quadratisch, auch Weiterhören hat dieselbe Größe wie die übrigen Reihen.
 - Auf dem Abspielen-Knopf brach das Wort um, wenn die Dauer danebenstand; die Zeit steht jetzt klein darunter.
 - Über AirPlay auf einem Apple TV ließ sich die Lautstärke vom iPhone aus nicht steuern.
