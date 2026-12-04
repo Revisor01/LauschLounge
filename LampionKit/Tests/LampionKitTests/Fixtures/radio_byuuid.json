@@ -1,0 +1,38 @@
+[
+ {
+  "stationuuid": "78012206-1aa1-11e9-a80b-52543be04c81",
+  "name": "MANGORADIO",
+  "url": "https://mangoradio.stream.laut.fm/mangoradio",
+  "url_resolved": "https://mangoradio.stream.laut.fm/mangoradio",
+  "homepage": "https://mangoradio.de/",
+  "favicon": "https://mangoradio.de/wp-content/uploads/cropped-Logo-192x192.webp",
+  "tags": "music,variety",
+  "country": "Germany",
+  "countrycode": "DE",
+  "language": "english,german",
+  "codec": "MP3",
+  "bitrate": 128,
+  "hls": 0,
+  "lastcheckok": 1,
+  "votes": 833135,
+  "clickcount": 951
+ },
+ {
+  "stationuuid": "9e3b0f8e-95d3-11e9-a605-52543be04c81",
+  "name": "NDR 2",
+  "url": "https://www.ndr.de/resources/metadaten/audio_ssl/m3u/ndr2.m3u",
+  "url_resolved": "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3",
+  "homepage": "https://www.ndr.de/ndr2/index.html",
+  "favicon": "https://www.ndr.de//apple-touch-icon-57x57.png",
+  "tags": "pop",
+  "country": "Germany",
+  "countrycode": "DE",
+  "language": "german",
+  "codec": "MP3",
+  "bitrate": 128,
+  "hls": 0,
+  "lastcheckok": 1,
+  "votes": 5228,
+  "clickcount": 105
+ }
+]
