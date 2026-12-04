@@ -70,6 +70,14 @@ struct ShelvesTests {
         #expect(SeriesShelf.continuing([first, second], hidden: []).map(\.itemId) == ["2", "4"])
     }
 
+    @Test func storedListStaysWhileTheFirstPageMatches() {
+        let stored = (1...5).map { book($0) }
+        #expect(StoredList.stillValid(stored, firstPage: Array(stored.prefix(3))))
+        #expect(!StoredList.stillValid(stored, firstPage: [book(9)] + stored.prefix(2)))
+        #expect(!StoredList.stillValid([], firstPage: []))
+        #expect(!StoredList.stillValid(Array(stored.prefix(2)), firstPage: stored))
+    }
+
     @Test func bookTitleWithoutSeries() {
         #expect(book(3).bookTitle == "Folge 3")
         #expect(MediaItem(itemId: "1", provider: "library", name: "Ohne Reihe", uri: "x", mediaType: .audiobook).bookTitle == "Ohne Reihe")

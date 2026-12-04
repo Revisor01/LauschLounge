@@ -13,10 +13,24 @@ final class LibraryPager {
     private(set) var failed: String?
     var filter = ""
     @ObservationIgnored private var next: String?
+    @ObservationIgnored private let cache: DiskCache?
+    @ObservationIgnored private var checked = false
+    private var cacheKey: String { "list.\(source.id).\(section.rawValue)" }
 
-    init(section: MusicSection, source: MusicSource) {
+    private struct Stored: Codable {
+        let items: [MediaItem]
+        let next: String?
+    }
+
+    init(section: MusicSection, source: MusicSource, cache: DiskCache? = nil) {
         self.section = section
         self.source = source
+        self.cache = cache
+        if let stored = cache?.load(Stored.self, key: "list.\(source.id).\(section.rawValue)") {
+            items = stored.items
+            next = stored.next
+            hasLoaded = !stored.items.isEmpty
+        }
     }
 
     /// The loaded entries narrowed by the filter; the filter looks only at what has arrived.
@@ -28,22 +42,31 @@ final class LibraryPager {
 
     var canLoadMore: Bool { hasLoaded && next != nil }
 
+    /// A stored list shows at once; its first page is checked once per launch and the rest kept while that matches.
     func loadIfNeeded(_ library: MusicLibrary) async {
-        guard !hasLoaded || (items.isEmpty && failed != nil) else { return }
+        guard !checked || (items.isEmpty && failed != nil) else { return }
         await reload(library)
     }
 
-    func reload(_ library: MusicLibrary) async {
-        next = nil
+    /// `all` drops the stored rest, as on pull to refresh.
+    func reload(_ library: MusicLibrary, all: Bool = false) async {
         do {
             let page = try await library.page(section, source: source, after: nil)
-            items = page.items
-            next = page.next
+            checked = true
+            if all || !StoredList.stillValid(items, firstPage: page.items) {
+                items = page.items
+                next = page.next
+            }
             hasLoaded = true
             failed = nil
+            store()
         } catch {
             failed = MusicLibrary.message(error)
         }
+    }
+
+    private func store() {
+        cache?.save(Stored(items: items, next: next), key: cacheKey)
     }
 
     func loadMore(_ library: MusicLibrary) async {
@@ -56,6 +79,7 @@ final class LibraryPager {
             items += fresh
             next = page.next
             failed = nil
+            store()
         } catch {
             failed = MusicLibrary.message(error)
         }
@@ -67,7 +91,7 @@ extension MusicLibrary {
     func pager(_ section: MusicSection, _ source: MusicSource) -> LibraryPager {
         let key = "\(source.id).\(section.rawValue)"
         if let known = pagers[key] { return known }
-        let pager = LibraryPager(section: section, source: source)
+        let pager = LibraryPager(section: section, source: source, cache: cache)
         pagers[key] = pager
         return pager
     }
@@ -91,7 +115,7 @@ struct LibraryList: View {
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("Filter"))
         .task(id: pager.source) { await pager.loadIfNeeded(model.music) }
-        .refreshable { await pager.reload(model.music) }
+        .refreshable { await pager.reload(model.music, all: true) }
     }
 }
 
@@ -117,7 +141,7 @@ struct LibraryGrid: View {
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, prompt: Text("Filter"))
         .task(id: pager.source) { await pager.loadIfNeeded(model.music) }
-        .refreshable { await pager.reload(model.music) }
+        .refreshable { await pager.reload(model.music, all: true) }
     }
 }
 

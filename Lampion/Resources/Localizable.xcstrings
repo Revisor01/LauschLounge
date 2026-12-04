@@ -334,12 +334,12 @@
         }
       }
     },
-    "Audiobooks, series and covers as last loaded, so screens fill at once. They load again from their sources.": {
+    "Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbücher, Reihen und Cover wie zuletzt geladen, damit die Seiten sofort voll sind. Sie werden aus ihren Quellen neu geladen."
+            "value": "Hörbücher, Reihen, Musik-Regale und -Listen sowie Cover wie zuletzt geladen, damit Seiten sofort gefüllt sind und im Hintergrund aktualisiert werden. Sie werden aus ihren Quellen neu geladen."
           }
         }
       }

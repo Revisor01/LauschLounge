@@ -707,7 +707,7 @@ final class AppModel {
     }
 
     /// Bytes the stored lists take up.
-    var listsSize: Int64 { books.cacheSize }
+    var listsSize: Int64 { books.cacheSize + music.cacheSize }
 }
 
 /// Display data for the current item.

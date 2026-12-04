@@ -61,6 +61,10 @@ final class MusicLibrary {
     }
 
     @ObservationIgnored var pagers: [String: LibraryPager] = [:]
+    /// Shelves and lists as last loaded, so the tab fills at once after a restart.
+    @ObservationIgnored let cache: DiskCache
+    @ObservationIgnored private var homeRefreshed: [String: Date] = [:]
+    private let freshness: TimeInterval = 15 * 60
     @ObservationIgnored private let plexLink: PlexLink
     @ObservationIgnored private let plex: PlexMusicStore
     @ObservationIgnored private let spotify: SpotifyLink
@@ -70,6 +74,9 @@ final class MusicLibrary {
         self.plex = plex
         self.spotify = spotify
         chosen = UserDefaults.standard.string(forKey: "music.shown")
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        cache = DiskCache(directory: base.appending(path: "Lampion/Music", directoryHint: .isDirectory))
+        homes = cache.load([String: MusicHome].self, key: "homes") ?? [:]
     }
 
     /// Every connected library, then all of them together in front when there are several.
@@ -95,13 +102,19 @@ final class MusicLibrary {
 
     // MARK: Start screen
 
+    /// Shows the stored shelves and asks the server again only when they are older than the freshness or on pull.
     func loadHome(force: Bool = false) async {
-        guard let source, force || homes[source.id] == nil, !homeLoading else { return }
+        guard let source, !homeLoading else { return }
+        let fresh = homeRefreshed[source.id].map { Date.now.timeIntervalSince($0) < freshness } ?? false
+        guard force || !fresh else { return }
         homeLoading = true
         defer { homeLoading = false }
         do {
-            homes[source.id] = try await home(of: source)
+            let loaded = try await home(of: source)
+            if homes[source.id] != loaded { homes[source.id] = loaded }
+            homeRefreshed[source.id] = .now
             homeError = nil
+            cache.save(homes, key: "homes")
         } catch {
             homeError = Self.message(error)
         }
@@ -125,7 +138,8 @@ final class MusicLibrary {
             do {
                 let home = try await task.value
                 loaded.append(home)
-                homes[part.id] = home
+                if homes[part.id] != home { homes[part.id] = home }
+                homeRefreshed[part.id] = .now
             } catch {
                 firstError = firstError ?? error
             }
@@ -314,7 +328,11 @@ final class MusicLibrary {
     func clear() {
         homes = [:]
         pagers = [:]
+        homeRefreshed = [:]
+        cache.clear()
     }
+
+    var cacheSize: Int64 { cache.size }
 
     static func message(_ error: Error) -> String {
         error is SpotifyError || error is SpotifyBridgeError ? SpotifyLink.message(for: error) : error.localizedDescription

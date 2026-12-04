@@ -208,3 +208,12 @@ public extension Array where Element == [MediaItem] {
         return result
     }
 }
+
+// MARK: Stored lists
+
+public enum StoredList {
+    /// A stored list stays, rest included, while the server's first page still starts it the same way.
+    public static func stillValid(_ stored: [MediaItem], firstPage: [MediaItem]) -> Bool {
+        !stored.isEmpty && stored.count >= firstPage.count && zip(stored, firstPage).allSatisfy { $0.uri == $1.uri }
+    }
+}

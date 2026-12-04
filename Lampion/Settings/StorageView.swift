@@ -61,7 +61,7 @@ struct StorageView: View {
             } header: {
                 Text("Lists and Covers")
             } footer: {
-                Text("Audiobooks, series and covers as last loaded, so screens fill at once. They load again from their sources.")
+                Text("Audiobooks, series, music shelves and lists and covers as last loaded, so screens fill at once and refresh in the background. They load again from their sources.")
             }
             Section {
                 LabeledContent("Total") {

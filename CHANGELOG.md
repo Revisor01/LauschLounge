@@ -53,6 +53,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben
+- Die Musik lädt nach dem Öffnen nicht mehr alles neu: Startseite und Listen erscheinen sofort wie zuletzt gesehen und werden im Hintergrund abgeglichen.
 
 - Cover von fremden Adressen laden ohne Anmeldedaten; die gehen nur noch an den eigenen Server.
 - Folgen, die schon gehört sind, verschwinden aus „Neu“.
