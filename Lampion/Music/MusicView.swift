@@ -35,7 +35,8 @@ struct MusicView: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
-            .background(.bar)
+            // Only behind the strip: reaching into the safe area, the bar covered the large title.
+            .background(.bar, ignoresSafeAreaEdges: [])
         }
         .navigationTitle("Music")
         .toolbar {
