@@ -421,7 +421,7 @@ final class PhonePlayer {
             report(finished: false)
         }
         // Switching to AirPlay pauses for a moment and plays on by itself; the app has to follow.
-        if !isPlaying, status == .playing, player.currentItem != nil {
+        if !isPlaying, status == .playing, player.timeControlStatus == .playing, player.currentItem != nil {
             isPlaying = true
         }
         onChange?()
