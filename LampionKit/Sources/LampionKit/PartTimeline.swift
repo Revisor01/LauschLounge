@@ -21,4 +21,11 @@ public struct PartTimeline: Sendable, Equatable {
     public func absolute(part: Int, offset: Double) -> Double {
         starts[min(max(part, 0), starts.count - 1)] + offset
     }
+
+    /// How far the audio is in hand: the end of the loaded stretch around the playing moment, as a moment of the whole.
+    public func loaded(part: Int, offset: Double, ranges: [ClosedRange<Double>]) -> Double? {
+        // Right after a seek the stretch begins a little past the playing moment.
+        guard let hit = ranges.first(where: { $0.lowerBound - 1 <= offset && offset <= $0.upperBound }) else { return nil }
+        return absolute(part: part, offset: hit.upperBound)
+    }
 }

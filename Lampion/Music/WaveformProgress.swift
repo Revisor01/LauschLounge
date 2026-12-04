@@ -7,14 +7,16 @@ struct WaveformProgress: View {
     private let samples: [Float]
     private let position: Double
     private let duration: Double
+    private let loaded: Double?
     @Binding private var scrubbing: Double?
     private let onSeek: (Double) -> Void
 
     /// - Parameter samples: bar heights from 0 to 1.
-    init(samples: [Float], position: Double, duration: Double, scrubbing: Binding<Double?>, onSeek: @escaping (Double) -> Void) {
+    init(samples: [Float], position: Double, duration: Double, loaded: Double? = nil, scrubbing: Binding<Double?>, onSeek: @escaping (Double) -> Void) {
         self.samples = samples
         self.position = position
         self.duration = duration
+        self.loaded = loaded
         _scrubbing = scrubbing
         self.onSeek = onSeek
     }
@@ -79,6 +81,11 @@ struct WaveformProgress: View {
         }
         let playedX = size.width * fraction
         context.fill(bars, with: .color(Color.primary.opacity(0.18)))
+        if let loaded, duration > 0 {
+            var ready = context
+            ready.clip(to: Path(CGRect(x: 0, y: 0, width: size.width * min(max(loaded / duration, 0), 1), height: size.height)))
+            ready.fill(bars, with: .color(Theme.accent.opacity(0.3)))
+        }
         // The played part is cut at the exact spot, so the fill moves smoothly inside a bar instead of jumping bar by bar.
         var played = context
         played.clip(to: Path(CGRect(x: 0, y: 0, width: playedX, height: size.height)))

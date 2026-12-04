@@ -102,16 +102,16 @@ struct NowPlayingView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .accessibilityHidden(true)
-                        ChapterScrubber(position: live, duration: duration, chapters: chapters, scrubbing: $scrubbing) {
+                        ChapterScrubber(position: live, duration: duration, loaded: model.loadedPosition, chapters: chapters, scrubbing: $scrubbing) {
                             model.seek(to: $0)
                         }
                     } else if waveform.isEmpty {
                         // Outside sources carry no item to draw a waveform for; a plain bar still seeks.
-                        ChapterScrubber(position: live, duration: duration, chapters: [], scrubbing: $scrubbing) {
+                        ChapterScrubber(position: live, duration: duration, loaded: model.loadedPosition, chapters: [], scrubbing: $scrubbing) {
                             model.seek(to: $0)
                         }
                     } else {
-                        WaveformProgress(samples: waveform, position: live, duration: duration, scrubbing: $scrubbing) {
+                        WaveformProgress(samples: waveform, position: live, duration: duration, loaded: model.loadedPosition, scrubbing: $scrubbing) {
                             model.seek(to: $0)
                         }
                     }

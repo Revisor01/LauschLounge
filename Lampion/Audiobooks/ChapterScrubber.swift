@@ -5,6 +5,8 @@ import LampionKit
 struct ChapterScrubber: View {
     let position: Double
     let duration: Double
+    /// Up to where the audio is already loaded, drawn lighter than what was heard.
+    var loaded: Double?
     let chapters: [Chapter]
     @Binding var scrubbing: Double?
     let onSeek: (Double) -> Void
@@ -18,6 +20,12 @@ struct ChapterScrubber: View {
             let height: CGFloat = scrubbing == nil ? 6 : 10
             ZStack(alignment: .leading) {
                 Capsule().fill(.primary.opacity(0.15))
+                if let loaded, duration > 0 {
+                    Capsule()
+                        .fill(Theme.accent.opacity(0.3))
+                        .frame(width: width * min(max(loaded / duration, 0), 1))
+                        .animation(.easeOut(duration: 0.3), value: loaded)
+                }
                 Capsule().fill(Theme.accent).frame(width: width * shown)
                 ForEach(chapters.markers(duration: duration), id: \.self) { marker in
                     Rectangle()

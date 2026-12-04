@@ -29,3 +29,20 @@ struct PartTimelineTests {
         #expect(single.locate(12) == (0, 12))
     }
 }
+
+struct LoadedRangeTests {
+    let timeline = PartTimeline(starts: [0, 600, 1200])
+
+    @Test func loadedStretchEndsWhereItsRangeEnds() {
+        #expect(timeline.loaded(part: 1, offset: 30, ranges: [10...25, 28...140]) == 740)
+    }
+
+    @Test func stretchJustAheadAfterASeekCounts() {
+        #expect(timeline.loaded(part: 0, offset: 100, ranges: [100.6...160]) == 160)
+    }
+
+    @Test func nothingLoadedAtThePlayingMomentGivesNil() {
+        #expect(timeline.loaded(part: 2, offset: 50, ranges: [0...20, 60...90]) == nil)
+        #expect(timeline.loaded(part: 0, offset: 5, ranges: []) == nil)
+    }
+}

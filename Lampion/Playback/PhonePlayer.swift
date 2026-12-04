@@ -58,6 +58,8 @@ final class PhonePlayer {
     private(set) var shuffled = false
     private(set) var repeatMode: Repeat = .off
     private(set) var failure: String?
+    /// Up to which moment the stream is already loaded; nil while nothing around the playing moment is.
+    private(set) var buffered: Double?
 
     /// Finds the audio of an item; downloads come first, then the source's stream.
     @ObservationIgnored var resolve: ((MediaItem) async throws -> PlaybackSource)?
@@ -72,6 +74,7 @@ final class PhonePlayer {
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
+    @ObservationIgnored private var rangesObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastReport: Double = -1
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var unshuffled: [Entry] = []
@@ -96,6 +99,12 @@ final class PhonePlayer {
     }
 
     var isActive: Bool { entry != nil }
+    /// A download is all there; a stream only as far as it has loaded.
+    var loaded: Double? {
+        guard !isLive else { return nil }
+        if !parts.isEmpty, parts.allSatisfy(\.url.isFileURL) { return duration }
+        return buffered
+    }
     var item: MediaItem? { entry?.item }
     var isMusic: Bool { entry?.item.mediaType == .track }
     var isSpokenWord: Bool { entry.map { $0.item.mediaType == .audiobook || $0.item.mediaType == .podcastEpisode } ?? false }
@@ -260,6 +269,15 @@ final class PhonePlayer {
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.ended() }
         }
+        buffered = nil
+        rangesObservation = item.observe(\.loadedTimeRanges, options: [.new]) { [weak self] item, _ in
+            let ranges = item.loadedTimeRanges.map(\.timeRangeValue).compactMap { range -> ClosedRange<Double>? in
+                let start = range.start.seconds, end = range.end.seconds
+                return start.isFinite && end.isFinite && end >= start ? start...end : nil
+            }
+            let now = item.currentTime().seconds
+            Task { @MainActor in self?.rangesChanged(ranges, at: now, of: item) }
+        }
         settling = true
         player.replaceCurrentItem(with: item)
         guard !isLive else { settling = false; return }
@@ -343,6 +361,8 @@ final class PhonePlayer {
         player.pause()
         report(finished: false)
         player.replaceCurrentItem(with: nil)
+        rangesObservation = nil
+        buffered = nil
         parts = []
         timeline = PartTimeline(starts: [0])
         part = 0
@@ -356,6 +376,11 @@ final class PhonePlayer {
     }
 
     // MARK: Events
+
+    private func rangesChanged(_ ranges: [ClosedRange<Double>], at offset: Double, of item: AVPlayerItem) {
+        guard item === player.currentItem, offset.isFinite else { return }
+        buffered = timeline.loaded(part: part, offset: offset, ranges: ranges)
+    }
 
     private func ticked(_ seconds: Double) {
         guard entry != nil, seconds.isFinite, !isLive, !settling else { return }

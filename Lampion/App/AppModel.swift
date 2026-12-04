@@ -180,6 +180,9 @@ final class AppModel {
 
     var position: Double { spotifyInFront ? spotify.position : player.position }
 
+    /// How far the audio on this iPhone is loaded; Spotify and other players do not say.
+    var loadedPosition: Double? { spotifyInFront ? nil : player.loaded }
+
     /// The position at a moment; Spotify reports seldom, so it is carried forward from its last report.
     func livePosition(at date: Date) -> Double {
         spotifyInFront ? spotify.position(at: date) : player.position
