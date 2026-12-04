@@ -7,11 +7,11 @@ final class Appearance {
     static let shared = Appearance()
 
     enum Accent: String, CaseIterable, Identifiable {
-        case lantern, blue, teal, green, red, pink, purple, indigo
+        case lantern, blue, teal, green, red, pink, purple, indigo, custom
 
         var id: String { rawValue }
 
-        var color: Color {
+        @MainActor var color: Color {
             switch self {
             case .lantern: Color("AccentColor")
             case .blue: .blue
@@ -21,6 +21,7 @@ final class Appearance {
             case .pink: .pink
             case .purple: .purple
             case .indigo: .indigo
+            case .custom: Appearance.shared.customColor
             }
         }
 
@@ -34,6 +35,7 @@ final class Appearance {
             case .pink: "Pink"
             case .purple: "Purple"
             case .indigo: "Indigo"
+            case .custom: "Own Color"
             }
         }
     }
@@ -63,13 +65,30 @@ final class Appearance {
     var accent: Accent {
         didSet { UserDefaults.standard.set(accent.rawValue, forKey: "ui.accent") }
     }
+    /// The color chosen freely; used while the accent is set to it.
+    var customColor: Color {
+        didSet {
+            let rgba = Self.components(of: customColor)
+            UserDefaults.standard.set(rgba, forKey: "ui.accent.custom")
+        }
+    }
     var coverSize: CoverSize {
         didSet { UserDefaults.standard.set(coverSize.rawValue, forKey: "ui.coverSize") }
     }
 
     private init() {
         accent = UserDefaults.standard.string(forKey: "ui.accent").flatMap(Accent.init) ?? .lantern
+        let rgba = UserDefaults.standard.array(forKey: "ui.accent.custom") as? [Double] ?? []
+        customColor = rgba.count == 4 ? Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: rgba[3]) : Color("AccentColor")
         coverSize = UserDefaults.standard.string(forKey: "ui.coverSize").flatMap(CoverSize.init) ?? .medium
+    }
+
+    var accentColor: Color { accent.color }
+
+    private static func components(of color: Color) -> [Double] {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return [r, g, b, a].map { Double($0) }
     }
 
     /// A cover width at the chosen size.

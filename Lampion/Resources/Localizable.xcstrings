@@ -1694,6 +1694,16 @@
         }
       }
     },
+    "Own Color": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Farbe"
+          }
+        }
+      }
+    },
     "Pair the bridge with your Spotify account: open the page below and enter this code.": {
       "localizations": {
         "de": {
@@ -2750,6 +2760,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Laden ist fehlgeschlagen (%lld)."
+          }
+        }
+      }
+    },
+    "The main color marks only what plays, acts or is switched on, so it stands out against the calm rest.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Hauptfarbe markiert nur, was spielt, auslöst oder eingeschaltet ist, damit sie sich vom ruhigen Rest abhebt."
           }
         }
       }

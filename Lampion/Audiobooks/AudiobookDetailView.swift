@@ -61,7 +61,7 @@ struct AudiobookDetailView: View {
                             }
                             .padding(.horizontal, 12)
                             .padding(.vertical, 4)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
                         }
                     }
                 }

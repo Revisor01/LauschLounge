@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// Lampion's own look: a warm lantern accent on top of system materials and type.
+/// Lampion's own look in a 60-30-10 split: the system background carries most, surfaces hold content, the accent marks what acts or is active.
 enum Theme {
-    /// The accent picked in Settings, the lantern amber unless changed.
-    @MainActor static var accent: Color { Appearance.shared.accent.color }
+    /// The accent picked in Settings, the lantern amber unless changed; kept for play, progress and active states.
+    @MainActor static var accent: Color { Appearance.shared.accentColor }
+
+    /// Cards, tiles and grouped content on top of the background.
+    static let surface = Color(.secondarySystemBackground)
 
     /// Warm glow used behind the player when the artwork gives no color.
     static let glow = Color(red: 0.93, green: 0.62, blue: 0.24)

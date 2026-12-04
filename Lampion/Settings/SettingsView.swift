@@ -228,7 +228,7 @@ private struct SupportButton: View {
 private struct AppearanceSection: View {
     var body: some View {
         @Bindable var look = Appearance.shared
-        Section("Appearance") {
+        Section {
             Picker(selection: $look.accent) {
                 ForEach(Appearance.Accent.allCases) { accent in
                     Label {
@@ -242,10 +242,17 @@ private struct AppearanceSection: View {
                 Text("Main Color")
             }
             .pickerStyle(.navigationLink)
+            if look.accent == .custom {
+                ColorPicker("Own Color", selection: $look.customColor, supportsOpacity: false)
+            }
             Picker("Cover Size", selection: $look.coverSize) {
                 ForEach(Appearance.CoverSize.allCases) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented)
+        } header: {
+            Text("Appearance")
+        } footer: {
+            Text("The main color marks only what plays, acts or is switched on, so it stands out against the calm rest.")
         }
     }
 }
