@@ -2,46 +2,37 @@ import SwiftUI
 import Charts
 import LampionKit
 
-/// The figures above the history: today in large, the last seven days, the totals and where the time went.
-struct ListeningStatsView: View {
+/// The figures above the history, as list sections of their own: today, the totals and where the time went.
+struct ListeningStatsSections: View {
     let summary: ListeningSummary
 
     var body: some View {
-        VStack(spacing: 12) {
-            today
+        Section {
+            TodayCard(summary: summary)
+        } header: {
+            Text("Today")
+        }
+        Section {
             totals
-            if summary.total > 0 { split }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        } header: {
+            Text("Overview")
         }
-    }
-
-    private var today: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Today")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Text(verbatim: formatListened(summary.today))
-                        .font(.system(size: 38, weight: .bold, design: .rounded))
-                        .contentTransition(.numericText())
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                if summary.streak > 1 {
-                    StreakBadge(days: summary.streak)
-                }
+        let parts = shares
+        if !parts.isEmpty {
+            Section {
+                ShareBar(parts: parts)
+                    .padding(.vertical, 6)
+                ForEach(parts) { ShareRow(part: $0) }
+            } header: {
+                Text("Where the Time Went")
             }
-            WeekChart(days: summary.lastWeek)
-                .frame(height: 96)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private var totals: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             StatTile(symbol: "calendar", label: "Last 7 Days", value: formatListened(summary.week))
             StatTile(symbol: "infinity", label: "All Time", value: formatListened(summary.total))
             if let weekday = summary.favoriteWeekday {
@@ -52,62 +43,6 @@ struct ListeningStatsView: View {
                 StatTile(symbol: "trophy", label: "Longest Day", value: formatListened(longest.seconds), detail: day)
             }
         }
-    }
-
-    /// Each kind's share of all the time as one bar, with a line per kind below.
-    private var split: some View {
-        let parts = shares
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Where the Time Went")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            GeometryReader { proxy in
-                HStack(spacing: 2) {
-                    ForEach(parts) { part in
-                        Rectangle()
-                            .fill(Theme.accent.opacity(part.shade))
-                            .frame(width: max(3, (proxy.size.width - CGFloat(parts.count - 1) * 2) * part.share))
-                    }
-                }
-                .clipShape(Capsule())
-            }
-            .frame(height: 12)
-            VStack(spacing: 8) {
-                ForEach(parts) { part in
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(Theme.accent.opacity(part.shade))
-                            .frame(width: 10, height: 10)
-                        Image(systemName: part.symbol)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .frame(width: 20)
-                        Text(part.title)
-                            .font(.subheadline)
-                        Spacer()
-                        Text(verbatim: formatListened(part.seconds))
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        Text(verbatim: part.share.formatted(.percent.precision(.fractionLength(0))))
-                            .font(.caption.monospacedDigit().weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .frame(minWidth: 36, alignment: .trailing)
-                    }
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
-    }
-
-    private struct Share: Identifiable {
-        let id: String
-        let title: LocalizedStringKey
-        let symbol: String
-        let seconds: Double
-        var share = 0.0
-        var shade = 1.0
     }
 
     /// Largest first, the accent fading from part to part.
@@ -129,6 +64,95 @@ struct ListeningStatsView: View {
             parts[index].shade = shades[min(index, shades.count - 1)]
         }
         return parts
+    }
+}
+
+private struct Share: Identifiable {
+    let id: String
+    let title: LocalizedStringKey
+    let symbol: String
+    let seconds: Double
+    var share = 0.0
+    var shade = 1.0
+}
+
+/// Today in large, the streak beside it and the last seven days below.
+private struct TodayCard: View {
+    let summary: ListeningSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center) {
+                Text(verbatim: formatListened(summary.today))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                if summary.streak > 1 {
+                    StreakBadge(days: summary.streak)
+                }
+            }
+            WeekChart(days: summary.lastWeek)
+                .frame(height: 96)
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+/// Each kind's share of all the time as one bar.
+private struct ShareBar: View {
+    let parts: [Share]
+
+    var body: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 2) {
+                ForEach(parts) { part in
+                    Rectangle()
+                        .fill(Theme.accent.opacity(part.shade))
+                        .frame(width: max(3, (proxy.size.width - CGFloat(parts.count - 1) * 2) * part.share))
+                }
+            }
+            .clipShape(Capsule())
+        }
+        .frame(height: 12)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One kind: its color, name, time and share, all on one line.
+private struct ShareRow: View {
+    let part: Share
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(Theme.accent.opacity(part.shade))
+                .frame(width: 10, height: 10)
+            Image(systemName: part.symbol)
+                .foregroundStyle(.secondary)
+                .frame(width: 22)
+            Text(part.title)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(verbatim: formatListened(part.seconds))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .layoutPriority(1)
+            Text(verbatim: percent)
+                .font(.caption.monospacedDigit().weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 40, alignment: .trailing)
+        }
+        .font(.subheadline)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A sliver shows as "<1 %" rather than a misleading zero.
+    private var percent: String {
+        if part.share > 0, part.share < 0.005 { return "<" + 0.01.formatted(.percent.precision(.fractionLength(0))) }
+        return part.share.formatted(.percent.precision(.fractionLength(0)))
     }
 }
 
@@ -175,12 +199,12 @@ private struct StreakBadge: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// A figure with a symbol, a label and, if given, a small line below.
+/// A figure with a symbol, a label and, if given, a small line below, on its own card.
 private struct StatTile: View {
     let symbol: String
     let label: LocalizedStringKey
@@ -188,23 +212,23 @@ private struct StatTile: View {
     var detail: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Label(label, systemImage: symbol)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             Text(verbatim: value)
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            if let detail {
-                Text(verbatim: detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(verbatim: detail ?? " ")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        // Same card as the list rows, so the tiles stand apart from the grey behind them.
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .combine)
     }
 }

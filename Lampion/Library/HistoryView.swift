@@ -12,11 +12,7 @@ struct HistoryView: View {
             let summary = model.listeningSummary
             List {
                 if summary.total > 0 {
-                    Section {
-                        ListeningStatsView(summary: summary)
-                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                            .listRowBackground(Color.clear)
-                    }
+                    ListeningStatsSections(summary: summary)
                 }
                 ForEach(model.history.byDay(), id: \.day) { day in
                     Section {
