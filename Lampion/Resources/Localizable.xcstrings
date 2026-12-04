@@ -184,6 +184,16 @@
         }
       }
     },
+    "Add your Claude API key in Settings. Requests go from this iPhone straight to Anthropic and are billed to your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trag deinen Claude-API-Schlüssel in den Einstellungen ein. Die Anfragen gehen von diesem iPhone direkt an Anthropic und laufen über dein Konto."
+          }
+        }
+      }
+    },
     "Added to library": {
       "localizations": {
         "de": {
@@ -424,6 +434,26 @@
         }
       }
     },
+    "Claude": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude"
+          }
+        }
+      }
+    },
+    "Claude is on it…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist dran …"
+          }
+        }
+      }
+    },
     "Clear Queue": {
       "localizations": {
         "de": {
@@ -564,6 +594,16 @@
         }
       }
     },
+    "Done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt."
+          }
+        }
+      }
+    },
     "End of Book": {
       "localizations": {
         "de": {
@@ -644,6 +684,16 @@
         }
       }
     },
+    "For example: “Something calm by Max Raabe in the kitchen”, “Continue my audiobook on all speakers” or “Quieter”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel: „Etwas Ruhiges von Max Raabe in der Küche“, „Mein Hörbuch weiter auf allen Lautsprechern“ oder „Leiser“."
+          }
+        }
+      }
+    },
     "Forward %lld seconds": {
       "localizations": {
         "de": {
@@ -720,6 +770,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Angefangen"
+          }
+        }
+      }
+    },
+    "Key saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel gespeichert"
           }
         }
       }
@@ -844,6 +904,16 @@
         }
       }
     },
+    "New Conversation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Gespräch"
+          }
+        }
+      }
+    },
     "New Tracks": {
       "localizations": {
         "de": {
@@ -870,6 +940,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nächster Titel"
+          }
+        }
+      }
+    },
+    "No API key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein API-Schlüssel"
           }
         }
       }
@@ -1354,6 +1434,16 @@
         }
       }
     },
+    "Remove Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel entfernen"
+          }
+        }
+      }
+    },
     "Remove from Favorites": {
       "localizations": {
         "de": {
@@ -1420,6 +1510,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereich"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden"
           }
         }
       }
@@ -1714,6 +1814,16 @@
         }
       }
     },
+    "Tell Claude what you want to hear.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sag Claude, was du hören willst."
+          }
+        }
+      }
+    },
     "The account you use in Music Assistant. Lampion keeps only a sign-in token, never the password.": {
       "localizations": {
         "de": {
@@ -1870,6 +1980,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lautstärke %@"
+          }
+        }
+      }
+    },
+    "What would you like to hear?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was möchtest du hören?"
+          }
+        }
+      }
+    },
+    "With your own API key, Claude searches and plays for you: tap the sparkles at the top. Requests go from this iPhone straight to Anthropic, with your wish, speaker names and search results, and are billed to your account. The key stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit deinem eigenen API-Schlüssel sucht und spielt Claude für dich: Tipp oben auf die Funken. Die Anfragen gehen von diesem iPhone direkt an Anthropic, mit deinem Wunsch, den Lautsprechernamen und Suchergebnissen, und laufen über dein Konto. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }

@@ -33,6 +33,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Mehrere Lautsprecher spielen gleichzeitig dasselbe: einzeln zuschalten oder alle auf einmal, mit gemeinsamer Lautstärke.
 - Eine zweite Adresse für unterwegs, auf die die App wechselt, wenn zu Hause kein Server antwortet.
 - Einstellbare Sprungweiten für Hörbücher und Podcasts sowie ein Knopf zum Leeren des Zwischenspeichers.
+- Claude als Assistent: Mit dem eigenen API-Schlüssel sucht und spielt Claude auf Zuruf Musik, Hörbücher, Podcasts und Radio, steuert die Lautstärke und gruppiert Lautsprecher.
 
 ### Behoben
 

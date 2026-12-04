@@ -845,6 +845,64 @@ final class AppModel {
         await waveform(for: item, count: count).values
     }
 
+    // MARK: Claude
+
+    struct AssistantLine: Identifiable, Equatable {
+        enum Kind { case person, claude, failure }
+        let id = UUID()
+        let kind: Kind
+        let text: String
+    }
+
+    @ObservationIgnored private let claudeKeys = ClaudeKeyStore()
+    @ObservationIgnored private var assistant: ClaudeAssistant?
+    private(set) var assistantLines: [AssistantLine] = []
+    private(set) var assistantWorking = false
+    private(set) var hasClaudeKey = ClaudeKeyStore().key?.isEmpty == false
+
+    func saveClaudeKey(_ key: String) {
+        claudeKeys.save(key)
+        hasClaudeKey = claudeKeys.key?.isEmpty == false
+        assistant = nil
+    }
+
+    /// Hands a wish to Claude, which searches and plays through the server with the person's own key.
+    func askClaude(_ text: String) async {
+        let wish = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wish.isEmpty, !assistantWorking else { return }
+        assistantLines.append(AssistantLine(kind: .person, text: wish))
+        guard let key = claudeKeys.key, !key.isEmpty else {
+            assistantLines.append(AssistantLine(kind: .failure, text: ClaudeError.missingKey.localizedDescription))
+            return
+        }
+        let assistant = assistant ?? ClaudeAssistant(key: key, tools: MusicAssistantTools { [weak self] in
+            await MainActor.run { (self?.client, self?.selectedPlayerId) }
+        })
+        self.assistant = assistant
+        assistantWorking = true
+        defer { assistantWorking = false }
+        do {
+            let answer = try await assistant.send(wish, situation: assistantSituation)
+            assistantLines.append(AssistantLine(kind: .claude, text: answer.isEmpty ? String(localized: "Done.") : answer))
+        } catch {
+            assistantLines.append(AssistantLine(kind: .failure, text: error.localizedDescription))
+        }
+    }
+
+    func resetAssistant() {
+        assistant = nil
+        assistantLines = []
+    }
+
+    /// The moment the wish is made in: chosen speaker and what plays, so "louder" or "something else" make sense.
+    private var assistantSituation: String {
+        var lines = ["Chosen speaker: \(selectedPlayer?.name ?? "none")"]
+        if let now = nowPlaying {
+            lines.append("Playing there: \(now.title)\(now.subtitle.isEmpty ? "" : " – \(now.subtitle)") (\(isPlaying ? "playing" : "paused"))")
+        }
+        return lines.joined(separator: "\n")
+    }
+
     // MARK: Widget
 
     private func publishSnapshot() {

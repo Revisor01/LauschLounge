@@ -5,6 +5,7 @@ import LampionKit
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @State private var showsSettings = false
+    @State private var showsAssistant = false
 
     var body: some View {
         @Bindable var model = model
@@ -32,6 +33,10 @@ struct MainTabView: View {
         .sheet(isPresented: $showsSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showsAssistant) {
+            AssistantView()
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private func tabRoot<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -39,6 +44,9 @@ struct MainTabView: View {
             content()
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) { ConnectionBadge() }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Claude", systemImage: "sparkles") { showsAssistant = true }
+                    }
                     ToolbarItem(placement: .topBarTrailing) { SpeakerButton() }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Settings", systemImage: "gearshape") { showsSettings = true }
