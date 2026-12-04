@@ -67,14 +67,7 @@ struct AlbumDetailView: View {
                 }
                 .font(.body.weight(.medium))
                 .lineLimit(1)
-                HStack(spacing: 6) {
-                    if let year = album.year, year > 0 {
-                        Text(verbatim: String(year))
-                    }
-                    SourceBadges(item: album, size: 14)
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                SourceBadges(item: album, size: 14)
             }
             PlayButtons(
                 play: { model.play(collection: album, tracks: tracks) },
@@ -82,11 +75,27 @@ struct AlbumDetailView: View {
                 shuffleDisabled: tracks.isEmpty
             )
             .disabled(tracks.isEmpty)
+            facts
             if album.provider != Spotify.provider {
                 CollectionDownloadButton(tracks: tracks, collection: album)
             }
         }
         .padding()
+    }
+
+    /// Year, length, genres and how often its tracks were heard, as small tiles.
+    private var facts: some View {
+        let total = tracks.compactMap(\.duration).reduce(0, +)
+        let heard = tracks.compactMap { model.history.entry(for: $0.uri) }
+        return FactRow {
+            if let year = album.year, year > 0 { FactTile(label: "Released", value: String(year)) }
+            if !tracks.isEmpty { FactTile(label: "Tracks", value: String(tracks.count)) }
+            if total > 0 { FactTile(label: "Duration", value: formatSpan(total)) }
+            ForEach(album.details.genres, id: \.self) { FactTile(label: "Genre", value: $0) }
+            if let last = heard.map(\.lastPlayed).max() {
+                FactTile(label: "Last Played", value: last.formatted(.dateTime.day().month(.abbreviated).year()))
+            }
+        }
     }
 
     private func load() async {

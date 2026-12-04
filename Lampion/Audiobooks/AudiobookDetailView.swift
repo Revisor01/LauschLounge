@@ -7,6 +7,7 @@ struct AudiobookDetailView: View {
     let item: MediaItem
     @State private var full: MediaItem?
     @State private var glow = Theme.glow
+    @AppStorage("audiobooks.chapters.open") private var chaptersOpen = false
 
     private var book: MediaItem { full ?? item }
 
@@ -21,20 +22,47 @@ struct AudiobookDetailView: View {
                     ExpandableNotes(text: ShowNotes.attributed(description), collapsedLines: 3)
                 }
                 if !chapters.isEmpty {
+                    let current = currentIndex(in: chapters, of: book)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("\(chapters.count) Chapters")
-                            .font(.title3.weight(.semibold))
-                        LazyVStack(spacing: 0) {
-                            ChapterRows(
-                                chapters: chapters,
-                                currentIndex: currentIndex(in: chapters, of: book),
-                                duration: book.duration,
-                                rowPadding: 10
-                            ) { model.playChapter($0, of: book) }
+                        Button {
+                            withAnimation(.snappy) { chaptersOpen.toggle() }
+                        } label: {
+                            HStack(alignment: .firstTextBaseline) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(chapters.count) Chapters")
+                                        .font(.title3.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    if !chaptersOpen, let current, chapters.indices.contains(current) {
+                                        let name = chapters[current].name
+                                        Text(name.isEmpty ? String(localized: "Chapter \(current + 1)") : name)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.down")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .rotationEffect(.degrees(chaptersOpen ? 180 : 0))
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 4)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .buttonStyle(.plain)
+                        .accessibilityValue(chaptersOpen ? Text("Expanded") : Text("Collapsed"))
+                        if chaptersOpen {
+                            LazyVStack(spacing: 0) {
+                                ChapterRows(
+                                    chapters: chapters,
+                                    currentIndex: current,
+                                    duration: book.duration,
+                                    rowPadding: 10
+                                ) { model.playChapter($0, of: book) }
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        }
                     }
                 }
             }
@@ -92,12 +120,10 @@ struct AudiobookDetailView: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 }
-                if !book.details.genres.isEmpty {
-                    Text(verbatim: book.details.genres.joined(separator: " · "))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.tertiary)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 2)
+                if state.isFinished {
+                    HeardLabel(count: model.history.entry(for: book.uri)?.finishes ?? 0)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.top, 4)
                 }
             }
             SpokenPlayButton(item: book, showsTime: true)
@@ -109,64 +135,35 @@ struct AudiobookDetailView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Short facts as a row of small tiles; the series tile opens the series.
-    @ViewBuilder
+    /// Short facts as a row of small tiles; series and genres open their books.
     private func facts(_ book: MediaItem) -> some View {
         let series = model.books.series.first { $0.books.contains { $0.uri == book.uri } }
-        let tiles = factTiles(book)
-        if series != nil || !tiles.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    if let series {
-                        NavigationLink {
-                            SeriesDetailView(series: series)
-                        } label: {
-                            FactTile(label: "Book Series", value: series.name, link: true)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    ForEach(tiles, id: \.value) { FactTile(label: $0.label, value: $0.value) }
+        let heard = model.history.entry(for: book.uri)
+        return FactRow {
+            if let series {
+                NavigationLink {
+                    SeriesDetailView(series: series)
+                } label: {
+                    FactTile(label: "Book Series", value: series.name, link: true)
                 }
+                .buttonStyle(.plain)
             }
-            .scrollClipDisabled()
-        }
-    }
-
-    private func factTiles(_ book: MediaItem) -> [(label: LocalizedStringKey, value: String)] {
-        var tiles: [(label: LocalizedStringKey, value: String)] = []
-        if let duration = book.duration, duration > 0 { tiles.append(("Duration", formatSpan(duration))) }
-        if let released = book.released { tiles.append(("Released", released.formatted(.dateTime.year()))) }
-        if let publisher = book.publisher { tiles.append(("Publisher", publisher)) }
-        return tiles
-    }
-}
-
-/// A small fact: label above, value below.
-private struct FactTile: View {
-    let label: LocalizedStringKey
-    let value: String
-    var link = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(spacing: 4) {
-                Text(verbatim: value)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                if link {
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+            ForEach(book.details.genres, id: \.self) { genre in
+                NavigationLink {
+                    GenreBooksView(genre: genre)
+                } label: {
+                    FactTile(label: "Genre", value: genre, link: true)
                 }
+                .buttonStyle(.plain)
             }
+            if let duration = book.duration, duration > 0 { FactTile(label: "Duration", value: formatSpan(duration)) }
+            if let heard {
+                FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).year()))
+                if heard.plays > 1 { FactTile(label: "Started", value: "\(heard.plays)×") }
+            }
+            if let released = book.released { FactTile(label: "Released", value: released.formatted(.dateTime.year())) }
+            if let publisher = book.publisher { FactTile(label: "Publisher", value: publisher) }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: 220, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -184,13 +181,32 @@ private struct ProgressBadge: View {
                 .background(.ultraThinMaterial, in: Capsule())
                 .accessibilityLabel(Text("\(Int((fraction * 100).rounded())) percent played"))
         case .finished:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, Theme.accent)
-                .accessibilityLabel("Finished")
+            Label("Heard", systemImage: "checkmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Theme.accent, in: Capsule())
         case .unplayed:
             EmptyView()
         }
+    }
+}
+
+/// The books of one genre, newest first.
+struct GenreBooksView: View {
+    @Environment(AppModel.self) private var model
+    let genre: String
+
+    var body: some View {
+        let books = model.books.books.filter { $0.details.genres.contains(genre) }
+        ScrollView {
+            LazyVStack(spacing: 14) {
+                ForEach(books) { AudiobookRow(item: $0) }
+            }
+            .padding()
+        }
+        .navigationTitle(genre)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

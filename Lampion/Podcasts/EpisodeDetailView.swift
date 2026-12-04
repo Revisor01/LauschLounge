@@ -102,6 +102,13 @@ struct EpisodeDetailView: View {
             if model.listeningState(of: item) != .unplayed { ListeningProgress(item: item) }
             SpokenPlayButton(item: item)
             DownloadStatusRow(item: item, podcast: podcast)
+            if let heard = model.history.entry(for: item.uri) {
+                FactRow {
+                    if heard.finishes > 0 { FactTile(label: "Heard", value: "\(heard.finishes)×") }
+                    FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
+                    if heard.plays > 1 { FactTile(label: "Started", value: "\(heard.plays)×") }
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
