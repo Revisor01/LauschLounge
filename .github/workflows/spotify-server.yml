@@ -31,4 +31,5 @@ jobs:
         type=sha,prefix=sha-,format=long
       pruefung: |
         docker run --rm "$PRUEFLING" python3 -m unittest -v test_bridge
-        docker run --rm "$PRUEFLING" ffmpeg -hide_banner -encoders | grep -q libmp3lame
+        docker run --rm "$PRUEFLING" ffmpeg -hide_banner -encoders > encoder.txt
+        grep libmp3lame encoder.txt
