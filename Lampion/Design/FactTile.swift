@@ -14,7 +14,7 @@ struct FactTile: View {
             HStack(spacing: 4) {
                 Text(verbatim: value)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                    .lineLimit(2)
                 if link {
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
@@ -24,20 +24,19 @@ struct FactTile: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(maxWidth: 220, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
     }
 }
 
-/// A row of fact tiles that scrolls sideways and runs to the screen's edges.
+/// Fact tiles in a grid as wide as the screen, so all of them show without scrolling.
 struct FactRow<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) { content }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8, alignment: .topLeading)], alignment: .leading, spacing: 8) {
+            content
         }
-        .scrollClipDisabled()
     }
 }
 

@@ -92,7 +92,8 @@ public struct PodcastSubscription: Codable, Sendable, Hashable, Identifiable {
                 links: (episode.link.map { [ItemLink(type: "website", url: $0.absoluteString)] } ?? [])
                     + (episode.chaptersURL.map { [ItemLink(type: ItemLink.chapters, url: $0.absoluteString)] } ?? []),
                 releaseDate: episode.published.map { $0.ISO8601Format() }
-            )
+            ),
+            trackNumber: episode.number, discNumber: episode.season
         )
     }
 

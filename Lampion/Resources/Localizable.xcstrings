@@ -844,6 +844,16 @@
         }
       }
     },
+    "Episode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folge"
+          }
+        }
+      }
+    },
     "Episodes": {
       "localizations": {
         "de": {
@@ -2200,6 +2210,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alles durchsuchen"
+          }
+        }
+      }
+    },
+    "Season": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staffel"
           }
         }
       }

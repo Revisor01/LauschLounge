@@ -16,6 +16,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, abwechselnd mit den Treffern aus Plex.
 - Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
+- Folgen zeigen ihre Nummer und Staffel als Kachel, wo der Feed sie angibt.
+- Die Kacheln mit Angaben zu Buch, Album und Folge stehen als Raster untereinander, ohne seitliches Scrollen.
 - Der Verlauf zeigt auch Hörbücher, die mit anderen Abspielern an Audiobookshelf gehört wurden, etwa im Browser.
 - Reihen lassen sich aus „Reihe fortsetzen“ ausblenden, über das Kontextmenü im Regal oder das Menü der Reihe; die Wahl gilt wie in Audiobookshelf auf allen Geräten und lässt sich in den Einstellungen zurücknehmen.
 - Jeder Podcast hat eigene Download-Einstellungen in seinem Menü: wie viele neue Folgen vorgeladen werden und wann gehörte Folgen wieder gehen; ohne eigene Wahl gilt die allgemeine Einstellung.

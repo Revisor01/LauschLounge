@@ -249,4 +249,20 @@ struct PodcastSearchTests {
         #expect(item.chaptersURL?.absoluteString == "https://cdn.example/folge.json")
         #expect(!item.details.links.contains { $0.type == "website" && $0.url == "https://cdn.example/folge.json" })
     }
+
+    @Test func episodeAndSeasonNumbersTravelWithTheEpisode() throws {
+        var feed = try PodcastFeed.parse(try fixture("feed_logbuch", ext: "xml"))
+        feed.episodes[0].number = 565
+        feed.episodes[0].season = 3
+        feed.episodes[1].number = nil
+        feed.episodes[1].season = nil
+        var subscription = PodcastSubscription(feed: URL(string: "https://feed.example/rss")!, title: feed.title)
+        subscription.apply(feed, validators: nil)
+        let numbered = try #require(subscription.episodeItems.first { $0.itemId == feed.episodes[0].id })
+        #expect(numbered.trackNumber == 565)
+        #expect(numbered.discNumber == 3)
+        let plain = try #require(subscription.episodeItems.first { $0.itemId == feed.episodes[1].id })
+        #expect(plain.trackNumber == nil)
+        #expect(plain.discNumber == nil)
+    }
 }
