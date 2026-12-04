@@ -894,6 +894,16 @@
         }
       }
     },
+    "Longest First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längste zuerst"
+          }
+        }
+      }
+    },
     "Made with": {
       "localizations": {
         "de": {
@@ -1120,6 +1130,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus"
+          }
+        }
+      }
+    },
+    "Oldest First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Älteste zuerst"
           }
         }
       }
@@ -1434,6 +1454,16 @@
         }
       }
     },
+    "Progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt"
+          }
+        }
+      }
+    },
     "Queue": {
       "localizations": {
         "de": {
@@ -1684,6 +1714,16 @@
         }
       }
     },
+    "Shortest First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kürzeste zuerst"
+          }
+        }
+      }
+    },
     "Show": {
       "localizations": {
         "de": {
@@ -1710,6 +1750,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shownotes"
+          }
+        }
+      }
+    },
+    "Show as Grid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Raster zeigen"
+          }
+        }
+      }
+    },
+    "Show as List": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Liste zeigen"
           }
         }
       }
@@ -2164,12 +2224,12 @@
         }
       }
     },
-    "Your music library from your Plex server, at home and on the go. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
+    "Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Musikbibliothek von deinem Plex-Server, zu Hause und unterwegs. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
+            "value": "Deine Musikbibliotheken von deinem Plex-Server, zu Hause und unterwegs; jede Bibliothek, die hier eingeschaltet ist, kannst du im Musik-Tab auswählen. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }

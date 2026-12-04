@@ -152,7 +152,7 @@ public extension MediaItem {
 
 /// Order of the audiobook shelf.
 public enum ShelfSort: String, CaseIterable, Sendable {
-    case recent, title, author
+    case recent, oldest, title, author, shortest, longest, progress
 }
 
 /// Which audiobooks or episodes a list shows.
@@ -182,9 +182,35 @@ public enum ListeningShelf {
             return ([item.name] + item.authors + item.narrators).contains { $0.localizedStandardContains(needle) }
         }
         func ascending(_ a: String, _ b: String) -> Bool { a.localizedStandardCompare(b) == .orderedAscending }
+        /// Sorts by a key and keeps the server's order among equals; items without a key go last.
+        func ordered<Key: Comparable>(_ key: (MediaItem) -> Key?, descending: Bool = false) -> [MediaItem] {
+            kept.enumerated().sorted { a, b in
+                switch (key(a.element), key(b.element)) {
+                case let (x?, y?) where x != y: return descending ? x > y : x < y
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default: return a.offset < b.offset
+                }
+            }.map(\.element)
+        }
         switch sort {
         case .recent:
             return kept
+        case .oldest:
+            return kept.reversed()
+        case .shortest:
+            return ordered { $0.duration.flatMap { $0 > 0 ? $0 : nil } }
+        case .longest:
+            return ordered({ $0.duration.flatMap { $0 > 0 ? $0 : nil } }, descending: true)
+        case .progress:
+            // Started books by how far they got, then new ones, finished ones last.
+            return ordered { item -> Double in
+                switch item.listeningState(states[item.uri]) {
+                case .inProgress(let fraction): -fraction
+                case .unplayed: 1
+                case .finished: 2
+                }
+            }
         case .title:
             return kept.sorted { ascending($0.name, $1.name) }
         case .author:

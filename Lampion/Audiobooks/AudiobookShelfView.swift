@@ -10,6 +10,7 @@ struct AudiobookShelfView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("audiobooks.section") private var sectionRaw = Section.home.rawValue
     @AppStorage("audiobooks.sort") private var sortRaw = ShelfSort.recent.rawValue
+    @AppStorage("audiobooks.grid") private var asGrid = false
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 
@@ -128,13 +129,25 @@ struct AudiobookShelfView: View {
             if !model.books.books.isEmpty {
                 shelfHeader(count: shown.count)
             }
-            LazyVGrid(columns: columns, spacing: 20) {
-                ForEach(shown) { item in
-                    AudiobookCell(item: item)
+            if asGrid {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(shown) { item in
+                        AudiobookCell(item: item)
+                    }
                 }
+                .padding(.horizontal)
+                .padding(.bottom)
+            } else {
+                LazyVStack(spacing: 0) {
+                    ForEach(shown) { item in
+                        AudiobookRow(item: item)
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                        Divider().padding(.leading, 80)
+                    }
+                }
+                .padding(.bottom)
             }
-            .padding(.horizontal)
-            .padding(.bottom)
             if model.books.books.isEmpty == false, shown.isEmpty {
                 if search.isEmpty {
                     ContentUnavailableView("Nothing in this filter", systemImage: "line.3.horizontal.decrease.circle")
@@ -156,8 +169,12 @@ struct AudiobookShelfView: View {
             Menu {
                 Picker("Sort", selection: $sortRaw) {
                     Label("Recently Added", systemImage: "clock").tag(ShelfSort.recent.rawValue)
+                    Label("Oldest First", systemImage: "clock.arrow.circlepath").tag(ShelfSort.oldest.rawValue)
                     Label("Title", systemImage: "textformat").tag(ShelfSort.title.rawValue)
                     Label("Author", systemImage: "person").tag(ShelfSort.author.rawValue)
+                    Label("Shortest First", systemImage: "hourglass.bottomhalf.filled").tag(ShelfSort.shortest.rawValue)
+                    Label("Longest First", systemImage: "hourglass.tophalf.filled").tag(ShelfSort.longest.rawValue)
+                    Label("Progress", systemImage: "chart.bar.fill").tag(ShelfSort.progress.rawValue)
                 }
                 Picker("Show", selection: $filter) {
                     ForEach(ShelfFilter.allCases, id: \.self) { Text(filterTitle($0)).tag($0) }
@@ -167,6 +184,13 @@ struct AudiobookShelfView: View {
                     .font(.title3)
             }
             .accessibilityLabel("Sort and Filter")
+            Button {
+                asGrid.toggle()
+            } label: {
+                Image(systemName: asGrid ? "list.bullet" : "square.grid.2x2")
+                    .font(.title3)
+            }
+            .accessibilityLabel(asGrid ? Text("Show as List") : Text("Show as Grid"))
         }
         .padding(.horizontal)
         .padding(.top, 4)
@@ -287,6 +311,51 @@ struct SeriesDetailView: View {
         }
         .navigationTitle(series.name)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A book in the list: cover, title, author, how long it is or how much is left, and its progress.
+struct AudiobookRow: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+
+    var body: some View {
+        let state = model.listeningState(of: item)
+        NavigationLink {
+            AudiobookDetailView(item: item)
+        } label: {
+            HStack(spacing: 12) {
+                ItemArtwork(item: item, size: 200, cornerRadius: 6)
+                    .frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.name)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(state.isFinished ? .secondary : .primary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    if !item.authors.isEmpty {
+                        Text(item.authors.joined(separator: ", "))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    if state.isInProgress, let left = model.remainingSeconds(of: item) {
+                        Text("\(formatSpan(left)) left").font(.caption).foregroundStyle(.secondary)
+                    } else if let duration = item.duration, duration > 0 {
+                        Text(verbatim: formatSpan(duration)).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                ProgressRing(state: state)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Play", systemImage: "play") { model.play(item) }
+            Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
+            PlayedToggle(item: item, finishedWording: true)
+        }
     }
 }
 

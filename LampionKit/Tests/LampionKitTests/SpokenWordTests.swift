@@ -163,6 +163,21 @@ struct SpokenWordTests {
         #expect(ListeningShelf.episodes(items, unplayedOnly: false).count == 3)
     }
 
+    @Test func shelfSortsByAgeLengthAndProgress() throws {
+        let items = [
+            try book("4", name: "Lang", duration: 90_000),
+            try book("3", name: "Halb", duration: 2000, resume: 1_000_000),
+            try book("2", name: "Fertig", duration: 500, played: true),
+            try book("1", name: "Kurz angefangen", duration: 1000, resume: 100_000),
+            try book("0", name: "Ohne Länge", duration: nil)
+        ]
+        #expect(ListeningShelf.arrange(items, sort: .oldest).map(\.itemId) == ["0", "1", "2", "3", "4"])
+        #expect(ListeningShelf.arrange(items, sort: .shortest).map(\.itemId) == ["2", "1", "3", "4", "0"])
+        #expect(ListeningShelf.arrange(items, sort: .longest).map(\.itemId) == ["4", "3", "1", "2", "0"])
+        // Begonnene nach Fortschritt, dann Neue in Serverreihenfolge, Fertige zuletzt.
+        #expect(ListeningShelf.arrange(items, sort: .progress).map(\.itemId) == ["3", "1", "4", "0", "2"])
+    }
+
     // MARK: Shownotes
 
     @Test func showNotesParagraphsAndLinks() throws {
