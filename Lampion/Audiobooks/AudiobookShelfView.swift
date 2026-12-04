@@ -83,15 +83,8 @@ struct AudiobookShelfView: View {
             if !nextInSeries.isEmpty {
                 shelf("Continue Series") {
                     ForEach(nextInSeries) { book in
-                        AudiobookCell(item: book)
+                        AudiobookCell(item: book, series: model.books.series(of: book))
                             .frame(width: Appearance.shared.cover(150))
-                            .contextMenu {
-                                if let series = model.books.series(of: book) {
-                                    Button("Hide from Continue Series", systemImage: "eye.slash") {
-                                        Task { await model.books.setHidden(series, true) }
-                                    }
-                                }
-                            }
                     }
                 }
             }
@@ -252,6 +245,7 @@ struct AudiobookShelfView: View {
 
 /// A series on the grid: the first cover, the name and how many books it has.
 struct SeriesCell: View {
+    @Environment(AppModel.self) private var model
     let series: AudiobookSeries
 
     var body: some View {
@@ -272,6 +266,25 @@ struct SeriesCell: View {
             }
         }
         .buttonStyle(.plain)
+        .contextMenu { SeriesHideButton(series: series) }
+    }
+}
+
+/// Takes a series out of "Continue Series", or brings it back.
+struct SeriesHideButton: View {
+    @Environment(AppModel.self) private var model
+    let series: AudiobookSeries
+
+    var body: some View {
+        if model.books.hiddenSeries.contains(series.id) {
+            Button("Show in Continue Series", systemImage: "eye") {
+                Task { await model.books.setHidden(series, false) }
+            }
+        } else {
+            Button("Hide from Continue Series", systemImage: "eye.slash") {
+                Task { await model.books.setHidden(series, true) }
+            }
+        }
     }
 }
 
@@ -392,6 +405,8 @@ struct AudiobookRow: View {
 struct AudiobookCell: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
+    /// The series it stands for on the "Continue Series" shelf, so it can be taken off there.
+    var series: AudiobookSeries?
 
     var body: some View {
         NavigationLink {
@@ -414,6 +429,7 @@ struct AudiobookCell: View {
             Button("Play", systemImage: "play") { model.play(item) }
             Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
             PlayedToggle(item: item, finishedWording: true)
+            if let series { SeriesHideButton(series: series) }
         }
     }
 }
