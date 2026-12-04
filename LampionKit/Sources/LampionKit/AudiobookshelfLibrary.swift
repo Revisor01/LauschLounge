@@ -97,9 +97,10 @@ public extension AudiobookshelfClient {
 
     func librariesRequest() -> URLRequest { request(path: "/api/libraries") }
 
+    /// Newest first, so "Recently Added" is the start of the list; the other orders sort on the device.
     func booksRequest(library: String, page: Int, limit: Int) -> URLRequest {
         request(path: "/api/libraries/\(library)/items", query: [
-            "limit": "\(limit)", "page": "\(page)", "sort": "media.metadata.title", "minified": "1"
+            "limit": "\(limit)", "page": "\(page)", "sort": "addedAt", "desc": "1", "minified": "1"
         ])
     }
 

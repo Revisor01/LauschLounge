@@ -209,7 +209,7 @@ struct AudiobookshelfLibraryTests {
         let lib = "L1"
         #expect(client.librariesRequest().url?.absoluteString == "https://abs.example/api/libraries")
         #expect(client.booksRequest(library: lib, page: 2, limit: 50).url?.absoluteString
-                == "https://abs.example/api/libraries/L1/items?limit=50&minified=1&page=2&sort=media.metadata.title")
+                == "https://abs.example/api/libraries/L1/items?desc=1&limit=50&minified=1&page=2&sort=addedAt")
         #expect(client.seriesRequest(library: lib, page: 0, limit: 20).url?.absoluteString
                 == "https://abs.example/api/libraries/L1/series?limit=20&page=0")
         #expect(client.personalizedRequest(library: lib).url?.absoluteString == "https://abs.example/api/libraries/L1/personalized")

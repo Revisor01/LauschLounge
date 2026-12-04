@@ -47,5 +47,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Folgen, die schon gehört sind, verschwinden aus „Neu“.
 - Lädt das Cover einer Folge nicht, erscheint das Cover des Podcasts.
 - Der Abspielknopf bei Folgen und Hörbüchern zeigt wieder sein Symbol, und die Dauer einer neuen Folge steht nicht mehr doppelt da.
+- „Zuletzt hinzugefügt“ bei Hörbüchern zeigt die neuesten Bücher statt der ersten im Alphabet; dasselbe gilt für die Sortierung nach neu und alt.
 - Radio spielt nach einer Pause wieder live weiter, statt den alten Rest aus dem Puffer nachzuholen.
 - Hörbücher, die aus mehreren Dateien bestehen, spielen durchgehend, lassen sich über Dateigrenzen hinweg spulen und als Ganzes aufs iPhone laden.
