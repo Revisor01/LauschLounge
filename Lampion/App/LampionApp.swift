@@ -13,7 +13,7 @@ struct LampionApp: App {
                 .environment(model)
                 .tint(Theme.accent)
                 .onOpenURL { url in
-                    if url.host() == "now-playing", model.account != nil { model.showsNowPlaying = true }
+                    if url.host() == "now-playing", model.isSetUp { model.showsNowPlaying = true }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -24,14 +24,14 @@ struct LampionApp: App {
     }
 }
 
-/// Shows sign-in until an account exists, then the tabs.
+/// Shows the welcome until it was seen once, then the tabs.
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var model = model
         Group {
-            if model.account == nil {
+            if !model.isSetUp {
                 OnboardingView()
             } else {
                 MainTabView()

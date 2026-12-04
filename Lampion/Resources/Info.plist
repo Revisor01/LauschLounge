@@ -44,12 +44,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_mass._tcp</string>
-	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Lampion finds your Music Assistant server on this network and controls your speakers.</string>
+	<string>Lampion reaches your Plex and Audiobookshelf servers on this network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

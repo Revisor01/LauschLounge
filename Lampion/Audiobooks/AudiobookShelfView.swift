@@ -19,7 +19,7 @@ struct AudiobookShelfView: View {
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .recent }
 
     private var shown: [MediaItem] {
-        ListeningShelf.arrange(model.audiobooks, sort: sort, filter: filter, search: search, states: model.playStates)
+        ListeningShelf.arrange(model.books.books, sort: sort, filter: filter, search: search, states: model.bookStates)
     }
 
     var body: some View {
@@ -46,27 +46,20 @@ struct AudiobookShelfView: View {
         .overlay { emptyState }
         .navigationTitle("Audiobooks")
         .searchable(text: $search, prompt: section == .series ? Text("Series") : Text("Title, author or narrator"))
-        // One after the other: both at once overwhelm the server until requests time out.
-        .task(id: model.client != nil) {
-            await model.loadAudiobooks()
-            await model.spoken.loadSeries(client: model.client)
-        }
-        .onAppear { Task { await model.refreshContinueListening() } }
-        .refreshable {
-            await model.loadAudiobooks(force: true)
-            await model.spoken.loadSeries(client: model.client, force: true)
-        }
+        .task { await model.books.load() }
+        .onAppear { Task { await model.books.refreshProgress() } }
+        .refreshable { await model.books.load(force: true) }
     }
 
     // MARK: Overview
 
     private var overview: some View {
-        let recent = Array(model.audiobooks.prefix(20))
-        let nextInSeries = SeriesShelf.continuing(model.spoken.series, states: model.playStates)
+        let recent = Array(model.books.books.prefix(20))
+        let nextInSeries = SeriesShelf.continuing(model.books.series, states: model.bookStates)
         return VStack(alignment: .leading, spacing: 20) {
-            if !model.continueListening.isEmpty {
+            if !model.books.continueListening.isEmpty {
                 shelf("Continue Listening") {
-                    ForEach(model.continueListening) { ContinueCard(item: $0) }
+                    ForEach(model.books.continueListening) { ContinueCard(item: $0) }
                 }
             }
             let downloaded = model.downloads.index.records.filter { $0.item.mediaType == .audiobook }.map(\.item)
@@ -93,18 +86,8 @@ struct AudiobookShelfView: View {
     @ViewBuilder
     private var syncStatus: some View {
         Group {
-            if model.audiobooksProgress != nil {
-                SyncProgressRow(title: "Loading audiobooks…", progress: model.audiobooksProgress)
-            } else if model.spoken.seriesLoading {
-                SyncProgressRow(title: "Loading series…", progress: model.spoken.seriesProgress)
-            } else if model.spoken.seriesMissing > 0, section != .all {
-                Button {
-                    Task { await model.spoken.loadSeries(client: model.client, force: true) }
-                } label: {
-                    Label("\(model.spoken.seriesMissing) series did not answer. Try again", systemImage: "arrow.clockwise")
-                        .font(.footnote)
-                }
-                .buttonStyle(.borderless)
+            if model.books.loading, model.books.loaded {
+                SyncProgressRow(title: "Loading audiobooks…", progress: nil)
             }
         }
         .padding(.horizontal)
@@ -129,7 +112,7 @@ struct AudiobookShelfView: View {
 
     private var seriesGrid: some View {
         let needle = search.trimmingCharacters(in: .whitespaces)
-        let shown = needle.isEmpty ? model.spoken.series : model.spoken.series.filter { $0.name.localizedStandardContains(needle) }
+        let shown = needle.isEmpty ? model.books.series : model.books.series.filter { $0.name.localizedStandardContains(needle) }
         return LazyVGrid(columns: columns, spacing: 20) {
             ForEach(shown) { SeriesCell(series: $0) }
         }
@@ -142,7 +125,7 @@ struct AudiobookShelfView: View {
     private var allBooks: some View {
         let shown = shown
         return VStack(spacing: 0) {
-            if !model.audiobooks.isEmpty {
+            if !model.books.books.isEmpty {
                 shelfHeader(count: shown.count)
             }
             LazyVGrid(columns: columns, spacing: 20) {
@@ -152,7 +135,7 @@ struct AudiobookShelfView: View {
             }
             .padding(.horizontal)
             .padding(.bottom)
-            if model.audiobooks.isEmpty == false, shown.isEmpty {
+            if model.books.books.isEmpty == false, shown.isEmpty {
                 if search.isEmpty {
                     ContentUnavailableView("Nothing in this filter", systemImage: "line.3.horizontal.decrease.circle")
                 } else {
@@ -201,32 +184,27 @@ struct AudiobookShelfView: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        if section == .series, search.isEmpty, model.spoken.series.isEmpty {
-            if model.spoken.seriesLoading || model.audiobooksProgress != nil {
-                EmptyView()
-            } else if let failed = model.spoken.seriesError {
+        if section == .series, search.isEmpty, model.books.series.isEmpty {
+            if let failed = model.books.error {
                 ContentUnavailableView {
                     Label("Could not load", systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(failed)
                 } actions: {
-                    Button("Try Again") { Task { await model.spoken.loadSeries(client: model.client, force: true) } }
+                    Button("Try Again") { Task { await model.books.load(force: true) } }
                 }
-            } else if !model.spoken.seriesLoaded {
+            } else if !model.books.loaded {
                 ProgressView()
             } else {
                 ContentUnavailableView("No series", systemImage: "books.vertical")
             }
-        } else if section != .series, model.audiobooks.isEmpty, model.continueListening.isEmpty {
-            if let failed = model.audiobooksError {
+        } else if section != .series, model.books.books.isEmpty, model.books.continueListening.isEmpty {
+            if let failed = model.books.error {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-            } else if !model.audiobooksLoaded, model.audiobooksProgress == nil {
+            } else if !model.books.loaded {
                 ProgressView()
             } else {
-                ContentUnavailableView(
-                    "No audiobooks yet", systemImage: "book.closed",
-                    description: Text("Add an audiobook source in Music Assistant, then it shows up here.")
-                )
+                ContentUnavailableView("No audiobooks yet", systemImage: "book.closed")
             }
         }
     }
@@ -263,7 +241,7 @@ struct SeriesDetailView: View {
     let series: AudiobookSeries
 
     var body: some View {
-        let next = SeriesShelf.continuing([series], states: model.playStates).first
+        let next = SeriesShelf.continuing([series], states: model.bookStates).first
         List {
             if let next {
                 Section {

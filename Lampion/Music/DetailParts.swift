@@ -21,7 +21,7 @@ struct DetailPage<Content: View>: View {
                 Menu {
                     MediaActions(item: item)
                 } label: {
-                    Image(systemName: model.music.isFavorite(item) ? "heart.circle.fill" : "ellipsis.circle")
+                    Image(systemName: "ellipsis.circle")
                 }
                 .accessibilityLabel("More")
             }

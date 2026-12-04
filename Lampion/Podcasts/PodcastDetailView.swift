@@ -54,7 +54,7 @@ struct PodcastDetailView: View {
         }
         .navigationTitle(show.name)
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: model.client != nil) { await load() }
+        .task { await load() }
         .refreshable { await load() }
         .toolbar {
             if podcast.isFromFeed {
@@ -102,22 +102,9 @@ struct PodcastDetailView: View {
     }
 
     private func load() async {
-        if podcast.isFromFeed {
-            full = model.feeds.subscription(of: podcast)?.mediaItem
-            return await model.feeds.refresh()
-        }
-        guard let client = model.client else { return }
-        async let details = try? client.item(uri: podcast.uri)
-        do {
-            let fresh = try await client.podcastEpisodes(podcast)
-            model.forgetPlayStates(for: fresh)
-            episodes = fresh
-            loaded = true
-            failed = nil
-        } catch {
-            failed = error.localizedDescription
-        }
-        if let details = await details { full = details }
+        full = model.feeds.subscription(of: podcast)?.mediaItem
+        await model.feeds.refresh()
+        loaded = true
     }
 }
 

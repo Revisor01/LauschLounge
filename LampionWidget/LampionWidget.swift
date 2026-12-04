@@ -29,50 +29,11 @@ struct NowPlayingProvider: TimelineProvider {
         completion(NowPlayingEntry(date: .now, snapshot: context.isPreview ? .preview : NowPlayingSnapshot.load(), signedIn: true))
     }
 
+    /// The app writes what plays whenever it changes; the widget only reads it.
     func getTimeline(in context: Context, completion: @escaping (Timeline<NowPlayingEntry>) -> Void) {
-        let completion = UncheckedCompletion(call: completion)
-        Task {
-            let store = AccountStore()
-            let signedIn = store.account != nil
-            var snapshot = NowPlayingSnapshot.load()
-            if let fresh = await Self.refresh(snapshot, store: store) { snapshot = fresh }
-            let entry = NowPlayingEntry(date: .now, snapshot: snapshot, signedIn: signedIn)
-            let next = Date.now.addingTimeInterval(snapshot?.state == .playing ? 5 * 60 : 30 * 60)
-            completion.call(Timeline(entries: [entry], policy: .after(next)))
-        }
-    }
-
-    /// WidgetKit calls the completion once from any thread, but does not mark it Sendable.
-    private struct UncheckedCompletion: @unchecked Sendable {
-        let call: (Timeline<NowPlayingEntry>) -> Void
-    }
-
-    /// Asks the server what the chosen speaker plays now.
-    private static func refresh(_ old: NowPlayingSnapshot?, store: AccountStore) async -> NowPlayingSnapshot? {
-        guard let old, let http = store.httpClient() else { return nil }
-        let client = MAClient(sender: http)
-        guard let players = try? await client.players(), let player = players.first(where: { $0.playerId == old.playerId }) else {
-            return nil
-        }
-        let queue = try? await client.activeQueue(playerId: player.playerId)
-        let item = queue?.currentItem
-        var snapshot = NowPlayingSnapshot(
-            playerId: player.playerId, queueId: player.queueId, playerName: player.name,
-            title: item?.title ?? player.currentMedia?.title,
-            subtitle: item?.subtitle ?? player.currentMedia?.artist,
-            state: queue?.state ?? player.playbackState,
-            elapsed: queue?.position() ?? 0,
-            duration: item?.duration ?? player.currentMedia?.duration
-        )
-        if snapshot.title == old.title, snapshot.subtitle == old.subtitle {
-            snapshot.artwork = old.artwork
-        } else if let image = item?.artwork, let url = http.address.imageURL(for: image, size: 300) {
-            var request = URLRequest(url: url, timeoutInterval: 8)
-            if let token = http.token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-            snapshot.artwork = try? await URLSession.shared.data(for: request).0
-        }
-        snapshot.save()
-        return snapshot
+        let snapshot = NowPlayingSnapshot.load()
+        let entry = NowPlayingEntry(date: .now, snapshot: snapshot, signedIn: true)
+        completion(Timeline(entries: [entry], policy: .never))
     }
 }
 
@@ -105,7 +66,7 @@ struct NowPlayingWidgetView: View {
                     Image(systemName: "light.cylindrical.ceiling")
                         .font(.title2)
                         .foregroundStyle(Color("AccentColor"))
-                    (entry.signedIn ? Text("Choose a speaker in Lampion.") : Text("Sign in to Lampion."))
+                    Text("Play something in Lampion.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

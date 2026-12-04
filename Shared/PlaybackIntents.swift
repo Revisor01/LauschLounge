@@ -8,12 +8,23 @@ enum WidgetKinds {
     static let playPauseControl = "de.godsapp.lampion.play-pause"
 }
 
-/// Runs a transport command for the last chosen speaker without opening the app.
+/// What a button or shortcut asks the player to do.
+enum TransportCommand: Sendable {
+    case play, pause, playPause, stop, next, previous
+}
+
+/// Hands transport commands to the player; audio intents run inside the app, where the handler is set.
 enum PlaybackIntentRunner {
-    static func run(_ command: MAClient.QueueCommand) async throws {
-        guard let http = AccountStore().httpClient() else { throw IntentFailure.signedOut }
-        guard var snapshot = NowPlayingSnapshot.load() else { throw IntentFailure.noSpeaker }
-        try await MAClient(sender: http).queue(command, queueId: snapshot.queueId)
+    @MainActor static var handler: ((TransportCommand) -> Void)?
+
+    static func run(_ command: TransportCommand) async throws {
+        let handled = await MainActor.run { () -> Bool in
+            guard let handler else { return false }
+            handler(command)
+            return true
+        }
+        guard handled else { throw IntentFailure.notRunning }
+        guard var snapshot = NowPlayingSnapshot.load() else { return }
         switch command {
         case .play: snapshot.state = .playing
         case .pause, .stop: snapshot.state = .paused
@@ -29,21 +40,19 @@ enum PlaybackIntentRunner {
 
 /// Reasons a shortcut or widget button cannot act.
 enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
-    case signedOut
-    case noSpeaker
+    case notRunning
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .signedOut: "Open Lampion and sign in to your Music Assistant server."
-        case .noSpeaker: "Open Lampion and choose a speaker."
+        case .notRunning: "Open Lampion and play something first."
         }
     }
 }
 
-/// Plays or pauses the chosen speaker.
-struct PlayPauseIntent: AppIntent {
+/// Plays or pauses.
+struct PlayPauseIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or Pause"
-    static let description = IntentDescription("Plays or pauses the speaker last chosen in Lampion.")
+    static let description = IntentDescription("Plays or pauses what Lampion plays.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.playPause)
@@ -52,9 +61,9 @@ struct PlayPauseIntent: AppIntent {
 }
 
 /// Skips to the next item.
-struct NextTrackIntent: AppIntent {
+struct NextTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Track"
-    static let description = IntentDescription("Skips to the next item on the speaker last chosen in Lampion.")
+    static let description = IntentDescription("Skips to the next item in Lampion.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.next)
@@ -63,9 +72,9 @@ struct NextTrackIntent: AppIntent {
 }
 
 /// Goes back to the previous item.
-struct PreviousTrackIntent: AppIntent {
+struct PreviousTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Previous Track"
-    static let description = IntentDescription("Goes back on the speaker last chosen in Lampion.")
+    static let description = IntentDescription("Goes back in Lampion.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.previous)
@@ -74,7 +83,7 @@ struct PreviousTrackIntent: AppIntent {
 }
 
 /// Sets playback on or off, for the Control Center toggle.
-struct SetPlayingIntent: SetValueIntent {
+struct SetPlayingIntent: SetValueIntent, AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Set Playback"
 
     @Parameter(title: "Playing")

@@ -98,7 +98,7 @@ struct ChaptersSheet: View {
                 List {
                     ChapterRows(
                         chapters: model.currentChapters,
-                        currentIndex: model.currentChapters.index(at: model.currentQueue?.position() ?? 0),
+                        currentIndex: model.currentChapters.index(at: model.position),
                         duration: model.nowPlaying?.duration
                     ) { chapter in
                         model.seek(to: chapter.start)
@@ -107,7 +107,7 @@ struct ChaptersSheet: View {
                 }
                 .listStyle(.plain)
                 .onAppear {
-                    if let index = model.currentChapters.index(at: model.currentQueue?.position() ?? 0) {
+                    if let index = model.currentChapters.index(at: model.position) {
                         proxy.scrollTo(index, anchor: .center)
                     }
                 }

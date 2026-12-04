@@ -44,8 +44,7 @@ final class PlexLink {
     }
 
     /// Opens the sign-in: a code at plex.tv that the person confirms, then the server is chosen.
-    /// `preferredServer` is the one the music server uses, so both play from the same library.
-    func startSignIn(preferredServer: String?) {
+    func startSignIn(preferredServer: String? = nil) {
         pollTask?.cancel()
         let account = PlexAccount(clientId: clientId)
         pollTask = Task {
@@ -100,6 +99,20 @@ final class PlexLink {
         reachedAddress = nil
         isSignedIn = true
         signIn = .idle
+    }
+
+    /// The music library at the address that answered last; covers need an address right away.
+    var musicClientNow: PlexMusicClient? {
+        guard let token = serverKey.value, !token.isEmpty else { return nil }
+        let stored = (UserDefaults.standard.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
+        guard let address = reachedAddress ?? stored.first else { return nil }
+        return PlexMusicClient(base: address, token: token, clientId: clientId)
+    }
+
+    func musicClient() async throws -> PlexMusicClient {
+        let server = try await client()
+        guard let token = serverKey.value else { throw MAError.authenticationFailed }
+        return PlexMusicClient(base: server.base, token: token, clientId: clientId)
     }
 
     /// The server at the first address that answers: at home the local one, on the go the remote or relay.

@@ -1,0 +1,276 @@
+import Foundation
+import Observation
+import LampionKit
+
+/// The Audiobookshelf server and its key; the key stays in the keychain.
+@MainActor
+@Observable
+final class AudiobookshelfLink {
+    private(set) var server: URL?
+    private(set) var isConnected: Bool
+
+    @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.audiobookshelf")
+    private static let serverKey = "audiobookshelf.server"
+
+    init() {
+        server = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
+        isConnected = server != nil && KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
+    }
+
+    var key: String? { keychain.value.flatMap { $0.isEmpty ? nil : $0 } }
+
+    var client: AudiobookshelfClient? {
+        guard let server, let key else { return nil }
+        return AudiobookshelfClient(base: server, key: key)
+    }
+
+    /// Whether an address belongs to this server, so the key goes nowhere else.
+    func owns(_ url: URL) -> Bool {
+        guard let server else { return false }
+        return ServerAddress(baseURL: server).owns(url)
+    }
+
+    func imageURL(path: String) -> URL? {
+        if let url = URL(string: path), url.scheme != nil { return url }
+        return server?.appending(path: path)
+    }
+
+    /// Checks address and key with the server before keeping them; returns a message when it fails.
+    func save(server address: String, key: String) async -> String? {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), url.host() != nil else {
+            return String(localized: "This address does not look right.")
+        }
+        do {
+            try await AudiobookshelfClient(base: url, key: cleanKey).verify()
+        } catch MAError.invalidCredentials {
+            return String(localized: "Audiobookshelf does not accept this key.")
+        } catch {
+            return error.localizedDescription
+        }
+        UserDefaults.standard.set(url.absoluteString, forKey: Self.serverKey)
+        keychain.save(cleanKey)
+        server = url
+        isConnected = true
+        return nil
+    }
+
+    func remove() {
+        keychain.save("")
+        UserDefaults.standard.removeObject(forKey: Self.serverKey)
+        server = nil
+        isConnected = false
+    }
+}
+
+/// The books, series and listening positions of Audiobookshelf; shown from disk at once, refreshed in the background.
+@MainActor
+@Observable
+final class BookStore {
+    private(set) var books: [MediaItem] = []
+    private(set) var series: [AudiobookSeries] = []
+    private(set) var continueListening: [MediaItem] = []
+    private(set) var loading = false
+    private(set) var loaded = false
+    private(set) var error: String?
+    /// Positions by item URI: the server's, overlaid by what this iPhone heard and has not delivered yet.
+    private(set) var states: [String: PlayState] = [:]
+
+    @ObservationIgnored private let link: AudiobookshelfLink
+    @ObservationIgnored private var library: String?
+    @ObservationIgnored private var refreshed: Date?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    /// Positions heard here and not yet sent, so a dead spot on the road loses nothing.
+    @ObservationIgnored private var pending: [String: PendingProgress] = [:]
+    @ObservationIgnored private var full: [String: AudiobookshelfClient.Book] = [:]
+    @ObservationIgnored private let cache: DiskCache
+
+    private let freshness: TimeInterval = 15 * 60
+
+    struct PendingProgress: Codable {
+        let itemId: String
+        let seconds: Double
+        let duration: Double
+        let finished: Bool
+    }
+
+    init(link: AudiobookshelfLink) {
+        self.link = link
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        cache = DiskCache(directory: base.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
+        books = cache.load([MediaItem].self, key: "books") ?? []
+        series = cache.load([AudiobookSeries].self, key: "series") ?? []
+        continueListening = cache.load([MediaItem].self, key: "continue") ?? []
+        states = cache.load([String: PlayState].self, key: "states") ?? [:]
+        pending = Self.loadPending()
+        loaded = !books.isEmpty
+    }
+
+    // MARK: Loading
+
+    /// The load belongs to the store, so leaving the screen does not cut it off halfway.
+    func load(force: Bool = false) async {
+        if let loadTask { return await loadTask.value }
+        guard link.client != nil else { return }
+        guard force || refreshed.map({ Date.now.timeIntervalSince($0) > freshness }) ?? true else { return }
+        let task = Task { await fetch() }
+        loadTask = task
+        await task.value
+        loadTask = nil
+    }
+
+    private func fetch() async {
+        guard let client = link.client else { return }
+        loading = true
+        defer { loading = false }
+        do {
+            await deliverProgress()
+            let library = try await libraryId(client)
+            let progress = try await client.mediaProgress()
+            async let allBooks = client.allBooks(library: library, progress: progress)
+            async let allSeries = client.allSeries(library: library, progress: progress)
+            async let started = client.continueListening()
+            let (books, series, started2) = try await (allBooks, allSeries, (try? started) ?? [])
+            self.books = books
+            self.series = series
+            continueListening = started2
+            apply(progress)
+            loaded = true
+            error = nil
+            refreshed = .now
+            cache.save(books, key: "books")
+            cache.save(series, key: "series")
+            cache.save(started2, key: "continue")
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Only the listening positions, for a quick refresh when the app comes back.
+    func refreshProgress() async {
+        guard let client = link.client else { return }
+        await deliverProgress()
+        guard let progress = try? await client.mediaProgress() else { return }
+        apply(progress)
+        if let started = try? await client.continueListening() {
+            continueListening = started
+            cache.save(started, key: "continue")
+        }
+    }
+
+    private func libraryId(_ client: AudiobookshelfClient) async throws -> String {
+        if let library { return library }
+        guard let first = try await client.libraries().first else { throw MAError.server(code: 0, details: String(localized: "Audiobookshelf has no audiobook library.")) }
+        library = first.id
+        return first.id
+    }
+
+    private func apply(_ progress: [String: AudiobookshelfClient.Progress]) {
+        var next: [String: PlayState] = [:]
+        for (id, entry) in progress {
+            next[Self.uri(of: id)] = PlayState(resumePositionMs: entry.resumePositionMs, fullyPlayed: entry.isFinished)
+        }
+        for entry in pending.values {
+            next[Self.uri(of: entry.itemId)] = PlayState(resumePositionMs: Int(entry.seconds * 1000), fullyPlayed: entry.finished)
+        }
+        states = next
+        cache.save(next, key: "states")
+    }
+
+    func search(_ query: String) async -> AudiobookshelfClient.SearchHits? {
+        guard let client = link.client, let library = try? await libraryId(client) else { return nil }
+        return try? await client.search(library: library, query: query)
+    }
+
+    /// The book with chapters and files; lists carry only the short form.
+    func book(_ item: MediaItem) async throws -> AudiobookshelfClient.Book {
+        if let known = full[item.uri] { return known }
+        guard let client = link.client else { throw MAError.authenticationFailed }
+        let book = try await client.book(itemId: item.itemId)
+        full[item.uri] = book
+        return book
+    }
+
+    /// The full item once it was opened or played, for its chapters.
+    func detailed(_ item: MediaItem) -> MediaItem? { full[item.uri]?.item }
+
+    // MARK: Playing
+
+    func source(of item: MediaItem) async throws -> PlaybackSource {
+        guard let client = link.client else { throw MAError.authenticationFailed }
+        let book = try await book(item)
+        guard let file = book.audioFiles.first else { throw MediaError.unavailable }
+        // A book in several files would need a stitched stream; until then it plays only when it is one file.
+        guard book.audioFiles.count == 1 else { throw BookError.severalFiles }
+        return PlaybackSource(url: client.streamURL(itemId: item.itemId, ino: file.ino))
+    }
+
+    func downloadSource(of item: MediaItem) async throws -> (MediaItem, PlaybackSource) {
+        guard let client = link.client else { throw MAError.authenticationFailed }
+        let book = try await book(item)
+        guard let file = book.audioFiles.first else { throw MediaError.unavailable }
+        guard book.audioFiles.count == 1 else { throw BookError.severalFiles }
+        let request = client.downloadRequest(itemId: item.itemId, file: file)
+        return (book.item, PlaybackSource(url: request.url ?? client.base, headers: request.allHTTPHeaderFields ?? [:]))
+    }
+
+    // MARK: Listening positions
+
+    func state(of item: MediaItem) -> PlayState? { states[item.uri] }
+
+    /// Keeps what was heard and sends it to the server; it stays queued until the server has it.
+    func record(_ item: MediaItem, seconds: Int, finished: Bool) {
+        let duration = item.duration ?? full[item.uri]?.item.duration ?? 0
+        pending[item.itemId] = PendingProgress(itemId: item.itemId, seconds: finished ? duration : Double(seconds), duration: duration, finished: finished)
+        states[item.uri] = PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished)
+        savePending()
+        Task { await deliverProgress() }
+    }
+
+    func deliverProgress() async {
+        guard let client = link.client else { return }
+        for entry in pending.values {
+            do {
+                try await client.updateProgress(itemId: entry.itemId, currentTime: entry.seconds, duration: entry.duration, isFinished: entry.finished)
+                if pending[entry.itemId]?.seconds == entry.seconds { pending[entry.itemId] = nil }
+            } catch {
+                continue
+            }
+        }
+        savePending()
+    }
+
+    private static let pendingKey = "audiobookshelf.pending"
+
+    private static func loadPending() -> [String: PendingProgress] {
+        guard let data = UserDefaults.standard.data(forKey: pendingKey) else { return [:] }
+        return (try? JSONDecoder().decode([String: PendingProgress].self, from: data)) ?? [:]
+    }
+
+    private func savePending() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
+    }
+
+    static func uri(of itemId: String) -> String { "abs://audiobook/\(itemId)" }
+
+    var cacheSize: Int64 { cache.size }
+
+    func clear() {
+        books = []
+        series = []
+        continueListening = []
+        full = [:]
+        refreshed = nil
+        loaded = false
+        try? FileManager.default.removeItem(at: cache.directory)
+    }
+}
+
+enum BookError: LocalizedError {
+    case severalFiles
+
+    var errorDescription: String? {
+        String(localized: "This book consists of several files; Lampion cannot play it yet.")
+    }
+}

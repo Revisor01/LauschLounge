@@ -38,7 +38,7 @@ struct DownloadActions: View {
         } else if downloads.record(for: item) != nil {
             Button("Remove Download", systemImage: "trash", role: .destructive) { downloads.remove(item) }
         } else if model.canDownload(item) {
-            Button("Download", systemImage: "arrow.down.circle") { model.download(item, podcast: podcast) }
+            Button("Download", systemImage: "arrow.down.circle") { model.download(item, collection: podcast) }
         }
     }
 }
@@ -76,7 +76,7 @@ struct DownloadStatusRow: View {
         } else if model.canDownload(item) {
             VStack(alignment: .leading, spacing: 4) {
                 Button {
-                    model.download(item, podcast: podcast)
+                    model.download(item, collection: podcast)
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.down.circle")
@@ -91,10 +91,6 @@ struct DownloadStatusRow: View {
                         .foregroundStyle(.red)
                 }
             }
-        } else if item.audiobookshelfId != nil {
-            Text("To download books, add your Audiobookshelf key in Settings.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 }

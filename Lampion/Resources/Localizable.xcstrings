@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ has nothing in this part of the library.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ hat in diesem Teil der Bibliothek nichts."
-          }
-        }
-      }
-    },
     "%@ left": {
       "localizations": {
         "de": {
@@ -50,6 +40,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Bücher"
+          }
+        }
+      }
+    },
+    "%lld downloads for listening without a connection. They stay until you remove them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Downloads zum Hören ohne Verbindung. Sie bleiben, bis du sie entfernst."
           }
         }
       }
@@ -164,52 +164,12 @@
         }
       }
     },
-    "Account": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konto"
-          }
-        }
-      }
-    },
     "Add Podcast": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Podcast hinzufügen"
-          }
-        }
-      }
-    },
-    "Add a music source in Music Assistant, then it shows up here.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Füge in Music Assistant eine Musikquelle hinzu, dann erscheint sie hier."
-          }
-        }
-      }
-    },
-    "Add an audiobook source in Music Assistant, then it shows up here.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Füge in Music Assistant eine Hörbuch-Quelle hinzu, dann erscheint sie hier."
-          }
-        }
-      }
-    },
-    "Add speakers in Music Assistant under Settings › Players.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lautsprecher fügst du in Music Assistant unter Einstellungen › Player hinzu."
           }
         }
       }
@@ -224,62 +184,12 @@
         }
       }
     },
-    "Add to Library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zur Bibliothek hinzufügen"
-          }
-        }
-      }
-    },
     "Add to Queue": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hinten anstellen"
-          }
-        }
-      }
-    },
-    "Add your Audiobookshelf key in Settings to download books.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trag in den Einstellungen deinen Audiobookshelf-Schlüssel ein, um Bücher zu laden."
-          }
-        }
-      }
-    },
-    "Add your Claude API key in Settings. Requests go from this iPhone straight to Anthropic and are billed to your account.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trag deinen Claude-API-Schlüssel in den Einstellungen ein. Die Anfragen gehen von diesem iPhone direkt an Anthropic und laufen über dein Konto."
-          }
-        }
-      }
-    },
-    "Added to library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zur Bibliothek hinzugefügt"
-          }
-        }
-      }
-    },
-    "Address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse"
           }
         }
       }
@@ -320,26 +230,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Bücher"
-          }
-        }
-      }
-    },
-    "All Sources": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Quellen"
-          }
-        }
-      }
-    },
-    "All Speakers": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Lautsprecher"
           }
         }
       }
@@ -394,12 +284,22 @@
         }
       }
     },
-    "Audiobooks, series, podcasts and episodes as last loaded, so screens fill at once. They load again from the server.": {
+    "Audiobooks and series as last loaded, so screens fill at once. They load again from their sources.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbücher, Reihen, Podcasts und Folgen in ihrem letzten Stand, damit die Seiten sofort gefüllt sind. Sie werden wieder vom Server geladen."
+            "value": "Hörbücher und Reihen wie zuletzt geladen, damit die Seiten sofort voll sind. Sie werden aus ihren Quellen neu geladen."
+          }
+        }
+      }
+    },
+    "Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }
@@ -424,6 +324,16 @@
         }
       }
     },
+    "Audiobookshelf has no audiobook library.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiobookshelf hat keine Hörbuch-Bibliothek."
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "de": {
@@ -440,26 +350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verfügbar bei"
-          }
-        }
-      }
-    },
-    "Away address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse für unterwegs"
-          }
-        }
-      }
-    },
-    "Away from Home": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterwegs"
           }
         }
       }
@@ -534,42 +424,12 @@
         }
       }
     },
-    "Choose a speaker first.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle zuerst einen Lautsprecher."
-          }
-        }
-      }
-    },
     "Choose something in the library.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Such dir etwas in der Bibliothek aus."
-          }
-        }
-      }
-    },
-    "Claude": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude"
-          }
-        }
-      }
-    },
-    "Claude is on it…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude ist dran …"
           }
         }
       }
@@ -594,12 +454,22 @@
         }
       }
     },
-    "Connected": {
+    "Client ID": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbunden"
+            "value": "Client-ID"
+          }
+        }
+      }
+    },
+    "Connect Plex or Spotify in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde Plex oder Spotify in den Einstellungen."
           }
         }
       }
@@ -610,46 +480,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbunden mit %@"
-          }
-        }
-      }
-    },
-    "Connected via": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über"
-          }
-        }
-      }
-    },
-    "Connecting": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbinde"
-          }
-        }
-      }
-    },
-    "Connection lost": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung unterbrochen"
-          }
-        }
-      }
-    },
-    "Continue": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weiter"
           }
         }
       }
@@ -670,16 +500,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reihe fortsetzen"
-          }
-        }
-      }
-    },
-    "Continue listening here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier weiterhören"
           }
         }
       }
@@ -724,22 +544,22 @@
         }
       }
     },
+    "Disconnect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
-          }
-        }
-      }
-    },
-    "Done.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erledigt."
           }
         }
       }
@@ -844,6 +664,16 @@
         }
       }
     },
+    "Enter the client ID of your Spotify app first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trag zuerst die Client-ID deiner Spotify-App ein."
+          }
+        }
+      }
+    },
     "Episodes": {
       "localizations": {
         "de": {
@@ -860,16 +690,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Als OPML exportieren"
-          }
-        }
-      }
-    },
-    "Favorite": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favorit"
           }
         }
       }
@@ -900,6 +720,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Such einen Podcast nach Namen, füge seine Feed-Adresse ein oder hol dir die Liste aus einer anderen Podcast-App."
+          }
+        }
+      }
+    },
+    "Find a station": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender suchen"
           }
         }
       }
@@ -944,42 +774,12 @@
         }
       }
     },
-    "For example: “Something calm by Max Raabe in the kitchen”, “Continue my audiobook on all speakers” or “Quieter”.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Beispiel: „Etwas Ruhiges von Max Raabe in der Küche“, „Mein Hörbuch weiter auf allen Lautsprechern“ oder „Leiser“."
-          }
-        }
-      }
-    },
     "Forward %lld seconds": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld Sekunden vor"
-          }
-        }
-      }
-    },
-    "Forward 30 seconds": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 Sekunden vor"
-          }
-        }
-      }
-    },
-    "Found on this network": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In diesem Netzwerk gefunden"
           }
         }
       }
@@ -994,12 +794,12 @@
         }
       }
     },
-    "Goes back on the speaker last chosen in Lampion.": {
+    "Goes back in Lampion.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher zurück."
+            "value": "Geht in Lampion zurück."
           }
         }
       }
@@ -1010,16 +810,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
-          }
-        }
-      }
-    },
-    "Home address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heimadresse"
           }
         }
       }
@@ -1044,16 +834,6 @@
         }
       }
     },
-    "Key saved": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlüssel gespeichert"
-          }
-        }
-      }
-    },
     "Lampion can follow your %lld podcasts itself, straight from their feeds, and keeps what you have heard. They then play on the iPhone and over AirPlay, without the server.": {
       "localizations": {
         "de": {
@@ -1064,22 +844,12 @@
         }
       }
     },
-    "Lampion tries the home address first and switches to this one when it does not answer: the HTTPS address of a reverse proxy, or the home address over a VPN.": {
+    "Liked Songs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lampion versucht zuerst die Heimadresse und nimmt diese, wenn zu Hause niemand antwortet: die HTTPS-Adresse eines Reverse Proxys oder die Heimadresse über ein VPN."
-          }
-        }
-      }
-    },
-    "Leads the group": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Führt die Gruppe"
+            "value": "Lieblingssongs"
           }
         }
       }
@@ -1104,32 +874,22 @@
         }
       }
     },
+    "Live": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        }
+      }
+    },
     "Loading audiobooks…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hörbücher werden geladen …"
-          }
-        }
-      }
-    },
-    "Loading series…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reihen werden geladen …"
-          }
-        }
-      }
-    },
-    "Local files": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lokale Dateien"
           }
         }
       }
@@ -1154,26 +914,6 @@
         }
       }
     },
-    "More on %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehr bei %@"
-          }
-        }
-      }
-    },
-    "Move here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hierher"
-          }
-        }
-      }
-    },
     "Music": {
       "localizations": {
         "de": {
@@ -1184,12 +924,12 @@
         }
       }
     },
-    "Name": {
+    "Music shows up with Plex or Spotify, audiobooks with Audiobookshelf.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name"
+            "value": "Musik erscheint mit Plex oder Spotify, Hörbücher mit Audiobookshelf."
           }
         }
       }
@@ -1214,26 +954,6 @@
         }
       }
     },
-    "New Conversation": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neues Gespräch"
-          }
-        }
-      }
-    },
-    "New Tracks": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Titel"
-          }
-        }
-      }
-    },
     "Next": {
       "localizations": {
         "de": {
@@ -1254,22 +974,12 @@
         }
       }
     },
-    "No API key": {
+    "No albums or tracks for this artist.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein API-Schlüssel"
-          }
-        }
-      }
-    },
-    "No Music Assistant server answers at this address.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter dieser Adresse antwortet kein Music-Assistant-Server."
+            "value": "Zu diesem Künstler gibt es keine Alben oder Titel."
           }
         }
       }
@@ -1304,6 +1014,16 @@
         }
       }
     },
+    "No music source": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Musikquelle"
+          }
+        }
+      }
+    },
     "No new podcasts in the file.": {
       "localizations": {
         "de": {
@@ -1334,52 +1054,12 @@
         }
       }
     },
-    "No source lists albums or tracks for this artist.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Quelle führt Alben oder Titel von diesem Künstler."
-          }
-        }
-      }
-    },
-    "No speakers": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Lautsprecher"
-          }
-        }
-      }
-    },
     "Not Started": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Noch nicht gehört"
-          }
-        }
-      }
-    },
-    "Not in library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht in der Bibliothek"
-          }
-        }
-      }
-    },
-    "Nothing from this source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nichts aus dieser Quelle"
           }
         }
       }
@@ -1414,16 +1094,6 @@
         }
       }
     },
-    "Nothing plays": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es läuft nichts"
-          }
-        }
-      }
-    },
     "Now Playing": {
       "localizations": {
         "de": {
@@ -1450,16 +1120,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus"
-          }
-        }
-      }
-    },
-    "Offline: %@. Tap to retry.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offline: %@. Zum erneuten Verbinden tippen."
           }
         }
       }
@@ -1494,22 +1154,22 @@
         }
       }
     },
-    "Open Lampion and choose a speaker.": {
+    "Open": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Lampion und wähle einen Lautsprecher."
+            "value": "Öffnen"
           }
         }
       }
     },
-    "Open Lampion and sign in to your Music Assistant server.": {
+    "Open Lampion and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Lampion und melde dich bei deinem Music-Assistant-Server an."
+            "value": "Öffne Lampion und spiel zuerst etwas ab."
           }
         }
       }
@@ -1534,6 +1194,16 @@
         }
       }
     },
+    "Open the Spotify app once, then try again; Spotify plays only on a device where it runs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne einmal die Spotify-App und versuch es dann noch mal; Spotify spielt nur auf einem Gerät, auf dem es läuft."
+          }
+        }
+      }
+    },
     "Other podcast apps export their subscriptions as an OPML file, for example in their settings.": {
       "localizations": {
         "de": {
@@ -1554,42 +1224,12 @@
         }
       }
     },
-    "Password": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passwort"
-          }
-        }
-      }
-    },
     "Pause": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Pause"
-          }
-        }
-      }
-    },
-    "Paused": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausiert"
-          }
-        }
-      }
-    },
-    "Picks for You": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für dich ausgesucht"
           }
         }
       }
@@ -1654,16 +1294,6 @@
         }
       }
     },
-    "Play together": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gemeinsam abspielen"
-          }
-        }
-      }
-    },
     "Playback Speed": {
       "localizations": {
         "de": {
@@ -1674,12 +1304,12 @@
         }
       }
     },
-    "Playback on this speaker stops.": {
+    "Playback stops.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Wiedergabe auf diesem Lautsprecher stoppt."
+            "value": "Die Wiedergabe endet."
           }
         }
       }
@@ -1714,12 +1344,22 @@
         }
       }
     },
-    "Plays or pauses the speaker last chosen in Lampion.": {
+    "Plays or pauses what Lampion plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet oder pausiert den zuletzt in Lampion gewählten Lautsprecher."
+            "value": "Spielt oder pausiert, was in Lampion läuft."
+          }
+        }
+      }
+    },
+    "Please sign in to Spotify again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte melde dich erneut bei Spotify an."
           }
         }
       }
@@ -1744,12 +1384,22 @@
         }
       }
     },
-    "Podcasts on this iPhone": {
+    "Podcasts and radio need no account. Sources can be added later in Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podcasts auf diesem iPhone"
+            "value": "Podcasts und Radio brauchen kein Konto. Quellen kannst du später in den Einstellungen hinzufügen."
+          }
+        }
+      }
+    },
+    "Popular Stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebte Sender"
           }
         }
       }
@@ -1884,16 +1534,6 @@
         }
       }
     },
-    "Remove Key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlüssel entfernen"
-          }
-        }
-      }
-    },
     "Remove Lists": {
       "localizations": {
         "de": {
@@ -2014,42 +1654,12 @@
         }
       }
     },
-    "Send": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Senden"
-          }
-        }
-      }
-    },
     "Series": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Reihen"
-          }
-        }
-      }
-    },
-    "Server": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server"
-          }
-        }
-      }
-    },
-    "Server address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveradresse"
           }
         }
       }
@@ -2124,16 +1734,6 @@
         }
       }
     },
-    "Sign In": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anmelden"
-          }
-        }
-      }
-    },
     "Sign In with Plex": {
       "localizations": {
         "de": {
@@ -2144,12 +1744,12 @@
         }
       }
     },
-    "Sign Out": {
+    "Sign In with Spotify": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abmelden"
+            "value": "Mit Spotify anmelden"
           }
         }
       }
@@ -2164,32 +1764,22 @@
         }
       }
     },
-    "Sign in again": {
+    "Sign Out of Spotify": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erneut anmelden"
+            "value": "Von Spotify abmelden"
           }
         }
       }
     },
-    "Sign in to Plex in Settings to download music.": {
+    "Signed in to Spotify": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Melde dich in den Einstellungen bei Plex an, um Musik zu laden."
-          }
-        }
-      }
-    },
-    "Sign out of this server?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von diesem Server abmelden?"
+            "value": "Bei Spotify angemeldet"
           }
         }
       }
@@ -2214,12 +1804,12 @@
         }
       }
     },
-    "Skips to the next item on the speaker last chosen in Lampion.": {
+    "Skips to the next item in Lampion.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher weiter."
+            "value": "Springt in Lampion zum Nächsten."
           }
         }
       }
@@ -2264,16 +1854,6 @@
         }
       }
     },
-    "Source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quelle"
-          }
-        }
-      }
-    },
     "Source: %@": {
       "localizations": {
         "de": {
@@ -2294,22 +1874,62 @@
         }
       }
     },
-    "Speaker: %@": {
+    "Spotify": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lautsprecher: %@"
+            "value": "Spotify"
           }
         }
       }
     },
-    "Speakers": {
+    "Spotify allows playing from other apps only with Premium.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lautsprecher"
+            "value": "Spotify lässt andere Apps nur mit Premium abspielen."
+          }
+        }
+      }
+    },
+    "Spotify asks to wait a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify bittet, kurz zu warten."
+          }
+        }
+      }
+    },
+    "Spotify plays in its own app and Lampion steers it; that needs Premium. Create an app at developer.spotify.com, add %@ as redirect URI and enter its client ID here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify spielt in der eigenen App, Lampion steuert sie; dafür braucht es Premium. Leg auf developer.spotify.com eine App an, trag %@ als Redirect-URI ein und hier ihre Client-ID."
+          }
+        }
+      }
+    },
+    "Spotify sign-in was declined.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung bei Spotify wurde abgelehnt."
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
           }
         }
       }
@@ -2324,26 +1944,6 @@
         }
       }
     },
-    "Starting…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird gestartet …"
-          }
-        }
-      }
-    },
-    "Status": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Status"
-          }
-        }
-      }
-    },
     "Storage": {
       "localizations": {
         "de": {
@@ -2354,42 +1954,22 @@
         }
       }
     },
-    "Swipe right on an episode or open it to download. Downloads play without the server, also on the go.": {
+    "Swipe right on an episode or open it to download. Downloads play without a connection, also on the go.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wisch eine Folge nach rechts oder öffne sie, um sie zu laden. Geladene Folgen spielen ohne Server, auch unterwegs."
+            "value": "Wisch auf einer Folge nach rechts oder öffne sie zum Laden. Downloads spielen ohne Verbindung, auch unterwegs."
           }
         }
       }
     },
-    "Take Over Podcasts": {
+    "Tabs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podcasts übernehmen"
-          }
-        }
-      }
-    },
-    "Take Over from Music Assistant": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Music Assistant übernehmen"
-          }
-        }
-      }
-    },
-    "Tell Claude what you want to hear.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sag Claude, was du hören willst."
+            "value": "Tabs"
           }
         }
       }
@@ -2404,42 +1984,12 @@
         }
       }
     },
-    "The account you use in Music Assistant. Lampion keeps only a sign-in token, never the password.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Konto, mit dem du dich bei Music Assistant anmeldest. Lampion speichert nur einen Anmeldeschlüssel, nie das Passwort."
-          }
-        }
-      }
-    },
     "The address does not lead to an audio file.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Adresse führt nicht zu einer Audiodatei."
-          }
-        }
-      }
-    },
-    "The address is not valid.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Adresse ist ungültig."
-          }
-        }
-      }
-    },
-    "The address you use to open Music Assistant in a browser. Away from home, use a VPN such as Tailscale or the server's own remote access.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Adresse, unter der du Music Assistant im Browser öffnest. Unterwegs hilft ein VPN wie Tailscale oder der Fernzugriff des Servers."
           }
         }
       }
@@ -2474,32 +2024,42 @@
         }
       }
     },
-    "This book consists of several files; Lampion can only download books in one file so far.": {
+    "This Plex server has no music library.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Buch besteht aus mehreren Dateien; Lampion kann bisher nur Bücher aus einer Datei laden."
+            "value": "Dieser Plex-Server hat keine Musikbibliothek."
           }
         }
       }
     },
-    "This is not a valid address.": {
+    "This address does not look right.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist keine gültige Adresse."
+            "value": "Diese Adresse sieht nicht richtig aus."
           }
         }
       }
     },
-    "Ticked speakers play the same, in sync. Untick the one that leads and the music moves on to another one.": {
+    "This book consists of several files; Lampion cannot play it yet.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angehakte Lautsprecher spielen dasselbe, im Gleichtakt. Nimmst du den Haken beim führenden heraus, wandert die Musik zu einem anderen weiter."
+            "value": "Dieses Buch besteht aus mehreren Dateien; Lampion kann es noch nicht abspielen."
+          }
+        }
+      }
+    },
+    "This item cannot be played right now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das lässt sich gerade nicht abspielen."
           }
         }
       }
@@ -2524,42 +2084,12 @@
         }
       }
     },
-    "To download books onto this iPhone, Lampion fetches them straight from Audiobookshelf, because Music Assistant only streams them. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.": {
+    "Top Tracks": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um Bücher aufs iPhone zu laden, holt Lampion sie direkt von Audiobookshelf, denn Music Assistant streamt sie nur. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses iPhones."
-          }
-        }
-      }
-    },
-    "To download books, add your Audiobookshelf key in Settings.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um Bücher zu laden, trag in den Einstellungen deinen Audiobookshelf-Schlüssel ein."
-          }
-        }
-      }
-    },
-    "To download music onto this iPhone, Lampion fetches it straight from your Plex server, because Music Assistant only streams it. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um Musik aufs iPhone zu laden, holt Lampion sie direkt von deinem Plex-Server, denn Music Assistant streamt sie nur. Du meldest dich bei plex.tv an; der Zugang bleibt im Schlüsselbund dieses iPhones."
-          }
-        }
-      }
-    },
-    "To download music, sign in to Plex in Settings.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um Musik zu laden, melde dich in den Einstellungen bei Plex an."
+            "value": "Top-Titel"
           }
         }
       }
@@ -2570,16 +2100,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zusammen"
-          }
-        }
-      }
-    },
-    "Tracks": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Titel"
           }
         }
       }
@@ -2600,16 +2120,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlaf-Timer ausschalten"
-          }
-        }
-      }
-    },
-    "Unavailable": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht erreichbar"
           }
         }
       }
@@ -2644,72 +2154,12 @@
         }
       }
     },
-    "User": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzer"
-          }
-        }
-      }
-    },
-    "User name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzername"
-          }
-        }
-      }
-    },
-    "Version": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        }
-      }
-    },
     "Volume": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Lautstärke"
-          }
-        }
-      }
-    },
-    "Volume %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lautstärke %@"
-          }
-        }
-      }
-    },
-    "What would you like to hear?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was möchtest du hören?"
-          }
-        }
-      }
-    },
-    "With your own API key, Claude searches and plays for you: tap the sparkles at the top. Requests go from this iPhone straight to Anthropic, with your wish, speaker names and search results, and are billed to your account. The key stays in this iPhone's keychain.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit deinem eigenen API-Schlüssel sucht und spielt Claude für dich: Tipp oben auf die Funken. Die Anfragen gehen von diesem iPhone direkt an Anthropic, mit deinem Wunsch, den Lautsprechernamen und Suchergebnissen, und laufen über dein Konto. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }
@@ -2724,12 +2174,22 @@
         }
       }
     },
-    "Your music, audiobooks, podcasts and radio from Music Assistant, on every speaker in the house.": {
+    "Your music library from your Plex server, at home and on the go. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Musik, Hörbücher, Podcasts und Radio aus Music Assistant, auf jedem Lautsprecher im Haus."
+            "value": "Deine Musikbibliothek von deinem Plex-Server, zu Hause und unterwegs. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "Your music, audiobooks, podcasts and radio in one app, on this iPhone and over AirPlay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Musik, Hörbücher, Podcasts und Radio in einer App, auf diesem iPhone und über AirPlay."
           }
         }
       }
@@ -2744,9 +2204,6 @@
         }
       }
     },
-    "https://music.example.org": {
-      "shouldTranslate": false
-    },
     "in Hennstedt": {
       "localizations": {
         "de": {
@@ -2756,9 +2213,6 @@
           }
         }
       }
-    },
-    "music.local:8095": {
-      "shouldTranslate": false
     },
     "none": {
       "localizations": {

@@ -1,12 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// The parts of the music tab.
-enum MusicSection: Hashable {
-    case home, albums, artists, playlists, tracks
-}
-
-/// Music tab: a start screen with shelves, then the library by kind, all narrowed by one source filter.
+/// Music tab: a start screen with shelves, then albums, artists and playlists of the chosen source.
 struct MusicView: View {
     @Environment(AppModel.self) private var model
     @State private var section: MusicSection = .home
@@ -14,14 +9,18 @@ struct MusicView: View {
 
     var body: some View {
         Group {
-            switch section {
-            case .home: MusicHomeView { section = $0 }
-            case .albums: LibraryGrid(section: .albums, musicArea: true)
-            case .artists: LibraryList(section: .artists, musicArea: true)
-            case .playlists: LibraryList(section: .playlists, musicArea: true)
-            case .tracks: LibraryList(section: .tracks, musicArea: true)
+            if let source = model.music.source {
+                switch section {
+                case .home: MusicHomeView { section = $0 }
+                case .albums: LibraryGrid(pager: model.music.pager(.albums, source))
+                case .artists: LibraryList(pager: model.music.pager(.artists, source))
+                case .playlists: LibraryList(pager: model.music.pager(.playlists, source))
+                }
+            } else {
+                ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex or Spotify in Settings."))
             }
         }
+        .id(model.music.source)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack(spacing: 10) {
                 Picker("Section", selection: $section) {
@@ -29,10 +28,9 @@ struct MusicView: View {
                     Text("Albums").tag(MusicSection.albums)
                     Text("Artists").tag(MusicSection.artists)
                     Text("Playlists").tag(MusicSection.playlists)
-                    Text("Tracks").tag(MusicSection.tracks)
                 }
                 .pickerStyle(.segmented)
-                SourceFilterMenu()
+                SourceMenu()
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
@@ -55,37 +53,35 @@ struct MusicView: View {
             QueueEditorView()
                 .presentationDetents([.medium, .large])
         }
-        .task(id: model.client != nil) { await model.loadMusicSources() }
     }
 }
 
-/// Narrows the whole music area to one source.
-struct SourceFilterMenu: View {
+/// Switches between Plex and Spotify when both are connected.
+struct SourceMenu: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var music = model.music
-        Menu {
-            Picker("Source", selection: $music.selectedSource) {
-                Text("All Sources").tag(String?.none)
+        let music = model.music
+        if music.sources.count > 1 {
+            Menu {
                 ForEach(music.sources) { source in
-                    Text(verbatim: source.name).tag(String?.some(source.instanceId))
+                    Button {
+                        music.chosen = source
+                    } label: {
+                        if music.source == source { Label(source.name, systemImage: "checkmark") } else { Text(source.name) }
+                    }
+                }
+            } label: {
+                if let source = music.source {
+                    SourceBadge(source: MediaSource(domain: source.rawValue), size: 24, filled: true)
                 }
             }
-        } label: {
-            if let selected = music.sources.first(where: { $0.instanceId == music.selectedSource }) {
-                SourceBadge(source: selected.source, size: 24, filled: true)
-            } else {
-                Image(systemName: "line.3.horizontal.decrease.circle")
-                    .font(.title3)
-            }
+            .accessibilityLabel(Text("Source: \(music.source?.name ?? "")"))
         }
-        .accessibilityLabel(Text("Source: \(music.selectedSourceName ?? String(localized: "All Sources"))"))
-        .disabled(music.sources.isEmpty)
     }
 }
 
-/// The start screen: what was played, what is new, favorites and a few albums to stumble upon.
+/// The start screen: what was played, what is new, liked songs and playlists.
 struct MusicHomeView: View {
     @Environment(AppModel.self) private var model
     var open: (MusicSection) -> Void
@@ -97,35 +93,28 @@ struct MusicHomeView: View {
                 DownloadedShelf()
                 if let home {
                     Shelf(title: "Recently Played", items: home.recentlyPlayed)
-                    Shelf(title: "Recently Added", items: home.recentAlbums) { open(.albums) }
-                    Shelf(title: "New Tracks", items: home.recentTracks) { open(.tracks) }
-                    Shelf(title: "Favorites", items: home.favorites)
+                    Shelf(title: model.music.source == .spotify ? "Your Albums" : "Recently Added", items: home.recentAlbums) { open(.albums) }
+                    if !home.tracks.isEmpty {
+                        TrackShelf(title: "Liked Songs", tracks: home.tracks)
+                    }
                     Shelf(title: "Playlists", items: home.playlists) { open(.playlists) }
-                    Shelf(title: "Picks for You", items: home.picks)
                 }
             }
             .padding(.vertical, 12)
         }
         .overlay {
-            if home == nil, model.downloadedMusic.isEmpty {
-                ProgressView()
+            if home == nil {
+                if let failed = model.music.homeError {
+                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+                } else if model.downloadedMusic.isEmpty {
+                    ProgressView()
+                }
             } else if home?.isEmpty == true {
-                ContentUnavailableView(
-                    "Nothing here yet",
-                    systemImage: "music.note.house",
-                    description: Text("Add a music source in Music Assistant, then it shows up here.")
-                )
+                ContentUnavailableView("Nothing here yet", systemImage: "music.note.house")
             }
         }
-        .task(id: HomeKey(connected: model.client != nil, source: model.music.selectedSource)) {
-            await model.loadMusicHome()
-        }
-        .refreshable { await model.loadMusicHome(force: true) }
-    }
-
-    private struct HomeKey: Hashable {
-        let connected: Bool
-        let source: String?
+        .task(id: model.music.source) { await model.music.loadHome() }
+        .refreshable { await model.music.loadHome(force: true) }
     }
 }
 
@@ -149,11 +138,29 @@ struct Shelf: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(items) { item in
-                            CoverCell(item: item, showsSource: true).frame(width: 140)
+                            CoverCell(item: item).frame(width: 140)
                         }
                     }
                     .padding(.horizontal)
                 }
+            }
+        }
+    }
+}
+
+/// A few tracks in a column; a tap plays them in a row from there.
+struct TrackShelf: View {
+    @Environment(AppModel.self) private var model
+    let title: LocalizedStringKey
+    let tracks: [MediaItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .padding(.horizontal)
+            ForEach(tracks.prefix(6)) { track in
+                TrackLine(track: track) { model.play(tracks, startingAt: track) }
             }
         }
     }

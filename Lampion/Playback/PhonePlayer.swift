@@ -1,0 +1,343 @@
+import AVFoundation
+import Observation
+import LampionKit
+
+/// Where an item's audio comes from: a file on the iPhone or a stream, with the headers the source wants.
+struct PlaybackSource: Sendable {
+    var url: URL
+    var headers: [String: String] = [:]
+}
+
+/// Plays everything on this iPhone: downloads, Plex and Audiobookshelf streams, podcast episodes and radio.
+/// AirPlay carries the sound to other speakers.
+@MainActor
+@Observable
+final class PhonePlayer {
+    struct Entry: Identifiable, Hashable, Sendable {
+        let item: MediaItem
+        /// The album, playlist, show or station list it was started from, for its name and cover.
+        let collection: MediaItem?
+
+        var id: String { item.uri }
+
+        init(_ item: MediaItem, collection: MediaItem? = nil) {
+            self.item = item
+            self.collection = collection
+        }
+    }
+
+    enum Repeat: Sendable { case off, all, one }
+
+    private(set) var entry: Entry?
+    private(set) var isPlaying = false
+    /// Set while the stream fills before sound comes.
+    private(set) var isBuffering = false
+    private(set) var position: Double = 0
+    private(set) var duration: Double?
+    private(set) var speed: Double = 1
+    private(set) var queue: [Entry] = []
+    private(set) var index = 0
+    private(set) var shuffled = false
+    private(set) var repeatMode: Repeat = .off
+    private(set) var failure: String?
+
+    /// Finds the audio of an item; downloads come first, then the source's stream.
+    @ObservationIgnored var resolve: ((MediaItem) async throws -> PlaybackSource)?
+    /// Where an episode or book picks up; music and radio start from the top.
+    @ObservationIgnored var resumeOf: ((MediaItem) -> Double)?
+    /// Called with what was heard: the item, the second reached and whether it ended.
+    @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
+    /// Called when what the lock screen and widget show changes.
+    @ObservationIgnored var onChange: (() -> Void)?
+
+    @ObservationIgnored private let player = AVPlayer()
+    @ObservationIgnored private var timeObserver: Any?
+    @ObservationIgnored private var statusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var endObserver: NSObjectProtocol?
+    @ObservationIgnored private var lastReport: Double = -1
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var unshuffled: [Entry] = []
+
+    /// How often a running episode or book reports its position, so a crash loses little.
+    private static let reportEvery: Double = 15
+
+    init() {
+        player.automaticallyWaitsToMinimizeStalling = true
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 1, preferredTimescale: 600), queue: .main) { [weak self] time in
+            MainActor.assumeIsolated { self?.ticked(time.seconds) }
+        }
+        statusObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+            let status = player.timeControlStatus
+            Task { @MainActor in self?.statusChanged(status) }
+        }
+    }
+
+    var isActive: Bool { entry != nil }
+    var item: MediaItem? { entry?.item }
+    var isMusic: Bool { entry?.item.mediaType == .track }
+    var isSpokenWord: Bool { entry.map { $0.item.mediaType == .audiobook || $0.item.mediaType == .podcastEpisode } ?? false }
+    /// A radio stream has no end and no position to jump to.
+    var isLive: Bool { entry?.item.mediaType == .radio }
+    var hasNext: Bool { index + 1 < queue.count || (repeatMode == .all && !queue.isEmpty) }
+    var hasPrevious: Bool { index > 0 }
+    var upNext: ArraySlice<Entry> { queue.indices.contains(index + 1) ? queue[(index + 1)...] : [] }
+
+    // MARK: Starting
+
+    /// Plays entries in a row, starting with the one at `start`, from `seconds` or where it was left.
+    func play(_ entries: [Entry], startingAt start: Int = 0, from seconds: Double? = nil, shuffle: Bool = false) {
+        guard !entries.isEmpty else { return }
+        if entries.count == 1, let current = entry, current.id == entries[0].id, seconds == nil {
+            return resume()
+        }
+        unshuffled = entries
+        if shuffle {
+            var rest = entries
+            let first = rest.remove(at: min(start, rest.count - 1))
+            queue = [first] + rest.shuffled()
+            index = 0
+        } else {
+            queue = entries
+            index = min(max(start, 0), entries.count - 1)
+        }
+        shuffled = shuffle
+        load(queue[index], from: seconds)
+    }
+
+    /// Puts entries right after the current one or at the end of the row.
+    func enqueue(_ entries: [Entry], next: Bool) {
+        let fresh = entries.filter { entry in !queue.contains { $0.id == entry.id } }
+        guard !fresh.isEmpty else { return }
+        guard isActive else { return play(fresh) }
+        if next { queue.insert(contentsOf: fresh, at: min(index + 1, queue.count)) } else { queue += fresh }
+        unshuffled += fresh
+        onChange?()
+    }
+
+    func remove(at offsets: IndexSet) {
+        let current = queue[index]
+        let removing = offsets.filter { $0 != index }
+        queue = queue.enumerated().filter { !removing.contains($0.offset) }.map(\.element)
+        index = queue.firstIndex(of: current) ?? 0
+        onChange?()
+    }
+
+    func move(from source: IndexSet, to destination: Int) {
+        let current = queue[index]
+        queue.move(fromOffsets: source, toOffset: destination)
+        index = queue.firstIndex(of: current) ?? 0
+        onChange?()
+    }
+
+    func jump(to position: Int) {
+        guard queue.indices.contains(position) else { return }
+        index = position
+        load(queue[index], from: nil)
+    }
+
+    func next() {
+        guard !queue.isEmpty else { return }
+        if index + 1 < queue.count {
+            index += 1
+        } else if repeatMode == .all {
+            index = 0
+        } else {
+            return
+        }
+        load(queue[index], from: nil)
+    }
+
+    /// Back to the start, or to the one before when it has only just begun.
+    func previous() {
+        if position > 3 || !hasPrevious || isSpokenWord { return seek(to: 0) }
+        index -= 1
+        load(queue[index], from: nil)
+    }
+
+    func toggleShuffle() {
+        guard let current = entry else { return }
+        if shuffled {
+            queue = unshuffled
+            index = queue.firstIndex(of: current) ?? 0
+        } else {
+            let rest = queue.filter { $0 != current }.shuffled()
+            queue = [current] + rest
+            index = 0
+        }
+        shuffled.toggle()
+        onChange?()
+    }
+
+    func cycleRepeat() {
+        repeatMode = switch repeatMode {
+        case .off: .all
+        case .all: .one
+        case .one: .off
+        }
+        onChange?()
+    }
+
+    private func load(_ entry: Entry, from seconds: Double?) {
+        report(finished: false)
+        loadTask?.cancel()
+        self.entry = entry
+        failure = nil
+        let start = seconds ?? startPoint(of: entry.item)
+        position = start
+        duration = entry.item.duration
+        lastReport = -1
+        isBuffering = true
+        isPlaying = true
+        onChange?()
+        loadTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                guard let resolve else { throw MediaError.unavailable }
+                let source = try await resolve(entry.item)
+                guard !Task.isCancelled, self.entry?.id == entry.id else { return }
+                self.start(source, from: start)
+            } catch is CancellationError {
+            } catch {
+                guard self.entry?.id == entry.id else { return }
+                self.failure = error.localizedDescription
+                self.isBuffering = false
+                self.isPlaying = false
+                self.onChange?()
+            }
+        }
+    }
+
+    private func startPoint(of item: MediaItem) -> Double {
+        switch item.mediaType {
+        case .audiobook, .podcastEpisode: resumeOf?(item) ?? 0
+        default: 0
+        }
+    }
+
+    private func start(_ source: PlaybackSource, from seconds: Double) {
+        let asset = source.headers.isEmpty
+            ? AVURLAsset(url: source.url)
+            : AVURLAsset(url: source.url, options: ["AVURLAssetHTTPHeaderFieldsKey": source.headers])
+        let item = AVPlayerItem(asset: asset)
+        // Spoken word keeps its pitch when sped up.
+        item.audioTimePitchAlgorithm = .timeDomain
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.ended() }
+        }
+        player.replaceCurrentItem(with: item)
+        if !isLive {
+            let id = entry?.id
+            Task { [weak self] in
+                if let length = try? await asset.load(.duration).seconds, length.isFinite, length > 0, self?.entry?.id == id {
+                    self?.duration = length
+                }
+            }
+            if seconds > 0 { player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)) }
+        }
+        resume()
+    }
+
+    // MARK: Control
+
+    func resume() {
+        guard entry != nil else { return }
+        if player.currentItem == nil, let entry { return load(entry, from: position) }
+        let session = AVAudioSession.sharedInstance()
+        // Long-form routing lets AirPlay 2 speakers take the audio as a whole, like the Music and Podcasts apps.
+        try? session.setCategory(.playback, mode: isSpokenWord ? .spokenAudio : .default, policy: .longFormAudio)
+        try? session.setActive(true)
+        player.playImmediately(atRate: Float(isLive ? 1 : speed))
+        isPlaying = true
+        onChange?()
+    }
+
+    func pause() {
+        player.pause()
+        isPlaying = false
+        report(finished: false)
+        onChange?()
+    }
+
+    func toggle() {
+        if isPlaying { pause() } else { resume() }
+    }
+
+    func seek(to seconds: Double) {
+        guard !isLive else { return }
+        let target = max(0, min(seconds, (duration ?? .greatestFiniteMagnitude) - 1))
+        position = target
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
+        report(finished: false)
+        onChange?()
+    }
+
+    func skip(_ seconds: Int) {
+        seek(to: position + Double(seconds))
+    }
+
+    func setSpeed(_ value: Double) {
+        speed = value
+        if isPlaying, !isLive { player.rate = Float(value) }
+        onChange?()
+    }
+
+    /// Ends playback, keeping where it stopped.
+    func stop() {
+        guard entry != nil else { return }
+        loadTask?.cancel()
+        player.pause()
+        report(finished: false)
+        player.replaceCurrentItem(with: nil)
+        entry = nil
+        queue = []
+        unshuffled = []
+        index = 0
+        isPlaying = false
+        isBuffering = false
+        onChange?()
+    }
+
+    // MARK: Events
+
+    private func ticked(_ seconds: Double) {
+        guard entry != nil, seconds.isFinite, !isLive else { return }
+        position = seconds
+        if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
+    }
+
+    private func statusChanged(_ status: AVPlayer.TimeControlStatus) {
+        guard entry != nil else { return }
+        isBuffering = status == .waitingToPlayAtSpecifiedRate
+        // A call or another app pausing us shows here; the person's own pause has set the flag already.
+        if isPlaying, status == .paused, player.currentItem != nil {
+            isPlaying = false
+            report(finished: false)
+        }
+        onChange?()
+    }
+
+    private func ended() {
+        report(finished: true)
+        if repeatMode == .one, let entry { return load(entry, from: 0) }
+        if hasNext { return next() }
+        isPlaying = false
+        if let duration { position = duration }
+        onChange?()
+    }
+
+    private func report(finished: Bool) {
+        // Music and radio keep no listening position.
+        guard let entry, isSpokenWord else { return }
+        lastReport = position
+        onProgress?(entry.item, Int(position.rounded()), finished)
+    }
+}
+
+enum MediaError: LocalizedError {
+    case unavailable
+
+    var errorDescription: String? {
+        String(localized: "This item cannot be played right now.")
+    }
+}

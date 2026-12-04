@@ -5,13 +5,12 @@ import LampionKit
 struct PlaylistDetailView: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
-    @State private var full: MediaItem?
     @State private var tracks: [MediaItem] = []
     @State private var loading = true
     @State private var failed: String?
     @State private var glow = Theme.glow
 
-    private var playlist: MediaItem { full ?? item }
+    private var playlist: MediaItem { item }
 
     var body: some View {
         DetailPage(item: playlist, glow: glow) {
@@ -33,41 +32,36 @@ struct PlaylistDetailView: View {
                     .foregroundStyle(.secondary)
                 }
                 PlayButtons(
-                    play: {
-                        if let first = tracks.first, model.playDownloaded(tracks, from: first) { return }
-                        model.play(playlist, option: .replace)
-                    },
-                    shuffle: { model.play(tracks.shuffled(), option: .replace) },
-                    radio: { model.startRadio(playlist) },
+                    play: { model.play(collection: playlist, tracks: tracks) },
+                    shuffle: { model.play(collection: playlist, tracks: tracks, shuffle: true) },
                     shuffleDisabled: tracks.isEmpty
                 )
-                CollectionDownloadButton(tracks: tracks, collection: playlist)
+                .disabled(tracks.isEmpty)
+                if playlist.provider != Spotify.provider {
+                    CollectionDownloadButton(tracks: tracks, collection: playlist)
+                }
             }
             .padding()
             ForEach(Array(tracks.enumerated()), id: \.offset) { _, track in
-                TrackLine(track: track) {
-                    if !model.playDownloaded(tracks, from: track) { model.play(playlist, from: track) }
-                }
+                TrackLine(track: track) { model.play(collection: playlist, tracks: tracks, startingAt: track) }
             }
             DetailState(loading: loading, failed: failed, isEmpty: tracks.isEmpty)
             if !tracks.isEmpty {
                 AvailableOn(item: playlist).padding()
             }
         }
-        .task(id: model.client != nil) { await load() }
+        .task { await load() }
     }
 
     private func load() async {
-        guard let client = model.client else { return }
+        guard tracks.isEmpty else { return }
         loading = true
         defer { loading = false }
-        async let detail = try? client.item(uri: item.uri)
         do {
-            tracks = try await client.playlistTracks(item)
+            tracks = try await model.music.tracks(of: item)
             failed = nil
         } catch {
-            failed = error.localizedDescription
+            failed = MusicLibrary.message(error)
         }
-        if let detail = await detail { full = detail }
     }
 }

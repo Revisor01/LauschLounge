@@ -17,7 +17,6 @@ extension MediaSource {
 
 /// A monogram that marks a source, in place of a logo.
 struct SourceBadge: View {
-    @Environment(AppModel.self) private var model
     let source: MediaSource
     var size: CGFloat = 16
     /// Filled badges stay readable on top of artwork.
@@ -35,7 +34,7 @@ struct SourceBadge: View {
         .frame(minWidth: size, minHeight: size)
         .padding(.horizontal, source.monogram.count > 1 && source.symbolName == nil ? size * 0.16 : 0)
         .background(filled ? AnyShapeStyle(source.tint) : AnyShapeStyle(source.tint.opacity(0.16)), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
-        .accessibilityLabel(Text(verbatim: model.music.name(of: source)))
+        .accessibilityLabel(Text(verbatim: source.name))
     }
 }
 
@@ -59,7 +58,6 @@ struct SourceBadges: View {
 
 /// Names the sources of an item on its detail page.
 struct AvailableOn: View {
-    @Environment(AppModel.self) private var model
     let item: MediaItem
 
     var body: some View {
@@ -74,7 +72,7 @@ struct AvailableOn: View {
                     ForEach(sources) { source in
                         HStack(spacing: 6) {
                             SourceBadge(source: source, size: 18)
-                            Text(verbatim: model.music.name(of: source)).font(.subheadline)
+                            Text(verbatim: source.name).font(.subheadline)
                         }
                         .padding(.vertical, 6)
                         .padding(.leading, 6)

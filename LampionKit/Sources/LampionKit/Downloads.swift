@@ -149,19 +149,3 @@ public struct ProgressOutbox: Sendable, Equatable {
         try JSONEncoder().encode(reports).write(to: file, options: .atomic)
     }
 }
-
-public extension MAClient {
-    /// Sends what was heard without the server; returns the reports the server took.
-    func deliver(_ outbox: ProgressOutbox) async -> [ProgressReport] {
-        var delivered: [ProgressReport] = []
-        for report in outbox.pending {
-            do {
-                try await reportProgress(report.item, seconds: report.seconds, finished: report.finished)
-                delivered.append(report)
-            } catch {
-                break
-            }
-        }
-        return delivered
-    }
-}

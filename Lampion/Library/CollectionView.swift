@@ -24,9 +24,7 @@ struct TrackRow: View {
     /// The artist line is left out where it would repeat the page's artist.
     var showsArtist = true
 
-    private var isCurrent: Bool {
-        model.currentQueue?.currentItem?.mediaItem?.uri == item.uri
-    }
+    private var isCurrent: Bool { model.isCurrent(item) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -59,12 +57,6 @@ struct TrackRow: View {
                 }
             }
             Spacer(minLength: 8)
-            if model.music.isFavorite(item) {
-                Image(systemName: "heart.fill")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityLabel("Favorite")
-            }
             DownloadBadge(item: item)
             SourceBadges(item: item, size: 14)
             Text(formatDuration(item.duration))
@@ -84,52 +76,74 @@ struct TrackRow: View {
     }
 }
 
-/// One field for everything; the library comes before streaming.
+/// One field for everything: music from every connected source, books, podcasts and stations.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
-    @State private var results: SearchResults?
+    @State private var music: MusicLibrary.Found?
+    @State private var books: [MediaItem] = []
+    @State private var podcasts: [MediaItem] = []
+    @State private var stations: [MediaItem] = []
     @State private var searching = false
+
+    private var isEmpty: Bool {
+        (music?.isEmpty ?? true) && books.isEmpty && podcasts.isEmpty && stations.isEmpty
+    }
 
     var body: some View {
         List {
-            if let results {
-                // Audiobook services only show up under audiobooks and podcasts.
-                section("Artists", results.artists.musicOnly)
-                section("Albums", results.albums.musicOnly)
-                section("Tracks", results.tracks.musicOnly)
-                section("Playlists", results.playlists.musicOnly)
-                section("Audiobooks", results.audiobooks)
-                section("Podcasts", results.podcasts)
-                section("Radio", results.radio)
+            if let music {
+                section("Artists", music.artists)
+                section("Albums", music.albums)
+                section("Tracks", music.tracks)
+                section("Playlists", music.playlists)
+            }
+            section("Audiobooks", books)
+            section("Podcasts", podcasts)
+            if !stations.isEmpty {
+                Section("Radio") {
+                    ForEach(stations) { StationRow(station: $0) }
+                }
             }
         }
         .listStyle(.plain)
         .overlay {
-            if searching && results == nil {
-                ProgressView()
-            } else if let results, results.isEmpty || shown(results) == 0 {
-                ContentUnavailableView.search(text: query)
-            } else if query.isEmpty {
+            if query.count < 2 {
                 ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Artists, albums, tracks, audiobooks, podcasts and stations from all sources."))
+            } else if searching, isEmpty {
+                ProgressView()
+            } else if isEmpty {
+                ContentUnavailableView.search(text: query)
             }
         }
         .navigationTitle("Search")
         .searchable(text: $query, prompt: Text("Artists, albums, stations …"))
-        .task(id: query) {
-            guard query.count >= 2 else { results = nil; return }
-            try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled, let client = model.client else { return }
-            searching = true
-            defer { searching = false }
-            let found = try? await client.search(query, limit: 12)
-            if !Task.isCancelled { results = found?.libraryFirst() }
-        }
+        .task(id: query) { await search() }
     }
 
-    private func shown(_ results: SearchResults) -> Int {
-        results.artists.musicOnly.count + results.albums.musicOnly.count + results.tracks.musicOnly.count
-            + results.playlists.musicOnly.count + results.audiobooks.count + results.podcasts.count + results.radio.count
+    private func search() async {
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard needle.count >= 2 else {
+            music = nil
+            books = []
+            podcasts = []
+            stations = []
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        searching = true
+        defer { searching = false }
+        async let foundMusic = model.showsMusic ? model.music.search(needle) : MusicLibrary.Found()
+        async let foundBooks = model.showsAudiobooks ? await model.books.search(needle)?.books ?? [] : []
+        async let foundStations = model.showsRadio ? (try? await model.radio.search(needle)) ?? [] : []
+        let shows = model.showsPodcasts ? model.feeds.podcasts.filter { $0.name.localizedStandardContains(needle) || $0.subtitle.localizedStandardContains(needle) } : []
+        let results = await (foundMusic, foundBooks, shows, foundStations)
+        guard !Task.isCancelled else { return }
+        music = results.0
+        books = results.1
+        podcasts = results.2
+        stations = Array(results.3.prefix(10))
     }
 
     @ViewBuilder

@@ -75,7 +75,7 @@ public struct MediaSource: Sendable, Hashable, Identifiable {
 
     /// Services that only carry audiobooks and podcasts; their items stay out of the music area.
     public static let spokenWordDomains: Set<String> = [
-        "audiobookshelf", "audible", "ard_audiothek", "overcast", "podcastfeed", "itunes_podcasts", "gpodder"
+        "audiobookshelf", "abs", "feed", "audible", "ard_audiothek", "overcast", "podcastfeed", "itunes_podcasts", "gpodder"
     ]
 
     private static let localDomains: Set<String> = ["filesystem_local", "filesystem_smb", "filesystem_nfs"]
@@ -85,7 +85,7 @@ public struct MediaSource: Sendable, Hashable, Identifiable {
         "tidal": "Tidal", "qobuz": "Qobuz", "deezer": "Deezer", "apple_music": "Apple Music",
         "ytmusic": "YouTube Music", "soundcloud": "SoundCloud", "jellyfin": "Jellyfin", "subsonic": "Subsonic",
         "opensubsonic": "OpenSubsonic", "tunein": "TuneIn", "radiobrowser": "Radio Browser",
-        "audiobookshelf": "Audiobookshelf", "audible": "Audible", "ard_audiothek": "ARD Audiothek",
+        "audiobookshelf": "Audiobookshelf", "abs": "Audiobookshelf", "feed": "Podcast", "radio": "Radio", "audible": "Audible", "ard_audiothek": "ARD Audiothek",
         "overcast": "Overcast", "filesystem_local": "Local files", "filesystem_smb": "Network share",
         "filesystem_nfs": "Network share"
     ]

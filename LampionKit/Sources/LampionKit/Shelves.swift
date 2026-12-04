@@ -93,50 +93,6 @@ public struct AudiobookSeries: Codable, Sendable, Hashable, Identifiable {
     public var cover: MediaItem? { books.first }
 }
 
-public extension MAClient {
-    func browse(path: String) async throws -> [BrowseEntry] {
-        let value = try await sender.send("music/browse", ["path": .string(path)])
-        guard case .array(let elements) = value else { throw MAError.unexpectedResponse }
-        return elements.compactMap { try? $0.decode(BrowseEntry.self) }.filter { !$0.isBackLink }
-    }
-
-    /// Every series of the Audiobookshelf sources; the library lists carry no series, only the browse tree does.
-    /// A series that does not answer keeps its `previous` state, so one slow folder no longer empties the shelf.
-    func audiobookSeries(
-        previous: [AudiobookSeries] = [], width: Int = 6,
-        progress: (@Sendable (SyncProgress) async -> Void)? = nil
-    ) async throws -> SeriesRefresh {
-        let sources = try await providers().filter { $0.domain == "audiobookshelf" && $0.available }
-        var folders: [BrowseEntry] = []
-        for source in sources {
-            for library in try await browse(path: "\(source.instanceId)://") {
-                guard let path = library.path else { continue }
-                folders += try await browse(path: path + "/s").filter { $0.path != nil }
-            }
-        }
-        await progress?(SyncProgress(total: folders.count))
-        let outcomes = await boundedMap(folders, width: width, progress: progress) { folder in
-            try await browse(path: folder.path ?? "").map(\.item).filter { $0.mediaType == .audiobook }
-        }
-        var series: [AudiobookSeries] = []
-        var failed = 0
-        var firstError: Error?
-        for (folder, outcome) in zip(folders, outcomes) {
-            let id = folder.path ?? folder.item.uri
-            switch outcome {
-            case .success(let books):
-                if !books.isEmpty { series.append(AudiobookSeries(id: id, name: folder.item.name, books: books)) }
-            case .failure(let error):
-                failed += 1
-                firstError = firstError ?? error
-                if let known = previous.first(where: { $0.id == id }) { series.append(known) }
-            }
-        }
-        if let firstError, failed == folders.count, previous.isEmpty { throw firstError }
-        return SeriesRefresh(series: series, failed: failed)
-    }
-}
-
 /// The series after a refresh, and how many of them the server left unanswered.
 public struct SeriesRefresh: Sendable, Equatable {
     public let series: [AudiobookSeries]

@@ -2,23 +2,6 @@ import Foundation
 import Testing
 @testable import LampionKit
 
-/// Fails every command after the first `succeeding` ones.
-private final class FlakySender: CommandSending, @unchecked Sendable {
-    private let lock = NSLock()
-    private var left: Int
-    private(set) var calls: [[String: JSONValue]] = []
-
-    init(succeeding: Int) { left = succeeding }
-
-    func send(_ command: String, _ args: [String: JSONValue]) async throws -> JSONValue {
-        try lock.withLock {
-            calls.append(args)
-            guard left > 0 else { throw MAError.notConnected }
-            left -= 1
-            return .null
-        }
-    }
-}
 
 @Suite("Downloads")
 struct DownloadTests {
@@ -121,26 +104,6 @@ struct DownloadTests {
         #expect(outbox.pending.map(\.seconds) == [5, 120])
     }
 
-    @Test func deliveryStopsAtTheFirstFailure() async {
-        var outbox = ProgressOutbox()
-        outbox.record(ProgressReport(item: episode("a", url: nil), seconds: 61, finished: false, at: Date(timeIntervalSince1970: 1)))
-        outbox.record(ProgressReport(item: episode("b", url: nil), seconds: 0, finished: true, at: Date(timeIntervalSince1970: 2)))
-        outbox.record(ProgressReport(item: episode("c", url: nil), seconds: 9, finished: false, at: Date(timeIntervalSince1970: 3)))
-        let sender = FlakySender(succeeding: 1)
-        let delivered = await MAClient(sender: sender).deliver(outbox)
-        #expect(delivered.map(\.item.itemId) == ["a"])
-        #expect(sender.calls.count == 2)
-    }
 
     // Am 04.12.2026 gegen 2.10.15 geprüft: fully_played false mit seconds_played 60 ergibt resume_position_ms 60000.
-    @Test func progressReportShape() async throws {
-        let sender = RecordingSender()
-        try await MAClient(sender: sender).reportProgress(episode("a", url: nil), seconds: 754, finished: false)
-        #expect(sender.last?.command == "music/mark_played")
-        #expect(sender.last?.args["fully_played"] == false)
-        #expect(sender.last?.args["seconds_played"] == 754)
-        #expect(sender.last?.args["media_item"]?["uri"] == "overcast--example://podcast_episode/a")
-        let encoded = try #require(String(data: JSONEncoder().encode(sender.last?.args["seconds_played"]), encoding: .utf8))
-        #expect(encoded == "754")
-    }
 }

@@ -18,7 +18,7 @@ struct StorageView: View {
                 }
                 .disabled(listsBytes == 0)
             } footer: {
-                Text("Audiobooks, series, podcasts and episodes as last loaded, so screens fill at once. They load again from the server.")
+                Text("Audiobooks and series as last loaded, so screens fill at once. They load again from their sources.")
             }
             Section {
                 row("Covers", systemImage: "photo.on.rectangle", bytes: coversBytes)
@@ -37,7 +37,7 @@ struct StorageView: View {
                 Button("Remove Downloads", role: .destructive) { confirmsDownloads = true }
                     .disabled(model.downloads.index.records.isEmpty)
             } footer: {
-                Text("\(model.downloads.index.records.count) downloads for listening without the server. They stay until you remove them.")
+                Text("\(model.downloads.index.records.count) downloads for listening without a connection. They stay until you remove them.")
             }
             Section {
                 LabeledContent("Total") {

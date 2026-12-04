@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// Large artwork, position, transport and volume of the chosen speaker.
+/// Large artwork, position, transport and volume of what plays.
 struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(SkipSetting.forwardKey) private var storedForward = 30
@@ -11,7 +11,6 @@ struct NowPlayingView: View {
     @State private var scrubbing: Double?
     @State private var volume: Double?
     @State private var showsQueue = false
-    @State private var showsPicker = false
     @State private var showsChapters = false
     @State private var waveform: [Float] = []
 
@@ -29,16 +28,12 @@ struct NowPlayingView: View {
         }
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
-        .sheet(isPresented: $showsPicker) {
-            PlayerPickerView().presentationDetents([.medium, .large])
-        }
         .sheet(isPresented: $showsChapters) {
             ChaptersSheet().presentationDetents([.medium, .large])
         }
-        .task(id: model.currentSpokenMedia?.uri) { await model.loadSpokenItem() }
-        .task(id: model.currentQueue?.currentItem?.mediaItem?.uri) {
+        .task(id: model.player.item?.uri) {
             waveform = []
-            guard let item = model.currentQueue?.currentItem?.mediaItem, model.currentSpokenMedia == nil else { return }
+            guard let item = model.player.item, item.mediaType == .track, !model.spotifyInFront else { return }
             waveform = await model.waveformSamples(for: item, count: 120)
         }
     }
@@ -64,7 +59,7 @@ struct NowPlayingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            progress(now)
+            if now.isLive { liveBadge } else { progress(now) }
             transport(now)
             volumeRow
             if now.isSpokenWord { spokenBar } else { bottomBar }
@@ -96,7 +91,7 @@ struct NowPlayingView: View {
         if let duration = now.duration, duration > 0 {
             // Music refreshes often enough for the waveform fill to glide; spoken word only needs the clock.
             TimelineView(.periodic(from: .now, by: now.isSpokenWord ? 0.5 : 0.1)) { context in
-                let live = model.currentQueue?.position(at: context.date) ?? 0
+                let live = model.livePosition(at: context.date)
                 let position = scrubbing ?? live
                 VStack(spacing: 4) {
                     if now.isSpokenWord {
@@ -139,7 +134,9 @@ struct NowPlayingView: View {
     private func transport(_ now: NowPlaying) -> some View {
         HStack {
             Spacer()
-            if now.isSpokenWord {
+            if now.isLive {
+                EmptyView()
+            } else if now.isSpokenWord {
                 transportButton("gobackward.\(skipBack)", label: "Back \(skipBack) seconds") { model.skip(seconds: -skipBack) }
             } else {
                 transportButton("backward.fill", label: "Previous") { model.transport(.previous) }
@@ -148,7 +145,7 @@ struct NowPlayingView: View {
             Button {
                 model.transport(.playPause)
             } label: {
-                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
+                Image(systemName: model.isPlaying ? (now.isLive ? "stop.fill" : "pause.fill") : "play.fill")
                     .font(.system(size: 44))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 72, height: 72)
@@ -156,7 +153,9 @@ struct NowPlayingView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
             Spacer()
-            if now.isSpokenWord {
+            if now.isLive {
+                EmptyView()
+            } else if now.isSpokenWord {
                 transportButton("goforward.\(skipForward)", label: "Forward \(skipForward) seconds") { model.skip(seconds: skipForward) }
             } else {
                 transportButton("forward.fill", label: "Next") { model.transport(.next) }
@@ -175,46 +174,47 @@ struct NowPlayingView: View {
         .accessibilityLabel(label)
     }
 
-    @ViewBuilder
+    /// The volume of where it plays: the iPhone, an AirPlay speaker or headphones.
     private var volumeRow: some View {
-        if let player = model.selectedPlayer, let level = model.volumeLevel(of: player) {
-            HStack(spacing: 12) {
-                Image(systemName: player.followers.isEmpty ? "speaker.fill" : "hifispeaker.2.fill").foregroundStyle(.secondary)
-                Slider(
-                    value: Binding(get: { volume ?? Double(level) }, set: { volume = $0 }),
-                    in: 0...100
-                ) { editing in
-                    if !editing, let target = volume {
-                        model.setPlayingVolume(Int(target.rounded()))
-                        volume = nil
-                    }
-                }
+        HStack(spacing: 12) {
+            Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+            SystemVolumeSlider()
+                .frame(height: 34)
                 .accessibilityLabel("Volume")
-                Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
-            }
-            .font(.footnote)
+            Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
         }
+        .font(.footnote)
+    }
+
+    private var liveBadge: some View {
+        HStack(spacing: 6) {
+            Circle().fill(.red).frame(width: 8, height: 8)
+            Text("Live")
+                .font(.caption.weight(.semibold))
+                .textCase(.uppercase)
+            Spacer()
+        }
+        .foregroundStyle(.secondary)
+    }
+
+    private var speakerButton: some View {
+        AirPlayButton()
+            .frame(width: 36, height: 36)
+            .accessibilityLabel("Speaker")
     }
 
     private var bottomBar: some View {
         HStack {
             Button {
-                model.toggleShuffle()
+                model.player.toggleShuffle()
             } label: {
                 Image(systemName: "shuffle")
-                    .foregroundStyle(model.currentQueue?.shuffleEnabled == true ? Theme.accent : .secondary)
+                    .foregroundStyle(model.player.shuffled ? Theme.accent : .secondary)
             }
             .accessibilityLabel("Shuffle")
-            .accessibilityValue(model.currentQueue?.shuffleEnabled == true ? Text("On") : Text("Off"))
+            .accessibilityValue(model.player.shuffled ? Text("On") : Text("Off"))
             Spacer()
-            Button {
-                showsPicker = true
-            } label: {
-                Label(model.selectedPlayer?.name ?? "", systemImage: "hifispeaker")
-                    .font(.subheadline)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(.primary)
+            speakerButton
             Spacer()
             Button {
                 showsQueue = true
@@ -224,10 +224,10 @@ struct NowPlayingView: View {
             .accessibilityLabel("Queue")
             Spacer().frame(width: 20)
             Button {
-                model.cycleRepeat()
+                model.player.cycleRepeat()
             } label: {
-                Image(systemName: model.currentQueue?.repeatMode == .one ? "repeat.1" : "repeat")
-                    .foregroundStyle((model.currentQueue?.repeatMode ?? .off) == .off ? .secondary : Theme.accent)
+                Image(systemName: model.player.repeatMode == .one ? "repeat.1" : "repeat")
+                    .foregroundStyle(model.player.repeatMode == .off ? .secondary : Theme.accent)
             }
             .accessibilityLabel("Repeat")
         }
@@ -242,14 +242,7 @@ struct NowPlayingView: View {
             Spacer()
             sleepMenu
             Spacer()
-            Button {
-                showsPicker = true
-            } label: {
-                Label(model.selectedPlayer?.name ?? "", systemImage: "hifispeaker")
-                    .font(.subheadline)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(.primary)
+            speakerButton
             Spacer()
             Button {
                 showsChapters = true

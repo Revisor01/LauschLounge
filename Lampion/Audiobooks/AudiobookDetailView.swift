@@ -50,17 +50,13 @@ struct AudiobookDetailView: View {
                 }
             }
         }
-        .task(id: model.client != nil) {
-            guard let client = model.client else { return }
-            if let loaded = try? await client.item(uri: item.uri) {
-                full = loaded
-                model.forgetPlayStates(for: [loaded])
-            }
+        .task {
+            if let loaded = try? await model.books.book(item).item { full = loaded }
         }
     }
 
     private func currentIndex(in chapters: [Chapter], of book: MediaItem) -> Int? {
-        if model.isCurrent(book) { return chapters.index(at: model.currentQueue?.position() ?? 0) }
+        if model.isCurrent(book) { return chapters.index(at: model.position) }
         let state = model.playState(for: book)
         guard state.fullyPlayed != true, let resume = state.resumePositionMs, resume > 0 else { return nil }
         return chapters.index(at: Double(resume) / 1000)

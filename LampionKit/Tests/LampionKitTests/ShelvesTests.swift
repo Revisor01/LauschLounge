@@ -2,24 +2,6 @@ import Foundation
 import Testing
 @testable import LampionKit
 
-/// Answers each command, and each browse path, with its own value.
-private final class RoutingSender: CommandSending, @unchecked Sendable {
-    private let lock = NSLock()
-    private var calls: [String] = []
-    let answers: [String: JSONValue]
-
-    init(_ answers: [String: JSONValue]) { self.answers = answers }
-
-    func send(_ command: String, _ args: [String: JSONValue]) async throws -> JSONValue {
-        var key = command
-        if case .string(let path)? = args["path"] { key += " " + path }
-        lock.withLock { calls.append(key) }
-        guard let answer = answers[key] else { throw MAError.unexpectedResponse }
-        return answer
-    }
-
-    var browsed: [String] { lock.withLock { calls.filter { $0.hasPrefix("music/browse") } } }
-}
 
 private func json(_ name: String) throws -> JSONValue {
     try JSONDecoder().decode(JSONValue.self, from: fixture(name))
@@ -63,24 +45,6 @@ struct ShelvesTests {
     }
 
     // Antworten von music/browse am 04.12.2026 gegen 2.10.15 mit Audiobookshelf mitgeschnitten.
-    @Test func seriesFromBrowseTree() async throws {
-        let library = "audiobookshelf--example://lb 4f0124b2-527d-4e2e-8002-b1a1b76c5bae"
-        let list = try json("browse_series_list")
-        guard case .array(let folders) = list, case .string(let firstPath)? = folders[1]["path"],
-              case .string(let secondPath)? = folders[2]["path"] else { Issue.record("fixture"); return }
-        let sender = RoutingSender([
-            "providers": try json("music_providers"),
-            "music/browse audiobookshelf--example://": [["item_id": "lb", "provider": "audiobookshelf--example", "name": "Bibliothek", "media_type": "folder", "path": .string(library)]],
-            "music/browse \(library)/s": list,
-            "music/browse \(firstPath)": try json("browse_series_books"),
-            "music/browse \(secondPath)": [],
-        ])
-        let series = try await MAClient(sender: sender).audiobookSeries().series
-        #expect(series.map(\.name) == ["Aeternum"])
-        #expect(series[0].books.map(\.uri) == ["library://audiobook/2087"])
-        #expect(series[0].books[0].bookTitle == "Aeternum")
-        #expect(sender.browsed.count == 4)
-    }
 
     @Test func continueSeriesPicksNextAfterLastFinished() {
         let done = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2, finished: true), book(3), book(4)])
@@ -162,37 +126,4 @@ struct ShelvesTests {
     }
 }
 
-/// Answers the count and every page of the shelf by its offset.
-private final class ShelfSender: CommandSending, @unchecked Sendable {
-    private let lock = NSLock()
-    private(set) var offsets: [Int] = []
-    let total: Int
 
-    init(total: Int) { self.total = total }
-
-    func send(_ command: String, _ args: [String: JSONValue]) async throws -> JSONValue {
-        if command == "music/audiobooks/count" { return .number(Double(total)) }
-        guard case .number(let offset)? = args["offset"], case .number(let limit)? = args["limit"] else { throw MAError.unexpectedResponse }
-        lock.withLock { offsets.append(Int(offset)) }
-        let ids = Array(Int(offset)..<min(Int(offset + limit), total))
-        return .array(ids.map { ["item_id": .string("\($0)"), "provider": "library", "name": .string("Buch \($0)"), "uri": .string("library://audiobook/\($0)"), "media_type": "audiobook"] })
-    }
-}
-
-@Suite("Ganzes Hörbuchregal")
-struct AllAudiobooksTests {
-    @Test func pagesArriveInOrder() async throws {
-        let sender = ShelfSender(total: 1205)
-        let books = try await MAClient(sender: sender).allAudiobooks(pageSize: 500)
-        #expect(books.count == 1205)
-        #expect(books.first?.itemId == "0")
-        #expect(books.last?.itemId == "1204")
-        #expect(sender.offsets.sorted() == [0, 500, 1000])
-    }
-
-    @Test func emptyShelfAsksNoPage() async throws {
-        let sender = ShelfSender(total: 0)
-        #expect(try await MAClient(sender: sender).allAudiobooks().isEmpty)
-        #expect(sender.offsets.isEmpty)
-    }
-}

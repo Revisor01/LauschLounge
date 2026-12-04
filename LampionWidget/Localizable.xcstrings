@@ -1,28 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Choose a speaker in Lampion.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle in Lampion einen Lautsprecher."
-          }
-        }
-      }
-    },
     "Clair de Lune": {
       "shouldTranslate": false
     },
     "Claude Debussy": {
       "shouldTranslate": false
     },
-    "Goes back on the speaker last chosen in Lampion.": {
+    "Goes back in Lampion.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher zurück."
+            "value": "Geht in Lampion zurück."
           }
         }
       }
@@ -57,22 +47,12 @@
         }
       }
     },
-    "Open Lampion and choose a speaker.": {
+    "Open Lampion and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Lampion und wähle einen Lautsprecher."
-          }
-        }
-      }
-    },
-    "Open Lampion and sign in to your Music Assistant server.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne Lampion und melde dich bei deinem Music-Assistant-Server an."
+            "value": "Öffne Lampion und spiel zuerst etwas ab."
           }
         }
       }
@@ -107,6 +87,16 @@
         }
       }
     },
+    "Play something in Lampion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel etwas in Lampion ab."
+          }
+        }
+      }
+    },
     "Playing": {
       "localizations": {
         "de": {
@@ -123,6 +113,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Startet oder pausiert den zuletzt in Lampion gewählten Lautsprecher."
+          }
+        }
+      }
+    },
+    "Plays or pauses what Lampion plays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt oder pausiert, was in Lampion läuft."
           }
         }
       }
@@ -157,22 +157,12 @@
         }
       }
     },
-    "Sign in to Lampion.": {
+    "Skips to the next item in Lampion.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Melde dich in Lampion an."
-          }
-        }
-      }
-    },
-    "Skips to the next item on the speaker last chosen in Lampion.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Springt auf dem zuletzt in Lampion gewählten Lautsprecher weiter."
+            "value": "Springt in Lampion zum Nächsten."
           }
         }
       }

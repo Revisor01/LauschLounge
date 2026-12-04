@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// Loads an album or playlist onto the iPhone and shows how far it got; nothing when none of it comes from Plex.
+/// Loads an album or playlist onto the iPhone and shows how far it got; nothing when none of it can be loaded.
 struct CollectionDownloadButton: View {
     @Environment(AppModel.self) private var model
     let tracks: [MediaItem]
@@ -33,26 +33,22 @@ struct CollectionDownloadButton: View {
                     .foregroundStyle(.secondary)
                 }
                 .animation(.default, value: state.done)
-            } else if model.plex.isSignedIn {
+            } else {
                 Button {
-                    model.downloadFromPlex(tracks, collection: collection)
+                    model.downloadAll(tracks, collection: collection)
                 } label: {
                     Label(state.done == 0 ? LocalizedStringKey("Download") : LocalizedStringKey("Download the Rest"), systemImage: "arrow.down.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.bordered)
                 .sensoryFeedback(.start, trigger: state.loading > 0)
-            } else {
-                Text("To download music, sign in to Plex in Settings.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
     }
 
     /// Finished tracks count whole, running ones by their share.
     private var share: Double {
-        let loadable = tracks.filter { $0.plexRatingKey != nil || model.downloads.record(for: $0) != nil }
+        let loadable = tracks.filter { model.canDownload($0) || model.downloads.record(for: $0) != nil }
         guard !loadable.isEmpty else { return 0 }
         let sum = loadable.reduce(0.0) { total, track in
             if model.downloads.record(for: track) != nil { return total + 1 }
@@ -62,7 +58,7 @@ struct CollectionDownloadButton: View {
     }
 }
 
-/// Everything loaded onto this iPhone, by album or playlist; plays without the server.
+/// Everything loaded onto this iPhone, by album or playlist; plays without a connection.
 struct DownloadedMusicView: View {
     @Environment(AppModel.self) private var model
 

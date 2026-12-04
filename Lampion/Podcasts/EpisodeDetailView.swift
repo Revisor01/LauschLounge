@@ -25,7 +25,7 @@ struct EpisodeDetailView: View {
                 Section("Chapters") {
                     ChapterRows(
                         chapters: chapters,
-                        currentIndex: model.isCurrent(item) ? chapters.index(at: model.currentQueue?.position() ?? 0) : nil,
+                        currentIndex: model.isCurrent(item) ? chapters.index(at: model.position) : nil,
                         duration: item.duration
                     ) { model.playChapter($0, of: item) }
                 }
@@ -75,10 +75,6 @@ struct EpisodeDetailView: View {
         }
         .task(id: item.details.description) {
             notes = item.details.description.map(ShowNotes.attributed)
-        }
-        .task(id: model.client != nil) {
-            guard !episode.isFromFeed, let client = model.client else { return }
-            if let loaded = try? await client.item(uri: episode.uri) { full = loaded }
         }
     }
 
