@@ -41,6 +41,24 @@ final class AppModel {
     var autoDownloadWiFiOnly: Bool {
         didSet { UserDefaults.standard.set(autoDownloadWiFiOnly, forKey: "podcasts.autoDownload.wifi") }
     }
+    /// Downloads that go once heard to the end, per kind.
+    var removesHeardEpisodes: Bool {
+        didSet {
+            UserDefaults.standard.set(removesHeardEpisodes, forKey: "downloads.removeHeard.episodes")
+            removeHeardDownloads()
+        }
+    }
+    var removesFinishedBooks: Bool {
+        didSet {
+            UserDefaults.standard.set(removesFinishedBooks, forKey: "downloads.removeHeard.books")
+            removeHeardDownloads()
+        }
+    }
+
+    /// What was heard on this iPhone, newest first.
+    private(set) var history: ListeningHistory
+    @ObservationIgnored private var lastHeardURI: String?
+    private static let historyFile = URL.applicationSupportDirectory.appending(path: "history.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
     var isSetUp: Bool {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
@@ -55,6 +73,9 @@ final class AppModel {
         showsRadio = defaults.object(forKey: "tabs.radio") as? Bool ?? true
         autoDownloadCount = defaults.integer(forKey: "podcasts.autoDownload")
         autoDownloadWiFiOnly = defaults.object(forKey: "podcasts.autoDownload.wifi") as? Bool ?? true
+        removesHeardEpisodes = defaults.bool(forKey: "downloads.removeHeard.episodes")
+        removesFinishedBooks = defaults.bool(forKey: "downloads.removeHeard.books")
+        history = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
         music = MusicLibrary(plexLink: plex, plex: plexMusic, spotify: spotify)
@@ -70,7 +91,10 @@ final class AppModel {
         spotify.onStream = { [weak self] on in self?.bridgeStream(on) }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
-        feeds.onEpisodes = { [weak self] in self?.downloadNewEpisodes() }
+        feeds.onEpisodes = { [weak self] in
+            self?.removeHeardDownloads()
+            self?.downloadNewEpisodes()
+        }
         Task { [feeds] in await feeds.load() }
     }
 
@@ -255,6 +279,7 @@ final class AppModel {
     }
 
     func setPlayed(_ played: Bool, for item: MediaItem) {
+        defer { if played { removeHeardDownloads() } }
         let state = PlayState(resumePositionMs: 0, fullyPlayed: played)
         switch item.provider {
         case LocalFeed.provider: feeds.setState(state, for: item.uri)
@@ -270,12 +295,64 @@ final class AppModel {
     }
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {
+        if finished {
+            history.finished(item)
+            saveHistory()
+            if removes(item) { downloads.remove(item) }
+        }
         switch item.provider {
         case LocalFeed.provider:
             feeds.setState(PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished), for: item.uri)
         case "abs":
             books.record(item, seconds: seconds, finished: finished)
         default: break
+        }
+    }
+
+    // MARK: History
+
+    /// Counts a start once per item until another one plays; a pause in between is the same listening.
+    private func noteListening() {
+        guard isPlaying else { return }
+        let item = spotifyInFront ? spotify.playback?.item : player.item
+        guard let item, item.provider != "spotify-bridge", item.uri != lastHeardURI else { return }
+        lastHeardURI = item.uri
+        history.started(item)
+        saveHistory()
+    }
+
+    func removeFromHistory(_ uri: String) {
+        history.remove(uri)
+        saveHistory()
+    }
+
+    func clearHistory() {
+        history.clear()
+        saveHistory()
+    }
+
+    private func saveHistory() {
+        let history = history, file = Self.historyFile
+        Task.detached(priority: .utility) {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? JSONEncoder().encode(history).write(to: file, options: .atomic)
+        }
+    }
+
+    // MARK: Cleaning up downloads
+
+    private func removes(_ item: MediaItem) -> Bool {
+        switch item.mediaType {
+        case .podcastEpisode: removesHeardEpisodes
+        case .audiobook: removesFinishedBooks
+        default: false
+        }
+    }
+
+    /// Removes downloads heard to the end, where that is switched on; the one playing stays.
+    func removeHeardDownloads() {
+        for record in downloads.index.records where removes(record.item) && record.item.uri != player.item?.uri {
+            if listeningState(of: record.item).isFinished { downloads.remove(record.item) }
         }
     }
 
@@ -413,6 +490,7 @@ final class AppModel {
     @ObservationIgnored private var widgetArtwork: (url: URL, data: Data)?
 
     private func playerChanged() {
+        noteListening()
         if let now = nowPlaying {
             lockScreen.update(
                 NowPlayingCenter.State(

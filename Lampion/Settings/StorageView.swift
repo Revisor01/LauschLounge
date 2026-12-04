@@ -1,15 +1,48 @@
 import SwiftUI
 import LampionKit
 
-/// What Lampion keeps on this iPhone, with its size, and a way to remove each part.
+/// What Lampion keeps on this iPhone, per kind of media, with its settings and a way to remove each part.
 struct StorageView: View {
     @Environment(AppModel.self) private var model
     @State private var listsBytes: Int64?
     @State private var coversBytes: Int64?
-    @State private var confirmsDownloads = false
+    @State private var confirming: MediaType?
 
     var body: some View {
+        @Bindable var model = model
         List {
+            Section {
+                downloaded(.track)
+                removeButton(.track, "Remove Music Downloads")
+            } header: {
+                Text("Music")
+            }
+            Section {
+                downloaded(.audiobook)
+                Toggle("Remove Finished Books", isOn: $model.removesFinishedBooks)
+                removeButton(.audiobook, "Remove Audiobook Downloads")
+            } header: {
+                Text("Audiobooks")
+            } footer: {
+                Text("A book heard to the end, or marked as finished, leaves the iPhone on its own when this is on.")
+            }
+            Section {
+                downloaded(.podcastEpisode)
+                Picker("Download Automatically", selection: $model.autoDownloadCount) {
+                    ForEach(AutoDownload.choices, id: \.self) { count in
+                        if count == 0 { Text("Off").tag(count) } else { Text("Newest \(count)").tag(count) }
+                    }
+                }
+                if model.autoDownloadCount > 0 {
+                    Toggle("Only over Wi-Fi", isOn: $model.autoDownloadWiFiOnly)
+                }
+                Toggle("Remove Heard Episodes", isOn: $model.removesHeardEpisodes)
+                removeButton(.podcastEpisode, "Remove Podcast Downloads")
+            } header: {
+                Text("Podcasts")
+            } footer: {
+                Text("Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.")
+            }
             Section {
                 row("Lists", systemImage: "list.bullet", bytes: listsBytes)
                 Button("Remove Lists", role: .destructive) {
@@ -17,10 +50,6 @@ struct StorageView: View {
                     Task { await measure() }
                 }
                 .disabled(listsBytes == 0)
-            } footer: {
-                Text("Audiobooks and series as last loaded, so screens fill at once. They load again from their sources.")
-            }
-            Section {
                 row("Covers", systemImage: "photo.on.rectangle", bytes: coversBytes)
                 Button("Remove Covers", role: .destructive) {
                     Task {
@@ -29,34 +58,44 @@ struct StorageView: View {
                     }
                 }
                 .disabled(coversBytes == 0)
+            } header: {
+                Text("Lists and Covers")
             } footer: {
-                Text("Cover images load again when they are shown.")
-            }
-            Section {
-                row("Downloads", systemImage: "arrow.down.circle", bytes: model.downloads.totalBytes)
-                Button("Remove Downloads", role: .destructive) { confirmsDownloads = true }
-                    .disabled(model.downloads.index.records.isEmpty)
-            } footer: {
-                Text("\(model.downloads.index.records.count) downloads for listening without a connection. They stay until you remove them.")
+                Text("Audiobooks, series and covers as last loaded, so screens fill at once. They load again from their sources.")
             }
             Section {
                 LabeledContent("Total") {
                     Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0) + model.downloads.totalBytes))
                 }
-                Button("Remove Lists and Covers", role: .destructive) {
-                    Task {
-                        await model.clearCaches()
-                        await measure()
-                    }
-                }
-                .disabled((listsBytes ?? 0) + (coversBytes ?? 0) == 0)
             }
         }
         .navigationTitle("Storage")
-        .confirmationDialog("Remove all downloads?", isPresented: $confirmsDownloads, titleVisibility: .visible) {
-            Button("Remove Downloads", role: .destructive) { model.downloads.removeAll() }
+        .confirmationDialog(
+            "Remove these downloads?",
+            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
+            titleVisibility: .visible,
+            presenting: confirming
+        ) { kind in
+            Button("Remove", role: .destructive) {
+                for record in model.downloads.index.records(of: kind) { model.downloads.remove(record.item) }
+            }
         }
         .task { await measure() }
+    }
+
+    private func downloaded(_ kind: MediaType) -> some View {
+        let count = model.downloads.index.records(of: kind).count
+        let size = Self.format(model.downloads.index.bytes(of: kind))
+        return LabeledContent {
+            Text(verbatim: "\(count) · \(size)")
+        } label: {
+            Label("Downloaded", systemImage: "arrow.down.circle")
+        }
+    }
+
+    private func removeButton(_ kind: MediaType, _ title: LocalizedStringKey) -> some View {
+        Button(title, role: .destructive) { confirming = kind }
+            .disabled(model.downloads.index.records(of: kind).isEmpty)
     }
 
     private func row(_ title: LocalizedStringKey, systemImage: String, bytes: Int64?) -> some View {
@@ -68,8 +107,7 @@ struct StorageView: View {
     }
 
     private func measure() async {
-        let lists = model.listsSize
-        listsBytes = lists
+        listsBytes = model.listsSize
         coversBytes = await ArtworkLoader.shared.diskSize()
     }
 

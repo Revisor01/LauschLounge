@@ -102,6 +102,10 @@ public struct DownloadIndex: Sendable, Equatable {
 
     public var totalBytes: Int64 { records.reduce(0) { $0 + $1.bytes } }
 
+    public func records(of kind: MediaType) -> [DownloadRecord] { records.filter { $0.item.mediaType == kind } }
+
+    public func bytes(of kind: MediaType) -> Int64 { records(of: kind).reduce(0) { $0 + $1.bytes } }
+
     /// Keeps only records whose file is still there, for when the system or a restore removed files.
     /// The records whose files are all there; a size recorded as zero is measured again.
     public func existing(in folder: URL) -> DownloadIndex {

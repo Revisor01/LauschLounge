@@ -1,0 +1,106 @@
+import SwiftUI
+import LampionKit
+
+/// Everything heard on this iPhone, by day: how often it was started and how often heard to the end.
+struct HistoryView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmsClear = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(model.history.byDay(), id: \.day) { day in
+                    Section {
+                        ForEach(day.entries) { entry in
+                            HistoryRow(entry: entry)
+                                .swipeActions {
+                                    Button("Remove", systemImage: "trash", role: .destructive) { model.removeFromHistory(entry.id) }
+                                }
+                        }
+                    } header: {
+                        Text(day.day, format: .dateTime.weekday(.wide).day().month(.wide))
+                    }
+                }
+            }
+            .overlay {
+                if model.history.entries.isEmpty {
+                    ContentUnavailableView("Nothing heard yet", systemImage: "clock.arrow.circlepath", description: Text("What you listen to in Lampion shows up here."))
+                }
+            }
+            .navigationTitle("History")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Clear", role: .destructive) { confirmsClear = true }
+                        .disabled(model.history.entries.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .confirmationDialog("Clear the whole history?", isPresented: $confirmsClear, titleVisibility: .visible) {
+                Button("Clear History", role: .destructive) { model.clearHistory() }
+            }
+        }
+    }
+}
+
+/// One heard item: cover, name, where it comes from, how often and when.
+private struct HistoryRow: View {
+    @Environment(AppModel.self) private var model
+    let entry: ListeningHistory.Entry
+
+    var body: some View {
+        Button {
+            model.play(entry.item)
+        } label: {
+            HStack(spacing: 12) {
+                ItemArtwork(item: entry.item, size: 120, cornerRadius: 6)
+                    .frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: entry.item.name)
+                        .font(.body.weight(.medium))
+                        .lineLimit(1)
+                    if !entry.item.subtitle.isEmpty {
+                        Text(verbatim: entry.item.subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    HistoryCounts(entry: entry)
+                }
+                Spacer(minLength: 0)
+                Text(entry.lastPlayed, format: .dateTime.hour().minute())
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { MediaActions(item: entry.item) }
+    }
+}
+
+/// "Started 3× · heard 2×", shortened to what there is.
+struct HistoryCounts: View {
+    let entry: ListeningHistory.Entry
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if entry.finishes > 0 {
+                Label {
+                    Text("Heard \(String(entry.finishes))×")
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+                }
+            }
+            if entry.plays > 1 || entry.finishes == 0 {
+                Text("Started \(String(entry.plays))×")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .labelStyle(.titleAndIcon)
+    }
+}
