@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Days After Hearing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Tage nach dem Hören"
+          }
+        }
+      }
+    },
     "%@ left": {
       "localizations": {
         "de": {
@@ -280,6 +290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Künstler, Alben, Titel, Hörbücher, Podcasts und Sender aus allen Quellen."
+          }
+        }
+      }
+    },
+    "As in Settings: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in den Einstellungen: %@"
           }
         }
       }
@@ -1244,6 +1264,16 @@
         }
       }
     },
+    "Never": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "de": {
@@ -1254,12 +1284,12 @@
         }
       }
     },
-    "Newest %lld": {
+    "Newest %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neueste %lld"
+            "value": "Neueste %@"
           }
         }
       }
@@ -1474,6 +1504,26 @@
         }
       }
     },
+    "Once Heard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobald gehört"
+          }
+        }
+      }
+    },
+    "One Day After Hearing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Tag nach dem Hören"
+          }
+        }
+      }
+    },
     "Only %@": {
       "localizations": {
         "de": {
@@ -1594,12 +1644,12 @@
         }
       }
     },
-    "Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.": {
+    "Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again. Each podcast can choose differently in its menu.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je Podcast werden die neuesten noch nicht gehörten Folgen geladen, sobald sie erscheinen, ab und zu auch im Hintergrund. Gehörte Folgen werden nicht erneut geladen."
+            "value": "Je Podcast werden die neuesten noch nicht gehörten Folgen geladen, sobald sie erscheinen, ab und zu auch im Hintergrund. Gehörte Folgen werden nicht erneut geladen. Jeder Podcast kann in seinem Menü anders wählen."
           }
         }
       }
@@ -1960,6 +2010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download entfernen"
+          }
+        }
+      }
+    },
+    "Remove Downloads of This Podcast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads dieses Podcasts entfernen"
           }
         }
       }
@@ -2590,6 +2650,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Laden ist fehlgeschlagen (%lld)."
+          }
+        }
+      }
+    },
+    "The newest episodes not yet heard are downloaded as soon as they appear. Settings applies to every podcast without its own choice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neuesten noch nicht gehörten Folgen werden geladen, sobald sie erscheinen. Was in den Einstellungen steht, gilt für jeden Podcast ohne eigene Wahl."
           }
         }
       }

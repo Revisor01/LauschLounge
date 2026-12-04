@@ -29,19 +29,19 @@ struct StorageView: View {
             Section {
                 downloaded(.podcastEpisode)
                 Picker("Download Automatically", selection: $model.autoDownloadCount) {
-                    ForEach(AutoDownload.choices, id: \.self) { count in
-                        if count == 0 { Text("Off").tag(count) } else { Text("Newest \(count)").tag(count) }
-                    }
+                    ForEach(AutoDownload.choices, id: \.self) { Text(DownloadChoice.label($0)).tag($0) }
                 }
                 if model.autoDownloadCount > 0 {
                     Toggle("Only over Wi-Fi", isOn: $model.autoDownloadWiFiOnly)
                 }
-                Toggle("Remove Heard Episodes", isOn: $model.removesHeardEpisodes)
+                Picker("Remove Heard Episodes", selection: $model.episodeRemoval) {
+                    ForEach(RemovalPolicy.choices, id: \.self) { Text(DownloadChoice.label($0)).tag($0) }
+                }
                 removeButton(.podcastEpisode, "Remove Podcast Downloads")
             } header: {
                 Text("Podcasts")
             } footer: {
-                Text("Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.")
+                Text("Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again. Each podcast can choose differently in its menu.")
             }
             Section {
                 row("Lists", systemImage: "list.bullet", bytes: listsBytes)

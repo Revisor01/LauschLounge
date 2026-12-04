@@ -405,3 +405,43 @@ public enum AutoDownload {
         return Array(newest.filter { !isFinished($0) }.prefix(keep)).filter { !isPresent($0) }
     }
 }
+
+// MARK: Removing heard downloads
+
+/// When a download goes once heard to the end.
+public enum RemovalPolicy: Codable, Sendable, Hashable {
+    case never
+    case whenHeard
+    case daysAfterHeard(Int)
+
+    /// Choices offered in Settings, in this order.
+    public static let choices: [RemovalPolicy] = [.never, .whenHeard, .daysAfterHeard(1), .daysAfterHeard(7), .daysAfterHeard(30)]
+
+    /// Whether a download goes now; `heard` is when it was finished, nil when that is not known.
+    public func isDue(finished: Bool, heard: Date?, now: Date = .now) -> Bool {
+        guard finished else { return false }
+        switch self {
+        case .never: return false
+        case .whenHeard: return true
+        case .daysAfterHeard(let days):
+            guard let heard else { return false }
+            return now.timeIntervalSince(heard) >= Double(days) * 86_400
+        }
+    }
+}
+
+/// What one podcast does differently from the general settings; nil follows them.
+public struct PodcastSettings: Codable, Sendable, Hashable {
+    public var keep: Int?
+    public var removal: RemovalPolicy?
+
+    public init(keep: Int? = nil, removal: RemovalPolicy? = nil) {
+        self.keep = keep
+        self.removal = removal
+    }
+
+    public var isDefault: Bool { keep == nil && removal == nil }
+
+    public func keep(general: Int) -> Int { keep ?? general }
+    public func removal(general: RemovalPolicy) -> RemovalPolicy { removal ?? general }
+}

@@ -16,6 +16,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, abwechselnd mit den Treffern aus Plex.
 - Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
+- Jeder Podcast hat eigene Download-Einstellungen in seinem Menü: wie viele neue Folgen vorgeladen werden und wann gehörte Folgen wieder gehen; ohne eigene Wahl gilt die allgemeine Einstellung.
+- Gehörte Folgen können sofort, nach einem Tag, nach sieben oder dreißig Tagen oder nie entfernt werden, allgemein und je Podcast.
 - Podcast-Kapitel vollständig: aus der Kapiteldatei des Feeds oder aus der Audiodatei selbst (MP3 und M4A), mit Kapitelbildern, die im Player an die Stelle des Covers treten, und Links je Kapitel.
 - Kacheln auch bei Alben (Jahr, Titelzahl, Dauer, Genre, zuletzt gehört) und bei Podcastfolgen (wie oft gehört, zuletzt gehört).
 - Speicher je Medienart: Musik, Hörbücher und Podcasts zeigen ihre Downloads mit Größe und lassen sich einzeln leeren; gehörte Folgen und beendete Bücher können automatisch verschwinden, und das automatische Laden der Podcasts sitzt jetzt hier.

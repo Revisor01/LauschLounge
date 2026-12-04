@@ -249,4 +249,28 @@ struct SpokenWordTests {
         #expect(three.map(\.uri) == ["newest", "middle", "old"])
         #expect(AutoDownload.due(episodes, keep: 0, isFinished: { _ in false }, isPresent: { _ in false }).isEmpty)
     }
+
+    @Test func removalWaitsForTheChosenTime() {
+        let heard = Date(timeIntervalSince1970: 1_000_000)
+        let day = 86_400.0
+        #expect(RemovalPolicy.never.isDue(finished: true, heard: heard, now: heard + 400 * day) == false)
+        #expect(RemovalPolicy.whenHeard.isDue(finished: true, heard: nil) == true)
+        #expect(RemovalPolicy.whenHeard.isDue(finished: false, heard: heard) == false)
+        #expect(RemovalPolicy.daysAfterHeard(7).isDue(finished: true, heard: heard, now: heard + 6.9 * day) == false)
+        #expect(RemovalPolicy.daysAfterHeard(7).isDue(finished: true, heard: heard, now: heard + 7 * day) == true)
+        #expect(RemovalPolicy.daysAfterHeard(7).isDue(finished: true, heard: nil, now: heard + 70 * day) == false)
+    }
+
+    @Test func aPodcastFollowsTheGeneralSettingsUntilItHasItsOwn() throws {
+        var settings = PodcastSettings()
+        #expect(settings.isDefault)
+        #expect(settings.keep(general: 3) == 3)
+        #expect(settings.removal(general: .whenHeard) == .whenHeard)
+        settings.keep = 0
+        settings.removal = .daysAfterHeard(30)
+        #expect(settings.keep(general: 3) == 0)
+        #expect(settings.removal(general: .whenHeard) == .daysAfterHeard(30))
+        let stored = try JSONDecoder().decode(PodcastSettings.self, from: JSONEncoder().encode(settings))
+        #expect(stored == settings)
+    }
 }

@@ -42,13 +42,17 @@ final class AppModel {
     var autoDownloadWiFiOnly: Bool {
         didSet { UserDefaults.standard.set(autoDownloadWiFiOnly, forKey: "podcasts.autoDownload.wifi") }
     }
-    /// Downloads that go once heard to the end, per kind.
-    var removesHeardEpisodes: Bool {
+    /// When downloaded episodes go once heard; a podcast may have its own.
+    var episodeRemoval: RemovalPolicy {
         didSet {
-            UserDefaults.standard.set(removesHeardEpisodes, forKey: "downloads.removeHeard.episodes")
+            UserDefaults.standard.set(try? JSONEncoder().encode(episodeRemoval), forKey: "downloads.removal.episodes")
             removeHeardDownloads()
         }
     }
+    /// Per podcast, keyed by its uri; only podcasts set apart from the general settings are in here.
+    private(set) var podcastSettings: [String: PodcastSettings]
+    /// When a download was first seen heard, for episodes marked heard without being played to the end here.
+    @ObservationIgnored private var heardSeen: [String: Date]
     var removesFinishedBooks: Bool {
         didSet {
             UserDefaults.standard.set(removesFinishedBooks, forKey: "downloads.removeHeard.books")
@@ -74,7 +78,10 @@ final class AppModel {
         showsRadio = defaults.object(forKey: "tabs.radio") as? Bool ?? true
         autoDownloadCount = defaults.integer(forKey: "podcasts.autoDownload")
         autoDownloadWiFiOnly = defaults.object(forKey: "podcasts.autoDownload.wifi") as? Bool ?? true
-        removesHeardEpisodes = defaults.bool(forKey: "downloads.removeHeard.episodes")
+        episodeRemoval = defaults.data(forKey: "downloads.removal.episodes").flatMap { try? JSONDecoder().decode(RemovalPolicy.self, from: $0) }
+            ?? (defaults.bool(forKey: "downloads.removeHeard.episodes") ? .whenHeard : .never)
+        podcastSettings = defaults.data(forKey: "podcasts.settings").flatMap { try? JSONDecoder().decode([String: PodcastSettings].self, from: $0) } ?? [:]
+        heardSeen = defaults.dictionary(forKey: "downloads.heardSeen") as? [String: Date] ?? [:]
         removesFinishedBooks = defaults.bool(forKey: "downloads.removeHeard.books")
         history = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
         isSetUp = defaults.bool(forKey: "setup.done")
@@ -301,7 +308,7 @@ final class AppModel {
         if finished {
             history.finished(item)
             saveHistory()
-            if removes(item) { downloads.remove(item) }
+            if let record = downloads.record(for: item), removal(of: record) == .whenHeard { downloads.remove(item) }
         }
         switch item.provider {
         case LocalFeed.provider:
@@ -344,19 +351,42 @@ final class AppModel {
 
     // MARK: Cleaning up downloads
 
-    private func removes(_ item: MediaItem) -> Bool {
-        switch item.mediaType {
-        case .podcastEpisode: removesHeardEpisodes
-        case .audiobook: removesFinishedBooks
-        default: false
+    func settings(of podcast: MediaItem) -> PodcastSettings { podcastSettings[podcast.uri] ?? PodcastSettings() }
+
+    func setSettings(_ settings: PodcastSettings, of podcast: MediaItem) {
+        podcastSettings[podcast.uri] = settings.isDefault ? nil : settings
+        UserDefaults.standard.set(try? JSONEncoder().encode(podcastSettings), forKey: "podcasts.settings")
+        removeHeardDownloads()
+        downloadNewEpisodes()
+        scheduleRefresh()
+    }
+
+    private func removal(of record: DownloadRecord) -> RemovalPolicy {
+        switch record.item.mediaType {
+        case .podcastEpisode:
+            let podcast = record.podcast ?? feeds.podcast(of: record.item)
+            return settings(of: podcast).removal(general: episodeRemoval)
+        case .audiobook: return removesFinishedBooks ? .whenHeard : .never
+        default: return .never
         }
     }
 
-    /// Removes downloads heard to the end, where that is switched on; the one playing stays.
+    /// Removes downloads heard to the end once their time has come; the one playing stays.
     func removeHeardDownloads() {
-        for record in downloads.index.records where removes(record.item) && record.item.uri != player.item?.uri {
-            if listeningState(of: record.item).isFinished { downloads.remove(record.item) }
+        var seen: [String: Date] = [:]
+        for record in downloads.index.records where record.item.uri != player.item?.uri {
+            let uri = record.item.uri
+            guard listeningState(of: record.item).isFinished else { continue }
+            let heard = history.entry(for: uri)?.lastFinished ?? heardSeen[uri] ?? .now
+            if removal(of: record).isDue(finished: true, heard: heard) {
+                downloads.remove(record.item)
+            } else {
+                seen[uri] = heard
+            }
         }
+        guard seen != heardSeen else { return }
+        heardSeen = seen
+        UserDefaults.standard.set(seen, forKey: "downloads.heardSeen")
     }
 
     // MARK: Chapters and sleep timer
@@ -598,9 +628,10 @@ final class AppModel {
 
     /// Starts the downloads of the newest episodes that are missing; the download session goes on in the background.
     func downloadNewEpisodes() {
-        let keep = autoDownloadCount
-        guard keep > 0, feeds.loaded else { return }
+        guard feeds.loaded else { return }
         for podcast in feeds.podcasts {
+            let keep = settings(of: podcast).keep(general: autoDownloadCount)
+            guard keep > 0 else { continue }
             let due = AutoDownload.due(
                 feeds.episodes(of: podcast), keep: keep,
                 isFinished: { [feeds] in $0.listeningState(feeds.state(of: $0.uri)).isFinished },
@@ -614,7 +645,7 @@ final class AppModel {
 
     /// Asks the system to wake the app now and then to look for new episodes.
     func scheduleRefresh() {
-        guard autoDownloadCount > 0 else {
+        guard autoDownloadCount > 0 || podcastSettings.values.contains(where: { ($0.keep ?? 0) > 0 }) else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshTask)
             return
         }
@@ -634,6 +665,7 @@ final class AppModel {
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase == .background { scheduleRefresh() }
         guard phase == .active else { return }
+        removeHeardDownloads()
         Task {
             await spotify.refreshPlayback()
             await books.deliverProgress()

@@ -10,6 +10,7 @@ struct PodcastDetailView: View {
     @State private var episodes: [MediaItem] = []
     @State private var loaded = false
     @State private var failed: String?
+    @State private var showsSettings = false
     @Environment(\.dismiss) private var dismiss
 
     private var show: MediaItem { full ?? podcast }
@@ -56,10 +57,12 @@ struct PodcastDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
+        .sheet(isPresented: $showsSettings) { PodcastSettingsView(podcast: podcast) }
         .toolbar {
             if podcast.isFromFeed {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
+                        Button("Downloads", systemImage: "arrow.down.circle") { showsSettings = true }
                         Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
                             model.feeds.unsubscribe(podcast)
                             dismiss()
