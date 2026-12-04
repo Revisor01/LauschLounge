@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Geladene Titel, Folgen und Bücher tragen ein kleines Zeichen unten rechts auf dem Cover.
 - Oben links zeigt ein kleiner Ring, wenn im Hintergrund etwas lädt; ein Tipp nennt, was gerade läuft und wie weit es ist.
 - Unter Speicher stehen die gesicherten Buchdaten mit Anzahl und Größe und lassen sich dort erneuern.
 - Der Fortschrittsbalken im Player zeigt heller, wie weit der Stream schon geladen ist; bei geladenen Folgen und Büchern ist er ganz gefüllt.
@@ -70,6 +71,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben
+
+- Nach dem Wechsel der Hauptfarbe blieben Auswahlmenüs und einzelne Knöpfe in der alten Farbe.
 - „Als beendet markieren“ und „Als nicht beendet markieren“ stehen jetzt auf Deutsch da.
 - Die App hing beim Öffnen, vor allem im Musik-Tab, und wurde vom System beendet, sobald viele Podcast-Folgen abonniert waren; das Sortieren der Folgen nach Datum dauert jetzt einen Bruchteil einer Sekunde.
 - Die Musik lädt nach dem Öffnen nicht mehr alles neu: Startseite und Listen erscheinen sofort wie zuletzt gesehen und werden im Hintergrund abgeglichen.
