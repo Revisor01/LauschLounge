@@ -449,8 +449,8 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
     public var speed: Double?
     /// Seconds an episode starts in when played from the top, past jingles and intros.
     public var skipIntro: Int?
-    /// Seconds before the end that count as heard; nil follows the general setting.
-    public var finishLeeway: Int?
+    /// Percent of an episode from which it counts as heard; nil follows the general setting.
+    public var finishAt: Int?
     /// Episodes listed oldest first, for series heard in order.
     public var oldestFirst: Bool?
     /// Seconds before the end where an episode stops and the next one starts, past credits and trailers.
@@ -466,7 +466,7 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
     }
 
     public var isDefault: Bool {
-        keep == nil && removal == nil && speed == nil && skipIntro == nil && finishLeeway == nil && oldestFirst == nil
+        keep == nil && removal == nil && speed == nil && skipIntro == nil && finishAt == nil && oldestFirst == nil
             && skipOutro == nil && pinned == nil && notify == nil
     }
 

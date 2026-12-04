@@ -278,7 +278,7 @@ struct SpokenWordTests {
         var settings = PodcastSettings()
         settings.speed = 1.5
         settings.skipIntro = 45
-        settings.finishLeeway = 60
+        settings.finishAt = 95
         settings.oldestFirst = true
         settings.skipOutro = 30
         settings.pinned = true
@@ -288,11 +288,18 @@ struct SpokenWordTests {
         #expect(stored == settings)
         #expect(stored.speed == 1.5)
         #expect(stored.skipIntro == 45)
-        #expect(stored.finishLeeway == 60)
+        #expect(stored.finishAt == 95)
         #expect(stored.oldestFirst == true)
         #expect(stored.skipOutro == 30)
         #expect(stored.pinned == true)
         #expect(stored.notify == true)
+    }
+
+    @Test func secondsBeforeTheEndFromEarlierVersionsAreDropped() throws {
+        let old = Data(#"{"keep":2,"finishLeeway":300}"#.utf8)
+        let settings = try JSONDecoder().decode(PodcastSettings.self, from: old)
+        #expect(settings.keep == 2)
+        #expect(settings.finishAt == nil)
     }
 
     @Test func settingsStoredBeforeTheNewChoicesStillRead() throws {
@@ -301,7 +308,7 @@ struct SpokenWordTests {
         #expect(settings.keep == 2)
         #expect(settings.speed == nil)
         #expect(settings.skipIntro == nil)
-        #expect(settings.finishLeeway == nil)
+        #expect(settings.finishAt == nil)
         #expect(settings.oldestFirst == nil)
         #expect(settings.skipOutro == nil)
         #expect(settings.pinned == nil)
