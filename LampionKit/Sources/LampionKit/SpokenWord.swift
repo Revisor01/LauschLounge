@@ -453,6 +453,10 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
     public var finishLeeway: Int?
     /// Episodes listed oldest first, for series heard in order.
     public var oldestFirst: Bool?
+    /// Seconds before the end where an episode stops and the next one starts, past credits and trailers.
+    public var skipOutro: Int?
+    /// Listed above the other podcasts.
+    public var pinned: Bool?
 
     public init(keep: Int? = nil, removal: RemovalPolicy? = nil) {
         self.keep = keep
@@ -461,6 +465,13 @@ public struct PodcastSettings: Codable, Sendable, Hashable {
 
     public var isDefault: Bool {
         keep == nil && removal == nil && speed == nil && skipIntro == nil && finishLeeway == nil && oldestFirst == nil
+            && skipOutro == nil && pinned == nil
+    }
+
+    /// Whether playing has reached the outro to skip; pieces shorter than twice the outro play through.
+    public static func reachesOutro(position: Double, duration: Double, outro: Int?) -> Bool {
+        guard let outro, outro > 0, duration >= Double(outro) * 2 else { return false }
+        return duration - position <= Double(outro)
     }
 
     public func keep(general: Int) -> Int { keep ?? general }

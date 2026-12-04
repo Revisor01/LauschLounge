@@ -280,6 +280,8 @@ struct SpokenWordTests {
         settings.skipIntro = 45
         settings.finishLeeway = 60
         settings.oldestFirst = true
+        settings.skipOutro = 30
+        settings.pinned = true
         #expect(settings.isDefault == false)
         let stored = try JSONDecoder().decode(PodcastSettings.self, from: JSONEncoder().encode(settings))
         #expect(stored == settings)
@@ -287,6 +289,8 @@ struct SpokenWordTests {
         #expect(stored.skipIntro == 45)
         #expect(stored.finishLeeway == 60)
         #expect(stored.oldestFirst == true)
+        #expect(stored.skipOutro == 30)
+        #expect(stored.pinned == true)
     }
 
     @Test func settingsStoredBeforeTheNewChoicesStillRead() throws {
@@ -297,6 +301,16 @@ struct SpokenWordTests {
         #expect(settings.skipIntro == nil)
         #expect(settings.finishLeeway == nil)
         #expect(settings.oldestFirst == nil)
+        #expect(settings.skipOutro == nil)
+        #expect(settings.pinned == nil)
+    }
+
+    @Test func outroEndsTheEpisodeOnlyInsideItsStretch() {
+        #expect(PodcastSettings.reachesOutro(position: 1771, duration: 1800, outro: 30) == true)
+        #expect(PodcastSettings.reachesOutro(position: 1769, duration: 1800, outro: 30) == false)
+        #expect(PodcastSettings.reachesOutro(position: 1790, duration: 1800, outro: nil) == false)
+        // Short pieces play through rather than ending almost at once.
+        #expect(PodcastSettings.reachesOutro(position: 40, duration: 50, outro: 30) == false)
     }
 
     @Test func startedEpisodesComeLastHeardFirst() {
