@@ -3,8 +3,8 @@ import Foundation
 /// Direct access to an Audiobookshelf server, for loading books onto the device; the music server only streams them.
 public struct AudiobookshelfClient: Sendable {
     public let base: URL
-    private let key: String
-    private let session: URLSession
+    let key: String
+    let session: URLSession
 
     public init(base: URL, key: String, session: URLSession = .shared) {
         self.base = base
@@ -63,13 +63,13 @@ public struct AudiobookshelfClient: Sendable {
         request(path: "/api/items/\(itemId)/file/\(file.ino)/download", timeout: 120)
     }
 
-    private func request(path: String, timeout: TimeInterval = 20) -> URLRequest {
+    func request(path: String, timeout: TimeInterval = 20) -> URLRequest {
         var request = URLRequest(url: base.appending(path: path), timeoutInterval: timeout)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         return request
     }
 
-    private static func check(_ response: URLResponse) throws {
+    static func check(_ response: URLResponse) throws {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 || status == 403 { throw MAError.invalidCredentials }
         guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }

@@ -1,0 +1,518 @@
+{
+ "book": [
+  {
+   "libraryItem": {
+    "id": "e151a648-4b7e-4ef5-8ed4-ccbaa5623f6c",
+    "ino": "7499",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Joseph Conrad",
+    "relPath": "Joseph Conrad",
+    "isFile": false,
+    "mtimeMs": 1739999873956,
+    "ctimeMs": 1739999873956,
+    "birthtimeMs": 1739999873956,
+    "addedAt": 1698883422589,
+    "updatedAt": 1775689917488,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "3334f9d4-1859-4840-83b3-09055800f27a",
+     "metadata": {
+      "title": "Der Geheimagent",
+      "subtitle": null,
+      "authors": [
+       {
+        "id": "f429658f-7fb1-4911-9e28-c0b789648eee",
+        "name": "Joseph Conrad"
+       }
+      ],
+      "narrators": [
+       "Felix Vörtler",
+       "Walter Renneisen",
+       "Peter Groeger"
+      ],
+      "series": [],
+      "genres": [
+       "Belletristik",
+       "Krimi"
+      ],
+      "publishedYear": "2017",
+      "publishedDate": null,
+      "publisher": "DAV",
+      "description": "London, 1886: Adolf Verloc lebt mit seiner Frau Winnie und ihrem geistig behinderten Bruder Stevie in den Hinterräumen seines kleinen Ladens in Soho. Doch jense ...",
+      "isbn": null,
+      "asin": "B01N5SNJKF",
+      "language": "German",
+      "explicit": false,
+      "abridged": false,
+      "titleIgnorePrefix": "Der Geheimagent",
+      "authorName": "Joseph Conrad",
+      "authorNameLF": "Conrad, Joseph",
+      "narratorName": "Felix Vörtler, Walter Renneisen, Peter Groeger",
+      "seriesName": "",
+      "descriptionPlain": "London, 1886: Adolf Verloc lebt mit seiner Frau Winnie und ihrem geistig behinderten Bruder Stevie in den Hinterräumen seines kleinen Ladens in Soho. Doch jenseits der Ladentheke arbeitet Verloc als Geheimagent und spioniert die anarchistischen Kreise Londons aus - für die britische Polizei und eine ausländische Botschaft. Sein Doppelleben verläuft ruhig, bis der neue Botschaftssekretär von ihm ein radikales Zeichen verlangt: Er soll einen Bombenanschlag planen. \"Der Geheimagent\" ist eine meisterhafte Studie der Motive hinter terroristischen Verschwörungen und in seiner vielschichtigen Psychologie beklemmend aktuell."
+     },
+     "coverPath": "/metadata/items/e151a648-4b7e-4ef5-8ed4-ccbaa5623f6c/cover.jpg",
+     "tags": [
+      "Thriller",
+      "Politik & Spionage",
+      "Spionage"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 39,
+     "duration": 6321.546,
+     "size": 102040493,
+     "libraryItemId": "e151a648-4b7e-4ef5-8ed4-ccbaa5623f6c",
+     "audioFiles": [
+      {
+       "index": 1,
+       "ino": "229903",
+       "metadata": {
+        "filename": "Der Geheimagent.m4b",
+        "ext": ".m4b",
+        "size": 102040493
+       },
+       "addedAt": 1698883422586,
+       "updatedAt": 1698883422586,
+       "trackNumFromMeta": 1,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": null,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "exclude": false,
+       "error": null,
+       "format": "QuickTime / MOV",
+       "duration": 6321.546,
+       "bitRate": 126442,
+       "language": "eng",
+       "codec": "aac",
+       "timeBase": "1/44100",
+       "channels": 2,
+       "channelLayout": "stereo",
+       "embeddedCoverArt": "mjpeg",
+       "mimeType": "audio/mp4"
+      }
+     ],
+     "chapters": [
+      {
+       "start": 0,
+       "end": 150.935,
+       "title": "Kapitel 1",
+       "id": 0
+      },
+      {
+       "start": 150.935,
+       "end": 332.508,
+       "title": "Kapitel 2",
+       "id": 1
+      },
+      {
+       "start": 332.508,
+       "end": 500.58,
+       "title": "Kapitel 3",
+       "id": 2
+      }
+     ],
+     "ebookFile": null,
+     "tracks": [
+      {
+       "index": 1,
+       "ino": "229903",
+       "duration": 6321.546,
+       "mimeType": "audio/mp4",
+       "title": "Der Geheimagent.m4b",
+       "startOffset": 0,
+       "contentUrl": "/api/items/e151a648-4b7e-4ef5-8ed4-ccbaa5623f6c/file/229903"
+      }
+     ]
+    },
+    "numFiles": 3,
+    "size": 102485902
+   }
+  },
+  {
+   "libraryItem": {
+    "id": "9c623078-95ae-4079-9dc8-34ec9a1a29ad",
+    "ino": "422856",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Der Fönig",
+    "relPath": "Der Fönig",
+    "isFile": false,
+    "mtimeMs": 1697748029194,
+    "ctimeMs": 1709490818657,
+    "birthtimeMs": 1709490818657,
+    "addedAt": 1698883453146,
+    "updatedAt": 1775683078516,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "7fb8770f-bae5-40cb-9bed-1728749e94dc",
+     "metadata": {
+      "title": "Der Fönig",
+      "subtitle": null,
+      "authors": [
+       {
+        "id": "9057e8e6-7bd5-457d-86f3-4219313b5c07",
+        "name": "Dirk Bach"
+       },
+       {
+        "id": "c4d24021-bf44-480e-8756-963fa1d3bb3f",
+        "name": "Walter Moers"
+       }
+      ],
+      "narrators": [
+       "Dirk Bach"
+      ],
+      "series": [],
+      "genres": [
+       "Science Fiction",
+       "Humor"
+      ],
+      "publishedYear": "2002",
+      "publishedDate": null,
+      "publisher": null,
+      "description": "Er will, dass alle Fs und Ks vertauscht werden. Er will auf den Klohmarft. Er will seinen Krieden. Aber dann träumt der Fönig von Fohlmeisen und Faninchen und p ...",
+      "isbn": null,
+      "asin": null,
+      "language": "ger",
+      "explicit": false,
+      "abridged": false,
+      "titleIgnorePrefix": "Der Fönig",
+      "authorName": "Dirk Bach, Walter Moers",
+      "authorNameLF": "Bach, Dirk, Moers, Walter",
+      "narratorName": "Dirk Bach",
+      "seriesName": "",
+      "descriptionPlain": "Er will, dass alle Fs und Ks vertauscht werden. Er will auf den Klohmarft. Er will seinen Krieden. Aber dann träumt der Fönig von Fohlmeisen und Faninchen und plötzlich ist auch noch Frieg mit Kranfreich. Da helfen nicht mal drei kreie Wünsche, die dem Fönig gewährt werden..."
+     },
+     "coverPath": "/audiobooks/Der Fönig/Walter Moers - Der Fönig - cover.jpg",
+     "tags": [],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 4,
+     "duration": 1057.874444,
+     "size": 25786506,
+     "libraryItemId": "9c623078-95ae-4079-9dc8-34ec9a1a29ad",
+     "audioFiles": [
+      {
+       "index": 1,
+       "ino": "422862",
+       "metadata": {
+        "filename": "Walter Moers - Der Fönig.m4b",
+        "ext": ".m4b",
+        "size": 25786506
+       },
+       "addedAt": 1698883453143,
+       "updatedAt": 1698883453143,
+       "trackNumFromMeta": null,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": null,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "invalid": false,
+       "exclude": false,
+       "error": null,
+       "format": "QuickTime / MOV",
+       "duration": 1057.874444,
+       "bitRate": 193034,
+       "language": "und",
+       "codec": "aac",
+       "timeBase": "1/44100",
+       "channels": 2,
+       "channelLayout": "stereo",
+       "embeddedCoverArt": "mjpeg",
+       "mimeType": "audio/mp4"
+      }
+     ],
+     "chapters": [
+      {
+       "id": 0,
+       "start": 0,
+       "end": 216.34,
+       "title": "Kapitel 1"
+      },
+      {
+       "id": 1,
+       "start": 216.34,
+       "end": 440.699,
+       "title": "Kapitel 2"
+      },
+      {
+       "id": 2,
+       "start": 440.699,
+       "end": 746.56,
+       "title": "Kapitel 3"
+      }
+     ],
+     "ebookFile": null,
+     "tracks": [
+      {
+       "index": 1,
+       "ino": "422862",
+       "duration": 1057.874444,
+       "mimeType": "audio/mp4",
+       "title": "Walter Moers - Der Fönig.m4b",
+       "startOffset": 0,
+       "contentUrl": "/api/items/9c623078-95ae-4079-9dc8-34ec9a1a29ad/file/422862"
+      }
+     ]
+    },
+    "numFiles": 2,
+    "size": 25821132
+   }
+  }
+ ],
+ "narrators": [
+  {
+   "name": "Aart Veder",
+   "numBooks": 3
+  }
+ ],
+ "tags": [],
+ "genres": [],
+ "series": [
+  {
+   "series": {
+    "id": "51f2a2a6-3729-41f1-bbae-c361a98409fe",
+    "name": "Tom Shark - König der Detektive",
+    "nameIgnorePrefix": "Tom Shark - König der Detektive",
+    "description": null,
+    "addedAt": 1698886314882,
+    "updatedAt": 1698886314882,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae"
+   },
+   "books": [
+    {
+     "id": "5878f746-9a1f-4f6e-9867-3925aee6e073",
+     "ino": "393716",
+     "oldLibraryItemId": null,
+     "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+     "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+     "path": "/audiobooks/Tom Shark - König der Detektive/003 - Dämon Weib (Tom Shark - König der Detektive 003)",
+     "relPath": "Tom Shark - König der Detektive/003 - Dämon Weib (Tom Shark - König der Detektive 003)",
+     "isFile": false,
+     "mtimeMs": 1769950794389,
+     "ctimeMs": 1769950794389,
+     "birthtimeMs": 1769950794389,
+     "addedAt": 1698886368264,
+     "updatedAt": 1769951038428,
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "039e27be-c327-4844-ac8d-df304b4ec2b9",
+      "libraryItemId": "5878f746-9a1f-4f6e-9867-3925aee6e073",
+      "metadata": {
+       "title": "Dämon Weib",
+       "subtitle": "Tom Shark - König der Detektive 3",
+       "authors": [],
+       "narrators": [
+        "Gordon Piedesack",
+        "David Nathan",
+        "Santiago Ziesmar"
+       ],
+       "series": [],
+       "genres": [
+        "Krimi",
+        "Thriller"
+       ],
+       "publishedYear": "2013",
+       "publishedDate": null,
+       "publisher": null,
+       "description": "Tom Shark der Meisterdetektiv und sein treuer Freund Dr. Pitt Strong, dem wir, gnädige Hörer, diese fantastischen und prickelnden Erzählungen zu verdanken haben ...",
+       "isbn": null,
+       "asin": "B00I445EXC",
+       "language": "ger",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Tom Shark - König der Detektive/003 - Dämon Weib (Tom Shark - König der Detektive 003)/003 - Dämon Weib (Tom Shark - König der Detektive 003) - cover.jpg",
+      "tags": [],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "393718",
+        "metadata": {
+         "filename": "003 - Dämon Weib (Tom Shark - König der Detektive 003).m4b",
+         "ext": ".m4b",
+         "size": 156194771
+        },
+        "addedAt": 1698886368133,
+        "updatedAt": 1698886368133,
+        "trackNumFromMeta": 3,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": null,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "invalid": false,
+        "exclude": false,
+        "error": null,
+        "format": "QuickTime / MOV",
+        "duration": 3811.037438,
+        "bitRate": 326195,
+        "language": "und",
+        "codec": "aac",
+        "timeBase": "1/44100",
+        "channels": 2,
+        "channelLayout": "stereo",
+        "embeddedCoverArt": "mjpeg",
+        "mimeType": "audio/mp4"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 115.848,
+        "title": "01 - Intro"
+       },
+       {
+        "id": 1,
+        "start": 115.848,
+        "end": 207.454,
+        "title": "02 - Desolate Stimmung - Teil 1"
+       },
+       {
+        "id": 2,
+        "start": 207.454,
+        "end": 303.762,
+        "title": "03 - Desolate Stimmung - Teil 2"
+       }
+      ],
+      "ebookFile": null
+     }
+    },
+    {
+     "id": "6879c9d8-1d45-4f75-88f9-705ded8ff4a1",
+     "ino": "393726",
+     "oldLibraryItemId": null,
+     "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+     "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+     "path": "/audiobooks/Tom Shark - König der Detektive/005 - In Erpresserhänden (Tom Shark - König der Detektive 005)",
+     "relPath": "Tom Shark - König der Detektive/005 - In Erpresserhänden (Tom Shark - König der Detektive 005)",
+     "isFile": false,
+     "mtimeMs": 1769950794390,
+     "ctimeMs": 1769950794390,
+     "birthtimeMs": 1769950794390,
+     "addedAt": 1698886333625,
+     "updatedAt": 1769951038781,
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "1453984b-be6d-42b8-8be8-e1faeca60286",
+      "libraryItemId": "6879c9d8-1d45-4f75-88f9-705ded8ff4a1",
+      "metadata": {
+       "title": "In Erpresserhänden",
+       "subtitle": "Tom Shark - König der Detektive 5",
+       "authors": [],
+       "narrators": [
+        "Gordon Piedesack",
+        "David Nathan",
+        "Santiago Ziesmar"
+       ],
+       "series": [],
+       "genres": [
+        "Krimi",
+        "Thriller"
+       ],
+       "publishedYear": "2013",
+       "publishedDate": null,
+       "publisher": null,
+       "description": "Liebe Zuhörer, und wieder erfüllen große Abenteuer den Äther. Schaltet Euere Radios ein! Tom Shark ist wieder da.",
+       "isbn": null,
+       "asin": null,
+       "language": "ger",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Tom Shark - König der Detektive/005 - In Erpresserhänden (Tom Shark - König der Detektive 005)/005 - In Erpresserhänden (Tom Shark - König der Detektive 005) - cover.jpg",
+      "tags": [],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "393728",
+        "metadata": {
+         "filename": "005 - In Erpresserhänden (Tom Shark - König der Detektive 005).m4b",
+         "ext": ".m4b",
+         "size": 171646452
+        },
+        "addedAt": 1698886333621,
+        "updatedAt": 1698886333621,
+        "trackNumFromMeta": 5,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": null,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "invalid": false,
+        "exclude": false,
+        "error": null,
+        "format": "QuickTime / MOV",
+        "duration": 4145.697438,
+        "bitRate": 329095,
+        "language": "und",
+        "codec": "aac",
+        "timeBase": "1/44100",
+        "channels": 2,
+        "channelLayout": "stereo",
+        "embeddedCoverArt": "mjpeg",
+        "mimeType": "audio/mp4"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 109.867,
+        "title": "1"
+       },
+       {
+        "id": 1,
+        "start": 109.867,
+        "end": 314.481,
+        "title": "2"
+       },
+       {
+        "id": 2,
+        "start": 314.481,
+        "end": 513.801,
+        "title": "3"
+       }
+      ],
+      "ebookFile": null
+     }
+    }
+   ]
+  }
+ ],
+ "authors": [
+  {
+   "id": "a78f1ce3-98db-484b-a491-9e9a49e7845e",
+   "asin": null,
+   "name": "Derya Flechtner",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+   "addedAt": 1698884654516,
+   "updatedAt": 1698884654516,
+   "numBooks": 1
+  },
+  {
+   "id": "0760a797-54ba-4d78-bfd0-175addd9e76d",
+   "asin": null,
+   "name": "Dietmar Wunder",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+   "addedAt": 1698884980762,
+   "updatedAt": 1698884980762,
+   "numBooks": 187
+  }
+ ]
+}

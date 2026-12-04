@@ -1,0 +1,143 @@
+{
+ "id": "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6",
+ "ino": "552465",
+ "oldLibraryItemId": null,
+ "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+ "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+ "path": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+ "relPath": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+ "isFile": false,
+ "mtimeMs": 1790974044555,
+ "ctimeMs": 1790974044555,
+ "birthtimeMs": 1790974044555,
+ "addedAt": 1790974057135,
+ "updatedAt": 1790974057135,
+ "isMissing": false,
+ "isInvalid": false,
+ "mediaType": "book",
+ "media": {
+  "id": "a0e2dc9e-7630-413d-a954-3fe2e3ad74fb",
+  "metadata": {
+   "title": "Die trügerische Spur",
+   "subtitle": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073",
+   "authors": [
+    {
+     "id": "930d66c1-dc04-4ade-87de-3af029bb3031",
+     "name": "Arthur Conan Doyle"
+    },
+    {
+     "id": "2dfcacc7-19e6-44a3-875a-e9e4fbd1e8c9",
+     "name": "R. Austin Freeman"
+    }
+   ],
+   "narrators": [
+    "Detlef Bierstedt",
+    "Regina Lemnitz",
+    "Joachim Tennstedt",
+    "Lutz Reichert",
+    "Bodo Primus",
+    "Philine Peters-Arnolds",
+    "Claus Thull-Emden",
+    "Marc Gruppe"
+   ],
+   "series": [
+    {
+     "id": "dc432ff3-2eaf-4f7a-8b0f-a76d713b3f7f",
+     "name": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs",
+     "sequence": "73"
+    }
+   ],
+   "genres": [
+    "Krimi",
+    "Detektiv"
+   ],
+   "publishedYear": "2026",
+   "publishedDate": null,
+   "publisher": "Titania Medien",
+   "description": "Ein wegen Mordes gesuchter Mann findet in der Baker Street 221B Zuflucht und bittet Sherlock Holmes, seine Unschuld zu beweisen. Der Meisterdetektiv ist verblüf ...",
+   "isbn": "4251777718421",
+   "asin": null,
+   "language": "German",
+   "explicit": false,
+   "abridged": false,
+   "titleIgnorePrefix": "Die trügerische Spur",
+   "authorName": "Arthur Conan Doyle, R. Austin Freeman",
+   "authorNameLF": "Doyle, Arthur Conan, Freeman, R. Austin",
+   "narratorName": "Detlef Bierstedt, Regina Lemnitz, Joachim Tennstedt, Lutz Reichert, Bodo Primus, Philine Peters-Arnolds, Claus Thull-Emden, Marc Gruppe",
+   "seriesName": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs #73",
+   "descriptionPlain": "Ein wegen Mordes gesuchter Mann findet in der Baker Street 221B Zuflucht und bittet Sherlock Holmes, seine Unschuld zu beweisen. Der Meisterdetektiv ist verblüfft, denn vor ihm steht ein Mann, den er selbst einst hinter Gitter gebracht hat, und der ..."
+  },
+  "coverPath": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073) - cover.jpg",
+  "tags": [],
+  "numTracks": 1,
+  "numAudioFiles": 1,
+  "numChapters": 53,
+  "duration": 4837.052449,
+  "size": 157837124,
+  "libraryItemId": "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6",
+  "audioFiles": [
+   {
+    "index": 1,
+    "ino": "552466",
+    "metadata": {
+     "filename": "073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073).m4b",
+     "ext": ".m4b",
+     "size": 157837124
+    },
+    "addedAt": 1790974057132,
+    "updatedAt": 1790974057132,
+    "trackNumFromMeta": 73,
+    "discNumFromMeta": 1,
+    "trackNumFromFilename": null,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "QuickTime / MOV",
+    "duration": 4837.052449,
+    "bitRate": 256161,
+    "language": "und",
+    "codec": "aac",
+    "timeBase": "1/44100",
+    "channels": 2,
+    "channelLayout": "stereo",
+    "embeddedCoverArt": "mjpeg",
+    "mimeType": "audio/mp4"
+   }
+  ],
+  "chapters": [
+   {
+    "start": 0,
+    "end": 91.414,
+    "title": "Kapitel 01",
+    "id": 0
+   },
+   {
+    "start": 91.414,
+    "end": 181.001,
+    "title": "Kapitel 02",
+    "id": 1
+   },
+   {
+    "start": 181.001,
+    "end": 270.455,
+    "title": "Kapitel 03",
+    "id": 2
+   }
+  ],
+  "ebookFile": null,
+  "tracks": [
+   {
+    "index": 1,
+    "ino": "552466",
+    "duration": 4837.052449,
+    "mimeType": "audio/mp4",
+    "title": "073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073).m4b",
+    "startOffset": 0,
+    "contentUrl": "/api/items/43adfcb7-16c6-4923-bcd7-f7ab9727bfc6/file/552466"
+   }
+  ]
+ },
+ "numFiles": 2,
+ "size": 159946000
+}

@@ -1,0 +1,247 @@
+[
+ {
+  "id": "continue-listening",
+  "label": "Continue Listening",
+  "labelStringKey": "LabelContinueListening",
+  "type": "book",
+  "entities": [
+   {
+    "id": "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6",
+    "ino": "552465",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+    "relPath": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+    "isFile": false,
+    "mtimeMs": 1790974044555,
+    "ctimeMs": 1790974044555,
+    "birthtimeMs": 1790974044555,
+    "addedAt": 1790974057135,
+    "updatedAt": 1790974057135,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "a0e2dc9e-7630-413d-a954-3fe2e3ad74fb",
+     "metadata": {
+      "title": "Die trügerische Spur",
+      "titleIgnorePrefix": "Die trügerische Spur",
+      "subtitle": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073",
+      "authorName": "Arthur Conan Doyle, R. Austin Freeman",
+      "authorNameLF": "Doyle, Arthur Conan, Freeman, R. Austin",
+      "narratorName": "Detlef Bierstedt, Regina Lemnitz, Joachim Tennstedt, Lutz Reichert, Bodo Primus, Philine Peters-Arnolds, Claus Thull-Emden, Marc Gruppe",
+      "seriesName": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs #73",
+      "genres": [
+       "Krimi",
+       "Detektiv"
+      ],
+      "publishedYear": "2026",
+      "publishedDate": null,
+      "publisher": "Titania Medien",
+      "description": "Ein wegen Mordes gesuchter Mann findet in der Baker Street 221B Zuflucht und bittet Sherlock Holmes, seine Unschuld zu beweisen. Der Meisterdetektiv ist verblüf ...",
+      "isbn": "4251777718421",
+      "asin": null,
+      "language": "German",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073) - cover.jpg",
+     "tags": [],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 53,
+     "duration": 4837.052449,
+     "size": 157837124
+    },
+    "numFiles": 2,
+    "size": 159946000
+   },
+   {
+    "id": "2da1dc2f-998d-412c-b1ad-8b41b05edd86",
+    "ino": "444803",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)",
+    "relPath": "Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)",
+    "isFile": false,
+    "mtimeMs": 1769953363435,
+    "ctimeMs": 1769953363435,
+    "birthtimeMs": 1769953363435,
+    "addedAt": 1769953376162,
+    "updatedAt": 1775683538996,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "232e63b5-e5e4-41f4-930c-e46fcadac94f",
+     "metadata": {
+      "title": "Der verhexte Eulenstaub",
+      "titleIgnorePrefix": "Der verhexte Eulenstaub",
+      "subtitle": "Bibi Blocksberg 162",
+      "authorName": "Doris Riedl",
+      "authorNameLF": "Riedl, Doris",
+      "narratorName": "Gerrit Schmidt-Foß, Giuliana Jakobeit, Sabine Jaeger, Ulrike Stürzbecher, Joachim Kaps, Susanna Bonasewicz, Tobias Müller, Gunter Schoß, Marko Bräutigam, Gabriele Streichhahn, Jörg Doering",
+      "seriesName": "Bibi Blocksberg #162",
+      "genres": [],
+      "publishedYear": "2026",
+      "publishedDate": null,
+      "publisher": "KIDDINX",
+      "description": "Bibi begleitet Karla Kolumna zu einer Sensation nach Altenberg: Ein Professor Bartels hat ein Flugfahrrad erfunden! Für Bibi auch eine Gelegenheit ihre Freundin ...",
+      "isbn": "4033694256626",
+      "asin": null,
+      "language": "German",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162) - cover.jpg",
+     "tags": [
+      "Kinder"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 33,
+     "duration": 3075.050454,
+     "size": 100850579
+    },
+    "numFiles": 2,
+    "size": 102703326
+   }
+  ],
+  "total": 40
+ },
+ {
+  "id": "recently-added",
+  "label": "Recently Added",
+  "labelStringKey": "LabelRecentlyAdded",
+  "type": "book",
+  "entities": [
+   {
+    "id": "acd3751d-c0f9-4fcd-90cd-85f4a34ba4d1",
+    "ino": "558851",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Bibi und Tina/126 - Freunde-Weihnachten (Bibi und Tina 126)",
+    "relPath": "Bibi und Tina/126 - Freunde-Weihnachten (Bibi und Tina 126)",
+    "isFile": false,
+    "mtimeMs": 1795427742619,
+    "ctimeMs": 1795427742619,
+    "birthtimeMs": 1795427742619,
+    "addedAt": 1795427755100,
+    "updatedAt": 1795427755100,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "18ec8762-e8e8-411e-b535-cb055dd87c70",
+     "metadata": {
+      "title": "Vorweihnachtschaos",
+      "titleIgnorePrefix": "Vorweihnachtschaos",
+      "subtitle": "Bibi und Tina 126",
+      "authorName": "Anna Haslehner",
+      "authorNameLF": "Haslehner, Anna",
+      "narratorName": "Marius Claren, Oliver Rohrbeck, Dorette Hugo, Susanna Bonasewicz, Sven Hasper, Gunter Schoß, Christoph Banken, Silvia Mißbach, Nora Kunzendorf",
+      "seriesName": "Bibi und Tina #126",
+      "genres": [
+       "Kinder",
+       "Hexen"
+      ],
+      "publishedYear": "2026",
+      "publishedDate": null,
+      "publisher": "KIDDINX",
+      "description": "Bibi, Tina, Alex und Freddy veranstalten ein Vorweihnachtstreffen, für das sie extra eine To-do-Liste angefertigt haben. Aber irgendwie will sich keine richtige ...",
+      "isbn": "4033694221266",
+      "asin": null,
+      "language": "German",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Bibi und Tina/126 - Freunde-Weihnachten (Bibi und Tina 126)/126 - Freunde-Weihnachten (Bibi und Tina 126) - cover.jpg",
+     "tags": [],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 35,
+     "duration": 3144.189433,
+     "size": 102874256
+    },
+    "numFiles": 2,
+    "size": 104521262
+   },
+   {
+    "id": "82d9f962-0160-486f-8eae-7cf87b4efa8b",
+    "ino": "558848",
+    "oldLibraryItemId": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+    "path": "/audiobooks/Benjamin Blümchen/173 - Benjamin Blümchen als Weihnachtselefant (Benjamin Blümchen 173)",
+    "relPath": "Benjamin Blümchen/173 - Benjamin Blümchen als Weihnachtselefant (Benjamin Blümchen 173)",
+    "isFile": false,
+    "mtimeMs": 1795427662319,
+    "ctimeMs": 1795427662319,
+    "birthtimeMs": 1795427662319,
+    "addedAt": 1795427675431,
+    "updatedAt": 1795427675431,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "813c52ee-e2e6-4dec-8d98-65b9b393e994",
+     "metadata": {
+      "title": "als Weihnachtselefant",
+      "titleIgnorePrefix": "als Weihnachtselefant",
+      "subtitle": "Benjamin Blümchen 173",
+      "authorName": "Vincent Andreas",
+      "authorNameLF": "Andreas, Vincent",
+      "narratorName": "Tanja Geke, Matti Klemm, Sarah Alles, Stefan Krause, Ulrike Stürzbecher, Reinhard Scheunemann, Roland Hemmo, Gunter Schoß, Katja Primel",
+      "seriesName": "Benjamin Blümchen #173",
+      "genres": [
+       "Kinder",
+       "Abenteuer"
+      ],
+      "publishedYear": "2026",
+      "publishedDate": null,
+      "publisher": "KIDDINX",
+      "description": "Benjamin ist Pate des Neustädter Kinderheims und wird gebeten, auf der Weihnachtsfeier auszuhelfen. Er sagt zu und möchte die Kinder als Weihnachtselefant überr ...",
+      "isbn": "4033694255735",
+      "asin": null,
+      "language": "German",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Benjamin Blümchen/173 - Benjamin Blümchen als Weihnachtselefant (Benjamin Blümchen 173)/173 - Benjamin Blümchen als Weihnachtselefant (Benjamin Blümchen 173) - cover.jpg",
+     "tags": [],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 34,
+     "duration": 3060.616463,
+     "size": 99824394
+    },
+    "numFiles": 2,
+    "size": 101113741
+   }
+  ],
+  "total": 34
+ },
+ {
+  "id": "newest-authors",
+  "label": "Newest Authors",
+  "labelStringKey": "LabelNewestAuthors",
+  "type": "authors",
+  "entities": [
+   {
+    "id": "2b1d90be-b8b8-4542-a960-a73c0b7e523a",
+    "asin": null,
+    "name": "Elke Karl - Übersetzer",
+    "description": null,
+    "imagePath": null,
+    "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+    "addedAt": 1791548488684,
+    "updatedAt": 1791548488684,
+    "numBooks": 2
+   }
+  ],
+  "total": 3
+ }
+]

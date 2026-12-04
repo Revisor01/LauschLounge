@@ -1,0 +1,206 @@
+{
+ "id": "f9423f60-3ac1-4900-8d65-332c1de6a0a2",
+ "ino": "5837",
+ "oldLibraryItemId": null,
+ "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+ "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+ "path": "/audiobooks/Terry Pratchett",
+ "relPath": "Terry Pratchett",
+ "isFile": false,
+ "mtimeMs": 1615891904561,
+ "ctimeMs": 1709489350993,
+ "birthtimeMs": 1709489350993,
+ "addedAt": 1698883402708,
+ "updatedAt": 1775689917102,
+ "isMissing": false,
+ "isInvalid": false,
+ "mediaType": "book",
+ "media": {
+  "id": "c8ec3d68-377b-4db5-b0b5-32d24d0f8a4e",
+  "metadata": {
+   "title": "Ab die Post",
+   "subtitle": "Ein Scheibenwelt-Roman",
+   "authors": [
+    {
+     "id": "400f59e5-1451-45f3-a96a-c35e99254125",
+     "name": "Terry Pratchett"
+    }
+   ],
+   "narrators": [
+    "Michael-Che Koch"
+   ],
+   "series": [
+    {
+     "id": "ed8bcbf1-cfc2-498c-b3d3-b0628cf63fa6",
+     "name": "Scheibenwelt",
+     "sequence": "33"
+    }
+   ],
+   "genres": [],
+   "publishedYear": "2013",
+   "publishedDate": null,
+   "publisher": "Random House Audio",
+   "description": "<p>Der Gauner Feucht von Lipwig wird dazu verdonnert, die heruntergekommene Post der Scheibenwelt wieder auf Vordermann zu bringen, denn im alten Postamt von An ...",
+   "isbn": null,
+   "asin": "B00C8T3J8Q",
+   "language": "German",
+   "explicit": false,
+   "abridged": false,
+   "titleIgnorePrefix": "Ab die Post",
+   "authorName": "Terry Pratchett",
+   "authorNameLF": "Pratchett, Terry",
+   "narratorName": "Michael-Che Koch",
+   "seriesName": "Scheibenwelt #33",
+   "descriptionPlain": "Der Gauner Feucht von Lipwig wird dazu verdonnert, die heruntergekommene Post der Scheibenwelt wieder auf Vordermann zu bringen, denn im alten Postamt von Ankh-Morpork ruht die Arbeit seit vielen Jahren. Feucht ist dabei so erfolgreich, dass er sich den Zorn der Konkurrenz vom Großen Strang der Klacker zuzieht. Ein öffentlicher Wettstreit soll die Entscheidung bringen: \"Postkutsche gegen Klacker\" - wer kann eine Nachricht schneller in das zweitausend Meilen entfernte Gennua bringen?"
+  },
+  "coverPath": "/metadata/items/f9423f60-3ac1-4900-8d65-332c1de6a0a2/cover.jpg",
+  "tags": [],
+  "numTracks": 12,
+  "numAudioFiles": 12,
+  "numChapters": 198,
+  "duration": 213454.225023,
+  "size": 2195926829,
+  "libraryItemId": "f9423f60-3ac1-4900-8d65-332c1de6a0a2",
+  "audioFiles": [
+   {
+    "index": 1,
+    "ino": "5872",
+    "metadata": {
+     "filename": "Ab die Post.m4b",
+     "ext": ".m4b",
+     "size": 137017825
+    },
+    "addedAt": 1698883402364,
+    "updatedAt": 1698883402364,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": null,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "invalid": false,
+    "exclude": false,
+    "error": null,
+    "format": "QuickTime / MOV",
+    "duration": 16773.976667,
+    "bitRate": 63698,
+    "language": "eng",
+    "codec": "aac",
+    "timeBase": "1/32000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "embeddedCoverArt": "png",
+    "mimeType": "audio/mp4"
+   },
+   {
+    "index": 2,
+    "ino": "5870",
+    "metadata": {
+     "filename": "Alles Sense.m4b",
+     "ext": ".m4b",
+     "size": 542836129
+    },
+    "addedAt": 1698883402705,
+    "updatedAt": 1698883402705,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": null,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "invalid": false,
+    "exclude": false,
+    "error": null,
+    "format": "QuickTime / MOV",
+    "duration": 38315.713333,
+    "bitRate": 111302,
+    "language": "eng",
+    "codec": "aac",
+    "timeBase": "1/44100",
+    "channels": 2,
+    "channelLayout": "stereo",
+    "embeddedCoverArt": "png",
+    "mimeType": "audio/mp4"
+   },
+   {
+    "index": 3,
+    "ino": "5855",
+    "metadata": {
+     "filename": "Der Winterschmied.m4b",
+     "ext": ".m4b",
+     "size": 168227521
+    },
+    "addedAt": 1698883402587,
+    "updatedAt": 1698883402587,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": null,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "invalid": false,
+    "exclude": false,
+    "error": null,
+    "format": "QuickTime / MOV",
+    "duration": 20596.053344,
+    "bitRate": 63775,
+    "language": "eng",
+    "codec": "aac",
+    "timeBase": "1/32000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "embeddedCoverArt": "png",
+    "mimeType": "audio/mp4"
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start": 0,
+    "end": 828.263333,
+    "title": ""
+   },
+   {
+    "id": 1,
+    "start": 16773.976667,
+    "end": 16919.478334,
+    "title": "Alles Sense 001"
+   },
+   {
+    "id": 2,
+    "start": 16919.478334,
+    "end": 17237.568334,
+    "title": "Alles Sense 002"
+   }
+  ],
+  "ebookFile": null,
+  "tracks": [
+   {
+    "index": 1,
+    "ino": "5872",
+    "duration": 16773.976667,
+    "mimeType": "audio/mp4",
+    "title": "Ab die Post.m4b",
+    "startOffset": 0,
+    "contentUrl": "/api/items/f9423f60-3ac1-4900-8d65-332c1de6a0a2/file/5872"
+   },
+   {
+    "index": 2,
+    "ino": "5870",
+    "duration": 38315.713333,
+    "mimeType": "audio/mp4",
+    "title": "Alles Sense.m4b",
+    "startOffset": 16773.976667,
+    "contentUrl": "/api/items/f9423f60-3ac1-4900-8d65-332c1de6a0a2/file/5870"
+   },
+   {
+    "index": 3,
+    "ino": "5855",
+    "duration": 20596.053344,
+    "mimeType": "audio/mp4",
+    "title": "Der Winterschmied.m4b",
+    "startOffset": 55089.69,
+    "contentUrl": "/api/items/f9423f60-3ac1-4900-8d65-332c1de6a0a2/file/5855"
+   }
+  ]
+ },
+ "numFiles": 14,
+ "size": 2196256533
+}

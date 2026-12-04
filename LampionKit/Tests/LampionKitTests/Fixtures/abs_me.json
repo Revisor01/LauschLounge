@@ -1,0 +1,73 @@
+{
+ "id": "user-0001",
+ "username": "hoerer",
+ "email": null,
+ "type": "user",
+ "token": "fake-token",
+ "mediaProgress": [
+  {
+   "id": "progress-0001",
+   "userId": "user-0001",
+   "libraryItemId": "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6",
+   "episodeId": null,
+   "mediaItemId": "a0e2dc9e-7630-413d-a954-3fe2e3ad74fb",
+   "mediaItemType": "book",
+   "duration": 4837,
+   "progress": 0.1651850320446558,
+   "currentTime": 799,
+   "isFinished": false,
+   "hideFromContinueListening": false,
+   "ebookLocation": null,
+   "ebookProgress": 0,
+   "lastUpdate": 1796378849602,
+   "startedAt": 1791447675778,
+   "finishedAt": null
+  },
+  {
+   "id": "progress-0002",
+   "userId": "user-0001",
+   "libraryItemId": "2da1dc2f-998d-412c-b1ad-8b41b05edd86",
+   "episodeId": null,
+   "mediaItemId": "232e63b5-e5e4-41f4-930c-e46fcadac94f",
+   "mediaItemType": "book",
+   "duration": 3075.050454,
+   "progress": 0.33194568965208915,
+   "currentTime": 1020.749743668,
+   "isFinished": false,
+   "hideFromContinueListening": false,
+   "ebookLocation": null,
+   "ebookProgress": 0,
+   "lastUpdate": 1796366535812,
+   "startedAt": 1796365575786,
+   "finishedAt": null
+  },
+  {
+   "id": "progress-0003",
+   "userId": "user-0001",
+   "libraryItemId": "273cd5de-a6fc-44c5-b75e-fe28374bac24",
+   "episodeId": null,
+   "mediaItemId": "0790fc10-fa81-4cd3-b944-8d883dbf5d86",
+   "mediaItemType": "book",
+   "duration": 4313.478095,
+   "progress": 1,
+   "currentTime": 4313.478095,
+   "isFinished": true,
+   "hideFromContinueListening": false,
+   "ebookLocation": null,
+   "ebookProgress": 0,
+   "lastUpdate": 1758027574000,
+   "startedAt": 1756581006637,
+   "finishedAt": 1758027574000
+  }
+ ],
+ "bookmarks": [],
+ "isActive": true,
+ "isLocked": false,
+ "librariesAccessible": [],
+ "permissions": {
+  "download": true,
+  "update": false,
+  "delete": false,
+  "upload": false
+ }
+}

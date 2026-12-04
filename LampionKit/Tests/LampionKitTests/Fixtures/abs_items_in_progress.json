@@ -1,0 +1,109 @@
+{
+ "libraryItems": [
+  {
+   "id": "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6",
+   "ino": "552465",
+   "oldLibraryItemId": null,
+   "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+   "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+   "path": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+   "relPath": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)",
+   "isFile": false,
+   "mtimeMs": 1790974044555,
+   "ctimeMs": 1790974044555,
+   "birthtimeMs": 1790974044555,
+   "addedAt": 1790974057135,
+   "updatedAt": 1790974057135,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "a0e2dc9e-7630-413d-a954-3fe2e3ad74fb",
+    "metadata": {
+     "title": "Die trügerische Spur",
+     "titleIgnorePrefix": "Die trügerische Spur",
+     "subtitle": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073",
+     "authorName": "Arthur Conan Doyle, R. Austin Freeman",
+     "authorNameLF": "Doyle, Arthur Conan, Freeman, R. Austin",
+     "narratorName": "Detlef Bierstedt, Regina Lemnitz, Joachim Tennstedt, Lutz Reichert, Bodo Primus, Philine Peters-Arnolds, Claus Thull-Emden, Marc Gruppe",
+     "seriesName": "Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs #73",
+     "genres": [
+      "Krimi",
+      "Detektiv"
+     ],
+     "publishedYear": "2026",
+     "publishedDate": null,
+     "publisher": "Titania Medien",
+     "description": "Ein wegen Mordes gesuchter Mann findet in der Baker Street 221B Zuflucht und bittet Sherlock Holmes, seine Unschuld zu beweisen. Der Meisterdetektiv ist verblüf ...",
+     "isbn": "4251777718421",
+     "asin": null,
+     "language": "German",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": "/audiobooks/Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073)/073 - Die trügerische Spur (Sherlock Holmes - Die geheimen Fälle des Meisterdetektivs 073) - cover.jpg",
+    "tags": [],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 53,
+    "duration": 4837.052449,
+    "size": 157837124
+   },
+   "numFiles": 2,
+   "size": 159946000,
+   "progressLastUpdate": 1796378849602
+  },
+  {
+   "id": "2da1dc2f-998d-412c-b1ad-8b41b05edd86",
+   "ino": "444803",
+   "oldLibraryItemId": null,
+   "libraryId": "4f0124b2-527d-4e2e-8002-b1a1b76c5bae",
+   "folderId": "85a525c5-9425-451f-8f4c-8d8634a3bfb1",
+   "path": "/audiobooks/Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)",
+   "relPath": "Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)",
+   "isFile": false,
+   "mtimeMs": 1769953363435,
+   "ctimeMs": 1769953363435,
+   "birthtimeMs": 1769953363435,
+   "addedAt": 1769953376162,
+   "updatedAt": 1775683538996,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "232e63b5-e5e4-41f4-930c-e46fcadac94f",
+    "metadata": {
+     "title": "Der verhexte Eulenstaub",
+     "titleIgnorePrefix": "Der verhexte Eulenstaub",
+     "subtitle": "Bibi Blocksberg 162",
+     "authorName": "Doris Riedl",
+     "authorNameLF": "Riedl, Doris",
+     "narratorName": "Gerrit Schmidt-Foß, Giuliana Jakobeit, Sabine Jaeger, Ulrike Stürzbecher, Joachim Kaps, Susanna Bonasewicz, Tobias Müller, Gunter Schoß, Marko Bräutigam, Gabriele Streichhahn, Jörg Doering",
+     "seriesName": "Bibi Blocksberg #162",
+     "genres": [],
+     "publishedYear": "2026",
+     "publishedDate": null,
+     "publisher": "KIDDINX",
+     "description": "Bibi begleitet Karla Kolumna zu einer Sensation nach Altenberg: Ein Professor Bartels hat ein Flugfahrrad erfunden! Für Bibi auch eine Gelegenheit ihre Freundin ...",
+     "isbn": "4033694256626",
+     "asin": null,
+     "language": "German",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": "/audiobooks/Bibi Blocksberg/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162)/162 - Der verhexte Eulenstaub (Bibi Blocksberg 162) - cover.jpg",
+    "tags": [
+     "Kinder"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 33,
+    "duration": 3075.050454,
+    "size": 100850579
+   },
+   "numFiles": 2,
+   "size": 102703326,
+   "progressLastUpdate": 1796366535812
+  }
+ ]
+}
