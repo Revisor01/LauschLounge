@@ -299,6 +299,8 @@ final class PhonePlayer {
 
     func pause() {
         player.pause()
+        // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
+        if isLive { player.replaceCurrentItem(with: nil) }
         isPlaying = false
         report(finished: false)
         onChange?()
