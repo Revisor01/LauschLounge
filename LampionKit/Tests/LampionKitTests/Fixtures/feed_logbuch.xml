@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" media="screen" href="/~files/feed-premium.xsl"?>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:psc="http://podlove.org/simple-chapters" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:fh="http://purl.org/syndication/history/1.0" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:feedpress="https://feed.press/xmlns" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <feedpress:locale>en</feedpress:locale>
+    <title>Logbuch:Netzpolitik</title>
+    <link>https://logbuch-netzpolitik.de</link>
+    <description><![CDATA[Einblicke und Ausblicke in das netzpolitische Geschehen]]></description>
+    <lastBuildDate>Sat, 28 Nov 2026 01:17:08 +0000</lastBuildDate>
+    <image>
+      <url>https://media.metaebene.me/media/lnp/lnp-logo-600x600.jpg</url>
+      <title>Logbuch:Netzpolitik</title>
+      <link>https://logbuch-netzpolitik.de</link>
+    </image>
+    <atom:link rel="self" type="application/rss+xml" title="Logbuch:Netzpolitik (MP3 Audio)" href="https://feeds.metaebene.me/lnp/mp3"/>
+    <atom:link rel="alternate" type="application/rss+xml" title="Logbuch:Netzpolitik (Opus Audio)" href="https://logbuch-netzpolitik.de/feed/opus"/>
+    <atom:link rel="first" href="https://logbuch-netzpolitik.de/feed/mp3"/>
+    <language>de</language>
+    <fyyd:verify xmlns:fyyd="https://fyyd.de/fyyd-ns/">placeholder</fyyd:verify>
+    <atom:link rel="hub" href="https://metaebene.superfeedr.com"/>
+    <generator>Podlove Podcast Publisher v4.5.9</generator>
+    <podcast:guid>1a5d8a2e-ea12-442a-8ddc-670bdacdea83</podcast:guid>
+    <copyright>Metaebene Personal Media</copyright>
+    <itunes:author>Metaebene Personal Media - Tim Pritlove</itunes:author>
+    <itunes:type>episodic</itunes:type>
+    <itunes:summary><![CDATA[Logbuch:Netzpolitik ist ein in der Regel wöchentlich erscheinender Podcast, der im Dialog zwischen Linus Neumann und Tim Pritlove die wichtigsten Themen und Ereignisse mit netzpolitischem Bezug aufgreift und diskutiert.]]></itunes:summary>
+    <itunes:category text="News"/>
+    <itunes:category text="Society &amp; Culture"/>
+    <itunes:category text="Government"/>
+    <itunes:owner>
+      <itunes:name>Tim Pritlove</itunes:name>
+      <itunes:email>podcast@example.org</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://media.metaebene.me/media/lnp/lnp-logo-600x600.jpg"/>
+    <itunes:subtitle>Einblicke und Ausblicke in das netzpolitische Geschehen</itunes:subtitle>
+    <itunes:block>no</itunes:block>
+    <itunes:explicit>false</itunes:explicit>
+    <podcast:funding url="https://metaebene.me/support">Spenden für die Metaebene</podcast:funding>
+    <podcast:license url="http://creativecommons.org/licenses/by-nc-sa/3.0/de/deed.en">cc-by-nc-sa-3.0-de</podcast:license>
+    <item>
+      <title>LNP565 Das Zahngold der Neuzeit</title>
+      <link>https://logbuch-netzpolitik.de/lnp565-das-zahngold-der-neuzeit</link>
+      <pubDate>Sat, 28 Nov 2026 01:13:24 +0000</pubDate>
+      <guid isPermaLink="false">ec82e771-f750-4a2b-b00f-a5f410339580</guid>
+      <description><![CDATA[Nach einer technisch bedingten Pause heute eine lange Sendung, die gerade so eben mit dem Nachrichtenstrom mitkommt. Und wir reden sogar über GTA 6.]]></description>
+      <atom:link rel="http://podlove.org/deep-link" href="http://logbuch-netzpolitik.de/lnp565-das-zahngold-der-neuzeit#"/>
+      <enclosure url="http://logbuch-netzpolitik.de/podlove/file/9125/s/feed/c/mp3/lnp565-das-zahngold-der-neuzeit.mp3" length="116841181" type="audio/mpeg"/>
+      <itunes:duration>03:14:40</itunes:duration>
+      <itunes:author>Metaebene Personal Media - Tim Pritlove</itunes:author>
+      <itunes:subtitle>LNP Salon — Microsoft-Ausfall — Fun Facts — Grimme Online Award — Artex — Jensen Huang — Geheimdienstreform — Seawatch-Überwachung - EU Omnibus — EU Kids Act — AI-Durchdringung — Termine</itunes:subtitle>
+      <itunes:episode>565</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:summary><![CDATA[Nach einer technisch bedingten Pause heute eine lange Sendung, die gerade so eben mit dem Nachrichtenstrom mitkommt. Und wir reden sogar über GTA 6.]]></itunes:summary>
+      <itunes:image href="https://media.metaebene.me/media/lnp/lnp565-das-zahngold-der-neuzeit.jpg"/>
+      <psc:chapters xmlns:psc="http://podlove.org/simple-chapters" version="1.2">
+        <psc:chapter start="00:00:00.000" title="Intro"/>
+        <psc:chapter start="00:00:30.966" title="Prolog"/>
+        <psc:chapter start="00:08:31.003" title="LNP Salon"/>
+        <psc:chapter start="00:15:53.785" title="Microsoft-Ausfall"/>
+        <psc:chapter start="00:18:02.915" title="Fun Facts: Linus"/>
+        <psc:chapter start="00:20:23.504" title="Fun Facts: Martha Root"/>
+        <psc:chapter start="00:22:44.026" title="Grimme Online Award"/>
+        <psc:chapter start="00:33:15.428" title="Artex"/>
+        <psc:chapter start="01:05:40.341" title="Jensen Huang"/>
+        <psc:chapter start="01:36:38.103" title="Geheimdienstreform passiert Bundestag"/>
+        <psc:chapter start="01:45:10.638" title="Seawatch mit Staatstrojaner überwacht"/>
+        <psc:chapter start="01:59:10.187" title="EU: Omnibus"/>
+        <psc:chapter start="02:20:24.444" title="EU: Kids Act"/>
+        <psc:chapter start="02:25:13.854" title="AI-Durchdringung: Brillen und Messenger"/>
+        <psc:chapter start="02:52:45.267" title="Termine"/>
+        <psc:chapter start="02:57:53.656" title="Epilog"/>
+      </psc:chapters>
+      <podcast:chapters url="http://logbuch-netzpolitik.de/lnp565-das-zahngold-der-neuzeit?chapters_format=pijson" type="application/json+chapters"/>
+    </item>
+    <item>
+      <title>LNP564 Im Himmel regiert der liebe Gott</title>
+      <link>https://logbuch-netzpolitik.de/lnp564-im-himmel-regiert-der-liebe-gott</link>
+      <pubDate>Thu, 05 Nov 2026 14:46:28 +0000</pubDate>
+      <guid isPermaLink="false">44c4a604-9d1b-43a6-a7eb-20ee6bc00ccb</guid>
+      <description><![CDATA[Wir feiern die Ergebnisse der US Midterm Wahlen und passend zum Wahlerfolg haben wir uns Thomas dazugeholt, der diese Momente irgendwie immer perfekt abpasst. Nach ein paar Meldungen aus dem Cyberreich besprechen wir vor allem ausführlich die Pläne zum Digital Networks Act und beleuchten außerdem noch die potentiellen Gefahren, die vom neuen 6G Sensing Standard ausgehen (Spoiler: it's bad). Dazu gibt es eine Reihe von Updates aus Österreich zum Staatstrojaner, einer Petition gegen SmartGlasses, dem Verbot von Gesichtserkennung für die österreichische Polizei und noch ein paar andere Kleinigkeiten und Lobpreisungen.]]></description>
+      <atom:link rel="http://podlove.org/deep-link" href="http://logbuch-netzpolitik.de/lnp564-im-himmel-regiert-der-liebe-gott#"/>
+      <enclosure url="http://logbuch-netzpolitik.de/podlove/file/9118/s/feed/c/mp3/lnp564-im-himmel-regiert-der-liebe-gott.mp3" length="65144631" type="audio/mpeg"/>
+      <itunes:duration>01:48:30</itunes:duration>
+      <itunes:author>Metaebene Personal Media - Tim Pritlove</itunes:author>
+      <itunes:subtitle>Midterms — Cyber Cyber — Digital Networks Act — d-you — Ausweiszwang — SmartGlasses Verbot — Staatstrojaner AT — Gesichtserkennung — Begutachtungs-Monitor</itunes:subtitle>
+      <itunes:episode>564</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:summary><![CDATA[Wir feiern die Ergebnisse der US Midterm Wahlen und passend zum Wahlerfolg haben wir uns Thomas dazugeholt, der diese Momente irgendwie immer perfekt abpasst. Nach ein paar Meldungen aus dem Cyberreich besprechen wir vor allem ausführlich die Pläne zum Digital Networks Act und beleuchten außerdem noch die potentiellen Gefahren, die vom neuen 6G Sensing Standard ausgehen (Spoiler: it&#039;s bad). Dazu gibt es eine Reihe von Updates aus Österreich zum Staatstrojaner, einer Petition gegen SmartGlasses, dem Verbot von Gesichtserkennung für die österreichische Polizei und noch ein paar andere Kleinigkeiten und Lobpreisungen.]]></itunes:summary>
+      <itunes:image href="https://media.metaebene.me/media/lnp/lnp564-im-himmel-regiert-der-liebe-gott.jpg"/>
+      <psc:chapters xmlns:psc="http://podlove.org/simple-chapters" version="1.2">
+        <psc:chapter start="00:00:00.000" title="Intro"/>
+        <psc:chapter start="00:00:32.479" title="Prolog"/>
+        <psc:chapter start="00:10:53.561" title="LNP Salon 2"/>
+        <psc:chapter start="00:11:37.046" title="Cyber: Mercenary Spyware auf Parlamentarier"/>
+        <psc:chapter start="00:19:12.452" title="Cyber: php2shell"/>
+        <psc:chapter start="00:21:56.650" title="Cyber: Kühltruhengate"/>
+        <psc:chapter start="00:25:18.245" title="Cyber: Binance Hack"/>
+        <psc:chapter start="00:28:34.903" title="Digital Networks Act"/>
+        <psc:chapter start="01:14:27.415" title="d-you im Bundestag"/>
+        <psc:chapter start="01:19:40.531" title="Gesetz zum digitalem Ausweiszwang"/>
+        <psc:chapter start="01:32:59.076" title="AT: Meta SmartGlasses Petition für Verbot"/>
+        <psc:chapter start="01:36:54.262" title="AT: Staatstrojaner in Österreich"/>
+        <psc:chapter start="01:38:39.455" title="AT: Gesichtserkennung für österreichische Polizei verboten"/>
+        <psc:chapter start="01:40:01.975" title="AT: Begutachtungs-Monitor.at"/>
+        <psc:chapter start="01:41:30.702" title="AT: Netzpolitischer Abend im Parlament zu Ethical Hacking"/>
+        <psc:chapter start="01:44:58.374" title="Epilog"/>
+      </psc:chapters>
+      <podcast:chapters url="http://logbuch-netzpolitik.de/lnp564-im-himmel-regiert-der-liebe-gott?chapters_format=pijson" type="application/json+chapters"/>
+    </item>
+  </channel>
+</rss>

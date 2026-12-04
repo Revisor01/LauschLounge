@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" media="screen" href="https://www.deutschlandfunknova.de/podcast.xsl?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:psc="http://podlove.org/simple-chapters/" version="2.0">
+  <channel>
+    <title>Eine Stunde History - Deutschlandfunk Nova</title>
+    <link>https://www.deutschlandfunknova.de/podcasts/download/eine-stunde-history</link>
+    <itunes:new-feed-url>https://www.deutschlandfunknova.de/podcast/eine-stunde-history</itunes:new-feed-url>
+    <atom:link rel="self" type="application/rss+xml" href="https://www.deutschlandfunknova.de/podcast/eine-stunde-history"/>
+    <description>Jetzt mal der Reihe nach. Nach zehn Jahren Eine Stunde History sortieren wir uns neu und erzählen die europäische Geschichte in 100 Folgen vom Anfang bis Jetzt. Neue Folgen jeden Freitag.</description>
+    <category>Info</category>
+    <copyright>Deutschlandfunk Nova - www.deutschlandfunknova.de</copyright>
+    <ttl>60</ttl>
+    <language>de-DE</language>
+    <pubDate>Fri, 04 Dec 2026 09:48:28 +0100</pubDate>
+    <lastBuildDate>Fri, 04 Dec 2026 09:48:28 +0100</lastBuildDate>
+    <image>
+      <url>https://static.deutschlandfunknova.de/transformations/cover/_transformationPodcastCover/Dachmarke_ESH_3000x3000_sRGB_mit-Logo-Typo.jpg</url>
+      <title>Eine Stunde History - Deutschlandfunk Nova</title>
+      <link>https://www.deutschlandfunknova.de/podcasts/download/eine-stunde-history</link>
+      <description>Jetzt mal der Reihe nach. Nach zehn Jahren Eine Stunde History sortieren wir uns neu und erzählen die europäische Geschichte in 100 Folgen vom Anfang bis Jetzt. Neue Folgen jeden Freitag.</description>
+    </image>
+    <itunes:subtitle>Die Beiträge zur Sendung </itunes:subtitle>
+    <itunes:image href="https://static.deutschlandfunknova.de/cover/Dachmarke_ESH_3000x3000_sRGB_mit-Logo-Typo.jpg"/>
+    <itunes:owner>
+      <itunes:name>Redaktion www.deutschlandfunknova.de</itunes:name>
+      <itunes:email>podcast@example.org</itunes:email>
+    </itunes:owner>
+    <itunes:author>Deutschlandfunk Nova</itunes:author>
+    <itunes:explicit>No</itunes:explicit>
+            <itunes:category text="Education"></itunes:category>
+            	      	<item>
+      <title>1215 - Die Magna Carta</title>
+              <link>https://www.deutschlandfunknova.de/beitrag/1215-die-magna-carta-und-politische-partizipation</link>
+                      <description><![CDATA[<p>Im Juni 1215 verweigern die Adeligen in England dem König, Johann Ohneland, ihre Unterstützung. Sie zwingen ihn, ein Dokument zu unterschreiben, das die Macht des Königs einschränkt: die Magna Carta – die bis heute eine große Bedeutung hat.</p><p>**********</p><p><strong>Ihr hört in dieser Folge &quot;Eine Stunde History&quot;:</strong></p><p>00:07:48 - Deutschlandfunk-Nova-Reporterin Nadine Kreuzahler erinnert an die Unterzeichnung der Magna Carta in Runnymede</p><p>00:13:16 - Historiker Thomas Kaal erklärt den Inhalt und die Bedeutung der Magna Carta für England im 13. Jahrhundert</p><p>00:24:05 - Historiker Klaus van Eickels spricht über den englischen König Johann Ohneland und dessen Verhältnis zu seinem legendären Bruder Richard Löwenherz</p><p>00:34:53 - Rechtshistorikerin Erica Ollikainen-Read erläutert die Wirkung der Magna Carta auf die Entwicklung der Rechtsgeschichte</p><p>**********</p><p><strong>Mehr zum Thema bei Deutschlandfunk Nova:</strong></p><ul><li><a href="https://www.deutschlandfunknova.de/beitrag/das-reich-der-mongolen-dschinghis-khan">1162: Dschingis Khan und das Mongolische Reich</a></li><li><a href="https://www.deutschlandfunknova.de/beitrag/1066-der-normanne-wilhelm-i-erobert-england">1066: Der Normanne Wilhelm I. erobert England</a></li><li><a href="https://www.deutschlandfunknova.de/beitrag/1054-das-morgenlaendische-schisma-spaltet-die-kirche-in-ost-und-west">1054: Das Morgenländische Schisma spaltet die Kirche in Ost und West</a></li></ul><p>**********</p><p><strong>Unsere Empfehlung</strong></p><ul><li><a href="https://share.deutschlandradio.de/dlf-podcast-teilen.html?doc_id=tech-bro-topia-104">Der Podcast Tech Bro Topia vom Deutschlandfunk</a></li></ul><p>**********</p><p>Den Artikel zum Stück findet ihr <a href="https://www.deutschlandfunknova.de/beitrag/1215-die-magna-carta-und-politische-partizipation">hier</a>.</p><p>**********</p><p>Ihr könnt uns auch auf diesen Kanälen folgen:
+      <a href="https://www.tiktok.com/@auf_und_ab">TikTok</a>     und         <a href="https://www.instagram.com/dlfnova">Instagram</a>      .</p><p>**********</p><p><strong>In dieser Folge mit:</strong></p>  <p>Moderator: Markus Dichmann</p>    <p>Gesprächspartner: Matthias von Hellfeld, Deutschlandfunk-Nova-Geschichtsexperte</p>    <p>Gesprächspartner: Thomas Kaal, wissenschaftlicher Mitarbeiter am Deutschen Historischen Institut London</p>    <p>Gesprächspartner: Klaus van Eickels, Professor für Mittelalterliche Geschichte an der Otto-Friedrich-Universität Bamberg</p>    <p>Gesprächspartnerin: Erica Ollikainen-Read, Wissenschaftlerin am Frankfurter Max-Planck-Institut für Rechtsgeschichte</p>    <p>Autorin: Nadine Kreuzahler, Deutschlandfunk Nova</p><p>**********</p><p><strong>Kontakt</strong></p>
+<p>E-Mail: podcast@example.org</p>]]></description>
+            <guid isPermaLink="false">DRadio-Wissen-a9a7c73e</guid>
+            <pubDate>Fri, 27 Nov 2026 15:00:00 +0100</pubDate>
+      <enclosure url="https://podcast-mp3.dradio.de/podcast/2026/11/27/deutschlandfunknova_1215_die_magna_carta_20261127_a9a7c73e.mp3" length="45364480" type="audio/mpeg"/>
+      <itunes:author>Array</itunes:author>
+      <itunes:duration>47:11</itunes:duration>
+    </item>
+    <item>
+      <title>1162 - Dschingis Khan und das Mongolische Reich</title>
+              <link>https://www.deutschlandfunknova.de/beitrag/das-reich-der-mongolen-dschinghis-khan</link>
+                      <description><![CDATA[<p>Temüdschin erhält 1206 den Titel Dschingis Khan: Weltherrscher. Genau das war er für die Mongolen. Tatsächlich bleibt die Größe dieses Reiches unübertroffen. Erstritten wurde es auch mit neuester Waffentechnik und taktischen Innovationen.</p><p>**********</p><p><strong>Ihr hört in dieser Folge &quot;Eine Stunde History&quot;:</strong></p><p>4:16 - Veronika Veit erläutert, was wir heute über den Mongolenherrscher wissen.</p><p>18:32 - Hans van Ess beschreibt die Herrschaftsstrukturen der Mongolen.</p><p>30:55 - Krissy Mockenhaupt erinnert an die Eroberung Kiews durch die Mongolen im Jahr 1240.</p><p>35:54 - Karénina Kollmar-Paulenz geht kritisch mit dem rassistischen und abwertenden Begriff Mongolensturm um.</p><p>**********</p><p><strong>Mehr zum Thema bei Deutschlandfunk Nova:</strong></p><ul><li><a href="https://www.deutschlandfunknova.de/beitrag/1095-der-erste-kreuzzug">1095: Der Erste Kreuzzug</a></li><li><a href="https://www.deutschlandfunknova.de/beitrag/1066-der-normanne-wilhelm-i-erobert-england">1066: Der Normanne Wilhelm I. erobert England</a></li><li><a href="https://www.deutschlandfunknova.de/beitrag/882-die-entstehung-der-kiewer-rus">882: Die Entstehung der Kiewer Rus</a></li></ul><p>**********</p><p>Den Artikel zum Stück findet ihr <a href="https://www.deutschlandfunknova.de/beitrag/das-reich-der-mongolen-dschinghis-khan">hier</a>.</p><p>**********</p><p>Ihr könnt uns auch auf diesen Kanälen folgen:
+      <a href="https://www.tiktok.com/@auf_und_ab">TikTok</a>     und         <a href="https://www.instagram.com/dlfnova">Instagram</a>      .</p><p>**********</p><p><strong>In dieser Folge mit:</strong></p>  <p>Moderation: Steffi Orbach</p>    <p>Gesprächspartner: Dr. Matthias von Hellfeld, Deutschlandfunk-Nova-Geschichtsexperte</p>    <p>Gesprächspartnerin: Veronika Veit, außerplanmäßige Professorin an der Abteilung für Mongolistik und Tibetstudien der Universität Bonn</p>    <p>Gesprächspartner: Hans van Ess, Sinologe, Ludwig-Maximilians-Universität München</p>    <p>Gesprächspartnerin: Karénina Kollmar-Paulenz, emeritierte Professorin für Religionswissenschaft und Zentralasienwissenschaft, Universität Bonn</p>    <p>Autorin: Krissy Mockenhaupt, Deutschlandfunk-Nova-Reporterin</p><p>**********</p><p><strong>Kontakt</strong></p>
+<p>E-Mail: podcast@example.org</p>]]></description>
+            <guid isPermaLink="false">DRadio-Wissen-9e913b76</guid>
+            <pubDate>Fri, 20 Nov 2026 15:00:00 +0100</pubDate>
+      <enclosure url="https://podcast-mp3.dradio.de/podcast/2026/11/20/deutschlandfunknova_1162_dschingis_khan_und_20261120_9e913b76.mp3" length="46945408" type="audio/mpeg"/>
+      <itunes:author>Array</itunes:author>
+      <itunes:duration>48:50</itunes:duration>
+    </item>
+  </channel>
+</rss>
