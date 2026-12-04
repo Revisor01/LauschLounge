@@ -1,0 +1,122 @@
+{
+ "device": {
+  "id": "0d1841b0976bae2a3a310dd74c0f3df354899bc8",
+  "is_active": true,
+  "is_private_session": false,
+  "is_restricted": false,
+  "name": "Kitchen speaker",
+  "type": "Speaker",
+  "volume_percent": 59,
+  "supports_volume": true
+ },
+ "repeat_state": "context",
+ "shuffle_state": true,
+ "context": {
+  "type": "playlist",
+  "href": "https://api.spotify.com/v1/playlists/3cEYpjA9oz9GiPac4AsH4n",
+  "external_urls": {
+   "spotify": "https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n"
+  },
+  "uri": "spotify:playlist:3cEYpjA9oz9GiPac4AsH4n"
+ },
+ "timestamp": 1764838800000,
+ "progress_ms": 61234,
+ "is_playing": true,
+ "item": {
+  "album": {
+   "album_type": "album",
+   "total_tracks": 9,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/2up3OPMp9Tb4dAKM2erWXQ"
+   },
+   "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ",
+   "id": "2up3OPMp9Tb4dAKM2erWXQ",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730640",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730300",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730064",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "name": "Global Warming",
+   "release_date": "1981-12",
+   "release_date_precision": "month",
+   "type": "album",
+   "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+     },
+     "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+     "id": "0TnOYISbd1XYRBk9myaseg",
+     "name": "Pitbull",
+     "type": "artist",
+     "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+    }
+   ]
+  },
+  "artists": [
+   {
+    "external_urls": {
+     "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+    },
+    "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+    "id": "0TnOYISbd1XYRBk9myaseg",
+    "name": "Pitbull",
+    "type": "artist",
+    "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+   },
+   {
+    "external_urls": {
+     "spotify": "https://open.spotify.com/artist/7bXgB6jMjp9ATFy66eO08Z"
+    },
+    "href": "https://api.spotify.com/v1/artists/7bXgB6jMjp9ATFy66eO08Z",
+    "id": "7bXgB6jMjp9ATFy66eO08Z",
+    "name": "Chris Brown",
+    "type": "artist",
+    "uri": "spotify:artist:7bXgB6jMjp9ATFy66eO08Z"
+   }
+  ],
+  "disc_number": 1,
+  "duration_ms": 229506,
+  "explicit": false,
+  "external_ids": {
+   "isrc": "USRC11200001"
+  },
+  "external_urls": {
+   "spotify": "https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl"
+  },
+  "href": "https://api.spotify.com/v1/tracks/11dFghVXANMlKmJXsNCbNl",
+  "id": "11dFghVXANMlKmJXsNCbNl",
+  "is_playable": true,
+  "name": "Feel This Moment",
+  "track_number": 3,
+  "type": "track",
+  "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl",
+  "is_local": false
+ },
+ "currently_playing_type": "track",
+ "actions": {
+  "interrupting_playback": false,
+  "pausing": true,
+  "resuming": false,
+  "seeking": true,
+  "skipping_next": true,
+  "skipping_prev": true,
+  "toggling_repeat_context": true,
+  "toggling_shuffle": true,
+  "toggling_repeat_track": true,
+  "transferring_playback": true
+ }
+}

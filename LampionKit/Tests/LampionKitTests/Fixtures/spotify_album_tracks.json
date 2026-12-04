@@ -1,0 +1,72 @@
+{
+ "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ/tracks?offset=0&limit=2",
+ "limit": 2,
+ "next": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ/tracks?offset=2&limit=2",
+ "offset": 0,
+ "previous": null,
+ "total": 9,
+ "items": [
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+     },
+     "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+     "id": "0TnOYISbd1XYRBk9myaseg",
+     "name": "Pitbull",
+     "type": "artist",
+     "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 200000,
+   "explicit": false,
+   "external_ids": {
+    "isrc": "USRC11200001"
+   },
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6"
+   },
+   "href": "https://api.spotify.com/v1/tracks/6rqhFgbbKwnb9MLmUQDhG6",
+   "id": "6rqhFgbbKwnb9MLmUQDhG6",
+   "is_playable": true,
+   "name": "Global Warming",
+   "track_number": 1,
+   "type": "track",
+   "uri": "spotify:track:6rqhFgbbKwnb9MLmUQDhG6",
+   "is_local": false
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+     },
+     "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+     "id": "0TnOYISbd1XYRBk9myaseg",
+     "name": "Pitbull",
+     "type": "artist",
+     "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 200000,
+   "explicit": false,
+   "external_ids": {
+    "isrc": "USRC11200001"
+   },
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/1XGmzt0PVuFgQYYnV2It7A"
+   },
+   "href": "https://api.spotify.com/v1/tracks/1XGmzt0PVuFgQYYnV2It7A",
+   "id": "1XGmzt0PVuFgQYYnV2It7A",
+   "is_playable": true,
+   "name": "Don't Stop the Party",
+   "track_number": 2,
+   "type": "track",
+   "uri": "spotify:track:1XGmzt0PVuFgQYYnV2It7A",
+   "is_local": false
+  }
+ ]
+}

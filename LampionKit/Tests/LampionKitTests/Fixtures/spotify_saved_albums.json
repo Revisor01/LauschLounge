@@ -1,0 +1,70 @@
+{
+ "href": "https://api.spotify.com/v1/me/albums?offset=0&limit=20",
+ "limit": 20,
+ "next": null,
+ "offset": 0,
+ "previous": null,
+ "total": 1,
+ "items": [
+  {
+   "added_at": "2026-11-02T10:00:00Z",
+   "album": {
+    "album_type": "album",
+    "total_tracks": 9,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/album/2up3OPMp9Tb4dAKM2erWXQ"
+    },
+    "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ",
+    "id": "2up3OPMp9Tb4dAKM2erWXQ",
+    "images": [
+     {
+      "url": "https://i.scdn.co/image/ab67616d0000b2730640",
+      "height": 640,
+      "width": 640
+     },
+     {
+      "url": "https://i.scdn.co/image/ab67616d0000b2730300",
+      "height": 300,
+      "width": 300
+     },
+     {
+      "url": "https://i.scdn.co/image/ab67616d0000b2730064",
+      "height": 64,
+      "width": 64
+     }
+    ],
+    "name": "Global Warming",
+    "release_date": "1981-12",
+    "release_date_precision": "month",
+    "type": "album",
+    "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+      },
+      "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+      "id": "0TnOYISbd1XYRBk9myaseg",
+      "name": "Pitbull",
+      "type": "artist",
+      "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+     }
+    ],
+    "genres": [
+     "dance pop"
+    ],
+    "label": "Mr. 305",
+    "popularity": 0,
+    "tracks": {
+     "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ/tracks?offset=0&limit=20",
+     "limit": 20,
+     "next": null,
+     "offset": 0,
+     "previous": null,
+     "total": 9,
+     "items": []
+    }
+   }
+  }
+ ]
+}
