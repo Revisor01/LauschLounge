@@ -664,6 +664,16 @@
         }
       }
     },
+    "Clear Journal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll leeren"
+          }
+        }
+      }
+    },
     "Clear Queue": {
       "localizations": {
         "de": {
@@ -1424,6 +1434,16 @@
         }
       }
     },
+    "Lampion notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampion notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
+          }
+        }
+      }
+    },
     "Lantern": {
       "localizations": {
         "de": {
@@ -1974,6 +1994,16 @@
         }
       }
     },
+    "Nothing noted yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts notiert"
+          }
+        }
+      }
+    },
     "Notifications for Lampion are off in the iPhone's Settings.": {
       "localizations": {
         "de": {
@@ -2324,12 +2354,32 @@
         }
       }
     },
+    "Play something; starts, stops and interruptions show up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel etwas ab; Start, Halt und Unterbrechungen erscheinen hier."
+          }
+        }
+      }
+    },
     "Playback": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wiedergabe"
+          }
+        }
+      }
+    },
+    "Playback Journal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe-Protokoll"
           }
         }
       }
@@ -2890,6 +2940,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
           }
         }
       }
@@ -3620,6 +3680,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was du in Lampion hörst, erscheint hier."
+          }
+        }
+      }
+    },
+    "When playback stopped and why, to find the cause of interruptions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wann die Wiedergabe angehalten hat und warum, um Abbrüchen auf die Spur zu kommen."
           }
         }
       }

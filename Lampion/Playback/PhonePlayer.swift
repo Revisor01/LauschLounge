@@ -83,6 +83,10 @@ final class PhonePlayer {
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
+    @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var itemStatusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var sessionObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var recorder: PlaybackRecorder { .shared }
     @ObservationIgnored private var rangesObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastReport: Double = -1
     /// Where the current entry was reported as heard, so it counts once and a later report does not undo it.
@@ -107,8 +111,73 @@ final class PhonePlayer {
         }
         statusObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
             let status = player.timeControlStatus
-            Task { @MainActor in self?.statusChanged(status) }
+            let reason = player.reasonForWaitingToPlay
+            Task { @MainActor in self?.statusChanged(status, waiting: reason) }
         }
+        watchSession()
+    }
+
+    /// Interruptions and route changes come from the system and stop playback without the app's doing.
+    private func watchSession() {
+        let center = NotificationCenter.default
+        let session = AVAudioSession.sharedInstance()
+        sessionObservers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: session, queue: .main) { [weak self] note in
+                let info = note.userInfo ?? [:]
+                let type = (info[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+                let reason = (info[AVAudioSessionInterruptionReasonKey] as? UInt).flatMap(AVAudioSession.InterruptionReason.init)
+                let resume = (info[AVAudioSessionInterruptionOptionKey] as? UInt).map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) }
+                var detail = type == .began ? "began" : "ended"
+                if let reason { detail += ", reason \(reason == .appWasSuspended ? "app suspended" : reason == .routeDisconnected ? "route disconnected" : reason == .builtInMicMuted ? "mic muted" : "default")" }
+                if let resume { detail += resume ? ", may resume" : ", no resume" }
+                MainActor.assumeIsolated { self?.recorder.note(.interrupted, detail) }
+            },
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: .main) { [weak self] note in
+                let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init)
+                let previous = (note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription)?
+                    .outputs.map(\.portName).joined(separator: ", ") ?? "?"
+                MainActor.assumeIsolated {
+                    let why = reason.map(PlaybackRecorder.describe) ?? "?"
+                    self?.recorder.note(.route, "\(why): \(previous) → \(PlaybackRecorder.route)")
+                }
+            },
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.recorder.note(.failed, "media services were reset") }
+            },
+        ]
+    }
+
+    /// Errors and stalls of the playing file, which otherwise only show as silence.
+    private func watch(_ item: AVPlayerItem) {
+        let center = NotificationCenter.default
+        itemObservers.forEach(center.removeObserver)
+        itemObservers = [
+            center.addObserver(forName: AVPlayerItem.failedToPlayToEndTimeNotification, object: item, queue: .main) { [weak self] note in
+                let error = (note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? NSError).map(Self.describe) ?? "?"
+                MainActor.assumeIsolated { self?.recorder.note(.failed, "stopped before the end: \(error)") }
+            },
+            center.addObserver(forName: AVPlayerItem.playbackStalledNotification, object: item, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.recorder.note(.stalled, "ran out of data at \(Int(self.position)) s, loaded to \(self.buffered.map { "\(Int($0)) s" } ?? "nothing")")
+                }
+            },
+            center.addObserver(forName: AVPlayerItem.newErrorLogEntryNotification, object: item, queue: .main) { [weak self] note in
+                let event = (note.object as? AVPlayerItem)?.errorLog()?.events.last
+                let detail = event.map { "\($0.errorStatusCode) \($0.errorDomain) \($0.errorComment ?? "")" } ?? "?"
+                MainActor.assumeIsolated { self?.recorder.note(.failed, "network: \(detail)") }
+            },
+        ]
+        itemStatusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            let error = (item.error as NSError?).map(Self.describe) ?? "?"
+            Task { @MainActor in self?.recorder.note(.failed, "file could not open: \(error)") }
+        }
+    }
+
+    private nonisolated static func describe(_ error: NSError) -> String {
+        let under = (error.userInfo[NSUnderlyingErrorKey] as? NSError).map { " (\($0.domain) \($0.code))" } ?? ""
+        return "\(error.domain) \(error.code)\(under) \(error.localizedDescription)"
     }
 
     var isActive: Bool { entry != nil }
@@ -264,6 +333,8 @@ final class PhonePlayer {
     }
 
     private func start(_ source: PlaybackSource, from seconds: Double) {
+        let origin = source.url.isFileURL ? "download" : "stream"
+        recorder.note(.started, "\(entry?.item.name ?? "?"), \(source.parts.count) file(s), \(origin), at \(Int(seconds)) s, to \(PlaybackRecorder.route)")
         parts = source.parts
         timeline = PartTimeline(starts: source.parts.map(\.start))
         let (index, offset) = timeline.locate(seconds)
@@ -279,6 +350,7 @@ final class PhonePlayer {
             ? AVURLAsset(url: source.url)
             : AVURLAsset(url: source.url, options: ["AVURLAssetHTTPHeaderFieldsKey": source.headers])
         let item = AVPlayerItem(asset: asset)
+        watch(item)
         // Spoken word keeps its pitch when sped up.
         item.audioTimePitchAlgorithm = .timeDomain
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
@@ -322,6 +394,7 @@ final class PhonePlayer {
     func resume() {
         guard entry != nil else { return }
         if player.currentItem == nil, let entry { return load(entry, from: position) }
+        recorder.note(.resumed, "at \(Int(position)) s, to \(PlaybackRecorder.route)")
         let session = AVAudioSession.sharedInstance()
         // Long-form routing lets AirPlay 2 speakers take the audio as a whole, like the Music and Podcasts apps.
         try? session.setCategory(.playback, mode: isSpokenWord ? .spokenAudio : .default, policy: .longFormAudio)
@@ -332,6 +405,7 @@ final class PhonePlayer {
     }
 
     func pause() {
+        recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
         player.pause()
         // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
         if isLive { player.replaceCurrentItem(with: nil) }
@@ -406,28 +480,35 @@ final class PhonePlayer {
         if !skippedOutro, parts.count == 1, let entry, let duration,
            PodcastSettings.reachesOutro(position: position, duration: duration, outro: outroOf?(entry.item)) {
             skippedOutro = true
+            recorder.note(.ended, "outro skipped at \(Int(position)) s")
             player.pause()
             return ended()
         }
         if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
     }
 
-    private func statusChanged(_ status: AVPlayer.TimeControlStatus) {
+    private func statusChanged(_ status: AVPlayer.TimeControlStatus, waiting: AVPlayer.WaitingReason?) {
         guard entry != nil else { return }
+        if status == .waitingToPlayAtSpecifiedRate, !isBuffering {
+            recorder.note(.stalled, "waiting: \(PlaybackRecorder.describe(waiting)) at \(Int(position)) s")
+        }
         isBuffering = status == .waitingToPlayAtSpecifiedRate
         // A call or another app pausing us shows here; the person's own pause has set the flag already.
         if isPlaying, status == .paused, player.currentItem != nil {
+            recorder.note(.paused, "by the system at \(Int(position)) s, route \(PlaybackRecorder.route)")
             isPlaying = false
             report(finished: false)
         }
         // Switching to AirPlay pauses for a moment and plays on by itself; the app has to follow.
         if !isPlaying, status == .playing, player.timeControlStatus == .playing, player.currentItem != nil {
+            recorder.note(.resumed, "by the system at \(Int(position)) s")
             isPlaying = true
         }
         onChange?()
     }
 
     private func ended() {
+        recorder.note(.ended, "file \(part + 1) of \(parts.count) at \(Int(position)) s")
         if part + 1 < parts.count {
             open(part: part + 1, at: 0)
             if isPlaying { player.playImmediately(atRate: Float(speed)) }

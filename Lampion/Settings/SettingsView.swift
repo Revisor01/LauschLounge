@@ -48,6 +48,15 @@ struct SettingsView: View {
                     Text("Downloads per kind of media, automatic downloads, and lists and covers kept on this iPhone.")
                 }
                 Section {
+                    NavigationLink {
+                        PlaybackJournalView()
+                    } label: {
+                        Label("Playback Journal", systemImage: "list.bullet.rectangle")
+                    }
+                } footer: {
+                    Text("When playback stopped and why, to find the cause of interruptions.")
+                }
+                Section {
                     Button {
                         showSupport = true
                     } label: {

@@ -686,6 +686,7 @@ final class AppModel {
     }
 
     private func remote(_ command: NowPlayingCenter.Command) {
+        PlaybackRecorder.shared.note(.app, "remote command: \(command)")
         switch command {
         case .play: transport(.play)
         case .pause: transport(.pause)
@@ -802,6 +803,7 @@ final class AppModel {
     // MARK: App life
 
     func scenePhaseChanged(_ phase: ScenePhase) {
+        if phase != .inactive { PlaybackRecorder.shared.note(.app, phase == .active ? "in front" : "in the background") }
         if phase == .background {
             scheduleRefresh()
             noteTime()
