@@ -60,8 +60,13 @@ final class AppModel {
         }
     }
 
-    /// What was heard on this iPhone, newest first.
+    /// What was heard, newest first: on this iPhone and, for audiobooks, on other players of the server.
     private(set) var history: ListeningHistory
+    /// Only what this iPhone heard; that is what is saved.
+    @ObservationIgnored private var ownHistory: ListeningHistory
+    /// Listenings from the server before these dates stay out, once removed from the history here.
+    @ObservationIgnored private var forgotten: [String: Date]
+    @ObservationIgnored private var forgottenAll: Date?
     @ObservationIgnored private var lastHeardURI: String?
     private static let historyFile = URL.applicationSupportDirectory.appending(path: "history.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
@@ -83,7 +88,10 @@ final class AppModel {
         podcastSettings = defaults.data(forKey: "podcasts.settings").flatMap { try? JSONDecoder().decode([String: PodcastSettings].self, from: $0) } ?? [:]
         heardSeen = defaults.dictionary(forKey: "downloads.heardSeen") as? [String: Date] ?? [:]
         removesFinishedBooks = defaults.bool(forKey: "downloads.removeHeard.books")
-        history = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
+        ownHistory = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
+        history = ownHistory
+        forgotten = defaults.dictionary(forKey: "history.forgotten") as? [String: Date] ?? [:]
+        forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
         music = MusicLibrary(plexLink: plex, plex: plexMusic, spotify: spotify)
@@ -99,6 +107,8 @@ final class AppModel {
         spotify.onStream = { [weak self] on in self?.bridgeStream(on) }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
+        books.onSessions = { [weak self] in self?.updateHistory() }
+        updateHistory()
         feeds.onEpisodes = { [weak self] in
             self?.removeHeardDownloads()
             self?.downloadNewEpisodes()
@@ -306,7 +316,7 @@ final class AppModel {
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {
         if finished {
-            history.finished(item)
+            ownHistory.finished(item)
             saveHistory()
             if let record = downloads.record(for: item), removal(of: record) == .whenHeard { downloads.remove(item) }
         }
@@ -327,22 +337,34 @@ final class AppModel {
         let item = spotifyInFront ? spotify.playback?.item : player.item
         guard let item, item.provider != "spotify-bridge", item.uri != lastHeardURI else { return }
         lastHeardURI = item.uri
-        history.started(item)
+        ownHistory.started(item)
         saveHistory()
     }
 
     func removeFromHistory(_ uri: String) {
-        history.remove(uri)
+        ownHistory.remove(uri)
+        forgotten[uri] = .now
+        UserDefaults.standard.set(forgotten, forKey: "history.forgotten")
         saveHistory()
     }
 
     func clearHistory() {
-        history.clear()
+        ownHistory.clear()
+        forgotten = [:]
+        forgottenAll = .now
+        UserDefaults.standard.removeObject(forKey: "history.forgotten")
+        UserDefaults.standard.set(forgottenAll, forKey: "history.forgottenAll")
         saveHistory()
     }
 
+    private func updateHistory() {
+        let forgotten = forgotten, all = forgottenAll
+        history = ownHistory.merging(books.sessions.map(\.heard)) { uri in [forgotten[uri], all].compactMap { $0 }.max() }
+    }
+
     private func saveHistory() {
-        let history = history, file = Self.historyFile
+        updateHistory()
+        let history = ownHistory, file = Self.historyFile
         Task.detached(priority: .utility) {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? JSONEncoder().encode(history).write(to: file, options: .atomic)

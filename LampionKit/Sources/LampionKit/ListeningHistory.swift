@@ -53,6 +53,45 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
 
     public mutating func clear() { entries = [] }
 
+    /// A listening recorded elsewhere, such as on another player of the same server.
+    public struct Heard: Sendable, Equatable {
+        public let item: MediaItem
+        public let started: Date
+        public let ended: Date
+
+        public init(item: MediaItem, started: Date, ended: Date) {
+            self.item = item
+            self.started = started
+            self.ended = ended
+        }
+    }
+
+    /// This history with listenings from elsewhere added; those before `forgotten` of their item stay out.
+    public func merging(_ heard: [Heard], forgotten: (String) -> Date? = { _ in nil }) -> ListeningHistory {
+        let byItem = Dictionary(grouping: heard.filter { h in forgotten(h.item.uri).map { h.started > $0 } ?? true }, by: \.item.uri)
+        guard !byItem.isEmpty else { return self }
+        var merged = Dictionary(uniqueKeysWithValues: entries.map { ($0.item.uri, $0) })
+        for (uri, listenings) in byItem {
+            let sorted = listenings.sorted { $0.started < $1.started }
+            var plays = 0
+            var lastEnd: Date?
+            for listening in sorted {
+                if lastEnd.map({ listening.started.timeIntervalSince($0) > Self.sameListening }) ?? true { plays += 1 }
+                lastEnd = max(lastEnd ?? listening.ended, listening.ended)
+            }
+            let first = sorted[0].started, last = lastEnd ?? first
+            if var entry = merged[uri] {
+                entry.firstPlayed = min(entry.firstPlayed, first)
+                entry.lastPlayed = max(entry.lastPlayed, last)
+                entry.plays += plays
+                merged[uri] = entry
+            } else {
+                merged[uri] = Entry(item: sorted[0].item, firstPlayed: first, lastPlayed: last, plays: plays, finishes: 0)
+            }
+        }
+        return ListeningHistory(entries: Array(merged.values.sorted { $0.lastPlayed > $1.lastPlayed }.prefix(Self.limit)))
+    }
+
     /// Entries by calendar day, newest day first.
     public func byDay(calendar: Calendar = .current) -> [(day: Date, entries: [Entry])] {
         var days: [(day: Date, entries: [Entry])] = []

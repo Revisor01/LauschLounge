@@ -72,6 +72,9 @@ final class BookStore {
     private(set) var books: [MediaItem] = []
     private(set) var series: [AudiobookSeries] = []
     private(set) var continueListening: [MediaItem] = []
+    /// Listenings on other players, for the history.
+    private(set) var sessions: [AudiobookshelfClient.Session] = []
+    @ObservationIgnored var onSessions: (() -> Void)?
     /// Series taken out of "Continue Series", as the server keeps them.
     private(set) var hiddenSeries: Set<String> = []
     private(set) var loading = false
@@ -106,6 +109,7 @@ final class BookStore {
         series = cache.load([AudiobookSeries].self, key: "series") ?? []
         continueListening = cache.load([MediaItem].self, key: "continue") ?? []
         hiddenSeries = cache.load(Set<String>.self, key: "hiddenSeries") ?? []
+        sessions = cache.load([AudiobookshelfClient.Session].self, key: "sessions") ?? []
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
         loaded = !books.isEmpty
@@ -136,8 +140,14 @@ final class BookStore {
             async let allSeries = client.allSeries(library: library, progress: progress)
             async let started = client.continueListening()
             async let hidden = client.hiddenSeries()
+            async let heard = client.listeningSessions()
             let (books, series, started2) = try await (allBooks, allSeries, (try? started) ?? [])
             if let hidden = try? await hidden { keepHidden(hidden) }
+            if let heard = try? await heard, heard != sessions {
+                sessions = heard
+                cache.save(heard, key: "sessions")
+                onSessions?()
+            }
             self.books = books
             self.series = series
             continueListening = started2
@@ -295,6 +305,8 @@ final class BookStore {
         series = []
         continueListening = []
         hiddenSeries = []
+        sessions = []
+        onSessions?()
         full = [:]
         refreshed = nil
         loaded = false

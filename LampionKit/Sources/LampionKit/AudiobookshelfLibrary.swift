@@ -308,7 +308,7 @@ public extension AudiobookshelfClient {
 
     // MARK: Plumbing
 
-    private func request(path: String, query: [String: String]) -> URLRequest {
+    func request(path: String, query: [String: String]) -> URLRequest {
         var request = self.request(path: path)
         let items = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         request.url = request.url?.appending(queryItems: items)
