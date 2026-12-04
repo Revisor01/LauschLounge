@@ -150,12 +150,15 @@ struct ItemArtwork: View {
     var size: Int = 300
     var cornerRadius: CGFloat = 8
     var onColor: ((Color) -> Void)?
+    /// Whose cover stands in when the item has none, such as the show for an episode.
+    var fallback: MediaItem?
     /// Progress, heard and downloaded marked on the cover itself.
     var showsStatus = true
 
     var body: some View {
         ArtworkView(
-            url: item.thumb.flatMap { model.imageURL(for: $0, size: size) },
+            url: (item.thumb ?? fallback?.thumb).flatMap { model.imageURL(for: $0, size: size) },
+            fallbackURL: fallback?.thumb.flatMap { model.imageURL(for: $0, size: size) },
             mediaType: item.mediaType,
             cornerRadius: item.mediaType == .artist ? 999 : cornerRadius,
             onColor: onColor

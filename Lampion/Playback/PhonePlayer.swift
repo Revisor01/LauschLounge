@@ -65,6 +65,12 @@ final class PhonePlayer {
     @ObservationIgnored var resolve: ((MediaItem) async throws -> PlaybackSource)?
     /// Where an episode or book picks up; music and radio start from the top.
     @ObservationIgnored var resumeOf: ((MediaItem) -> Double)?
+    /// A speed of the item's own, such as a podcast's; nil plays at the general speed.
+    @ObservationIgnored var speedOf: ((MediaItem) -> Double?)?
+    /// Seconds before the end that count as heard for this item.
+    @ObservationIgnored var leewayOf: ((MediaItem) -> Double)?
+    /// The speed chosen for everything without one of its own.
+    @ObservationIgnored private var generalSpeed: Double = 1
     /// Called with what was heard: the item, the second reached and whether it ended.
     @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
     /// Called when what the lock screen and widget show changes.
@@ -218,6 +224,7 @@ final class PhonePlayer {
         heardAt = nil
         loadTask?.cancel()
         self.entry = entry
+        speed = speedOf?(entry.item) ?? generalSpeed
         failure = nil
         let start = seconds ?? startPoint(of: entry.item)
         position = start
@@ -355,6 +362,8 @@ final class PhonePlayer {
 
     func setSpeed(_ value: Double) {
         speed = value
+        // A podcast with its own speed keeps the general one untouched.
+        if entry.map({ speedOf?($0.item) == nil }) ?? true { generalSpeed = value }
         if isPlaying, !isLive { player.rate = Float(value) }
         onChange?()
     }
@@ -423,7 +432,7 @@ final class PhonePlayer {
         guard let entry, isSpokenWord else { return }
         lastReport = position
         let early = !finished && FinishRule.isFinished(
-            position: position, duration: duration ?? 0, leeway: FinishSetting.leeway(for: entry.item.mediaType)
+            position: position, duration: duration ?? 0, leeway: leewayOf?(entry.item) ?? FinishSetting.leeway(for: entry.item.mediaType)
         )
         if finished || early {
             guard heardAt == nil else { return }

@@ -9,6 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Podcasts haben oben „Weiterhören“ mit den angefangenen Folgen als Karten, wie bei den Hörbüchern: zuletzt gehörte zuerst, mit Fortschritt im Cover und Restzeit.
+- Jeder Podcast hat eigene Einstellungen: Geschwindigkeit, Intro überspringen, wann eine Folge als gehört gilt und die Reihenfolge der Folgen, dazu wie bisher die Downloads.
 - Im Menü eines Podcasts lassen sich alle Folgen auf einmal als gehört markieren.
 - In den Einstellungen lässt sich für Hörbücher und für Podcast-Folgen getrennt wählen, wie lange vor dem Ende sie als beendet gelten, damit Abspann und Outro nicht durchlaufen müssen.
 - Der Hörstand-Knopf neben Play bietet immer beide Wege: als beendet markieren und auf Anfang zurücksetzen.

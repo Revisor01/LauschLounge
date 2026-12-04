@@ -18,7 +18,8 @@ struct PodcastDetailView: View {
 
     var body: some View {
         let source = podcast.isFromFeed ? model.feeds.episodes(of: podcast) : episodes
-        let shown = ListeningShelf.episodes(source, unplayedOnly: unplayedOnly, states: model.episodeStates)
+        let filtered = ListeningShelf.episodes(source, unplayedOnly: unplayedOnly, states: model.episodeStates)
+        let shown = model.settings(of: podcast).oldestFirst == true ? Array(filtered.reversed()) : filtered
         List {
             Section {
                 header
@@ -68,7 +69,7 @@ struct PodcastDetailView: View {
                     Menu("More", systemImage: "ellipsis.circle") {
                         Button("Mark All as Played", systemImage: "checkmark.circle") { confirmsAllPlayed = true }
                             .disabled(source.allSatisfy { model.listeningState(of: $0).isFinished })
-                        Button("Downloads", systemImage: "arrow.down.circle") { showsSettings = true }
+                        Button("Podcast Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
                         Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
                             model.feeds.unsubscribe(podcast)
                             dismiss()

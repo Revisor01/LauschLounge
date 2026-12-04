@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// One podcast's downloads: how many of its newest episodes to keep ready and when heard ones go.
+/// One podcast's own choices: speed, intro, when an episode counts as heard, order and downloads.
 struct PodcastSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +15,34 @@ struct PodcastSettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    Picker("Speed", selection: binding(\.speed, settings)) {
+                        Text("As in the Player").tag(Double?.none)
+                        ForEach(AppModel.speedChoices, id: \.self) { speed in
+                            Text(verbatim: speed.formatted(.number.precision(.fractionLength(0...2))) + "×").tag(Double?.some(speed))
+                        }
+                    }
+                    Picker("Skip Intro", selection: binding(\.skipIntro, settings)) {
+                        Text("Off").tag(Int?.none)
+                        ForEach(Self.introChoices, id: \.self) { Text("\($0) s").tag(Int?.some($0)) }
+                    }
+                    Picker("Counts as Heard", selection: binding(\.finishLeeway, settings)) {
+                        Text("As in Settings").tag(Int?.none)
+                        ForEach(FinishRule.choices, id: \.self) { FinishChoice(seconds: $0).tag(Int?.some($0)) }
+                    }
+                } header: {
+                    Text("Playback")
+                } footer: {
+                    Text("An episode played from the top starts after the intro. Its own speed applies only to this podcast; the player's speed stays for everything else.")
+                }
+                Section {
+                    Picker("Order", selection: binding(\.oldestFirst, settings)) {
+                        Text("Newest First").tag(Bool?.none)
+                        Text("Oldest First").tag(Bool?.some(true))
+                    }
+                } header: {
+                    Text("Episodes")
+                }
+                Section {
                     Picker("Download Automatically", selection: binding(\.keep, settings)) {
                         Text("As in Settings: \(generalKeep)").tag(Int?.none)
                         ForEach(AutoDownload.choices, id: \.self) { Text(DownloadChoice.label($0)).tag(Int?.some($0)) }
@@ -23,6 +51,8 @@ struct PodcastSettingsView: View {
                         Text("As in Settings: \(generalRemoval)").tag(RemovalPolicy?.none)
                         ForEach(RemovalPolicy.choices, id: \.self) { Text(DownloadChoice.label($0)).tag(RemovalPolicy?.some($0)) }
                     }
+                } header: {
+                    Text("Downloads")
                 } footer: {
                     Text("The newest episodes not yet heard are downloaded as soon as they appear. Settings applies to every podcast without its own choice.")
                 }
@@ -45,6 +75,8 @@ struct PodcastSettingsView: View {
             }
         }
     }
+
+    private static let introChoices = [10, 15, 30, 45, 60, 90, 120]
 
     private func binding<Value>(_ path: WritableKeyPath<PodcastSettings, Value>, _ settings: PodcastSettings) -> Binding<Value> {
         Binding {

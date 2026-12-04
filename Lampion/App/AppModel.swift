@@ -108,6 +108,10 @@ final class AppModel {
             return try await self.source(of: item)
         }
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
+        player.speedOf = { [weak self] item in self?.ownSettings(of: item)?.speed }
+        player.leewayOf = { [weak self] item in
+            (self?.ownSettings(of: item)?.finishLeeway).map(Double.init) ?? FinishSetting.leeway(for: item.mediaType)
+        }
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }
         spotify.onChange = { [weak self] in self?.spotifyChanged() }
@@ -346,9 +350,19 @@ final class AppModel {
     }
 
     /// Where an episode or book picks up: the start once heard to the end.
+    /// Where an item picks up; an episode played from the top starts past its podcast's intro.
     private func resumePoint(of item: MediaItem) -> Double {
         let state = playState(for: item)
-        return state.fullyPlayed == true ? 0 : Double(state.resumePositionMs ?? 0) / 1000
+        let resume = state.fullyPlayed == true ? 0 : Double(state.resumePositionMs ?? 0) / 1000
+        guard resume == 0, let intro = ownSettings(of: item)?.skipIntro, intro > 0 else { return resume }
+        if let duration = item.duration, duration <= Double(intro) * 2 { return 0 }
+        return Double(intro)
+    }
+
+    /// The choices of the podcast an episode belongs to; nil for everything else.
+    private func ownSettings(of item: MediaItem) -> PodcastSettings? {
+        guard item.mediaType == .podcastEpisode, item.provider == LocalFeed.provider else { return nil }
+        return podcastSettings[feeds.podcast(of: item).uri]
     }
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {

@@ -270,7 +270,7 @@ private struct AppearanceSection: View {
 }
 
 /// "At the End" or the time before it, as a picker choice.
-private struct FinishChoice: View {
+struct FinishChoice: View {
     let seconds: Int
 
     var body: some View {

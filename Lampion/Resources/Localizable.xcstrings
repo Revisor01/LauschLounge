@@ -304,6 +304,16 @@
         }
       }
     },
+    "An episode played from the top starts after the intro. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Folge von vorn beginnt nach dem Intro. Die eigene Geschwindigkeit gilt nur für diesen Podcast; für alles andere bleibt die des Players."
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "de": {
@@ -344,12 +354,32 @@
         }
       }
     },
+    "As in Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in den Einstellungen"
+          }
+        }
+      }
+    },
     "As in Settings: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wie in den Einstellungen: %@"
+          }
+        }
+      }
+    },
+    "As in the Player": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie im Player"
           }
         }
       }
@@ -730,6 +760,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konnte nicht geladen werden"
+          }
+        }
+      }
+    },
+    "Counts as Heard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilt als gehört"
           }
         }
       }
@@ -1744,6 +1784,16 @@
         }
       }
     },
+    "Newest First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste zuerst"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "de": {
@@ -2074,6 +2124,16 @@
         }
       }
     },
+    "Order": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihenfolge"
+          }
+        }
+      }
+    },
     "Other Players": {
       "localizations": {
         "de": {
@@ -2214,6 +2274,16 @@
         }
       }
     },
+    "Playback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe"
+          }
+        }
+      }
+    },
     "Playback Speed": {
       "localizations": {
         "de": {
@@ -2310,6 +2380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plex"
+          }
+        }
+      }
+    },
+    "Podcast Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcast-Einstellungen"
           }
         }
       }
@@ -2954,6 +3034,16 @@
         }
       }
     },
+    "Skip Intro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intro überspringen"
+          }
+        }
+      }
+    },
     "Skips to the next item in Lampion.": {
       "localizations": {
         "de": {
@@ -3030,6 +3120,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lautsprecher"
+          }
+        }
+      }
+    },
+    "Speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschwindigkeit"
           }
         }
       }

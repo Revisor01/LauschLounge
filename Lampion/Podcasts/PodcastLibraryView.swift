@@ -85,8 +85,33 @@ struct PodcastLibraryView: View {
 
     // MARK: New
 
+    /// Episodes begun and not finished, the last heard first, as cards like the audiobooks'.
+    @ViewBuilder
+    private var continueShelf: some View {
+        let heard = Dictionary(model.history.entries.map { ($0.item.uri, $0.lastPlayed) }, uniquingKeysWith: max)
+        let started = ListeningShelf.started(allEpisodes, states: model.episodeStates, lastHeard: heard)
+            .filter { matches($0, podcast: podcast(of: $0)) }
+        if !started.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Continue Listening")
+                    .font(.title3.weight(.semibold))
+                    .padding(.horizontal)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: 16) {
+                        ForEach(started) { ContinueCard(item: $0, podcast: podcast(of: $0)) }
+                    }
+                    .padding(.horizontal)
+                }
+            }
+            // Edge to edge, so the cards scroll out under the screen's border like the audiobooks' shelves.
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0))
+            .listRowSeparator(.hidden)
+        }
+    }
+
     @ViewBuilder
     private var newest: some View {
+        continueShelf
         // Finished episodes leave the list; the Episodes section still has them.
         let latest = EpisodeFeed.playlist(latestEpisodes, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
