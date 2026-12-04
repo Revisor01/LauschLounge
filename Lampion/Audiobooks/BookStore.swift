@@ -13,8 +13,9 @@ final class AudiobookshelfLink {
     private static let serverKey = "audiobookshelf.server"
 
     init() {
-        server = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
-        isConnected = server != nil && KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
+        let stored = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
+        server = stored
+        isConnected = stored != nil && KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
     }
 
     var key: String? { keychain.value.flatMap { $0.isEmpty ? nil : $0 } }
