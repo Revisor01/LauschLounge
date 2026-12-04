@@ -67,7 +67,7 @@ final class LocalPlayback {
         wantsAudio = false
         close()
         output.stop()
-        lockScreen.update(nil, token: nil)
+        lockScreen.update(nil, token: { _ in nil })
         status = .off
     }
 

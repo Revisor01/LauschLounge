@@ -78,8 +78,8 @@ struct OfflinePlayerView: View {
     private func header(_ record: DownloadRecord) -> some View {
         VStack(spacing: 20) {
             ArtworkView(
-                url: (record.item.thumb ?? record.podcast?.thumb).flatMap { model.address?.imageURL(for: $0, size: 600) },
-                fallbackURL: record.podcast?.thumb.flatMap { model.address?.imageURL(for: $0, size: 600) },
+                url: (record.item.thumb ?? record.podcast?.thumb).flatMap { model.imageURL(for: $0, size: 600) },
+                fallbackURL: record.podcast?.thumb.flatMap { model.imageURL(for: $0, size: 600) },
                 mediaType: record.item.mediaType, cornerRadius: 14
             )
             .frame(maxWidth: 300)

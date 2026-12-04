@@ -29,7 +29,7 @@ final class NowPlayingCenter {
     private var artworkTask: Task<Void, Never>?
 
     /// Shows the state; nil clears the lock screen.
-    func update(_ next: State?, token: @autoclosure () -> String?) {
+    func update(_ next: State?, token: (URL) -> String?) {
         guard let next else {
             guard state != nil else { return }
             state = nil
@@ -47,7 +47,7 @@ final class NowPlayingCenter {
         configureCommands(spokenWord: next.isSpokenWord, seekable: (next.duration ?? 0) > 0)
         guard let url = next.artwork, artwork?.url != url else { return }
         artworkTask?.cancel()
-        let token = token()
+        let token = token(url)
         artworkTask = Task { [weak self] in
             guard let image = await ArtworkLoader.shared.image(for: url, token: token), !Task.isCancelled else { return }
             self?.artwork = (url, Self.makeArtwork(image))

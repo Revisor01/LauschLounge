@@ -52,6 +52,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Cover von fremden Adressen laden ohne die Anmeldedaten des Servers; die gehen nur noch an den eigenen Server.
 - Gruppen lassen sich frei zusammenstellen: Das iPhone erscheint in jeder Gruppe, jeder Lautsprecher behält dort seine eigene Lautstärke, und wer die Gruppe führt, kann sie verlassen, die Musik spielt dann auf den übrigen weiter.
 - Hörbücher und Reihen laden wieder bei großen Sammlungen: Die App fragt den Server nicht mehr mit allem auf einmal an, und eine Reihe, die nicht antwortet, leert nicht mehr die ganze Übersicht.
 - Folgen, die schon gehört sind, verschwinden aus „Neu“.

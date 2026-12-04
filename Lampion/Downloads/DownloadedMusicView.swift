@@ -115,7 +115,7 @@ private struct CollectionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ArtworkView(url: group.artwork.flatMap { model.address?.imageURL(for: $0, size: 160) }, mediaType: .album, cornerRadius: 6)
+            ArtworkView(url: group.artwork.flatMap { model.imageURL(for: $0, size: 160) }, mediaType: .album, cornerRadius: 6)
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(group.title).lineLimit(1)
@@ -141,7 +141,7 @@ struct DownloadedCollectionView: View {
             List {
                 Section {
                     VStack(spacing: 12) {
-                        ArtworkView(url: group.artwork.flatMap { model.address?.imageURL(for: $0, size: 600) }, mediaType: .album, cornerRadius: 14)
+                        ArtworkView(url: group.artwork.flatMap { model.imageURL(for: $0, size: 600) }, mediaType: .album, cornerRadius: 14)
                             .frame(maxWidth: 220)
                         Text(group.title)
                             .font(.title3.weight(.bold))
@@ -217,7 +217,7 @@ struct DownloadedShelf: View {
                                 DownloadedCollectionView(id: group.id)
                             } label: {
                                 VStack(alignment: .leading, spacing: 6) {
-                                    ArtworkView(url: group.artwork.flatMap { model.address?.imageURL(for: $0, size: 300) }, mediaType: .album, cornerRadius: 8)
+                                    ArtworkView(url: group.artwork.flatMap { model.imageURL(for: $0, size: 300) }, mediaType: .album, cornerRadius: 8)
                                         .aspectRatio(1, contentMode: .fit)
                                     Text(group.title).font(.subheadline).lineLimit(1)
                                     Text(group.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)

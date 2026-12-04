@@ -95,3 +95,28 @@ struct ProtocolTests {
         #expect(address.resolve(imageURLString: "") == nil)
     }
 }
+
+@Suite("Token nur an den eigenen Server")
+struct ServerOwnershipTests {
+    private let address = ServerAddress(baseURL: URL(string: "http://192.0.2.10:8095")!)
+
+    @Test func ownImageProxyGetsTheToken() {
+        #expect(address.owns(URL(string: "http://192.0.2.10:8095/imageproxy?path=x&size=300")!))
+    }
+
+    @Test(arguments: [
+        "https://media.example.org/cover.jpg",
+        "http://192.0.2.10:8096/imageproxy",
+        "https://192.0.2.10:8095/imageproxy",
+        "http://192.0.2.11:8095/imageproxy",
+    ])
+    func otherHostsDoNot(_ url: String) {
+        #expect(!address.owns(URL(string: url)!))
+    }
+
+    @Test func defaultPortCountsAsThePort() {
+        let https = ServerAddress(baseURL: URL(string: "https://music.example.org")!)
+        #expect(https.owns(URL(string: "https://music.example.org:443/imageproxy")!))
+        #expect(!https.owns(URL(string: "http://music.example.org/imageproxy")!))
+    }
+}

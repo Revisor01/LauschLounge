@@ -132,7 +132,7 @@ struct ArtworkView: View {
         .task(id: [url, fallbackURL]) {
             var loaded: UIImage?
             for candidate in [url, fallbackURL].compactMap(\.self) where loaded == nil {
-                loaded = await ArtworkLoader.shared.image(for: candidate, token: model.token)
+                loaded = await ArtworkLoader.shared.image(for: candidate, token: model.token(for: candidate))
             }
             withAnimation(.easeOut(duration: 0.2)) { image = loaded }
             if let loaded, let onColor, let color = ArtworkLoader.averageColor(of: loaded) { onColor(color) }
@@ -151,7 +151,7 @@ struct ItemArtwork: View {
 
     var body: some View {
         ArtworkView(
-            url: item.thumb.flatMap { model.address?.imageURL(for: $0, size: size) },
+            url: item.thumb.flatMap { model.imageURL(for: $0, size: size) },
             mediaType: item.mediaType,
             cornerRadius: item.mediaType == .artist ? 999 : cornerRadius,
             onColor: onColor

@@ -86,8 +86,8 @@ struct EpisodeDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 ArtworkView(
-                    url: (item.thumb ?? podcast.thumb).flatMap { model.address?.imageURL(for: $0, size: 300) },
-                    fallbackURL: podcast.thumb.flatMap { model.address?.imageURL(for: $0, size: 300) },
+                    url: (item.thumb ?? podcast.thumb).flatMap { model.imageURL(for: $0, size: 300) },
+                    fallbackURL: podcast.thumb.flatMap { model.imageURL(for: $0, size: 300) },
                     mediaType: .podcastEpisode, cornerRadius: 8
                 )
                 .frame(width: 84, height: 84)

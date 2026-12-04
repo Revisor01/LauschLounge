@@ -116,6 +116,16 @@ final class AppModel {
 
     var token: String? { store.token() }
 
+    /// The account token for a URL on this server only; covers from elsewhere load without it.
+    func token(for url: URL) -> String? {
+        address?.owns(url) == true ? token : nil
+    }
+
+    /// Where a cover loads from.
+    func imageURL(for image: MediaImage, size: Int = 0) -> URL? {
+        return address?.imageURL(for: image, size: size)
+    }
+
     /// Players to offer in the picker, playing ones first.
     var selectablePlayers: [Player] {
         players.values.filter(\.isSelectable).sorted {
@@ -139,7 +149,7 @@ final class AppModel {
         if offlineInFront, let record = offline.record {
             return NowPlaying(
                 title: record.item.name, subtitle: offlineSubtitle(record),
-                artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
+                artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { imageURL(for: $0, size: 600) },
                 duration: offline.duration, mediaType: record.item.mediaType
             )
         }
@@ -148,7 +158,7 @@ final class AppModel {
         if let item = queue?.currentItem {
             return NowPlaying(
                 title: item.title, subtitle: item.subtitle,
-                artwork: item.artwork.flatMap { address?.imageURL(for: $0, size: 600) },
+                artwork: item.artwork.flatMap { imageURL(for: $0, size: 600) },
                 duration: item.duration ?? item.mediaItem?.duration, mediaType: item.mediaItem?.mediaType ?? .track
             )
         }
@@ -560,10 +570,10 @@ final class AppModel {
             localPlayback.lockScreen.update(
                 NowPlayingCenter.State(
                     title: record.item.name, subtitle: offlineSubtitle(record),
-                    artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
+                    artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { imageURL(for: $0, size: 600) },
                     duration: offline.duration, elapsed: offline.position, isPlaying: offline.isPlaying, isSpokenWord: !offline.isMusic
                 ),
-                token: self.token
+                token: { [weak self] in self?.token(for: $0) }
             )
             return
         }
@@ -574,19 +584,19 @@ final class AppModel {
         if localStore.prefersLocal == true, selectedPlayerId != player.playerId { selectedPlayerId = player.playerId }
         let queue = queues[player.queueId] ?? queues[player.playerId]
         guard let item = queue?.currentItem else {
-            localPlayback.lockScreen.update(nil, token: nil)
+            localPlayback.lockScreen.update(nil, token: { _ in nil })
             return
         }
         let mediaType = item.mediaItem?.mediaType ?? .track
         localPlayback.lockScreen.update(
             NowPlayingCenter.State(
                 title: item.title, subtitle: item.subtitle,
-                artwork: item.artwork.flatMap { address?.imageURL(for: $0, size: 600) },
+                artwork: item.artwork.flatMap { imageURL(for: $0, size: 600) },
                 duration: item.duration ?? item.mediaItem?.duration, elapsed: queue?.position() ?? 0,
                 isPlaying: queue?.state == .playing,
                 isSpokenWord: mediaType == .audiobook || mediaType == .podcastEpisode
             ),
-            token: self.token
+            token: { [weak self] in self?.token(for: $0) }
         )
     }
 

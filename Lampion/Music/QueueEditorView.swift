@@ -131,7 +131,7 @@ private struct QueueRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ArtworkView(
-                url: item.artwork.flatMap { model.address?.imageURL(for: $0, size: 120) },
+                url: item.artwork.flatMap { model.imageURL(for: $0, size: 120) },
                 mediaType: item.mediaItem?.mediaType ?? .track, cornerRadius: 4
             )
             .frame(width: 44, height: 44)

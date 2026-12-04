@@ -65,6 +65,21 @@ public struct ServerAddress: Codable, Sendable, Hashable {
     /// The server info endpoint, reachable without login.
     public var infoURL: URL { baseURL.appending(path: "info") }
 
+    /// Whether a URL points at this server, so the account token may go along; never to other hosts.
+    public func owns(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == baseURL.scheme?.lowercased()
+            && url.host()?.lowercased() == baseURL.host()?.lowercased()
+            && (url.port ?? Self.defaultPort(url.scheme)) == (baseURL.port ?? Self.defaultPort(baseURL.scheme))
+    }
+
+    private static func defaultPort(_ scheme: String?) -> Int? {
+        switch scheme?.lowercased() {
+        case "http": 80
+        case "https": 443
+        default: nil
+        }
+    }
+
     /// Artwork through the server's own image proxy; third-party resizers are never used.
     public func imageURL(for image: MediaImage, size requested: Int = 0) -> URL? {
         let size = Self.proxySize(for: requested)

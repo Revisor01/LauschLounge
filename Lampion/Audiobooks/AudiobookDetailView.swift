@@ -69,7 +69,7 @@ struct AudiobookDetailView: View {
     private func header(_ book: MediaItem) -> some View {
         VStack(spacing: 16) {
             ArtworkView(
-                url: book.thumb.flatMap { model.address?.imageURL(for: $0, size: 600) },
+                url: book.thumb.flatMap { model.imageURL(for: $0, size: 600) },
                 mediaType: .audiobook, cornerRadius: 12
             ) { glow = $0 }
                 .frame(maxWidth: 260)
