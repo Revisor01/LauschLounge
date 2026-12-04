@@ -40,6 +40,7 @@ struct AlbumDetailView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     AvailableOn(item: album)
+                    ItemHistorySection(events: history)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -87,15 +88,34 @@ struct AlbumDetailView: View {
     private var facts: some View {
         let total = tracks.compactMap(\.duration).reduce(0, +)
         let heard = tracks.compactMap { model.history.entry(for: $0.uri) }
+        let bytes = tracks.compactMap(\.details.bytes).reduce(0, +)
+        let plays = album.details.plays ?? tracks.compactMap(\.details.plays).max()
+        let lastPlayed = (heard.map(\.lastPlayed) + [album.details.lastPlayed].compactMap { $0 } + tracks.compactMap(\.details.lastPlayed)).max()
+        let genres = album.details.genres
         return FactRow {
             if let year = album.year, year > 0 { FactTile(label: "Released", value: String(year)) }
             if !tracks.isEmpty { FactTile(label: "Tracks", value: String(tracks.count)) }
             if total > 0 { FactTile(label: "Duration", value: formatSpan(total)) }
-            ForEach(album.details.genres, id: \.self) { FactTile(label: "Genre", value: $0) }
-            if let last = heard.map(\.lastPlayed).max() {
-                FactTile(label: "Last Played", value: last.formatted(.dateTime.day().month(.abbreviated).year()))
+            if bytes > 0 { FactTile(label: "Size", value: formatBytes(bytes)) }
+            if !genres.isEmpty { FactTile(label: genres.count == 1 ? "Genre" : "Genres", value: genres.joined(separator: ", ")) }
+            if let plays, plays > 0 { FactTile(label: "Played", value: "\(plays)×") }
+            if let lastPlayed { FactTile(label: "Last Played", value: formatDay(lastPlayed)) }
+            if let added = album.details.added { FactTile(label: "Added", value: formatDay(added)) }
+        }
+    }
+
+    /// Added, the server's last play over all players, and this iPhone's plays of its tracks.
+    private var history: [HistoryEvent] {
+        var events = HistoryEvent.added(album.details.added ?? tracks.compactMap(\.details.added).min())
+        if let last = album.details.lastPlayed ?? tracks.compactMap(\.details.lastPlayed).max() {
+            events.append(HistoryEvent(date: last, symbol: "hifispeaker", text: Text("Last played on any player")))
+        }
+        for track in tracks {
+            if let entry = model.ownHistoryEntry(for: track.uri) {
+                events.append(HistoryEvent(date: entry.lastPlayed, symbol: "iphone", text: Text("Played on this iPhone: \(track.name)")))
             }
         }
+        return events
     }
 
     private func load() async {

@@ -39,6 +39,19 @@ struct EpisodeDetailView: View {
                         .listRowSeparator(.hidden)
                 }
             }
+            let events = history.sorted { $0.date > $1.date }
+            if !events.isEmpty {
+                Section("History") {
+                    ForEach(events) { event in
+                        LabeledContent {
+                            Text(event.date, format: .dateTime.day().month(.abbreviated).year().hour().minute())
+                                .font(.caption.monospacedDigit())
+                        } label: {
+                            Label { event.text } icon: { Image(systemName: event.symbol).foregroundStyle(.secondary) }
+                        }
+                    }
+                }
+            }
             let links = item.details.links.filter { $0.type != ItemLink.chapters }.compactMap { link in URL(string: link.url).map { (link, $0) } }
             if !links.isEmpty {
                 Section("Links") {
@@ -104,10 +117,12 @@ struct EpisodeDetailView: View {
             SpokenPlayButton(item: item)
             DownloadStatusRow(item: item, podcast: podcast)
             let heard = model.history.entry(for: item.uri)
-            if heard != nil || item.trackNumber != nil || item.discNumber != nil {
+            let bytes = model.downloads.record(for: item)?.bytes ?? item.details.bytes
+            if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil {
                 FactRow {
                     if let number = item.trackNumber { FactTile(label: "Episode", value: String(number)) }
                     if let season = item.discNumber { FactTile(label: "Season", value: String(season)) }
+                    if let bytes, bytes > 0 { FactTile(label: "Size", value: formatBytes(bytes)) }
                     if let heard {
                         if heard.finishes > 0 { FactTile(label: "Heard", value: "\(heard.finishes)×") }
                         FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
@@ -117,6 +132,18 @@ struct EpisodeDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Published, downloaded, and what this iPhone recorded.
+    private var history: [HistoryEvent] {
+        var events: [HistoryEvent] = []
+        if let released = item.released {
+            events.append(HistoryEvent(date: released, symbol: "megaphone", text: Text("Published")))
+        }
+        if let record = model.downloads.record(for: item) {
+            events.append(HistoryEvent(date: record.added, symbol: "arrow.down.circle", text: Text("Downloaded")))
+        }
+        return events + HistoryEvent.onThisPhone(model.ownHistoryEntry(for: item.uri))
     }
 
     private func linkTitle(_ type: String) -> LocalizedStringKey {

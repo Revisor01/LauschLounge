@@ -63,7 +63,7 @@ final class AppModel {
     /// What was heard, newest first: on this iPhone and, for audiobooks, on other players of the server.
     private(set) var history: ListeningHistory
     /// Only what this iPhone heard; that is what is saved.
-    @ObservationIgnored private var ownHistory: ListeningHistory
+    private var ownHistory: ListeningHistory
     /// Listenings from the server before these dates stay out, once removed from the history here.
     @ObservationIgnored private var forgotten: [String: Date]
     @ObservationIgnored private var forgottenAll: Date?
@@ -88,8 +88,9 @@ final class AppModel {
         podcastSettings = defaults.data(forKey: "podcasts.settings").flatMap { try? JSONDecoder().decode([String: PodcastSettings].self, from: $0) } ?? [:]
         heardSeen = defaults.dictionary(forKey: "downloads.heardSeen") as? [String: Date] ?? [:]
         removesFinishedBooks = defaults.bool(forKey: "downloads.removeHeard.books")
-        ownHistory = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
-        history = ownHistory
+        let own = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
+        ownHistory = own
+        history = own
         forgotten = defaults.dictionary(forKey: "history.forgotten") as? [String: Date] ?? [:]
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
@@ -359,6 +360,9 @@ final class AppModel {
         ownHistory.started(item)
         saveHistory()
     }
+
+    /// Only what this iPhone recorded for an item.
+    func ownHistoryEntry(for uri: String) -> ListeningHistory.Entry? { ownHistory.entry(for: uri) }
 
     func removeFromHistory(_ uri: String) {
         ownHistory.remove(uri)

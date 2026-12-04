@@ -65,6 +65,7 @@ struct AudiobookDetailView: View {
                         }
                     }
                 }
+                ItemHistorySection(events: history(of: book))
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -83,6 +84,14 @@ struct AudiobookDetailView: View {
         .task {
             if let loaded = try? await model.books.book(item).item { full = loaded }
         }
+    }
+
+    /// Added, every listening on another player, and what this iPhone recorded.
+    private func history(of book: MediaItem) -> [HistoryEvent] {
+        let sessions = model.books.sessions(of: book).map { session in
+            HistoryEvent(date: session.startedAt, symbol: "headphones", text: Text("Listened \(formatSpan(session.listened))"))
+        }
+        return HistoryEvent.added(book.details.added) + sessions + HistoryEvent.onThisPhone(model.ownHistoryEntry(for: book.uri))
     }
 
     private func currentIndex(in chapters: [Chapter], of book: MediaItem) -> Int? {
@@ -148,19 +157,26 @@ struct AudiobookDetailView: View {
                 }
                 .buttonStyle(.plain)
             }
-            ForEach(book.details.genres, id: \.self) { genre in
+            let genres = book.details.genres
+            if !genres.isEmpty {
                 NavigationLink {
-                    GenreBooksView(genre: genre)
+                    if genres.count == 1 { GenreBooksView(genre: genres[0]) } else { GenreListView(genres: genres) }
                 } label: {
-                    FactTile(label: "Genre", value: genre, link: true)
+                    FactTile(label: genres.count == 1 ? "Genre" : "Genres", value: genres.joined(separator: ", "), link: true)
                 }
                 .buttonStyle(.plain)
             }
             if let duration = book.duration, duration > 0 { FactTile(label: "Duration", value: formatSpan(duration)) }
+            if let bytes = book.details.bytes ?? model.downloads.record(for: book)?.bytes, bytes > 0 {
+                FactTile(label: "Size", value: formatBytes(bytes))
+            }
             if let heard {
-                FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).year()))
+                FactTile(label: "Last Played", value: formatDay(heard.lastPlayed))
                 if heard.plays > 1 { FactTile(label: "Started", value: "\(heard.plays)×") }
             }
+            let listened = model.books.sessions(of: book).reduce(0) { $0 + $1.listened }
+            if listened >= 60 { FactTile(label: "Listened", value: formatSpan(listened)) }
+            if let added = book.details.added { FactTile(label: "Added", value: formatDay(added)) }
             if let released = book.released { FactTile(label: "Released", value: released.formatted(.dateTime.year())) }
             if let publisher = book.publisher { FactTile(label: "Publisher", value: publisher) }
         }
@@ -190,6 +206,19 @@ private struct ProgressBadge: View {
         case .unplayed:
             EmptyView()
         }
+    }
+}
+
+/// Several genres of a book, each opening its books.
+struct GenreListView: View {
+    let genres: [String]
+
+    var body: some View {
+        List(genres, id: \.self) { genre in
+            NavigationLink(genre) { GenreBooksView(genre: genre) }
+        }
+        .navigationTitle("Genres")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

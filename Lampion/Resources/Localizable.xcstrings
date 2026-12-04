@@ -204,6 +204,26 @@
         }
       }
     },
+    "Added": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzugefügt"
+          }
+        }
+      }
+    },
+    "Added to the library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In die Bibliothek aufgenommen"
+          }
+        }
+      }
+    },
     "Albums": {
       "localizations": {
         "de": {
@@ -944,6 +964,16 @@
         }
       }
     },
+    "First played on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum ersten Mal auf diesem iPhone gespielt"
+          }
+        }
+      }
+    },
     "Follow %@": {
       "localizations": {
         "de": {
@@ -994,12 +1024,12 @@
         }
       }
     },
-    "Genre": {
+    "Genres": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Genre"
+            "value": "Genres"
           }
         }
       }
@@ -1040,6 +1070,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@× gehört"
+          }
+        }
+      }
+    },
+    "Heard to the end": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu Ende gehört"
           }
         }
       }
@@ -1174,6 +1214,16 @@
         }
       }
     },
+    "Last played on any player": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gespielt, auf irgendeinem Gerät"
+          }
+        }
+      }
+    },
     "Liked Songs": {
       "localizations": {
         "de": {
@@ -1190,6 +1240,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Links"
+          }
+        }
+      }
+    },
+    "Listened": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört"
+          }
+        }
+      }
+    },
+    "Listened %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gehört"
           }
         }
       }
@@ -1280,6 +1350,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mehr"
+          }
+        }
+      }
+    },
+    "Most Heard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am meisten gehört"
+          }
+        }
+      }
+    },
+    "Most Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am meisten gespielt"
           }
         }
       }
@@ -1829,7 +1919,27 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gehört"
+            "value": "Gespielt"
+          }
+        }
+      }
+    },
+    "Played on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone gespielt"
+          }
+        }
+      }
+    },
+    "Played on this iPhone: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone gespielt: %@"
           }
         }
       }
@@ -1950,6 +2060,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortschritt"
+          }
+        }
+      }
+    },
+    "Published": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veröffentlicht"
           }
         }
       }
@@ -2334,6 +2454,26 @@
         }
       }
     },
+    "Show All (%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle zeigen (%@)"
+          }
+        }
+      }
+    },
+    "Show Less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger zeigen"
+          }
+        }
+      }
+    },
     "Show Notes": {
       "localizations": {
         "de": {
@@ -2440,6 +2580,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei Spotify angemeldet"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größe"
           }
         }
       }
