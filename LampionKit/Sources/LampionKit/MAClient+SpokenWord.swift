@@ -51,6 +51,13 @@ public extension MAClient {
         _ = try await sender.send("music/mark_played", ["media_item": item.reference, "fully_played": true])
     }
 
+    /// Stores how far an audiobook or episode was heard, for listening that happened away from the server.
+    func reportProgress(_ item: MediaItem, seconds: Int, finished: Bool) async throws {
+        _ = try await sender.send("music/mark_played", [
+            "media_item": item.reference, "fully_played": .bool(finished), "seconds_played": .number(Double(max(0, seconds)))
+        ])
+    }
+
     /// Clears the play state of an audiobook or episode.
     func markUnplayed(_ item: MediaItem) async throws {
         _ = try await sender.send("music/mark_unplayed", ["media_item": item.reference])

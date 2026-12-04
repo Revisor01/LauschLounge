@@ -47,6 +47,9 @@ final class AppModel {
         selectedPlayerId = store.selectedPlayerId
         state = account == nil ? .signedOut : .connecting
         restoreShelves()
+        outbox = ProgressOutbox.load(from: outboxFile)
+        offline.onProgress = { [weak self] item, seconds, finished in self?.heardOffline(item, seconds: seconds, finished: finished) }
+        offline.onChange = { [weak self] in self?.syncLocalState() }
     }
 
     /// Lists stored on this device for the signed-in server, so screens fill before the server answers.
@@ -132,6 +135,13 @@ final class AppModel {
 
     /// What the chosen player plays, from its queue or, for outside sources, from the player.
     var nowPlaying: NowPlaying? {
+        if offlineInFront, let record = offline.record {
+            return NowPlaying(
+                title: record.item.name, subtitle: record.podcast?.name ?? "",
+                artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
+                duration: offline.duration, mediaType: .podcastEpisode
+            )
+        }
         guard let player = selectedPlayer else { return nil }
         let queue = currentQueue
         if let item = queue?.currentItem {
@@ -151,7 +161,8 @@ final class AppModel {
     }
 
     var isPlaying: Bool {
-        (currentQueue?.state ?? selectedPlayer?.playbackState) == .playing
+        if offlineInFront { return offline.isPlaying }
+        return (currentQueue?.state ?? selectedPlayer?.playbackState) == .playing
     }
 
     // MARK: Account
@@ -174,6 +185,7 @@ final class AppModel {
         store.signOut()
         activeAddress = nil
         stopLocalPlayback()
+        offline.stop()
         diskCache?.clear()
         account = nil
         restoreShelves()
@@ -246,6 +258,7 @@ final class AppModel {
             if selectedPlayer == nil { selectedPlayerId = preferredPlayerId() }
             publishSnapshot()
             listen(to: connection)
+            deliverProgress()
         } catch MAError.authenticationFailed {
             state = .needsSignIn
         } catch {
@@ -347,7 +360,9 @@ final class AppModel {
     }
 
     func play(_ item: MediaItem, option: QueueOption = .play) {
+        if option == .play || option == .replace, playOffline(item) { return }
         guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
+        if selectedPlayerId == localPlayerId { offline.stop() }
         if option == .play || option == .replace {
             performStart { try await $0.play(item, queueId: queueId, option: option) }
         } else {
@@ -357,6 +372,7 @@ final class AppModel {
 
     func play(_ items: [MediaItem], startingAt item: MediaItem? = nil, option: QueueOption = .replace) {
         guard let queueId = selectedPlayer?.queueId else { errorMessage = String(localized: "Choose a speaker first."); return }
+        if selectedPlayerId == localPlayerId, option == .play || option == .replace { offline.stop() }
         let uris = items.map(\.uri)
         if option == .play || option == .replace {
             performStart { try await $0.play(uris: uris, queueId: queueId, option: option, startItem: item?.uri) }
@@ -366,17 +382,29 @@ final class AppModel {
     }
 
     func transport(_ command: MAClient.QueueCommand) {
+        if offlineInFront {
+            switch command {
+            case .play: offline.resume()
+            case .pause: offline.pause()
+            case .playPause: offline.toggle()
+            case .stop: offline.stop()
+            case .next, .previous: break
+            }
+            return
+        }
         guard let queueId = selectedPlayer?.queueId else { return }
         perform { try await $0.queue(command, queueId: queueId) }
     }
 
     func seek(to seconds: Double) {
+        if offlineInFront { return offline.seek(to: seconds) }
         guard let queueId = selectedPlayer?.queueId else { return }
         if let queue = queues[queueId] { queues[queueId] = queue.withElapsedTime(seconds) }
         perform { try await $0.seek(queueId: queueId, to: seconds) }
     }
 
     func skip(seconds: Int) {
+        if offlineInFront { return offline.skip(seconds) }
         guard let queueId = selectedPlayer?.queueId else { return }
         perform { try await $0.skip(queueId: queueId, seconds: seconds) }
     }
@@ -478,6 +506,8 @@ final class AppModel {
 
     /// Takes the person's choice of speaker, optionally moving what plays along.
     func choosePlayer(_ player: Player, moving: Bool = false) {
+        // A downloaded episode plays only on this iPhone; another speaker gets the server's stream.
+        if player.playerId != localPlayerId, offline.isPlaying { offline.pause() }
         localStore.prefersLocal = player.playerId == localPlayerId
         if moving { transfer(to: player) } else { selectedPlayerId = player.playerId }
     }
@@ -508,6 +538,17 @@ final class AppModel {
     }
 
     private func syncLocalState() {
+        if let record = offline.record {
+            localPlayback.lockScreen.update(
+                NowPlayingCenter.State(
+                    title: record.item.name, subtitle: record.podcast?.name ?? "",
+                    artwork: (record.item.thumb ?? record.podcast?.thumb).flatMap { address?.imageURL(for: $0, size: 600) },
+                    duration: offline.duration, elapsed: offline.position, isPlaying: offline.isPlaying, isSpokenWord: true
+                ),
+                token: self.token
+            )
+            return
+        }
         guard account != nil, let player = localPlayer else {
             localPlayback.lockScreen.markPaused()
             return
@@ -539,6 +580,17 @@ final class AppModel {
 
     /// Runs a lock screen button; the app may have slept, so both connections are brought back first.
     func localRemote(_ command: NowPlayingCenter.Command) {
+        if offline.isActive {
+            switch command {
+            case .play: offline.resume()
+            case .pause: offline.pause()
+            case .toggle: offline.toggle()
+            case .skip(let seconds): offline.skip(seconds)
+            case .seek(let position): offline.seek(to: position)
+            case .next, .previous: break
+            }
+            return
+        }
         guard let queueId = localQueueId else { return }
         let playing = isLocalPlaying
         Task {
@@ -620,7 +672,13 @@ final class AppModel {
     }
 
     func isCurrent(_ item: MediaItem) -> Bool {
-        currentSpokenMedia.map { $0.isSame(as: item) } ?? false
+        if offlineInFront { return offline.record?.item.isSame(as: item) ?? false }
+        return currentSpokenMedia.map { $0.isSame(as: item) } ?? false
+    }
+
+    /// Where the item in front plays now, offline or in the chosen queue.
+    private func livePosition() -> Double? {
+        offlineInFront ? offline.position : currentQueue?.position()
     }
 
     /// Fetches the full item behind the current queue item once per item.
@@ -636,7 +694,7 @@ final class AppModel {
 
     /// Listening state of an item; the item that plays right now follows the live position.
     func listeningState(of item: MediaItem) -> ListeningState {
-        if isCurrent(item), let duration = item.duration, duration > 0, let position = currentQueue?.position(), position > 0 {
+        if isCurrent(item), let duration = item.duration, duration > 0, let position = livePosition(), position > 0 {
             return .inProgress(min(position / duration, 1))
         }
         return item.listeningState(playStates[item.uri])
@@ -644,7 +702,7 @@ final class AppModel {
 
     /// Seconds left to hear, live for the item that plays right now.
     func remainingSeconds(of item: MediaItem) -> Double? {
-        if isCurrent(item), let duration = item.duration, duration > 0, let position = currentQueue?.position() {
+        if isCurrent(item), let duration = item.duration, duration > 0, let position = livePosition() {
             return max(0, duration - position)
         }
         return item.remainingSeconds(playStates[item.uri])
@@ -742,9 +800,10 @@ final class AppModel {
         }
     }
 
-    var playbackSpeed: Double { currentQueue?.playbackSpeed ?? 1 }
+    var playbackSpeed: Double { offlineInFront ? offline.speed : currentQueue?.playbackSpeed ?? 1 }
 
     func setPlaybackSpeed(_ speed: Double) {
+        if offlineInFront { return offline.setSpeed(speed) }
         guard let queueId = selectedPlayer?.queueId else { return }
         perform { try await $0.setPlaybackSpeed(queueId: queueId, speed: speed) }
     }
@@ -796,6 +855,50 @@ final class AppModel {
                     return
                 }
             }
+        }
+    }
+
+    // MARK: Downloads
+
+    let downloads = DownloadManager()
+    let offline = OfflinePlayer()
+    @ObservationIgnored private var outbox = ProgressOutbox()
+    @ObservationIgnored private var delivering = false
+    private var outboxFile: URL { downloads.folder.appending(path: "progress.json") }
+
+    /// Offline playback is what the app shows while this iPhone is the speaker or the server is out of reach.
+    var offlineInFront: Bool {
+        offline.isActive && (selectedPlayerId == nil || selectedPlayerId == localPlayerId || client == nil)
+    }
+
+    /// Plays a downloaded item from its file when this iPhone is the speaker or there is no server; false otherwise.
+    func playOffline(_ item: MediaItem) -> Bool {
+        guard let record = downloads.record(for: item),
+              client == nil || selectedPlayerId == nil || selectedPlayerId == localPlayerId else { return false }
+        let state = playState(for: item)
+        let start = state.fullyPlayed == true ? 0 : Double(state.resumePositionMs ?? 0) / 1000
+        if isLocalPlaying { localTransport(.pause) }
+        offline.play(record, file: downloads.fileURL(of: record), from: start)
+        return true
+    }
+
+    private func heardOffline(_ item: MediaItem, seconds: Int, finished: Bool) {
+        playStates[item.uri] = PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished)
+        outbox.record(ProgressReport(item: item, seconds: seconds, finished: finished))
+        try? outbox.save(to: outboxFile)
+        deliverProgress()
+    }
+
+    /// Hands what was heard offline to the server once it is reachable.
+    private func deliverProgress() {
+        guard !delivering, !outbox.isEmpty, let client else { return }
+        delivering = true
+        let waiting = outbox
+        Task {
+            let delivered = await client.deliver(waiting)
+            for report in delivered { outbox.delivered(report) }
+            try? outbox.save(to: outboxFile)
+            delivering = false
         }
     }
 

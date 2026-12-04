@@ -173,7 +173,8 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
     public init(
         itemId: String, provider: String, name: String, uri: String, mediaType: MediaType,
         images: [MediaImage] = [], artists: [ItemReference] = [], album: ItemReference? = nil,
-        duration: Double? = nil, resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil
+        duration: Double? = nil, resumePositionMs: Int? = nil, fullyPlayed: Bool? = nil,
+        providerMappings: [ProviderMapping] = []
     ) {
         self.itemId = itemId
         self.provider = provider
@@ -193,7 +194,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         self.fullyPlayed = fullyPlayed
         self.trackNumber = nil
         self.discNumber = nil
-        self.providerMappings = []
+        self.providerMappings = providerMappings
         self.narrators = []
         self.publisher = nil
         self.details = ItemDetails()
@@ -603,16 +604,19 @@ public struct ProviderMapping: Codable, Sendable, Hashable {
     public let providerDomain: String
     public let providerInstance: String
     public let available: Bool
+    /// Where the provider fetches the audio, such as a podcast's file at its publisher.
+    public let url: String?
 
     enum CodingKeys: String, CodingKey {
-        case itemId = "item_id", providerDomain = "provider_domain", providerInstance = "provider_instance", available
+        case itemId = "item_id", providerDomain = "provider_domain", providerInstance = "provider_instance", available, url
     }
 
-    public init(itemId: String, providerDomain: String, providerInstance: String, available: Bool = true) {
+    public init(itemId: String, providerDomain: String, providerInstance: String, available: Bool = true, url: String? = nil) {
         self.itemId = itemId
         self.providerDomain = providerDomain
         self.providerInstance = providerInstance
         self.available = available
+        self.url = url
     }
 
     public init(from decoder: Decoder) throws {
@@ -621,6 +625,7 @@ public struct ProviderMapping: Codable, Sendable, Hashable {
         providerDomain = try c.decode(String.self, forKey: .providerDomain)
         providerInstance = try c.decodeIfPresent(String.self, forKey: .providerInstance) ?? providerDomain
         available = (try? c.decodeIfPresent(Bool.self, forKey: .available)) ?? true
+        url = (try? c.decodeIfPresent(String.self, forKey: .url)).flatMap { $0?.isEmpty == false ? $0 : nil }
     }
 }
 

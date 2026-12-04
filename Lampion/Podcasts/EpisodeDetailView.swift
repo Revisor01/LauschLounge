@@ -69,6 +69,7 @@ struct EpisodeDetailView: View {
                     PlayedToggle(item: item)
                     Button("Play Next", systemImage: "text.insert") { model.play(item, option: .next) }
                     Button("Add to Queue", systemImage: "text.append") { model.play(item, option: .add) }
+                    DownloadActions(item: item, podcast: podcast)
                 }
             }
         }
@@ -104,6 +105,7 @@ struct EpisodeDetailView: View {
             // The facts above already give the length of an unplayed episode.
             if model.listeningState(of: item) != .unplayed { ListeningProgress(item: item) }
             SpokenPlayButton(item: item)
+            DownloadStatusRow(item: item, podcast: podcast)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

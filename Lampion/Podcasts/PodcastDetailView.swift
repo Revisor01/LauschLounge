@@ -160,6 +160,7 @@ struct EpisodeRow: View {
             PlayedToggle(item: episode).tint(Theme.accent)
         }
         .swipeActions(edge: .leading) {
+            DownloadActions(item: episode, podcast: podcast).tint(.blue)
             Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
             Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
                 .tint(.gray)
@@ -169,6 +170,7 @@ struct EpisodeRow: View {
             Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
             Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
             PlayedToggle(item: episode)
+            DownloadActions(item: episode, podcast: podcast)
         }
     }
 }
@@ -180,6 +182,7 @@ struct EpisodeFacts: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            DownloadBadge(item: episode)
             if let released = episode.released {
                 Text(released, format: .dateTime.day().month(.abbreviated).year())
             }

@@ -4,7 +4,7 @@ import LampionKit
 /// The podcast tab: the newest episode of each show, all episodes, and the shows.
 struct PodcastLibraryView: View {
     enum Section: String {
-        case new, episodes, shows
+        case new, episodes, shows, downloads
     }
 
     @Environment(AppModel.self) private var model
@@ -27,6 +27,7 @@ struct PodcastLibraryView: View {
                 Text("New").tag(Section.new.rawValue)
                 Text("Episodes").tag(Section.episodes.rawValue)
                 Text("Podcasts").tag(Section.shows.rawValue)
+                Text("Downloads").tag(Section.downloads.rawValue)
             }
             .pickerStyle(.segmented)
             .listRowSeparator(.hidden)
@@ -34,6 +35,7 @@ struct PodcastLibraryView: View {
             case .new: newest
             case .episodes: episodes
             case .shows: shows
+            case .downloads: downloaded
             }
         }
         .listStyle(.plain)
@@ -101,6 +103,16 @@ struct PodcastLibraryView: View {
         }
     }
 
+    // MARK: Downloads
+
+    @ViewBuilder
+    private var downloaded: some View {
+        let records = model.downloads.index.records.filter { matches($0.item, podcast: $0.podcast) }
+        ForEach(records) { record in
+            EpisodeRow(episode: record.item, podcast: record.podcast ?? spoken.podcast(of: record.item), showsPodcast: true)
+        }
+    }
+
     // MARK: Shows
 
     @ViewBuilder
@@ -154,6 +166,11 @@ struct PodcastLibraryView: View {
                     description: Text("Add a podcast source in Music Assistant, then it shows up here.")
                 )
             }
+        } else if section == .downloads, model.downloads.index.records.isEmpty {
+            ContentUnavailableView(
+                "No downloads", systemImage: "arrow.down.circle",
+                description: Text("Swipe right on an episode or open it to download. Downloads play without the server, also on the go.")
+            )
         } else if !search.isEmpty, section == .shows, spoken.podcasts.allSatisfy({ !matches($0) }) {
             ContentUnavailableView.search(text: search)
         }

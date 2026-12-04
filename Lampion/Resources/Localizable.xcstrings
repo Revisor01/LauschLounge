@@ -54,6 +54,16 @@
         }
       }
     },
+    "%lld episodes for listening without the server. They stay until you remove them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Folgen zum Hören ohne Server. Sie bleiben, bis du sie entfernst."
+          }
+        }
+      }
+    },
     "%lld minutes": {
       "localizations": {
         "de": {
@@ -394,6 +404,26 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Cancel Download": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden abbrechen"
+          }
+        }
+      }
+    },
     "Chapter %lld": {
       "localizations": {
         "de": {
@@ -620,6 +650,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erledigt."
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden"
+          }
+        }
+      }
+    },
+    "Download failed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Downloaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladen"
+          }
+        }
+      }
+    },
+    "Downloaded · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladen · %@"
+          }
+        }
+      }
+    },
+    "Downloading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
           }
         }
       }
@@ -994,6 +1084,16 @@
         }
       }
     },
+    "No downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Downloads"
+          }
+        }
+      }
+    },
     "No podcasts yet": {
       "localizations": {
         "de": {
@@ -1090,6 +1190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gerade läuft nichts"
+          }
+        }
+      }
+    },
+    "Nothing plays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es läuft nichts"
           }
         }
       }
@@ -1454,12 +1564,12 @@
         }
       }
     },
-    "Remove All": {
+    "Remove": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles entfernen"
+            "value": "Entfernen"
           }
         }
       }
@@ -1470,6 +1580,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cover entfernen"
+          }
+        }
+      }
+    },
+    "Remove Download": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download entfernen"
+          }
+        }
+      }
+    },
+    "Remove Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads entfernen"
           }
         }
       }
@@ -1490,6 +1620,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listen entfernen"
+          }
+        }
+      }
+    },
+    "Remove Lists and Covers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen und Cover entfernen"
+          }
+        }
+      }
+    },
+    "Remove all downloads?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Downloads entfernen?"
           }
         }
       }
@@ -1864,6 +2014,16 @@
         }
       }
     },
+    "Swipe right on an episode or open it to download. Downloads play without the server, also on the go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wisch eine Folge nach rechts oder öffne sie, um sie zu laden. Geladene Folgen spielen ohne Server, auch unterwegs."
+          }
+        }
+      }
+    },
     "Tell Claude what you want to hear.": {
       "localizations": {
         "de": {
@@ -1884,12 +2044,32 @@
         }
       }
     },
+    "The address does not lead to an audio file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse führt nicht zu einer Audiodatei."
+          }
+        }
+      }
+    },
     "The address you use to open Music Assistant in a browser. Away from home, use a VPN such as Tailscale or the server's own remote access.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Adresse, unter der du Music Assistant im Browser öffnest. Unterwegs hilft ein VPN wie Tailscale oder der Fernzugriff des Servers."
+          }
+        }
+      }
+    },
+    "The download failed (%lld).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Laden ist fehlgeschlagen (%lld)."
           }
         }
       }

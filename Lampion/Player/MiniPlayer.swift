@@ -9,7 +9,7 @@ struct MiniPlayer: View {
     private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
 
     var body: some View {
-        if model.isStartingPlayback {
+        if model.isStartingPlayback, !model.offlineInFront {
             starting
         } else if let now = model.nowPlaying {
             HStack(spacing: 12) {
@@ -19,7 +19,7 @@ struct MiniPlayer: View {
                     Text(now.title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
-                    Text(verbatim: (now.isSpokenWord ? model.currentChapter()?.name : nil) ?? model.selectedPlayer?.name ?? now.subtitle)
+                    Text(verbatim: model.offlineInFront ? now.subtitle : (now.isSpokenWord ? model.currentChapter()?.name : nil) ?? model.selectedPlayer?.name ?? now.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

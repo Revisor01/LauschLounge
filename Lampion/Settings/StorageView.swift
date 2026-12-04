@@ -6,6 +6,7 @@ struct StorageView: View {
     @Environment(AppModel.self) private var model
     @State private var listsBytes: Int64?
     @State private var coversBytes: Int64?
+    @State private var confirmsDownloads = false
 
     var body: some View {
         List {
@@ -32,10 +33,17 @@ struct StorageView: View {
                 Text("Cover images load again when they are shown.")
             }
             Section {
+                row("Downloads", systemImage: "arrow.down.circle", bytes: model.downloads.totalBytes)
+                Button("Remove Downloads", role: .destructive) { confirmsDownloads = true }
+                    .disabled(model.downloads.index.records.isEmpty)
+            } footer: {
+                Text("\(model.downloads.index.records.count) episodes for listening without the server. They stay until you remove them.")
+            }
+            Section {
                 LabeledContent("Total") {
-                    Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0)))
+                    Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0) + model.downloads.totalBytes))
                 }
-                Button("Remove All", role: .destructive) {
+                Button("Remove Lists and Covers", role: .destructive) {
                     Task {
                         await model.clearCaches()
                         await measure()
@@ -45,6 +53,9 @@ struct StorageView: View {
             }
         }
         .navigationTitle("Storage")
+        .confirmationDialog("Remove all downloads?", isPresented: $confirmsDownloads, titleVisibility: .visible) {
+            Button("Remove Downloads", role: .destructive) { model.downloads.removeAll() }
+        }
         .task { await measure() }
     }
 

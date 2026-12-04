@@ -28,7 +28,7 @@ struct MainTabView: View {
         }
         .modifier(MiniPlayerPlacement())
         .sheet(isPresented: $model.showsNowPlaying) {
-            NowPlayingView()
+            if model.offlineInFront { OfflinePlayerView() } else { NowPlayingView() }
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView()

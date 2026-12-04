@@ -36,6 +36,9 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Claude als Assistent: Mit dem eigenen API-Schlüssel sucht und spielt Claude auf Zuruf Musik, Hörbücher, Podcasts und Radio, steuert die Lautstärke und gruppiert Lautsprecher.
 - Eine Speicherseite in den Einstellungen zeigt, wie viel Platz Listen und Cover belegen, und entfernt sie einzeln oder zusammen.
 - Podcastfolgen zeigen in jeder Liste ihr Cover.
+- Podcastfolgen lassen sich aufs iPhone laden, auch bei gesperrtem Bildschirm, und spielen dann ohne Server, etwa unterwegs ohne Netz.
+- Was ohne Server gehört wurde, kommt beim nächsten Verbinden als Hörstand beim Server an.
+- Ein eigener Reiter zeigt alle geladenen Folgen; die Speicherseite zeigt ihren Platz und entfernt sie.
 
 ### Behoben
 
