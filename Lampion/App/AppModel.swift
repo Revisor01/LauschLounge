@@ -45,6 +45,29 @@ final class AppModel {
         account = store.account
         selectedPlayerId = store.selectedPlayerId
         state = account == nil ? .signedOut : .connecting
+        restoreShelves()
+    }
+
+    /// Lists stored on this device for the signed-in server, so screens fill before the server answers.
+    @ObservationIgnored private(set) var diskCache: DiskCache?
+
+    /// Audiobook series and the podcast feed.
+    let spoken = SpokenWordStore()
+
+    private func restoreShelves() {
+        diskCache = account.map { DiskCache.forServer($0.address) }
+        spoken.restore(from: diskCache)
+        audiobooks = diskCache?.load([MediaItem].self, key: "audiobooks") ?? []
+        continueListening = diskCache?.load([MediaItem].self, key: "continue") ?? []
+        audiobooksLoaded = false
+        audiobooksServer = nil
+        music.restore(from: diskCache)
+    }
+
+    /// Writes off the main thread; the shelf can be several megabytes.
+    private func cacheInBackground<T: Encodable & Sendable>(_ value: T, key: String) {
+        guard let diskCache else { return }
+        Task.detached(priority: .utility) { diskCache.save(value, key: key) }
     }
 
     // MARK: Derived state
@@ -101,6 +124,7 @@ final class AppModel {
         try store.save(account, token: token)
         self.account = account
         state = .connecting
+        restoreShelves()
         Task { await connect() }
     }
 
@@ -113,7 +137,9 @@ final class AppModel {
         client = nil
         store.signOut()
         stopLocalPlayback()
+        diskCache?.clear()
         account = nil
+        restoreShelves()
         players = [:]
         queues = [:]
         pagers = [:]
@@ -570,39 +596,37 @@ final class AppModel {
         guard let client, let fresh = try? await client.continueListening() else { return }
         continueListening = fresh.filter { $0.mediaType == .audiobook }
         forgetPlayStates(for: continueListening)
+        cacheInBackground(continueListening, key: "continue")
     }
 
+    /// Fetches the shelf when it is missing or forced; a stored shelf stays on screen meanwhile.
     func loadAudiobooks(force: Bool = false) async {
         guard let client else { return }
         // A shelf loaded from another server must not survive a change of account.
         let server = serverInfo?.serverId
-        if server != audiobooksServer {
+        if let known = audiobooksServer, known != server {
             audiobooks = []
             continueListening = []
             playStates = [:]
             audiobooksLoaded = false
-            audiobooksServer = server
         }
+        audiobooksServer = server
+        async let continuing: Void = refreshContinueListening()
         guard force || !audiobooksLoaded else {
-            await refreshContinueListening()
+            await continuing
             return
         }
         do {
-            var all: [MediaItem] = []
-            let pageSize = 250
-            while true {
-                let page = try await client.audiobooks(limit: pageSize, offset: all.count)
-                all.append(contentsOf: page)
-                if page.count < pageSize || all.count >= 10_000 { break }
-            }
+            let all = try await client.allAudiobooks()
             audiobooks = all
             audiobooksLoaded = true
             audiobooksError = nil
             forgetPlayStates(for: all)
+            cacheInBackground(all, key: "audiobooks")
         } catch {
             audiobooksError = error.localizedDescription
         }
-        await refreshContinueListening()
+        await continuing
     }
 
     /// Jumps to a chapter; an item that is not playing yet starts first.

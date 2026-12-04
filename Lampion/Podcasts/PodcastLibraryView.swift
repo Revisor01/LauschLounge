@@ -1,22 +1,109 @@
 import SwiftUI
 import LampionKit
 
-/// The podcast tab: subscribed shows, each opening its episodes.
+/// The podcast tab: the newest episode of each show, all episodes, and the shows.
 struct PodcastLibraryView: View {
+    enum Section: String {
+        case new, episodes, shows
+    }
+
     @Environment(AppModel.self) private var model
-    @State private var podcasts: [MediaItem] = []
-    @State private var loaded = false
-    @State private var failed: String?
+    @AppStorage("podcasts.section") private var sectionRaw = Section.new.rawValue
+    @AppStorage("podcasts.feedUnplayedOnly") private var unplayedOnly = false
     @State private var search = ""
 
-    private var shown: [MediaItem] {
+    private var section: Section { Section(rawValue: sectionRaw) ?? .new }
+    private var spoken: SpokenWordStore { model.spoken }
+
+    private func matches(_ item: MediaItem, podcast: MediaItem? = nil) -> Bool {
         let needle = search.trimmingCharacters(in: .whitespaces)
-        guard !needle.isEmpty else { return podcasts }
-        return podcasts.filter { $0.name.localizedStandardContains(needle) || ($0.publisher ?? "").localizedStandardContains(needle) }
+        guard !needle.isEmpty else { return true }
+        return [item.name, item.publisher ?? "", podcast?.name ?? ""].contains { $0.localizedStandardContains(needle) }
     }
 
     var body: some View {
-        List(shown) { podcast in
+        List {
+            Picker("Show", selection: $sectionRaw) {
+                Text("New").tag(Section.new.rawValue)
+                Text("Episodes").tag(Section.episodes.rawValue)
+                Text("Podcasts").tag(Section.shows.rawValue)
+            }
+            .pickerStyle(.segmented)
+            .listRowSeparator(.hidden)
+            switch section {
+            case .new: newest
+            case .episodes: episodes
+            case .shows: shows
+            }
+        }
+        .listStyle(.plain)
+        .overlay { emptyState }
+        .navigationTitle("Podcasts")
+        .searchable(text: $search, prompt: Text("Filter"))
+        .task(id: model.client != nil) { await spoken.loadPodcasts(client: model.client) }
+        .refreshable { await spoken.loadPodcasts(client: model.client, force: true) }
+    }
+
+    // MARK: New
+
+    @ViewBuilder
+    private var newest: some View {
+        let latest = spoken.latestEpisodes.filter { matches($0, podcast: spoken.podcast(of: $0)) }
+        let playlist = EpisodeFeed.playlist(latest, states: model.playStates)
+        if !latest.isEmpty {
+            Button {
+                model.play(playlist)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "play.fill")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Theme.accent, in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Play Newest Episodes")
+                            .font(.headline)
+                        Text("\(playlist.count) unplayed, newest first")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(playlist.isEmpty)
+            .listRowSeparator(.hidden)
+            loadingRow
+            ForEach(latest) { episode in
+                EpisodeRow(episode: episode, podcast: spoken.podcast(of: episode), showsPodcast: true)
+            }
+        } else {
+            loadingRow
+        }
+    }
+
+    // MARK: Episodes
+
+    @ViewBuilder
+    private var episodes: some View {
+        let all = ListeningShelf.episodes(spoken.allEpisodes, unplayedOnly: unplayedOnly, states: model.playStates)
+            .filter { matches($0, podcast: spoken.podcast(of: $0)) }
+        Picker("Show", selection: $unplayedOnly) {
+            Text("Unplayed").tag(true)
+            Text("All").tag(false)
+        }
+        .pickerStyle(.segmented)
+        .listRowSeparator(.hidden)
+        loadingRow
+        ForEach(all) { episode in
+            EpisodeRow(episode: episode, podcast: spoken.podcast(of: episode), showsPodcast: true)
+        }
+    }
+
+    // MARK: Shows
+
+    @ViewBuilder
+    private var shows: some View {
+        ForEach(spoken.podcasts.filter { matches($0) }) { podcast in
             NavigationLink {
                 PodcastDetailView(podcast: podcast)
             } label: {
@@ -36,37 +123,37 @@ struct PodcastLibraryView: View {
                 }
             }
         }
-        .listStyle(.plain)
-        .overlay {
-            if podcasts.isEmpty {
-                if let failed {
-                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-                } else if !loaded {
-                    ProgressView()
-                } else {
-                    ContentUnavailableView(
-                        "No podcasts yet", systemImage: "mic",
-                        description: Text("Add a podcast source in Music Assistant, then it shows up here.")
-                    )
-                }
-            } else if shown.isEmpty {
-                ContentUnavailableView.search(text: search)
-            }
-        }
-        .navigationTitle("Podcasts")
-        .searchable(text: $search, prompt: Text("Filter"))
-        .task(id: model.client != nil) { if !loaded { await load() } }
-        .refreshable { await load() }
     }
 
-    private func load() async {
-        guard let client = model.client else { return }
-        do {
-            podcasts = try await client.library(.podcasts, limit: 500)
-            loaded = true
-            failed = nil
-        } catch {
-            failed = error.localizedDescription
+    /// Shown while episodes still arrive, so a short list does not look final.
+    @ViewBuilder
+    private var loadingRow: some View {
+        if spoken.feedLoading {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Checking for new episodes…")
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline)
+            .listRowSeparator(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if spoken.podcasts.isEmpty {
+            if let failed = spoken.podcastsError {
+                ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+            } else if !spoken.podcastsLoaded {
+                ProgressView()
+            } else {
+                ContentUnavailableView(
+                    "No podcasts yet", systemImage: "mic",
+                    description: Text("Add a podcast source in Music Assistant, then it shows up here.")
+                )
+            }
+        } else if !search.isEmpty, section == .shows, spoken.podcasts.allSatisfy({ !matches($0) }) {
+            ContentUnavailableView.search(text: search)
         }
     }
 }

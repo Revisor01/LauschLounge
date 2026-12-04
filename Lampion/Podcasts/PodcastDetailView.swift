@@ -108,6 +108,8 @@ struct EpisodeRow: View {
     @Environment(AppModel.self) private var model
     let episode: MediaItem
     let podcast: MediaItem
+    /// Lists that mix shows name the show above each episode.
+    var showsPodcast = false
 
     var body: some View {
         let state = model.listeningState(of: episode)
@@ -118,6 +120,12 @@ struct EpisodeRow: View {
                 HStack(spacing: 12) {
                     ProgressRing(state: state)
                     VStack(alignment: .leading, spacing: 3) {
+                        if showsPodcast, !podcast.name.isEmpty {
+                            Text(podcast.name)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(Theme.accent)
+                                .lineLimit(1)
+                        }
                         Text(episode.name)
                             .font(.body.weight(state == .unplayed ? .semibold : .regular))
                             .foregroundStyle(state.isFinished ? .secondary : .primary)

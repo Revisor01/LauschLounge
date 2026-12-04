@@ -1,0 +1,38 @@
+[
+ {
+  "item_id": "back",
+  "provider": "audiobookshelf--example",
+  "name": "..",
+  "version": "",
+  "sort_name": "",
+  "uri": "audiobookshelf--example://folder/back",
+  "external_ids": [],
+  "is_playable": false,
+  "media_type": "folder",
+  "path": "audiobookshelf--example://lb 4f0124b2-527d-4e2e-8002-b1a1b76c5bae"
+ },
+ {
+  "item_id": "2d6ad291-4366-4695-9e19-44f19ae9b416",
+  "provider": "audiobookshelf--example",
+  "name": "Aeternum",
+  "version": "",
+  "sort_name": "aeternum",
+  "uri": "audiobookshelf--example://folder/2d6ad291-4366-4695-9e19-44f19ae9b416",
+  "external_ids": [],
+  "is_playable": false,
+  "media_type": "folder",
+  "path": "audiobookshelf--example://lb 4f0124b2-527d-4e2e-8002-b1a1b76c5bae/s/2d6ad291-4366-4695-9e19-44f19ae9b416"
+ },
+ {
+  "item_id": "29156b04-2cc8-4345-b10f-642e41b5f4fe",
+  "provider": "audiobookshelf--example",
+  "name": "Anomalia",
+  "version": "",
+  "sort_name": "anomalia",
+  "uri": "audiobookshelf--example://folder/29156b04-2cc8-4345-b10f-642e41b5f4fe",
+  "external_ids": [],
+  "is_playable": false,
+  "media_type": "folder",
+  "path": "audiobookshelf--example://lb 4f0124b2-527d-4e2e-8002-b1a1b76c5bae/s/29156b04-2cc8-4345-b10f-642e41b5f4fe"
+ }
+]

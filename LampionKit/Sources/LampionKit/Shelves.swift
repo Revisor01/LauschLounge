@@ -1,0 +1,179 @@
+import Foundation
+
+// MARK: Disk cache
+
+/// Server lists kept on disk, so screens show the last known state before the server answers.
+public struct DiskCache: Sendable {
+    public let directory: URL
+
+    public init(directory: URL) {
+        self.directory = directory
+    }
+
+    /// The cache of one server in the app's caches folder; the system may clear it when space runs low.
+    public static func forServer(_ address: ServerAddress) -> DiskCache {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let name = address.baseURL.absoluteString.unicodeScalars
+            .map { CharacterSet.alphanumerics.contains($0) ? String($0) : "_" }
+            .joined()
+        return DiskCache(directory: base.appending(path: "Lampion", directoryHint: .isDirectory).appending(path: name, directoryHint: .isDirectory))
+    }
+
+    public func load<T: Decodable>(_ type: T.Type, key: String) -> T? {
+        guard let data = try? Data(contentsOf: url(for: key)) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    public func save<T: Encodable>(_ value: T, key: String) {
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? data.write(to: url(for: key), options: .atomic)
+    }
+
+    public func clear() {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    private func url(for key: String) -> URL {
+        directory.appending(path: "\(key).json")
+    }
+}
+
+// MARK: Browse
+
+/// An entry of the server's browse tree: a folder with a path, or a playable item.
+public struct BrowseEntry: Decodable, Sendable, Hashable {
+    public let path: String?
+    public let item: MediaItem
+
+    enum CodingKeys: String, CodingKey { case path }
+
+    public init(from decoder: Decoder) throws {
+        path = try decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .path)
+        item = try MediaItem(from: decoder)
+    }
+
+    /// The link back to the parent folder that every listing starts with.
+    var isBackLink: Bool { item.name == ".." }
+}
+
+// MARK: Series
+
+/// An audiobook series with its books in reading order.
+public struct AudiobookSeries: Codable, Sendable, Hashable, Identifiable {
+    public let id: String
+    public let name: String
+    public var books: [MediaItem]
+
+    public init(id: String, name: String, books: [MediaItem]) {
+        self.id = id
+        self.name = name
+        self.books = books
+    }
+
+    /// The cover of the first book stands for the series.
+    public var cover: MediaItem? { books.first }
+}
+
+public extension MAClient {
+    func browse(path: String) async throws -> [BrowseEntry] {
+        let value = try await sender.send("music/browse", ["path": .string(path)])
+        guard case .array(let elements) = value else { throw MAError.unexpectedResponse }
+        return elements.compactMap { try? $0.decode(BrowseEntry.self) }.filter { !$0.isBackLink }
+    }
+
+    /// Every series of the Audiobookshelf sources; the library lists carry no series, only the browse tree does.
+    func audiobookSeries() async throws -> [AudiobookSeries] {
+        let sources = try await providers().filter { $0.domain == "audiobookshelf" && $0.available }
+        var folders: [BrowseEntry] = []
+        for source in sources {
+            for library in try await browse(path: "\(source.instanceId)://") {
+                guard let path = library.path else { continue }
+                folders += try await browse(path: path + "/s").filter { $0.path != nil }
+            }
+        }
+        return try await withThrowingTaskGroup(of: (Int, AudiobookSeries).self) { group in
+            for (index, folder) in folders.enumerated() {
+                group.addTask {
+                    let books = try await browse(path: folder.path ?? "").map(\.item).filter { $0.mediaType == .audiobook }
+                    return (index, AudiobookSeries(id: folder.path ?? folder.item.uri, name: folder.item.name, books: books))
+                }
+            }
+            var all: [(Int, AudiobookSeries)] = []
+            for try await entry in group { all.append(entry) }
+            return all.sorted { $0.0 < $1.0 }.map(\.1).filter { !$0.books.isEmpty }
+        }
+    }
+}
+
+public extension MediaItem {
+    /// The title without the series part that Audiobookshelf appends after a bar.
+    var bookTitle: String {
+        guard let bar = name.range(of: " | ") else { return name }
+        let title = name[..<bar.lowerBound].trimmingCharacters(in: .whitespaces)
+        return title.isEmpty ? name : title
+    }
+}
+
+public enum SeriesShelf {
+    /// The next book of each series where a book is finished and none is started.
+    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:]) -> [MediaItem] {
+        series.compactMap { series in
+            let listening = series.books.map { $0.listeningState(states[$0.uri]) }
+            guard !listening.contains(where: \.isInProgress),
+                  let lastFinished = listening.lastIndex(where: \.isFinished) else { return nil }
+            return series.books.indices
+                .filter { $0 > lastFinished && !listening[$0].isFinished }
+                .first
+                .map { series.books[$0] }
+        }
+    }
+}
+
+// MARK: Episodes
+
+public enum EpisodeFeed {
+    /// How many episodes per podcast the feed keeps.
+    public static let keptPerPodcast = 100
+
+    /// The newest episode of every podcast, newest first.
+    public static func latest(_ episodes: [String: [MediaItem]]) -> [MediaItem] {
+        sortedNewestFirst(episodes.values.compactMap { sortedNewestFirst($0).first })
+    }
+
+    /// All episodes of all podcasts, newest first.
+    public static func all(_ episodes: [String: [MediaItem]]) -> [MediaItem] {
+        sortedNewestFirst(episodes.values.flatMap { $0 })
+    }
+
+    /// The newest episodes not yet heard to the end, as a queue.
+    public static func playlist(_ latest: [MediaItem], states: [String: PlayState] = [:]) -> [MediaItem] {
+        latest.filter { !$0.listeningState(states[$0.uri]).isFinished }
+    }
+
+    /// Keeps the newest episodes of one podcast.
+    public static func trimmed(_ episodes: [MediaItem]) -> [MediaItem] {
+        Array(sortedNewestFirst(episodes).prefix(keptPerPodcast))
+    }
+
+    public static func sortedNewestFirst(_ items: [MediaItem]) -> [MediaItem] {
+        items.enumerated().sorted { a, b in
+            let da = releaseDate(a.element), db = releaseDate(b.element)
+            if da != db { return (da ?? .distantPast) > (db ?? .distantPast) }
+            return a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// The release date of an episode; servers send it with or without fractions of a second.
+    public static func releaseDate(_ item: MediaItem) -> Date? {
+        guard let raw = item.details.releaseDate else { return nil }
+        let plain = ISO8601DateFormatter()
+        if let date = plain.date(from: raw) { return date }
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: raw) { return date }
+        let local = ISO8601DateFormatter()
+        local.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
+        return local.date(from: raw)
+    }
+}

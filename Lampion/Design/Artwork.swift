@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreImage
+import CryptoKit
 import LampionKit
 
 /// Loads artwork with the account token and keeps recent images in memory.
@@ -14,8 +15,19 @@ actor ArtworkLoader {
         cache.countLimit = 300
     }
 
+    /// Covers on disk, so a fresh start does not fetch every image again; the system may clear the folder.
+    private let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appending(path: "Lampion/Artwork", directoryHint: .isDirectory)
+
+    private func file(for url: URL) -> URL {
+        let digest = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        return folder.appending(path: digest)
+    }
+
     /// Raw image bytes for a URL.
     func data(for url: URL, token: String?) async -> Data? {
+        let file = file(for: url)
+        if let stored = try? Data(contentsOf: file) { return stored }
         if let task = running[url] { return await task.value }
         let task = Task<Data?, Never> {
             var request = URLRequest(url: url, timeoutInterval: 20)
@@ -28,6 +40,10 @@ actor ArtworkLoader {
         running[url] = task
         let data = await task.value
         running[url] = nil
+        if let data {
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+        }
         return data
     }
 

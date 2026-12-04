@@ -1,0 +1,320 @@
+[
+ {
+  "item_id": "back",
+  "provider": "audiobookshelf--example",
+  "name": "..",
+  "version": "",
+  "sort_name": "",
+  "uri": "audiobookshelf--example://folder/back",
+  "external_ids": [],
+  "is_playable": false,
+  "media_type": "folder",
+  "path": "audiobookshelf--example://lb 4f0124b2-527d-4e2e-8002-b1a1b76c5bae/s"
+ },
+ {
+  "item_id": "2087",
+  "provider": "library",
+  "name": "Aeternum | Aeternum 1",
+  "version": "",
+  "sort_name": "aeternum | aeternum 1",
+  "uri": "library://audiobook/2087",
+  "external_ids": [],
+  "is_playable": true,
+  "media_type": "audiobook",
+  "provider_mappings": [
+   {
+    "item_id": "5959cfcc-4b82-4459-8355-0b5b53e965b4",
+    "provider_domain": "audiobookshelf",
+    "provider_instance": "audiobookshelf--example",
+    "available": true,
+    "in_library": true,
+    "is_unique": null,
+    "audio_format": {
+     "content_type": "?",
+     "codec_type": "?",
+     "sample_rate": 44100,
+     "bit_depth": 16,
+     "channels": 2,
+     "output_format_str": "?",
+     "bit_rate": 0
+    },
+    "url": null,
+    "details": null
+   }
+  ],
+  "metadata": {
+   "description": "Gesundheit und ewige Jugend: Dieser Traum ist im Jahr 2099 zum Greifen nah - für den privilegierten Teil der Menschheit. In ihrem dystopischen Drama Aeternum schickt Letícia Milano eine junge Aktivistin in den Kampf für Gerechtigkeit - und Glück. Die Gesundheitsdaten aller Menschen liegen in den Händen eines einzigen Konzerns, der entscheidet, wer von lebensverlängernden Technologien profitiert und wer nicht. Die junge Aktivistin Naiara kämpft mit der Organisation \"Gesundheit für Alle\" gegen diese Ungerechtigkeit, durch die sie ihren Vater verloren hat. Doch je näher sie ihrem Ziel kommt, desto unsicherer wird sie. Plötzlich geht es nicht mehr allein um Macht, sondern um Vertrauen - und ein neues Leben, das alles verändern kann. Die erste Staffel der Dystopie Aeternum von Letícia Milano spielt in einer Welt, die sich an Pandemien und Umweltkatastrophen angepasst hat, um den Menschen ein gutes Leben zu ermöglichen. Aber die neuen Möglichkeiten sind zweischneidig. Die Aktivistin Naiara, der Mathematiker Noah und Jacob, der älteste Mensch der Welt: Sie alle müssen entscheiden, was wirklich zählt - und was Menschlichkeit im Zeitalter von Gentechnik und KI bedeutet. >> Diese Hörspiel-Serie genießt du exklusiv nur bei Audible.",
+   "description_language": null,
+   "life_span": null,
+   "artist_entity_type": null,
+   "review": null,
+   "explicit": false,
+   "grouping": null,
+   "genres": [
+    "Kunst"
+   ],
+   "mood": null,
+   "style": null,
+   "copyright": null,
+   "lyrics": null,
+   "lrc_lyrics": null,
+   "transcript": null,
+   "transcript_cues": null,
+   "has_transcript": null,
+   "label": null,
+   "links": null,
+   "performers": null,
+   "preview": null,
+   "popularity": null,
+   "release_date": "2021-01-01T00:00:00",
+   "languages": [
+    "ger"
+   ],
+   "chapters": [
+    {
+     "position": 1,
+     "name": "1",
+     "start": 0.0,
+     "end": 3538.465
+    },
+    {
+     "position": 2,
+     "name": "2",
+     "start": 3538.465,
+     "end": 7278.619
+    },
+    {
+     "position": 3,
+     "name": "3",
+     "start": 7278.619,
+     "end": 10269.999
+    },
+    {
+     "position": 4,
+     "name": "4",
+     "start": 10269.999,
+     "end": 13866.05
+    },
+    {
+     "position": 5,
+     "name": "5",
+     "start": 13866.05,
+     "end": 16828.916
+    },
+    {
+     "position": 6,
+     "name": "6",
+     "start": 16828.916,
+     "end": 20454.27
+    },
+    {
+     "position": 7,
+     "name": "7",
+     "start": 20454.27,
+     "end": 23801.171
+    },
+    {
+     "position": 8,
+     "name": "8",
+     "start": 23801.171,
+     "end": 27443.569
+    },
+    {
+     "position": 9,
+     "name": "9",
+     "start": 27443.569,
+     "end": 27585.346
+    }
+   ],
+   "collections": [
+    {
+     "title": "Aeternum",
+     "sequence": "1",
+     "search_title": "aeternum",
+     "search_sort_title": "aeternum"
+    }
+   ],
+   "last_refresh": null
+  },
+  "favorite": false,
+  "position": null,
+  "date_added": "2023-11-02T07:51:39+00:00",
+  "publisher": null,
+  "authors": [
+   {
+    "item_id": "1408",
+    "provider": "library",
+    "name": "Axel Lutter",
+    "version": "",
+    "sort_name": "Axel Lutter",
+    "uri": "library://artist/1408",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1653",
+    "provider": "library",
+    "name": "Leticia Milano",
+    "version": "",
+    "sort_name": "Leticia Milano",
+    "uri": "library://artist/1653",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1654",
+    "provider": "library",
+    "name": "Dirk Petrick",
+    "version": "",
+    "sort_name": "Dirk Petrick",
+    "uri": "library://artist/1654",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1655",
+    "provider": "library",
+    "name": "Cristina do Rego",
+    "version": "",
+    "sort_name": "Cristina do Rego",
+    "uri": "library://artist/1655",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1656",
+    "provider": "library",
+    "name": "Julian Horeyseck",
+    "version": "",
+    "sort_name": "Julian Horeyseck",
+    "uri": "library://artist/1656",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1657",
+    "provider": "library",
+    "name": "Frauke Poolman",
+    "version": "",
+    "sort_name": "Frauke Poolman",
+    "uri": "library://artist/1657",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1658",
+    "provider": "library",
+    "name": "Lisa Hrdina",
+    "version": "",
+    "sort_name": "Lisa Hrdina",
+    "uri": "library://artist/1658",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   }
+  ],
+  "narrators": [
+   {
+    "item_id": "1807",
+    "provider": "library",
+    "name": "Axel Lutter",
+    "version": "",
+    "sort_name": "Axel Lutter",
+    "uri": "library://artist/1807",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "1945",
+    "provider": "library",
+    "name": "Cristina do Rego",
+    "version": "",
+    "sort_name": "Cristina do Rego",
+    "uri": "library://artist/1945",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "2004",
+    "provider": "library",
+    "name": "Dirk Petrick",
+    "version": "",
+    "sort_name": "Dirk Petrick",
+    "uri": "library://artist/2004",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "2112",
+    "provider": "library",
+    "name": "Frauke Poolman",
+    "version": "",
+    "sort_name": "Frauke Poolman",
+    "uri": "library://artist/2112",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "2372",
+    "provider": "library",
+    "name": "Julian Horeyseck",
+    "version": "",
+    "sort_name": "Julian Horeyseck",
+    "uri": "library://artist/2372",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   },
+   {
+    "item_id": "2496",
+    "provider": "library",
+    "name": "Lisa Hrdina",
+    "version": "",
+    "sort_name": "Lisa Hrdina",
+    "uri": "library://artist/2496",
+    "external_ids": [],
+    "is_playable": true,
+    "media_type": "artist",
+    "available": true,
+    "year": null
+   }
+  ],
+  "duration": 27585,
+  "fully_played": null,
+  "resume_position_ms": null
+ }
+]

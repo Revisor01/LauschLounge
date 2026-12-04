@@ -1,0 +1,164 @@
+[
+ {
+  "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/7FFB3660ED9411F17F35D4F5EF86AF40",
+  "provider": "overcast--example",
+  "name": "Russische Atomwaffe im Weltraum? (mit Martin Kaul)",
+  "version": "",
+  "sort_name": "russische atomwaffe im weltraum? (mit martin kaul)",
+  "uri": "overcast--example://podcast_episode/https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/7FFB3660ED9411F17F35D4F5EF86AF40",
+  "external_ids": [],
+  "is_playable": true,
+  "media_type": "podcast_episode",
+  "provider_mappings": [
+   {
+    "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/7FFB3660ED9411F17F35D4F5EF86AF40",
+    "provider_domain": "overcast",
+    "provider_instance": "overcast--example",
+    "available": true,
+    "in_library": null,
+    "is_unique": null,
+    "audio_format": {
+     "content_type": "mp3",
+     "codec_type": "?",
+     "sample_rate": 44100,
+     "bit_depth": 16,
+     "channels": 2,
+     "output_format_str": "mp3",
+     "bit_rate": 0
+    },
+    "url": "https://ndr-podcast.ard-mcdn.de/progressive/2026/1201/AU-20261201-1504-3600.mp3",
+    "details": null
+   }
+  ],
+  "metadata": {
+   "release_date": "2026-12-01T14:30:00+00:00"
+  },
+  "favorite": false,
+  "position": 558,
+  "date_added": null,
+  "podcast": {
+   "item_id": "https://www.ndr.de/podcast/podcast2998.xml",
+   "provider": "overcast--example",
+   "name": "Streitkräfte und Strategien",
+   "version": "",
+   "sort_name": "streitkraefte und strategien",
+   "uri": "overcast--example://podcast/https://www.ndr.de/podcast/podcast2998.xml",
+   "external_ids": [],
+   "is_playable": true,
+   "media_type": "podcast",
+   "available": true,
+   "year": null
+  },
+  "duration": 2562,
+  "fully_played": true,
+  "resume_position_ms": 0
+ },
+ {
+  "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/DB928BB8EA8311F17DF9D4F5EF86AF40",
+  "provider": "overcast--example",
+  "name": "Werden die Weltmeere zum Kriegsgebiet? (mit Moritz Brake)",
+  "version": "",
+  "sort_name": "werden die weltmeere zum kriegsgebiet? (mit moritz brake)",
+  "uri": "overcast--example://podcast_episode/https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/DB928BB8EA8311F17DF9D4F5EF86AF40",
+  "external_ids": [],
+  "is_playable": true,
+  "media_type": "podcast_episode",
+  "provider_mappings": [
+   {
+    "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/DB928BB8EA8311F17DF9D4F5EF86AF40",
+    "provider_domain": "overcast",
+    "provider_instance": "overcast--example",
+    "available": true,
+    "in_library": null,
+    "is_unique": null,
+    "audio_format": {
+     "content_type": "mp3",
+     "codec_type": "?",
+     "sample_rate": 44100,
+     "bit_depth": 16,
+     "channels": 2,
+     "output_format_str": "mp3",
+     "bit_rate": 0
+    },
+    "url": "https://ndr-podcast.ard-mcdn.de/progressive/2026/1127/AU-20261127-1614-4000.mp3",
+    "details": null
+   }
+  ],
+  "metadata": {
+   "release_date": "2026-11-27T15:45:00+00:00"
+  },
+  "favorite": false,
+  "position": 557,
+  "date_added": null,
+  "podcast": {
+   "item_id": "https://www.ndr.de/podcast/podcast2998.xml",
+   "provider": "overcast--example",
+   "name": "Streitkräfte und Strategien",
+   "version": "",
+   "sort_name": "streitkraefte und strategien",
+   "uri": "overcast--example://podcast/https://www.ndr.de/podcast/podcast2998.xml",
+   "external_ids": [],
+   "is_playable": true,
+   "media_type": "podcast",
+   "available": true,
+   "year": null
+  },
+  "duration": 2890,
+  "fully_played": false,
+  "resume_position_ms": 1719000
+ },
+ {
+  "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/8657318EE81D11F1735AD4F5EF86AF40",
+  "provider": "overcast--example",
+  "name": "Bundeswehr-Großübung in Westafrika (mit Kai Küstner)",
+  "version": "",
+  "sort_name": "bundeswehr-grossuebung in westafrika (mit kai kuestner)",
+  "uri": "overcast--example://podcast_episode/https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/8657318EE81D11F1735AD4F5EF86AF40",
+  "external_ids": [],
+  "is_playable": true,
+  "media_type": "podcast_episode",
+  "provider_mappings": [
+   {
+    "item_id": "https://www.ndr.de/podcast/podcast2998.xml https://www.ndr.de/podcast/8657318EE81D11F1735AD4F5EF86AF40",
+    "provider_domain": "overcast",
+    "provider_instance": "overcast--example",
+    "available": true,
+    "in_library": null,
+    "is_unique": null,
+    "audio_format": {
+     "content_type": "mp3",
+     "codec_type": "?",
+     "sample_rate": 44100,
+     "bit_depth": 16,
+     "channels": 2,
+     "output_format_str": "mp3",
+     "bit_rate": 0
+    },
+    "url": "https://ndr-podcast.ard-mcdn.de/progressive/2026/1124/AU-20261124-1523-2100.mp3",
+    "details": null
+   }
+  ],
+  "metadata": {
+   "release_date": "2026-11-24T14:30:00+00:00"
+  },
+  "favorite": false,
+  "position": 556,
+  "date_added": null,
+  "podcast": {
+   "item_id": "https://www.ndr.de/podcast/podcast2998.xml",
+   "provider": "overcast--example",
+   "name": "Streitkräfte und Strategien",
+   "version": "",
+   "sort_name": "streitkraefte und strategien",
+   "uri": "overcast--example://podcast/https://www.ndr.de/podcast/podcast2998.xml",
+   "external_ids": [],
+   "is_playable": true,
+   "media_type": "podcast",
+   "available": true,
+   "year": null
+  },
+  "duration": 2546,
+  "fully_played": null,
+  "resume_position_ms": null
+ }
+]

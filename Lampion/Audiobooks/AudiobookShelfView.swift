@@ -1,15 +1,21 @@
 import SwiftUI
 import LampionKit
 
-/// The audiobook tab: what is in progress first, then the shelf with sorting and filters.
+/// The audiobook tab: an overview, the series and the whole shelf.
 struct AudiobookShelfView: View {
+    enum Section: String, CaseIterable {
+        case home, series, all
+    }
+
     @Environment(AppModel.self) private var model
+    @AppStorage("audiobooks.section") private var sectionRaw = Section.home.rawValue
     @AppStorage("audiobooks.sort") private var sortRaw = ShelfSort.recent.rawValue
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)]
 
+    private var section: Section { Section(rawValue: sectionRaw) ?? .home }
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .recent }
 
     private var shown: [MediaItem] {
@@ -17,11 +23,104 @@ struct AudiobookShelfView: View {
     }
 
     var body: some View {
-        let shown = shown
         ScrollView {
-            if filter == .all, search.isEmpty, !model.continueListening.isEmpty {
-                continueSection
+            Picker("Show", selection: $sectionRaw) {
+                Text("Overview").tag(Section.home.rawValue)
+                Text("Series").tag(Section.series.rawValue)
+                Text("All Books").tag(Section.all.rawValue)
             }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+            if !search.isEmpty, section != .series {
+                allBooks
+            } else {
+                switch section {
+                case .home: overview
+                case .series: seriesGrid
+                case .all: allBooks
+                }
+            }
+        }
+        .overlay { emptyState }
+        .navigationTitle("Audiobooks")
+        .searchable(text: $search, prompt: section == .series ? Text("Series") : Text("Title, author or narrator"))
+        .task(id: model.client != nil) {
+            async let books: Void = model.loadAudiobooks()
+            async let series: Void = model.spoken.loadSeries(client: model.client)
+            _ = await (books, series)
+        }
+        .onAppear { Task { await model.refreshContinueListening() } }
+        .refreshable {
+            async let books: Void = model.loadAudiobooks(force: true)
+            async let series: Void = model.spoken.loadSeries(client: model.client, force: true)
+            _ = await (books, series)
+        }
+    }
+
+    // MARK: Overview
+
+    private var overview: some View {
+        let recent = Array(model.audiobooks.prefix(20))
+        let nextInSeries = SeriesShelf.continuing(model.spoken.series, states: model.playStates)
+        return VStack(alignment: .leading, spacing: 20) {
+            if !model.continueListening.isEmpty {
+                shelf("Continue Listening") {
+                    ForEach(model.continueListening) { ContinueCard(item: $0) }
+                }
+            }
+            if !recent.isEmpty {
+                shelf("Recently Added") {
+                    ForEach(recent) { AudiobookCell(item: $0).frame(width: 150) }
+                }
+            }
+            if !nextInSeries.isEmpty {
+                shelf("Continue Series") {
+                    ForEach(nextInSeries) { AudiobookCell(item: $0).frame(width: 150) }
+                }
+            } else if model.spoken.seriesLoading, model.spoken.series.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Loading series…").foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+                .padding(.horizontal)
+            }
+        }
+        .padding(.bottom)
+    }
+
+    private func shelf<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .padding(.horizontal)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 16) {
+                    content()
+                }
+                .padding(.horizontal)
+            }
+        }
+    }
+
+    // MARK: Series
+
+    private var seriesGrid: some View {
+        let needle = search.trimmingCharacters(in: .whitespaces)
+        let shown = needle.isEmpty ? model.spoken.series : model.spoken.series.filter { $0.name.localizedStandardContains(needle) }
+        return LazyVGrid(columns: columns, spacing: 20) {
+            ForEach(shown) { SeriesCell(series: $0) }
+        }
+        .padding(.horizontal)
+        .padding(.bottom)
+    }
+
+    // MARK: All books
+
+    private var allBooks: some View {
+        let shown = shown
+        return VStack(spacing: 0) {
             if !model.audiobooks.isEmpty {
                 shelfHeader(count: shown.count)
             }
@@ -32,31 +131,14 @@ struct AudiobookShelfView: View {
             }
             .padding(.horizontal)
             .padding(.bottom)
-        }
-        .overlay { emptyState(shown: shown) }
-        .navigationTitle("Audiobooks")
-        .searchable(text: $search, prompt: Text("Title, author or narrator"))
-        .task(id: model.client != nil) { await model.loadAudiobooks() }
-        .onAppear { Task { await model.refreshContinueListening() } }
-        .refreshable { await model.loadAudiobooks(force: true) }
-    }
-
-    private var continueSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Continue Listening")
-                .font(.title3.weight(.semibold))
-                .padding(.horizontal)
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 16) {
-                    ForEach(model.continueListening) { item in
-                        ContinueCard(item: item)
-                    }
+            if model.audiobooks.isEmpty == false, shown.isEmpty {
+                if search.isEmpty {
+                    ContentUnavailableView("Nothing in this filter", systemImage: "line.3.horizontal.decrease.circle")
+                } else {
+                    ContentUnavailableView.search(text: search)
                 }
-                .padding(.horizontal)
             }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 12)
     }
 
     private func shelfHeader(count: Int) -> some View {
@@ -84,6 +166,7 @@ struct AudiobookShelfView: View {
         }
         .padding(.horizontal)
         .padding(.top, 4)
+        .padding(.bottom, 12)
     }
 
     private func filterTitle(_ filter: ShelfFilter) -> LocalizedStringKey {
@@ -96,8 +179,16 @@ struct AudiobookShelfView: View {
     }
 
     @ViewBuilder
-    private func emptyState(shown: [MediaItem]) -> some View {
-        if model.audiobooks.isEmpty {
+    private var emptyState: some View {
+        if section == .series, search.isEmpty, model.spoken.series.isEmpty {
+            if let failed = model.spoken.seriesError {
+                ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+            } else if model.spoken.seriesLoading || !model.spoken.seriesLoaded {
+                ProgressView()
+            } else {
+                ContentUnavailableView("No series", systemImage: "books.vertical")
+            }
+        } else if section != .series, model.audiobooks.isEmpty, model.continueListening.isEmpty {
             if let failed = model.audiobooksError {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
             } else if !model.audiobooksLoaded {
@@ -108,13 +199,87 @@ struct AudiobookShelfView: View {
                     description: Text("Add an audiobook source in Music Assistant, then it shows up here.")
                 )
             }
-        } else if shown.isEmpty {
-            if search.isEmpty {
-                ContentUnavailableView("Nothing in this filter", systemImage: "line.3.horizontal.decrease.circle")
-            } else {
-                ContentUnavailableView.search(text: search)
+        }
+    }
+}
+
+/// A series on the grid: the first cover, the name and how many books it has.
+struct SeriesCell: View {
+    let series: AudiobookSeries
+
+    var body: some View {
+        NavigationLink {
+            SeriesDetailView(series: series)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                if let cover = series.cover {
+                    ItemArtwork(item: cover, size: 400, cornerRadius: 10)
+                }
+                Text(series.name)
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Text("\(series.books.count) books")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The books of a series in order, each with its state and a play button.
+struct SeriesDetailView: View {
+    @Environment(AppModel.self) private var model
+    let series: AudiobookSeries
+
+    var body: some View {
+        let next = SeriesShelf.continuing([series], states: model.playStates).first
+        List {
+            if let next {
+                Section {
+                    Button {
+                        model.play(next)
+                    } label: {
+                        Label("Continue with \(next.bookTitle)", systemImage: "play.fill")
+                            .font(.headline)
+                    }
+                }
+            }
+            Section {
+                ForEach(series.books) { book in
+                    let state = model.listeningState(of: book)
+                    NavigationLink {
+                        AudiobookDetailView(item: book)
+                    } label: {
+                        HStack(spacing: 12) {
+                            ItemArtwork(item: book, size: 200, cornerRadius: 6)
+                                .frame(width: 52, height: 52)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(book.bookTitle)
+                                    .foregroundStyle(state.isFinished ? .secondary : .primary)
+                                    .lineLimit(2)
+                                if !book.authors.isEmpty {
+                                    Text(book.authors.joined(separator: ", "))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            ProgressRing(state: state)
+                        }
+                    }
+                    .contextMenu {
+                        Button("Play", systemImage: "play") { model.play(book) }
+                        Button("Add to Queue", systemImage: "text.append") { model.play(book, option: .add) }
+                        PlayedToggle(item: book, finishedWording: true)
+                    }
+                }
+            }
+        }
+        .navigationTitle(series.name)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

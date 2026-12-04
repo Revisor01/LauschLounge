@@ -25,4 +25,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Kapitelmarken im Fortschrittsbalken, Wiedergabetempo und Schlaf-Timer bis zum Ende des Kapitels oder der Folge.
 - Fortschrittsbalken als Wellenform bei Musik.
 - Nach dem Antippen zeigt die App sofort „Wird gestartet …“, weitere Tipper starten nichts doppelt.
+- Hörbücher mit Übersicht aus Weiterhören, Zuletzt hinzugefügt und Reihe fortsetzen sowie eigenen Reitern für Reihen und alle Bücher.
+- Podcasts mit der neuesten Folge jeder Sendung, einer Wiedergabeliste aus den neuesten ungehörten Folgen und einer Liste aller Folgen.
+- Bibliothek, Reihen, Folgen und Cover bleiben auf dem Gerät gespeichert und erscheinen beim Start sofort, frische Daten kommen im Hintergrund nach.
+- Das Hörbuchregal lädt etwa doppelt so schnell.
 - Freiwillige Unterstützung der Entwicklung.

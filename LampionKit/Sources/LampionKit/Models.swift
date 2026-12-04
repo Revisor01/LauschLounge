@@ -166,7 +166,9 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         case providerMappings = "provider_mappings", narrators, publisher
     }
 
-    enum MetadataKeys: String, CodingKey { case images }
+    enum MetadataKeys: String, CodingKey {
+        case images, description, genres, chapters, links, releaseDate = "release_date"
+    }
 
     public init(
         itemId: String, provider: String, name: String, uri: String, mediaType: MediaType,
@@ -230,21 +232,36 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         details = (try? c.decodeIfPresent(ItemDetails.self, forKey: .metadata)) ?? ItemDetails()
     }
 
+    /// Writes every field the decoder reads, so items survive the disk cache unchanged.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(itemId, forKey: .itemId)
         try c.encode(provider, forKey: .provider)
         try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(version, forKey: .version)
         try c.encode(uri, forKey: .uri)
         try c.encode(mediaType, forKey: .mediaType)
         var metadata = c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
         try metadata.encode(images, forKey: .images)
+        try metadata.encodeIfPresent(details.description, forKey: .description)
+        try metadata.encode(details.genres, forKey: .genres)
+        try metadata.encode(details.chapters, forKey: .chapters)
+        try metadata.encode(details.links, forKey: .links)
+        try metadata.encodeIfPresent(details.releaseDate, forKey: .releaseDate)
         try c.encode(artists, forKey: .artists)
         try c.encodeIfPresent(album, forKey: .album)
+        try c.encodeIfPresent(podcast, forKey: .podcast)
+        try c.encode(authors, forKey: .authors)
         try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(year, forKey: .year)
+        try c.encodeIfPresent(favorite, forKey: .favorite)
         try c.encodeIfPresent(resumePositionMs, forKey: .resumePositionMs)
         try c.encodeIfPresent(fullyPlayed, forKey: .fullyPlayed)
+        try c.encodeIfPresent(trackNumber, forKey: .trackNumber)
+        try c.encodeIfPresent(discNumber, forKey: .discNumber)
         try c.encode(providerMappings, forKey: .providerMappings)
+        try c.encode(narrators, forKey: .narrators)
+        try c.encodeIfPresent(publisher, forKey: .publisher)
     }
 
     /// Whether the item comes from the server's own library rather than straight from a streaming provider.

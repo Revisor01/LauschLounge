@@ -44,6 +44,16 @@
         }
       }
     },
+    "%lld books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Bücher"
+          }
+        }
+      }
+    },
     "%lld minutes": {
       "localizations": {
         "de": {
@@ -70,6 +80,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Titel · %@"
+          }
+        }
+      }
+    },
+    "%lld unplayed, newest first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ungehört, neueste zuerst"
           }
         }
       }
@@ -204,6 +224,16 @@
         }
       }
     },
+    "All Books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Bücher"
+          }
+        }
+      }
+    },
     "All Sources": {
       "localizations": {
         "de": {
@@ -304,6 +334,16 @@
         }
       }
     },
+    "Checking for new episodes…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Folgen werden gesucht …"
+          }
+        }
+      }
+    },
     "Choose a speaker first.": {
       "localizations": {
         "de": {
@@ -394,12 +434,32 @@
         }
       }
     },
+    "Continue Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihe fortsetzen"
+          }
+        }
+      }
+    },
     "Continue listening here": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hier weiterhören"
+          }
+        }
+      }
+    },
+    "Continue with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit %@"
           }
         }
       }
@@ -460,6 +520,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ende der Folge"
+          }
+        }
+      }
+    },
+    "Episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folgen"
           }
         }
       }
@@ -574,6 +644,16 @@
         }
       }
     },
+    "Loading series…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihen werden geladen …"
+          }
+        }
+      }
+    },
     "Local files": {
       "localizations": {
         "de": {
@@ -644,6 +724,16 @@
         }
       }
     },
+    "New": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        }
+      }
+    },
     "New Tracks": {
       "localizations": {
         "de": {
@@ -700,6 +790,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch keine Podcasts"
+          }
+        }
+      }
+    },
+    "No series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Reihen"
           }
         }
       }
@@ -864,6 +964,16 @@
         }
       }
     },
+    "Overview": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersicht"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "de": {
@@ -920,6 +1030,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ abspielen"
+          }
+        }
+      }
+    },
+    "Play Newest Episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste Folgen abspielen"
           }
         }
       }
@@ -1180,6 +1300,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereich"
+          }
+        }
+      }
+    },
+    "Series": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihen"
           }
         }
       }

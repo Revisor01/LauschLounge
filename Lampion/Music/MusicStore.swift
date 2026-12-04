@@ -2,7 +2,7 @@ import SwiftUI
 import LampionKit
 
 /// The shelves of the music start screen.
-struct MusicHome: Equatable {
+struct MusicHome: Equatable, Codable {
     var recentlyPlayed: [MediaItem] = []
     var recentAlbums: [MediaItem] = []
     var recentTracks: [MediaItem] = []
@@ -29,6 +29,21 @@ final class MusicStore {
     private var sourcesLoaded = false
     private var homeScope: [String]?
     private var server: String?
+    @ObservationIgnored private var cache: DiskCache?
+    /// Shelves shown from disk until the server's fresh ones arrive.
+    @ObservationIgnored private var homeIsStored = false
+
+    /// Shows the shelves stored for this server; the first load replaces them.
+    func restore(from cache: DiskCache?) {
+        self.cache = cache
+        server = nil
+        sourcesLoaded = false
+        sources = cache?.load([ProviderInstance].self, key: "music-sources") ?? []
+        home = cache?.load(MusicHome.self, key: "music-home")
+        homeIsStored = home != nil
+        homeScope = nil
+        selectedSource = nil
+    }
 
     /// Provider instances a library request is limited to.
     var scope: [String] {
@@ -42,11 +57,16 @@ final class MusicStore {
 
     /// Loads the music sources once per connection.
     func loadSources(client: MAClient?, server: String?) async {
-        if server != self.server { reset(for: server) }
+        if self.server == nil, homeIsStored || !sources.isEmpty {
+            self.server = server
+        } else if server != self.server {
+            reset(for: server)
+        }
         guard let client, !sourcesLoaded else { return }
         guard let all = try? await client.providers() else { return }
         sources = all.musicSources
         sourcesLoaded = true
+        save(sources, key: "music-sources")
         if let selectedSource, !sources.contains(where: { $0.instanceId == selectedSource }) { self.selectedSource = nil }
     }
 
@@ -76,6 +96,13 @@ final class MusicStore {
         loaded.favorites = favorites.flatMap { $0 ?? [] }.musicOnly
         home = loaded
         homeScope = scope
+        homeIsStored = false
+        if selectedSource == nil { save(loaded, key: "music-home") }
+    }
+
+    private func save<T: Encodable & Sendable>(_ value: T, key: String) {
+        guard let cache else { return }
+        Task.detached(priority: .utility) { cache.save(value, key: key) }
     }
 
     /// Another server has other sources and another library.
