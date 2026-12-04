@@ -205,7 +205,7 @@ struct DownloadedShelf: View {
                                 Text("Shuffle All").font(.subheadline).lineLimit(1)
                                 Text("Without the server").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
-                            .frame(width: 140)
+                            .frame(width: Appearance.shared.cover(140))
                         }
                         .buttonStyle(.plain)
                         ForEach(collections.prefix(12)) { group in
@@ -218,7 +218,7 @@ struct DownloadedShelf: View {
                                     Text(group.title).font(.subheadline).lineLimit(1)
                                     Text(group.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
-                                .frame(width: 140)
+                                .frame(width: Appearance.shared.cover(140))
                             }
                             .buttonStyle(.plain)
                         }

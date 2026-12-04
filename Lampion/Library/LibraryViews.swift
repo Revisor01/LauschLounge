@@ -100,7 +100,7 @@ struct LibraryGrid: View {
     @Environment(AppModel.self) private var model
     let pager: LibraryPager
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16)] }
 
     var body: some View {
         @Bindable var pager = pager

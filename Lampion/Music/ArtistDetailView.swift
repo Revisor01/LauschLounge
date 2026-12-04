@@ -13,7 +13,7 @@ struct ArtistDetailView: View {
     @State private var showsAllTracks = false
 
     private var artist: MediaItem { item }
-    private let columns = [GridItem(.adaptive(minimum: 140), spacing: 14, alignment: .top)]
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(140)), spacing: 14, alignment: .top)] }
 
     var body: some View {
         DetailPage(item: artist, glow: glow) {

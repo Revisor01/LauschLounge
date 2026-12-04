@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Lampion's own look: a warm lantern accent on top of system materials and type.
 enum Theme {
-    /// The lantern amber, defined in the asset catalog for light and dark mode.
-    static let accent = Color("AccentColor")
+    /// The accent picked in Settings, the lantern amber unless changed.
+    @MainActor static var accent: Color { Appearance.shared.accent.color }
 
     /// Warm glow used behind the player when the artwork gives no color.
     static let glow = Color(red: 0.93, green: 0.62, blue: 0.24)

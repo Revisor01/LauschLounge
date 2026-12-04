@@ -14,6 +14,11 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Spotify über eine eigene Brücke: In den Einstellungen nur Adresse und Schlüssel eintragen, dann spielt Spotify direkt auf dem iPhone, im Hintergrund, auf dem Sperrbildschirm und über AirPlay; zu sehen sind eigene Alben, Playlists, Künstler und Lieblingssongs. Wartet die Brücke noch auf ein Konto, zeigt Lampion den Code zum Verbinden. Die Alben eines Künstlers gibt es über die Brücke noch nicht.
 - „Alle Quellen“ im Musik-Tab: Startseite, Alben, Künstler und Playlists zeigen Plex und Spotify zusammen, jedes Cover mit dem Zeichen seiner Quelle; einzeln wählen lassen sich die Quellen weiter oben rechts.
 - Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, abwechselnd mit den Treffern aus Plex.
+- Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
+- Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
+- Kacheln auch bei Alben (Jahr, Titelzahl, Dauer, Genre, zuletzt gehört) und bei Podcastfolgen (wie oft gehört, zuletzt gehört).
+- Speicher je Medienart: Musik, Hörbücher und Podcasts zeigen ihre Downloads mit Größe und lassen sich einzeln leeren; gehörte Folgen und beendete Bücher können automatisch verschwinden, und das automatische Laden der Podcasts sitzt jetzt hier.
+- Hauptfarbe und Covergröße in den Einstellungen unter „Darstellung“ wählbar.
 - Sind Plex und Spotify verbunden, wechselt ein Knopf oben im Musik-Tab zwischen beiden.
 - Mehrere Plex-Musikbibliotheken: In den Einstellungen lässt sich jede Bibliothek ein- und ausschalten, im Musik-Tab wechselt der Knopf oben zwischen ihnen, und die Suche findet in allen eingeschalteten.
 - Alle Hörbücher als Liste mit Länge oder Restzeit und Fortschritt, wahlweise als Raster; sortierbar nach neu, alt, Titel, Autor, Länge und Fortschritt.
@@ -21,7 +26,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Hörbücher direkt von Audiobookshelf mit Weiterhören, Reihen, allen Büchern, Kapiteln und Beschreibung; der Hörstand gleicht sich mit Audiobookshelf ab und wird nachgereicht, wenn unterwegs kein Netz da ist.
 - Radio aus dem offenen Senderverzeichnis: beliebte Sender des eigenen Landes, Suche, zuletzt gehörte Sender und Favoriten zum Umsortieren.
 - Podcasts direkt auf dem iPhone abonnieren: nach Namen suchen, eine Feed-Adresse einfügen oder die Liste aus einer anderen Podcast-App als OPML-Datei holen; die eigenen Abos lassen sich als OPML-Datei exportieren.
-- Podcastfolgen automatisch laden: In den Einstellungen festlegen, wie viele der neuesten ungehörten Folgen je Podcast auf dem iPhone liegen (1 bis 10); neue Folgen kommen von selbst, ab und zu auch im Hintergrund, auf Wunsch nur im WLAN.
+- Podcastfolgen automatisch laden: Unter Speicher festlegen, wie viele der neuesten ungehörten Folgen je Podcast auf dem iPhone liegen (1 bis 10); neue Folgen kommen von selbst, ab und zu auch im Hintergrund, auf Wunsch nur im WLAN.
 - Podcasts mit der neuesten Folge jeder Sendung, einer Wiedergabeliste aus den neuesten ungehörten Folgen, allen Folgen, Shownotes, Links und Kapiteln.
 - Alles spielt direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm; über AirPlay geht der Ton an jeden AirPlay-Lautsprecher.
 - Tabs erscheinen nur für verbundene Quellen: Musik mit Plex oder Spotify, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.

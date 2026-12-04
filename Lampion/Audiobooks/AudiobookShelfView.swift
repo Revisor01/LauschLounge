@@ -14,7 +14,7 @@ struct AudiobookShelfView: View {
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)]
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16, alignment: .top)] }
 
     private var section: Section { Section(rawValue: sectionRaw) ?? .home }
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .recent }
@@ -66,17 +66,17 @@ struct AudiobookShelfView: View {
             let downloaded = model.downloads.index.records.filter { $0.item.mediaType == .audiobook }.map(\.item)
             if !downloaded.isEmpty {
                 shelf("Downloaded") {
-                    ForEach(downloaded) { AudiobookCell(item: $0).frame(width: 150) }
+                    ForEach(downloaded) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
                 }
             }
             if !recent.isEmpty {
                 shelf("Recently Added") {
-                    ForEach(recent) { AudiobookCell(item: $0).frame(width: 150) }
+                    ForEach(recent) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
                 }
             }
             if !nextInSeries.isEmpty {
                 shelf("Continue Series") {
-                    ForEach(nextInSeries) { AudiobookCell(item: $0).frame(width: 150) }
+                    ForEach(nextInSeries) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
                 }
             }
         }
@@ -339,7 +339,9 @@ struct AudiobookRow: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
-                    if state.isInProgress, let left = model.remainingSeconds(of: item) {
+                    if state.isFinished {
+                        HeardLabel(count: model.history.entry(for: item.uri)?.finishes ?? 0).font(.caption.weight(.semibold))
+                    } else if state.isInProgress, let left = model.remainingSeconds(of: item) {
                         Text("\(formatSpan(left)) left").font(.caption).foregroundStyle(.secondary)
                     } else if let duration = item.duration, duration > 0 {
                         Text(verbatim: formatSpan(duration)).font(.caption).foregroundStyle(.secondary)
@@ -447,6 +449,6 @@ private struct ContinueCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: 170)
+        .frame(width: Appearance.shared.cover(170))
     }
 }

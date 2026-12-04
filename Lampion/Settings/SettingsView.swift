@@ -17,6 +17,7 @@ struct SettingsView: View {
                 SpotifySettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
+                AppearanceSection()
                 Section("Audiobooks and Podcasts") {
                     Picker("Skip Back", selection: $skipBack) {
                         ForEach(SkipSetting.backChoices, id: \.self) { Text("\($0) s").tag($0) }
@@ -25,15 +26,14 @@ struct SettingsView: View {
                         ForEach(SkipSetting.forwardChoices, id: \.self) { Text("\($0) s").tag($0) }
                     }
                 }
-                AutoDownloadSection()
                 Section {
                     NavigationLink {
                         StorageView()
                     } label: {
-                        Label("Storage", systemImage: "internaldrive")
+                        Label("Storage and Downloads", systemImage: "internaldrive")
                     }
                 } footer: {
-                    Text("Lists and covers kept on this iPhone, and how much space they take.")
+                    Text("Downloads per kind of media, automatic downloads, and lists and covers kept on this iPhone.")
                 }
                 Section {
                     Button {
@@ -224,25 +224,28 @@ private struct SupportButton: View {
     }
 }
 
-/// The newest episodes of every podcast, kept on the iPhone without waiting.
-private struct AutoDownloadSection: View {
-    @Environment(AppModel.self) private var model
-
+/// Accent color and cover size.
+private struct AppearanceSection: View {
     var body: some View {
-        @Bindable var model = model
-        Section {
-            Picker("Download Automatically", selection: $model.autoDownloadCount) {
-                ForEach(AutoDownload.choices, id: \.self) { count in
-                    if count == 0 { Text("Off").tag(count) } else { Text("Newest \(count)").tag(count) }
+        @Bindable var look = Appearance.shared
+        Section("Appearance") {
+            Picker(selection: $look.accent) {
+                ForEach(Appearance.Accent.allCases) { accent in
+                    Label {
+                        Text(accent.name)
+                    } icon: {
+                        Image(systemName: "circle.fill").foregroundStyle(accent.color)
+                    }
+                    .tag(accent)
                 }
+            } label: {
+                Text("Main Color")
             }
-            if model.autoDownloadCount > 0 {
-                Toggle("Only over Wi-Fi", isOn: $model.autoDownloadWiFiOnly)
+            .pickerStyle(.navigationLink)
+            Picker("Cover Size", selection: $look.coverSize) {
+                ForEach(Appearance.CoverSize.allCases) { Text($0.name).tag($0) }
             }
-        } header: {
-            Text("Podcast Downloads")
-        } footer: {
-            Text("Per podcast, the newest episodes not yet heard are downloaded as soon as they appear, also in the background now and then. Episodes you have heard are not downloaded again.")
+            .pickerStyle(.segmented)
         }
     }
 }

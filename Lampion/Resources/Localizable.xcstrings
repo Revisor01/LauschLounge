@@ -44,16 +44,6 @@
         }
       }
     },
-    "%lld downloads for listening without a connection. They stay until you remove them.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Downloads zum Hören ohne Verbindung. Sie bleiben, bis du sie entfernst."
-          }
-        }
-      }
-    },
     "%lld downloads for listening without the server. They stay until you remove them.": {
       "localizations": {
         "de": {
@@ -154,6 +144,16 @@
         }
       }
     },
+    "A book heard to the end, or marked as finished, leaves the iPhone on its own when this is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist das an, verschwindet ein Buch vom iPhone, sobald es zu Ende gehört oder als beendet markiert ist."
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "de": {
@@ -244,6 +244,16 @@
         }
       }
     },
+    "Appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
+        }
+      }
+    },
     "Artists": {
       "localizations": {
         "de": {
@@ -294,22 +304,22 @@
         }
       }
     },
-    "Audiobooks and series as last loaded, so screens fill at once. They load again from their sources.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hörbücher und Reihen wie zuletzt geladen, damit die Seiten sofort voll sind. Sie werden aus ihren Quellen neu geladen."
-          }
-        }
-      }
-    },
     "Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "Audiobooks, series and covers as last loaded, so screens fill at once. They load again from their sources.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbücher, Reihen und Cover wie zuletzt geladen, damit die Seiten sofort voll sind. Sie werden aus ihren Quellen neu geladen."
           }
         }
       }
@@ -370,6 +380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Sekunden zurück"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blau"
           }
         }
       }
@@ -474,6 +494,26 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leeren"
+          }
+        }
+      }
+    },
+    "Clear History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf leeren"
+          }
+        }
+      }
+    },
     "Clear Queue": {
       "localizations": {
         "de": {
@@ -494,12 +534,32 @@
         }
       }
     },
+    "Clear the whole history?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den ganzen Verlauf leeren?"
+          }
+        }
+      }
+    },
     "Client ID": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Client-ID"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeklappt"
           }
         }
       }
@@ -564,12 +624,22 @@
         }
       }
     },
-    "Cover images load again when they are shown.": {
+    "Cover Size": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover werden wieder geladen, sobald sie zu sehen sind."
+            "value": "Covergröße"
+          }
+        }
+      }
+    },
+    "Covers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover"
           }
         }
       }
@@ -684,6 +754,26 @@
         }
       }
     },
+    "Downloads per kind of media, automatic downloads, and lists and covers kept on this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads je Medienart, automatisches Laden sowie Listen und Cover auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Duration": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauer"
+          }
+        }
+      }
+    },
     "End of Book": {
       "localizations": {
         "de": {
@@ -740,6 +830,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Folgen"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeklappt"
           }
         }
       }
@@ -854,12 +954,62 @@
         }
       }
     },
+    "Genre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genre"
+          }
+        }
+      }
+    },
     "Goes back in Lampion.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Geht in Lampion zurück."
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grün"
+          }
+        }
+      }
+    },
+    "Heard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört"
+          }
+        }
+      }
+    },
+    "Heard %@×": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@× gehört"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf"
           }
         }
       }
@@ -894,6 +1044,16 @@
         }
       }
     },
+    "Indigo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indigo"
+          }
+        }
+      }
+    },
     "Key": {
       "localizations": {
         "de": {
@@ -910,6 +1070,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lampion kann deine %lld Podcasts selbst abonnieren, direkt über ihre Feeds, und behält, was du schon gehört hast. Sie spielen dann auf dem iPhone und über AirPlay, ohne Server."
+          }
+        }
+      }
+    },
+    "Lantern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laterne"
+          }
+        }
+      }
+    },
+    "Large": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groß"
+          }
+        }
+      }
+    },
+    "Last Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gehört"
           }
         }
       }
@@ -934,12 +1124,22 @@
         }
       }
     },
-    "Lists and covers kept on this iPhone, and how much space they take.": {
+    "Lists": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listen und Cover auf diesem iPhone und wie viel Platz sie brauchen."
+            "value": "Listen"
+          }
+        }
+      }
+    },
+    "Lists and Covers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen und Cover"
           }
         }
       }
@@ -980,6 +1180,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Made with"
+          }
+        }
+      }
+    },
+    "Main Color": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauptfarbe"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittel"
           }
         }
       }
@@ -1150,6 +1370,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch nicht gehört"
+          }
+        }
+      }
+    },
+    "Nothing heard yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts gehört"
           }
         }
       }
@@ -1364,6 +1594,16 @@
         }
       }
     },
+    "Pink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "de": {
@@ -1504,16 +1744,6 @@
         }
       }
     },
-    "Podcast Downloads": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podcast-Downloads"
-          }
-        }
-      }
-    },
     "Podcasts": {
       "localizations": {
         "de": {
@@ -1584,6 +1814,26 @@
         }
       }
     },
+    "Publisher": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlag"
+          }
+        }
+      }
+    },
+    "Purple": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lila"
+          }
+        }
+      }
+    },
     "Queue": {
       "localizations": {
         "de": {
@@ -1644,12 +1894,42 @@
         }
       }
     },
+    "Red": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rot"
+          }
+        }
+      }
+    },
+    "Released": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erschienen"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Entfernen"
+          }
+        }
+      }
+    },
+    "Remove Audiobook Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbuch-Downloads entfernen"
           }
         }
       }
@@ -1674,12 +1954,22 @@
         }
       }
     },
-    "Remove Downloads": {
+    "Remove Finished Books": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloads entfernen"
+            "value": "Beendete Bücher entfernen"
+          }
+        }
+      }
+    },
+    "Remove Heard Episodes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehörte Folgen entfernen"
           }
         }
       }
@@ -1694,22 +1984,22 @@
         }
       }
     },
-    "Remove Lists and Covers": {
+    "Remove Music Downloads": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listen und Cover entfernen"
+            "value": "Musik-Downloads entfernen"
           }
         }
       }
     },
-    "Remove all downloads?": {
+    "Remove Podcast Downloads": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Downloads entfernen?"
+            "value": "Podcast-Downloads entfernen"
           }
         }
       }
@@ -1720,6 +2010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus Favoriten entfernen"
+          }
+        }
+      }
+    },
+    "Remove these downloads?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Downloads entfernen?"
           }
         }
       }
@@ -2004,6 +2304,16 @@
         }
       }
     },
+    "Small": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
+          }
+        }
+      }
+    },
     "Something went wrong": {
       "localizations": {
         "de": {
@@ -2134,12 +2444,42 @@
         }
       }
     },
+    "Started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestartet"
+          }
+        }
+      }
+    },
+    "Started %@×": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@× gestartet"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Speicher"
+          }
+        }
+      }
+    },
+    "Storage and Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher und Downloads"
           }
         }
       }
@@ -2160,6 +2500,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tabs"
+          }
+        }
+      }
+    },
+    "Teal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türkis"
           }
         }
       }
@@ -2314,6 +2664,16 @@
         }
       }
     },
+    "Tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        }
+      }
+    },
     "Try Again": {
       "localizations": {
         "de": {
@@ -2374,6 +2734,16 @@
         }
       }
     },
+    "What you listen to in Lampion shows up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du in Lampion hörst, erscheint hier."
+          }
+        }
+      }
+    },
     "With your own Spotify bridge the sound plays right here on the iPhone, also over AirPlay; that needs Premium. Enter the bridge's address and key; they stay in this iPhone's keychain.": {
       "localizations": {
         "de": {
@@ -2390,6 +2760,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ohne Server"
+          }
+        }
+      }
+    },
+    "Your Albums": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Alben"
           }
         }
       }

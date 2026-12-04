@@ -153,7 +153,7 @@ struct Shelf: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(items) { item in
-                            CoverCell(item: item, showsSource: showsSource).frame(width: 140)
+                            CoverCell(item: item, showsSource: showsSource).frame(width: Appearance.shared.cover(140))
                         }
                     }
                     .padding(.horizontal)

@@ -11,7 +11,6 @@ struct LampionApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .tint(Theme.accent)
                 .onOpenURL { url in
                     if url.host() == "now-playing", model.isSetUp { model.showsNowPlaying = true }
                 }
@@ -38,6 +37,7 @@ struct RootView: View {
                 MainTabView()
             }
         }
+        .tint(Theme.accent)
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }),
