@@ -74,6 +74,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Über AirPlay auf einem Apple TV ließ sich die Lautstärke vom iPhone aus nicht steuern.
 - Das AirPlay-Symbol war kleiner als die Symbole daneben.
 - Ein zu Ende gehörtes Buch oder eine Folge konnte beim Weiterspielen des nächsten Stücks wieder als nicht beendet gelten.
 - Nach dem Wechsel der Hauptfarbe blieben Auswahlmenüs und einzelne Knöpfe in der alten Farbe.

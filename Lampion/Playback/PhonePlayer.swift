@@ -91,6 +91,8 @@ final class PhonePlayer {
 
     init() {
         player.automaticallyWaitsToMinimizeStalling = true
+        // Otherwise an Apple TV takes the stream over as external playback, and the iPhone no longer sets its volume.
+        player.allowsExternalPlayback = false
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 1, preferredTimescale: 600), queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.ticked(time.seconds) }
         }
