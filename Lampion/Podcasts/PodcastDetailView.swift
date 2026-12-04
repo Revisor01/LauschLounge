@@ -132,12 +132,7 @@ struct EpisodeRow: View {
                         mediaType: .podcastEpisode, cornerRadius: 6
                     )
                     .frame(width: 52, height: 52)
-                    .overlay(alignment: .bottomTrailing) {
-                        ProgressRing(state: state, size: 18)
-                            .padding(2)
-                            .background(.background, in: Circle())
-                            .offset(x: 5, y: 5)
-                    }
+                    .overlay { CoverStatus(item: episode, cornerRadius: 6) }
                     VStack(alignment: .leading, spacing: 3) {
                         if showsPodcast, !podcast.name.isEmpty {
                             Text(podcast.name)

@@ -187,13 +187,6 @@ struct CoverCell: View {
     private var label: some View {
         VStack(alignment: item.mediaType == .artist ? .center : .leading, spacing: 6) {
             ItemArtwork(item: item, size: 400, cornerRadius: 10)
-                .overlay(alignment: .bottom) {
-                    if let progress = item.progress {
-                        ProgressView(value: progress)
-                            .tint(Theme.accent)
-                            .padding(8)
-                    }
-                }
                 .overlay(alignment: .bottomTrailing) {
                     if showsSource, item.mediaType != .artist {
                         SourceBadges(item: item, size: 18, filled: true).padding(6)

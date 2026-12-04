@@ -464,9 +464,6 @@ private struct ContinueCard: View {
                 .padding(8)
                 .accessibilityLabel(Text("Resume \(item.name)"))
             }
-            if case .inProgress(let fraction) = model.listeningState(of: item) {
-                ProgressView(value: fraction).tint(Theme.accent)
-            }
             Text(item.name)
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)

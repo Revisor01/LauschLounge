@@ -11,7 +11,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 - In den Einstellungen lässt sich für Hörbücher und für Podcast-Folgen getrennt wählen, wie lange vor dem Ende sie als beendet gelten, damit Abspann und Outro nicht durchlaufen müssen.
 - Der Hörstand-Knopf neben Play bietet immer beide Wege: als beendet markieren und auf Anfang zurücksetzen.
-- Geladene Titel, Folgen und Bücher tragen ein kleines Zeichen unten rechts auf dem Cover.
+- Jedes Cover zeigt selbst, wie es um sein Stück steht: ein Balken am unteren Rand, solange es angefangen ist, oben rechts ein Haken, wenn es gehört ist, und ein Pfeil, wenn es auf dem iPhone liegt.
 - Oben links zeigt ein kleiner Ring, wenn im Hintergrund etwas lädt; ein Tipp nennt, was gerade läuft und wie weit es ist.
 - Unter Speicher stehen die gesicherten Buchdaten mit Anzahl und Größe und lassen sich dort erneuern.
 - Der Fortschrittsbalken im Player zeigt heller, wie weit der Stream schon geladen ist; bei geladenen Folgen und Büchern ist er ganz gefüllt.
@@ -74,6 +74,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Das AirPlay-Symbol war kleiner als die Symbole daneben.
 - Ein zu Ende gehörtes Buch oder eine Folge konnte beim Weiterspielen des nächsten Stücks wieder als nicht beendet gelten.
 - Nach dem Wechsel der Hauptfarbe blieben Auswahlmenüs und einzelne Knöpfe in der alten Farbe.
 - „Als beendet markieren“ und „Als nicht beendet markieren“ stehen jetzt auf Deutsch da.

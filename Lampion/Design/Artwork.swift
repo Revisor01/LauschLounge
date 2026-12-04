@@ -150,8 +150,8 @@ struct ItemArtwork: View {
     var size: Int = 300
     var cornerRadius: CGFloat = 8
     var onColor: ((Color) -> Void)?
-    /// A small mark in the corner when the item is on the iPhone.
-    var marksDownload = true
+    /// Progress, heard and downloaded marked on the cover itself.
+    var showsStatus = true
 
     var body: some View {
         ArtworkView(
@@ -160,26 +160,77 @@ struct ItemArtwork: View {
             cornerRadius: item.mediaType == .artist ? 999 : cornerRadius,
             onColor: onColor
         )
-        .overlay(alignment: .bottomTrailing) {
-            if marksDownload, model.downloads.record(for: item) != nil {
-                DownloadedBadge()
-                    .padding(4)
-            }
+        .overlay {
+            if showsStatus { CoverStatus(item: item, cornerRadius: item.mediaType == .artist ? 999 : cornerRadius) }
         }
     }
 }
 
-/// White arrow on the accent in the corner of a cover.
-private struct DownloadedBadge: View {
+/// What a cover tells about its item, scaled to the cover: a bar along the bottom while started, and at the top right a check once heard and an arrow when on the iPhone.
+struct CoverStatus: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+    var cornerRadius: CGFloat = 8
+
     var body: some View {
-        Image(systemName: "arrow.down")
-            .font(.system(size: 9, weight: .heavy))
+        let spoken = item.mediaType == .audiobook || item.mediaType == .podcastEpisode
+        let state = spoken ? model.listeningState(of: item) : .unplayed
+        let downloaded = model.downloads.record(for: item) != nil
+        if state != .unplayed || downloaded {
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                let badge = min(max(side * 0.14, 14), 26)
+                ZStack {
+                    if case .inProgress(let fraction) = state {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            ZStack(alignment: .leading) {
+                                Rectangle().fill(.black.opacity(0.35))
+                                Rectangle().fill(Theme.accent).frame(width: proxy.size.width * fraction)
+                            }
+                            .frame(height: max(3, side * 0.03))
+                        }
+                    }
+                    HStack(spacing: badge * 0.25) {
+                        if state.isFinished { StatusBadge(symbol: "checkmark", size: badge) }
+                        if downloaded { StatusBadge(symbol: "arrow.down", size: badge) }
+                    }
+                    .padding(min(max(side * 0.05, 3), 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            }
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(accessibility(state, downloaded: downloaded))
+        }
+    }
+
+    private func accessibility(_ state: ListeningState, downloaded: Bool) -> Text {
+        var parts: [Text] = []
+        switch state {
+        case .finished: parts.append(Text("Heard"))
+        case .inProgress: parts.append(Text("Started"))
+        case .unplayed: break
+        }
+        if downloaded { parts.append(Text("Downloaded")) }
+        return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { Text("\($0), \($1)") }
+    }
+}
+
+/// White symbol on the accent, with a thin white ring so it reads on any cover.
+private struct StatusBadge: View {
+    let symbol: String
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.5, weight: .heavy))
             .foregroundStyle(.white)
-            .frame(width: 18, height: 18)
+            .frame(width: size, height: size)
             .background(Theme.accent, in: Circle())
-            .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+            .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 1))
             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-            .accessibilityLabel(Text("Downloaded"))
     }
 }
 

@@ -131,7 +131,7 @@ struct AudiobookDetailView: View {
             ) { glow = $0 }
                 .frame(maxWidth: 220)
                 .shadow(color: glow.opacity(0.45), radius: 24, y: 8)
-                .overlay(alignment: .topTrailing) { ProgressBadge(state: state).padding(8) }
+                .overlay { CoverStatus(item: book, cornerRadius: 12) }
             VStack(spacing: 4) {
                 Text(book.bookTitle)
                     .font(.system(.title2, design: .serif).weight(.bold))
@@ -204,32 +204,6 @@ struct AudiobookDetailView: View {
             if let added = book.details.added { FactTile(label: "Added", value: formatDay(added)) }
             if let released = book.released { FactTile(label: "Released", value: released.formatted(.dateTime.year())) }
             if let publisher = book.publisher { FactTile(label: "Publisher", value: publisher) }
-        }
-    }
-}
-
-/// How far the book got, on the cover: a percentage while listening, a check once finished.
-private struct ProgressBadge: View {
-    let state: ListeningState
-
-    var body: some View {
-        switch state {
-        case .inProgress(let fraction):
-            Text(verbatim: "\(Int((fraction * 100).rounded())) %")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(.ultraThinMaterial, in: Capsule())
-                .accessibilityLabel(Text("\(Int((fraction * 100).rounded())) percent played"))
-        case .finished:
-            Label("Heard", systemImage: "checkmark")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Theme.accent, in: Capsule())
-        case .unplayed:
-            EmptyView()
         }
     }
 }
