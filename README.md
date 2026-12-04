@@ -5,8 +5,8 @@
 <h1 align="center">Lampion</h1>
 
 <p align="center">
-  Eine native iPhone-App für Music Assistant:<br>
-  Musik, Hörbücher, Podcasts und Radio auf jedem Lautsprecher im Haus.
+  Eine native iPhone-App für alles, was du hörst:<br>
+  Musik, Hörbücher, Podcasts und Radio, auf dem iPhone und über AirPlay.
 </p>
 
 <p align="center">
@@ -21,47 +21,55 @@
 
 ## Worum es geht
 
-[Music Assistant](https://www.music-assistant.io) führt Musikdienste, eigene
-Sammlungen, Hörbücher, Podcasts und Radio zusammen und spielt sie auf
-Lautsprechern im ganzen Haus ab. Bedient wird es bisher über den Browser oder
-Home Assistant.
-
-Lampion ist eine eigenständige iPhone-App dafür: schnell, mit den Bedienelementen
-von iOS, mit Widgets und Kurzbefehlen. Die App spricht direkt mit deinem eigenen
-Music-Assistant-Server; ein Konto bei einem Dritten braucht sie nicht.
+Musik liegt bei Plex oder Spotify, Hörbücher bei Audiobookshelf, Podcasts in
+ihren Feeds, Radio im Netz. Lampion holt das in eine App: schnell, mit den
+Bedienelementen von iOS, mit Widgets und Kurzbefehlen. Die App spricht direkt
+mit deinen Quellen; ein Zwischenserver oder ein Konto bei einem Dritten ist
+nicht nötig. Alles spielt auf dem iPhone, AirPlay trägt den Ton an jeden
+Lautsprecher.
 
 ## Funktionen
 
-- **Musik** — Startseite, Alben, Künstler, Titel und Playlists mit Angabe der
-  Quelle und Filter danach, Radio aus jedem Titel, Favoriten
-- **Hörbücher** — „Weiterhören“, Kapitel, Sprecher, Schlaf-Timer, Tempo
-- **Podcasts** — Folgen mit Gehört-Stand, Shownotes, Links und Kapiteln
-- **Suche** — über alle Quellen, eigene Bibliothek zuerst
+- **Musik** — von Plex und Spotify: Startseite, Alben, Künstler und Playlists;
+  sind beide verbunden, wechselt ein Knopf zwischen ihnen
+- **Hörbücher** — von Audiobookshelf: „Weiterhören“, Reihen, Kapitel, Sprecher,
+  Schlaf-Timer, Tempo; der Hörstand gleicht sich mit dem Server ab
+- **Podcasts** — direkt aus den Feeds: suchen, per Adresse oder OPML-Datei
+  abonnieren, Folgen mit Gehört-Stand, Shownotes, Links und Kapiteln
+- **Radio** — aus dem offenen Senderverzeichnis radio-browser.info: beliebte
+  Sender, Suche, Favoriten
+- **Suche** — über alle verbundenen Quellen
 - **Jetzt läuft** — Cover, Spulen, Lautstärke, Zufall und Wiederholen; bei
-  Hörbüchern und Podcasts 15 Sekunden zurück, 30 vor
-- **Lautsprecher** — wählen, auch das iPhone selbst, Lautstärke je Gerät,
-  Wiedergabe auf einen anderen Lautsprecher verschieben
+  Hörbüchern und Podcasts einstellbare Sprünge zurück und vor
+- **AirPlay** — der Ton geht an jeden AirPlay-Lautsprecher
 - **Warteschlange** — ansehen, umsortieren, Titel „als Nächstes“ oder hinten
   anstellen
+- **Laden** — Folgen, Hörbücher und Plex-Musik für unterwegs ohne Netz
 - **Widgets** — auf dem Home- und Sperrbildschirm mit Abspielen, Pause und
   Weiter; Schalter im Kontrollzentrum
 - **Kurzbefehle und Siri** — Abspielen oder Pause, nächster Titel
-- **Server finden** — im eigenen Netz automatisch, sonst per Adresse
 - Deutsch und Englisch, Hell und Dunkel, VoiceOver
 
 ## Installation
 
 Lampion ist in Entwicklung und noch nicht im App Store.
 
-Zum Loslegen brauchst du einen laufenden Music-Assistant-Server (als App in
-Home Assistant oder eigenständig) und ein Konto darauf. Unterwegs ist der
-Server über ein VPN oder den Fernzugriff von Music Assistant erreichbar.
+Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
+
+- **Plex** — Anmeldung über plex.tv
+- **Audiobookshelf** — Adresse des Servers und ein API-Schlüssel
+- **Spotify** — Premium und eine eigene App im
+  [Spotify-Entwicklerportal](https://developer.spotify.com/dashboard) mit der
+  Redirect-URI `lampion://spotify-callback`; Spotify erlaubt das für den
+  persönlichen Gebrauch mit bis zu fünf Konten. Gespielt wird in der
+  Spotify-App, Lampion steuert sie.
+- **Podcasts und Radio** — ohne Konto
 
 ## Kompatibilität
 
 | Gegenstück | Nötig | Zuletzt geprüft gegen |
 |------------|-------|-----------------------|
-| Music Assistant | ab 2.7 (Schema 28) | 2.10.15 |
+| Audiobookshelf | API-Schlüssel | 2.38 |
 | iOS | ab 18.0 | – |
 
 ## Versionen
@@ -96,18 +104,19 @@ Lampion
 ├── Lampion/         — die App (SwiftUI)
 ├── LampionWidget/   — Widgets und Schalter fürs Kontrollzentrum
 ├── Shared/          — App Intents, von App und Widget genutzt
-├── LampionKit/      — Verbindung, Modelle und Befehle für Music Assistant
+├── LampionKit/      — Anbindung an Plex, Spotify, Audiobookshelf, Feeds und Radio
 └── project.yml      — Projektbeschreibung für XcodeGen
 ```
 
 **Worauf es beim Bauen ankommt:**
-- **Ein Kanal zum Server.** Die App spricht über eine WebSocket-Verbindung und
-  folgt den Ereignissen des Servers, statt abzufragen. Widgets und Intents
-  nutzen denselben Befehlssatz über HTTP.
-- **Nachsichtig lesen.** Unbekannte Felder und Werte aus neueren
-  Server-Versionen werden übergangen, nicht als Fehler behandelt.
-- **Der Server entscheidet.** Lampion zeigt den Stand des Servers und speichert
-  nichts nach, außer dem Anmeldeschlüssel und dem gewählten Lautsprecher.
+- **Ein Modell für alles.** Jede Quelle liefert dieselben Einträge, die Listen
+  und der Player unterscheiden nicht, woher etwas kommt.
+- **Ein Player.** Alles außer Spotify spielt im Player des iPhones; Spotify
+  spielt in der eigenen App und wird über Spotify Connect gesteuert.
+- **Nachsichtig lesen.** Unbekannte Felder und Werte werden übergangen, nicht
+  als Fehler behandelt.
+- **Schlüssel bleiben beim Server.** Ein Zugang geht nur an den Server, zu dem
+  er gehört, nie an fremde Adressen wie Cover-Server.
 
 ## Mitmachen
 
@@ -119,9 +128,10 @@ Beiträge stehen in [CLAUDE.md](CLAUDE.md).
 
 ## Datenschutz
 
-Lampion sammelt nichts. Die App spricht nur mit dem Music-Assistant-Server,
-den du einträgst. Der Anmeldeschlüssel liegt im Schlüsselbund des Geräts, das
-Passwort wird nicht gespeichert.
+Lampion sammelt nichts. Die App spricht nur mit den Quellen, die du verbindest,
+mit dem Senderverzeichnis radio-browser.info und mit dem Podcast-Verzeichnis
+von Apple für die Suche. Zugänge liegen im Schlüsselbund des Geräts,
+Passwörter werden nicht gespeichert.
 
 ## Lizenz
 
@@ -132,8 +142,8 @@ Die Fassung im App Store verteilt der Urheber selbst.
 
 ## Hinweis
 
-Lampion ist ein unabhängiges Projekt und kein offizielles Produkt von Music
-Assistant oder Home Assistant.
+Lampion ist ein unabhängiges Projekt und kein offizielles Produkt von Plex,
+Spotify oder Audiobookshelf.
 
 ## Kontakt
 
