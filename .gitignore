@@ -78,3 +78,6 @@ release.keystore
 
 # Typprüfung und Pakettests
 .swiftpm/
+
+# Python
+__pycache__/

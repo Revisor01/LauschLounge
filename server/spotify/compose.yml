@@ -1,0 +1,44 @@
+# Spotify für Lampion: go-librespot empfängt, die Brücke gibt den Ton als Strom aus. Eine Fassung je Spotify-Konto.
+services:
+  librespot:
+    image: ghcr.io/devgianlu/go-librespot:v0.10.7
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /config/config.yml <<'END'
+        device_name: Lampion
+        device_type: smartphone
+        zeroconf_enabled: false
+        credentials:
+          type: device_auth
+        audio_backend: pipe
+        audio_output_pipe: /pipe/audio
+        audio_output_pipe_format: s16le
+        audio_output_pipe_wait_for_reader: true
+        bitrate: 320
+        server:
+          enabled: true
+          address: 0.0.0.0
+          port: 3678
+        END
+        exec /usr/bin/go-librespot --config_dir /config
+    volumes:
+      - ./librespot:/config
+      - pipe:/pipe
+    depends_on:
+      - bridge
+
+  bridge:
+    image: ghcr.io/revisor01/lampion/spotify-bridge:latest
+    restart: unless-stopped
+    environment:
+      LAMPION_TOKEN: ${LAMPION_TOKEN:?}
+      LIBRESPOT_URL: http://librespot:3678
+    volumes:
+      - pipe:/pipe
+    ports:
+      - "8080:8080"
+
+volumes:
+  pipe:
