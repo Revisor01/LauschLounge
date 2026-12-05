@@ -32,6 +32,8 @@ and AirPlay carries the sound to any speaker.
 - **Radio** — from the open directory radio-browser.info: popular stations,
   search, favorites
 - **Search** — across all connected sources
+- **iCloud** — podcast subscriptions, episode progress and favorite stations on
+  all your devices
 - **Scrobbling** — tracks heard go to ListenBrainz and Last.fm, from every
   server
 - **Now Playing** — artwork, scrubbing, volume, shuffle and repeat; adjustable

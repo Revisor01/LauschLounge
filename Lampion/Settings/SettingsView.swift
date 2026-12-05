@@ -20,6 +20,7 @@ struct SettingsView: View {
                 JellyfinSettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
+                CloudSyncSection()
                 AppearanceSection()
                 Section {
                     Picker("Skip Back", selection: $skipBack) {

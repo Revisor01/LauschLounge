@@ -13,6 +13,8 @@ final class RadioStore {
 
     @ObservationIgnored private let directory = RadioBrowserClient()
     @ObservationIgnored private let folder: URL
+    /// Hears of every change to the favorites, so the other devices learn of it.
+    @ObservationIgnored var cloud: CloudSync?
 
     private static let recentLimit = 20
 
@@ -26,11 +28,22 @@ final class RadioStore {
     func isFavorite(_ station: MediaItem) -> Bool { favorites.contains { $0.uri == station.uri } }
 
     func toggleFavorite(_ station: MediaItem) {
-        if isFavorite(station) {
+        let removing = isFavorite(station)
+        if removing {
             favorites.removeAll { $0.uri == station.uri }
         } else {
             favorites.append(station)
         }
+        cloud?.station(station, isFavorite: !removing)
+        write(favorites, to: "favorites.json")
+    }
+
+    /// Favorites from another device: the own order stays, new ones come at the end.
+    func applyFavorites(_ wanted: [MediaItem], removed: Set<String>) {
+        var next = favorites.filter { !removed.contains($0.uri) }
+        for station in wanted where !next.contains(where: { $0.uri == station.uri }) { next.append(station) }
+        guard next != favorites else { return }
+        favorites = next
         write(favorites, to: "favorites.json")
     }
 

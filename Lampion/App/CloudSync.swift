@@ -1,0 +1,126 @@
+import Foundation
+import Observation
+import LampionKit
+
+/// Followed podcasts, where episodes stand and favorite stations, shared between the listener's devices through iCloud.
+@MainActor
+@Observable
+final class CloudSync {
+    /// On unless switched off; without an iCloud account the store simply stays local.
+    var isEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(isEnabled, forKey: Self.enabledKey)
+            if isEnabled { start() }
+        }
+    }
+    private(set) var lastSync: Date?
+
+    /// Brings a state from iCloud onto this device.
+    @ObservationIgnored var apply: ((CloudState) -> Void)?
+    /// What this device holds, for the first sync.
+    @ObservationIgnored var local: (() -> CloudState)?
+
+    @ObservationIgnored private let store = NSUbiquitousKeyValueStore.default
+    @ObservationIgnored private var pendingEpisodes: [String: Stamped<PlayState>] = [:]
+    @ObservationIgnored private var flushTask: Task<Void, Never>?
+    @ObservationIgnored private var observer: NSObjectProtocol?
+
+    private static let enabledKey = "cloud.sync"
+    private static let feedsKey = "feeds.v1"
+    private static let episodesKey = "episodes.v1"
+    private static let stationsKey = "stations.v1"
+
+    init() {
+        isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
+    }
+
+    /// Listens for changes from other devices and merges what this device has into iCloud once.
+    func start() {
+        guard isEnabled else { return }
+        if observer == nil {
+            observer = NotificationCenter.default.addObserver(
+                forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.pull() }
+            }
+        }
+        store.synchronize()
+        var state = read()
+        if let mine = local?(), state.merge(mine) { write(state) }
+        pull()
+    }
+
+    func pull() {
+        guard isEnabled else { return }
+        var state = read()
+        // What waits to go up is newer than anything iCloud has of it.
+        for uri in pendingEpisodes.keys { state.episodes[uri] = nil }
+        apply?(state)
+        lastSync = .now
+    }
+
+    // MARK: Changes on this device
+
+    func followed(_ feed: URL, title: String) {
+        record { $0.feeds[feed.absoluteString] = Stamped(title, updated: .now) }
+    }
+
+    func dropped(_ feed: URL) {
+        record { $0.feeds[feed.absoluteString] = Stamped(nil, updated: .now) }
+    }
+
+    func station(_ station: MediaItem, isFavorite: Bool) {
+        record { $0.stations[station.uri] = Stamped(isFavorite ? station : nil, updated: .now) }
+    }
+
+    /// Positions change while playing, so they go up together after a quiet moment.
+    func episode(_ uri: String, state: PlayState) {
+        guard isEnabled else { return }
+        pendingEpisodes[uri] = Stamped(state, updated: .now)
+        flushTask?.cancel()
+        flushTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled else { return }
+            self?.flush()
+        }
+    }
+
+    /// Sends what waits, such as when the app goes to the background.
+    func flush() {
+        flushTask?.cancel()
+        guard !pendingEpisodes.isEmpty else { return }
+        let pending = pendingEpisodes
+        pendingEpisodes = [:]
+        record { state in
+            for (uri, entry) in pending { state.episodes[uri] = entry }
+        }
+    }
+
+    private func record(_ change: (inout CloudState) -> Void) {
+        guard isEnabled else { return }
+        var state = read()
+        change(&state)
+        write(state)
+    }
+
+    // MARK: Store
+
+    private func read() -> CloudState {
+        var state = CloudState()
+        let decoder = JSONDecoder()
+        if let data = store.data(forKey: Self.feedsKey) { state.feeds = (try? decoder.decode([String: Stamped<String>].self, from: data)) ?? [:] }
+        if let data = store.data(forKey: Self.episodesKey) { state.episodes = (try? decoder.decode([String: Stamped<PlayState>].self, from: data)) ?? [:] }
+        if let data = store.data(forKey: Self.stationsKey) { state.stations = (try? decoder.decode([String: Stamped<MediaItem>].self, from: data)) ?? [:] }
+        return state
+    }
+
+    private func write(_ state: CloudState) {
+        var state = state
+        state.trim()
+        let encoder = JSONEncoder()
+        let current = read()
+        if state.feeds != current.feeds, let data = try? encoder.encode(state.feeds) { store.set(data, forKey: Self.feedsKey) }
+        if state.episodes != current.episodes, let data = try? encoder.encode(state.episodes) { store.set(data, forKey: Self.episodesKey) }
+        if state.stations != current.stations, let data = try? encoder.encode(state.stations) { store.set(data, forKey: Self.stationsKey) }
+    }
+}

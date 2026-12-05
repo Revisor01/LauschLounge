@@ -25,6 +25,8 @@ final class LocalPodcastStore {
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     /// Called once the episodes are known or have changed, so new ones can be downloaded.
     @ObservationIgnored var onEpisodes: (() -> Void)?
+    /// Hears of every change made here, so the other devices learn of it.
+    @ObservationIgnored var cloud: CloudSync?
     @ObservationIgnored private let fetcher = FeedFetcher()
 
     /// Feeds change a few times a day; a visit within this time shows what is stored.
@@ -88,6 +90,7 @@ final class LocalPodcastStore {
         var subscription = PodcastSubscription(feed: feed, title: fresh.title)
         subscription.apply(fresh, validators: validators)
         subscriptions.append(subscription)
+        cloud?.followed(feed, title: subscription.title)
         changed()
         return subscription.mediaItem
     }
@@ -95,11 +98,12 @@ final class LocalPodcastStore {
     /// Follows every feed of a list at once; they fill in as the refresh reaches them.
     /// - Returns: how many were new.
     @discardableResult
-    func subscribe(_ entries: [OPML.Entry]) async -> Int {
+    func subscribe(_ entries: [OPML.Entry], reportsToCloud: Bool = true) async -> Int {
         await load()
         let new = entries.filter { !isSubscribed($0.feed) }
         guard !new.isEmpty else { return 0 }
         subscriptions += new.map { PodcastSubscription(feed: $0.feed, title: $0.title) }
+        if reportsToCloud { for entry in new { cloud?.followed(entry.feed, title: entry.title) } }
         changed()
         // New shows have never been read, so the refresh takes them; the list shows its progress meanwhile.
         Task { await refresh() }
@@ -116,8 +120,16 @@ final class LocalPodcastStore {
     }
 
     func unsubscribe(_ podcast: MediaItem) {
+        if let feed = subscription(of: podcast)?.feed { cloud?.dropped(feed) }
         subscriptions.removeAll { $0.uri == podcast.uri }
         failures[podcast.itemId] = nil
+        changed()
+    }
+
+    /// A show another device dropped.
+    func unsubscribe(feed: URL) {
+        guard isSubscribed(feed) else { return }
+        subscriptions.removeAll { $0.feed == feed }
         changed()
     }
 
@@ -184,13 +196,27 @@ final class LocalPodcastStore {
 
     func setState(_ state: PlayState, for uri: String) {
         states[uri] = state
+        cloud?.episode(uri, state: state)
         saveStates()
     }
 
     /// Many at once, written to disk once.
     func setState(_ state: PlayState, for uris: [String]) {
-        for uri in uris { states[uri] = state }
+        for uri in uris {
+            states[uri] = state
+            cloud?.episode(uri, state: state)
+        }
         saveStates()
+    }
+
+    /// States from another device; only real changes are written.
+    func applyStates(_ incoming: [String: PlayState]) {
+        var changedAny = false
+        for (uri, state) in incoming where states[uri] != state {
+            states[uri] = state
+            changedAny = true
+        }
+        if changedAny { saveStates() }
     }
 
     // MARK: Storage

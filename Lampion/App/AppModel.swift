@@ -17,6 +17,7 @@ final class AppModel {
     let subsonic = SubsonicLink()
     let jellyfin = JellyfinLink()
     let listeningServices = ListeningServicesStore()
+    let cloud = CloudSync()
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
@@ -133,7 +134,43 @@ final class AppModel {
             self?.downloadNewEpisodes()
             self?.announceNewEpisodes()
         }
-        Task { [feeds] in await feeds.load() }
+        feeds.cloud = cloud
+        radio.cloud = cloud
+        cloud.local = { [weak self] in self?.localCloudState() ?? CloudState() }
+        cloud.apply = { [weak self] state in self?.applyCloud(state) }
+        Task { [feeds, cloud] in
+            await feeds.load()
+            cloud.start()
+        }
+    }
+
+    // MARK: iCloud
+
+    /// What this device holds; entries without a time of their own count as oldest, so iCloud wins over them.
+    private func localCloudState() -> CloudState {
+        var state = CloudState()
+        for subscription in feeds.subscriptions {
+            state.feeds[subscription.feed.absoluteString] = Stamped(subscription.title, updated: subscription.added)
+        }
+        for (uri, played) in feeds.states.states {
+            state.episodes[uri] = Stamped(played, updated: .distantPast)
+        }
+        for (index, station) in radio.favorites.enumerated() {
+            state.stations[station.uri] = Stamped(station, updated: Date(timeIntervalSince1970: Double(index)))
+        }
+        return state
+    }
+
+    private func applyCloud(_ state: CloudState) {
+        let changes = state.feedChanges(subscribed: Set(feeds.subscriptions.map(\.feed)))
+        for feed in changes.drop { feeds.unsubscribe(feed: feed) }
+        if !changes.follow.isEmpty {
+            let entries = changes.follow.map { OPML.Entry(title: $0.value, feed: $0.key) }
+            Task { await feeds.subscribe(entries, reportsToCloud: false) }
+        }
+        feeds.applyStates(state.episodes.compactMapValues(\.value))
+        let removed = Set(state.stations.filter { $0.value.isRemoved }.map(\.key))
+        radio.applyFavorites(state.favoriteStations, removed: removed)
     }
 
     // MARK: Covers
@@ -956,6 +993,7 @@ final class AppModel {
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase != .inactive { PlaybackRecorder.shared.note(.app, phase == .active ? "in front" : "in the background") }
         if phase == .background {
+            cloud.flush()
             scheduleRefresh()
             noteTime()
             saveLog()

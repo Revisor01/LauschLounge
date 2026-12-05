@@ -1214,6 +1214,16 @@
         }
       }
     },
+    "Followed podcasts, how far each episode was heard and favorite stations stay the same on your iPhone and iPad. Server accounts stay on each device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnierte Podcasts, wie weit jede Folge gehört ist, und Lieblingssender bleiben auf iPhone und iPad gleich. Die Zugänge zu den Servern bleiben auf jedem Gerät für sich."
+          }
+        }
+      }
+    },
     "Following": {
       "localizations": {
         "de": {
@@ -3500,6 +3510,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wisch auf einer Folge nach rechts oder öffne sie zum Laden. Downloads spielen ohne Verbindung, auch unterwegs."
+          }
+        }
+      }
+    },
+    "Sync with iCloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit iCloud abgleichen"
           }
         }
       }

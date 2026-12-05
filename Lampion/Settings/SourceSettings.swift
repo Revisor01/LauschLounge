@@ -286,3 +286,17 @@ struct TabSettingsSection: View {
         }
     }
 }
+
+/// Whether podcasts, their progress and favorite stations go to the listener's other devices.
+struct CloudSyncSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var cloud = model.cloud
+        Section {
+            Toggle("Sync with iCloud", isOn: $cloud.isEnabled)
+        } footer: {
+            Text("Followed podcasts, how far each episode was heard and favorite stations stay the same on your iPhone and iPad. Server accounts stay on each device.")
+        }
+    }
+}

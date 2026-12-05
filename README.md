@@ -40,6 +40,8 @@ Lautsprecher.
 - **Radio** — aus dem offenen Senderverzeichnis radio-browser.info: beliebte
   Sender, Suche, Favoriten
 - **Suche** — über alle verbundenen Quellen
+- **iCloud** — Podcast-Abos, Stand der Folgen und Lieblingssender auf allen
+  eigenen Geräten
 - **Hörprotokoll** — gehörte Titel gehen an ListenBrainz und Last.fm, von jedem
   Server
 - **Jetzt läuft** — Cover, Spulen, Lautstärke, Zufall und Wiederholen; bei
