@@ -82,7 +82,7 @@ final class ChapterStore {
     private nonisolated static func store(_ picture: Data, in folder: URL) -> String {
         let name = SHA256.hash(data: picture).prefix(12).map { String(format: "%02x", $0) }.joined() + ".img"
         let file = folder.appending(path: name)
-        if !FileManager.default.fileExists(atPath: file.path()) { try? picture.write(to: file, options: .atomic) }
+        if !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) { try? picture.write(to: file, options: .atomic) }
         return file.absoluteString
     }
 

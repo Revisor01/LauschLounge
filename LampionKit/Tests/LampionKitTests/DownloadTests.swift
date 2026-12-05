@@ -90,6 +90,16 @@ struct DownloadTests {
         #expect(index.existing(in: folder).records.map(\.fileName) == ["kept.mp3"])
     }
 
+    @Test func downloadsSurviveAFolderWithASpace() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-\(UUID().uuidString)/Application Support/Downloads")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let index = DownloadIndex(records: [
+            DownloadRecord(item: episode("kept", url: nil), podcast: nil, fileName: "kept.mp3", bytes: 3, added: Date(timeIntervalSince1970: 10))
+        ])
+        try Data(count: 3).write(to: folder.appending(path: "kept.mp3"))
+        #expect(index.existing(in: folder).records.map(\.fileName) == ["kept.mp3"])
+    }
+
     @Test func partsGetTheirOwnFileNames() {
         let book = episode("book", url: nil)
         let source = URL(string: "https://cdn.example/download")!

@@ -92,6 +92,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Geladene Musik, Folgen und Hörbücher bleiben nach einem Neustart oder Update erhalten und werden nicht noch einmal heruntergeladen.
 - Die Überschrift „Musik“ ist wieder zu sehen und verschwindet nicht mehr hinter der Leiste mit dem Umschalter.
 - Der Abspielen-Knopf unter „Geladen“ und bei den neuen Folgen zeigt wieder sein Symbol.
 - Cover in Regalen und Rastern sind gleich groß und stehen auf einer Linie, auch wenn ein Titel nur eine Zeile hat; Hörbücher zeigen Fortschritt und Haken nur noch einmal.

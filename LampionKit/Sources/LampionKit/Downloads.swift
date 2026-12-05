@@ -110,7 +110,7 @@ public struct DownloadIndex: Sendable, Equatable {
     /// The records whose files are all there; a size recorded as zero is measured again.
     public func existing(in folder: URL) -> DownloadIndex {
         DownloadIndex(records: records.compactMap { record in
-            guard record.fileNames.allSatisfy({ FileManager.default.fileExists(atPath: folder.appending(path: $0).path()) }) else { return nil }
+            guard record.fileNames.allSatisfy({ FileManager.default.fileExists(atPath: folder.appending(path: $0).path(percentEncoded: false)) }) else { return nil }
             guard record.bytes == 0 else { return record }
             let bytes = record.fileNames.reduce(Int64(0)) { $0 + FolderSize.bytes(at: folder.appending(path: $1)) }
             return DownloadRecord(item: record.item, podcast: record.podcast, fileName: record.fileName, bytes: bytes, added: record.added, parts: record.parts)
