@@ -2094,6 +2094,16 @@
         }
       }
     },
+    "My Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Profil"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "de": {

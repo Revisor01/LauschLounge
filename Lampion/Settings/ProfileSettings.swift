@@ -44,18 +44,43 @@ extension ListenerProfile {
 struct ProfilesSection: View {
     @Environment(ProfileSession.self) private var session
     @State private var adding = false
+    @State private var removing: ListenerProfile?
+
+    private var ownerName: Binding<String> {
+        Binding(
+            get: { session.registry.profile(ListenerProfile.mainId)?.name ?? "" },
+            set: { session.rename(ListenerProfile.mainId, to: $0) }
+        )
+    }
 
     var body: some View {
         Section {
+            LabeledContent {
+                TextField("Me", text: ownerName)
+                    .multilineTextAlignment(.trailing)
+            } label: {
+                Label("My Profile", systemImage: "person.crop.circle.fill")
+            }
             ForEach(session.registry.others) { profile in
                 NavigationLink {
                     ProfileDetailView(profile: profile)
                 } label: {
                     Label { Text(verbatim: profile.name) } icon: { Image(systemName: profile.symbol) }
                 }
+                .swipeActions {
+                    Button("Remove", systemImage: "trash", role: .destructive) { removing = profile }
+                }
             }
             Button("Add Profile", systemImage: "plus") { adding = true }
                 .sheet(isPresented: $adding) { NewProfileView() }
+                .confirmationDialog("Remove this profile?", isPresented: Binding(
+                    get: { removing != nil },
+                    set: { if !$0 { removing = nil } }
+                ), titleVisibility: .visible, presenting: removing) { profile in
+                    Button("Remove Profile", role: .destructive) { session.remove(profile.id) }
+                } message: { _ in
+                    Text("Its accounts, downloads and listening history on this iPhone go with it. The servers keep their accounts.")
+                }
         } header: {
             Text("Profiles")
         } footer: {

@@ -79,6 +79,15 @@ struct ListenerProfilesTests {
         #expect(registry.profile("k1")?.name == "Mia")
     }
 
+    // Das eigene Profil bekommt einen Namen und bleibt dabei das eigene.
+    @Test func ownerCanBeNamed() {
+        var registry = ProfileRegistry()
+        registry.rename(ListenerProfile.mainId, to: " Simon ")
+        #expect(registry.profile("main")?.name == "Simon")
+        #expect(registry.profile("main")?.isMain == true)
+        #expect(registry.others.isEmpty)
+    }
+
     @Test func survivesSaving() throws {
         var registry = ProfileRegistry(ownerName: "Simon")
         registry.add(named: "Kinder", isChild: true, id: "k1")
