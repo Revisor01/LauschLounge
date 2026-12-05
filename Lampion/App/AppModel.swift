@@ -689,6 +689,10 @@ final class AppModel {
         return sum / Double(loadable.count)
     }
 
+    func downloadedBytes(of tracks: [MediaItem]) -> Int64 {
+        tracks.reduce(Int64(0)) { $0 + (downloads.record(for: $1)?.bytes ?? 0) }
+    }
+
     func downloadState(of tracks: [MediaItem]) -> (done: Int, loading: Int, total: Int) {
         let loadable = tracks.filter { canDownload($0) || downloads.record(for: $0) != nil }
         return (loadable.filter { downloads.record(for: $0) != nil }.count, loadable.filter { downloads.isDownloading($0) }.count, loadable.count)

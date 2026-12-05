@@ -12,8 +12,9 @@ struct CollectionDownloadIconButton: View {
         let state = model.downloadState(of: tracks)
         if state.total > 0 {
             if state.done == state.total {
+                let size = model.downloadedBytes(of: tracks).formatted(.byteCount(style: .file))
                 Menu {
-                    Text("Downloaded")
+                    Text("Downloaded · \(size)")
                     Button("Remove Download", systemImage: "trash", role: .destructive) { model.removeDownloads(tracks) }
                 } label: {
                     SideButton { Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.accent) }

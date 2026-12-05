@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Das Download-Menü eines Albums oder einer Playlist nennt den belegten Speicher.
 - Album- und Playlist-Cover zeigen, ob alles geladen ist oder nur ein Teil (gestrichelter Rand).
 - Langes Drücken auf eine Reihe oder ein Buch unter „Reihe fortsetzen“ blendet die Reihe dort aus oder holt sie zurück.
 - Alben und Playlists haben auf ihrem Cover einen Abspielen-Knopf wie Hörbücher und Folgen; läuft das Album gerade, pausiert er es.
