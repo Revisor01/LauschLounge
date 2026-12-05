@@ -6,6 +6,7 @@ struct AlbumDetailView: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
     @State private var tracks: [MediaItem] = []
+    @State private var popular: Set<String> = []
     @State private var loading = true
     @State private var failed: String?
     @State private var glow = Theme.glow
@@ -29,7 +30,7 @@ struct AlbumDetailView: View {
                         .padding(.bottom, 4)
                 }
                 ForEach(disc.tracks) { track in
-                    TrackLine(track: track, numbered: true, showsArtist: track.artists.map(\.name) != albumArtists) {
+                    TrackLine(track: track, numbered: true, showsArtist: track.artists.map(\.name) != albumArtists, popular: popular.contains(track.uri)) {
                         model.play(collection: album, tracks: tracks, startingAt: track)
                     }
                 }
@@ -129,6 +130,7 @@ struct AlbumDetailView: View {
         do {
             tracks = try await model.music.tracks(of: item)
             model.noteTracks(tracks, of: item)
+            popular = Popularity.popular(tracks)
             failed = nil
         } catch {
             failed = MusicLibrary.message(error)

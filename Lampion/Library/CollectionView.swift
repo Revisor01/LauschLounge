@@ -23,6 +23,8 @@ struct TrackRow: View {
     var numbered = false
     /// The artist line is left out where it would repeat the page's artist.
     var showsArtist = true
+    /// Among the best-known tracks of its album.
+    var popular = false
 
     private var isCurrent: Bool { model.isCurrent(item) }
 
@@ -57,6 +59,19 @@ struct TrackRow: View {
                 }
             }
             Spacer(minLength: 8)
+            if popular {
+                Image(systemName: "flame.fill")
+                    .font(.caption)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel("Popular")
+            }
+            if let count = model.rating(of: item).map({ Int(($0 / 2).rounded()) }) {
+                Label { Text(verbatim: "\(count)") } icon: { Image(systemName: "star.fill") }
+                    .labelStyle(.titleAndIcon)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(Text("\(count) stars"))
+            }
             DownloadBadge(item: item)
             Text(formatDuration(item.duration))
                 .font(.caption.monospacedDigit())

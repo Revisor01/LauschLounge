@@ -708,6 +708,29 @@ final class AppModel {
         return (loadable.filter { downloads.record(for: $0) != nil }.count, loadable.filter { downloads.isDownloading($0) }.count, loadable.count)
     }
 
+    /// Ratings given in this session, ahead of the lists that still carry the old value; 0 means cleared.
+    private(set) var ratings: [String: Double] = [:]
+
+    func rating(of item: MediaItem) -> Double? {
+        let value = ratings[item.uri] ?? item.details.rating ?? 0
+        return value > 0 ? value : nil
+    }
+
+    func canRate(_ item: MediaItem) -> Bool { item.provider == "plex" && item.mediaType == .track }
+
+    /// Stars from 1 to 5, nil to clear; Plex counts two points per star.
+    func rate(_ item: MediaItem, stars: Int?) {
+        let value = stars.map { Double($0 * 2) }
+        Task {
+            do {
+                try await plexMusic.rate(item, rating: value)
+                ratings[item.uri] = value ?? 0
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     /// Track counts of albums and playlists once seen, because lists from the server often leave them out.
     private(set) var trackCounts: [String: Int] = UserDefaults.standard.dictionary(forKey: "music.trackCounts") as? [String: Int] ?? [:]
 

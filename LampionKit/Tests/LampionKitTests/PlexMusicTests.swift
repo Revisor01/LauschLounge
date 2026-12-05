@@ -179,6 +179,39 @@ struct PlexMusicTests {
         #expect(client.transcodedDownloadURL(for: foreign, session: "s") == nil)
     }
 
+    // Sterne der Nutzerin (0 bis 10, zwei je Stern) und wie oft Last.fm-Hörer den Titel kennen.
+    @Test func tracksCarryRatingAndPopularity() throws {
+        let json = """
+        {"MediaContainer": {"Metadata": [
+            {"ratingKey": "1", "type": "track", "title": "Gorilla", "userRating": 8.0, "ratingCount": 2317},
+            {"ratingKey": "2", "type": "track", "title": "Still", "userRating": "6", "ratingCount": "1988"},
+            {"ratingKey": "3", "type": "track", "title": "Unbekannt"}
+        ]}}
+        """
+        let items = try Plex.page(from: Data(json.utf8)).items
+        #expect(items.map(\.details.rating) == [8, 6, nil])
+        #expect(items.map(\.details.popularity) == [2317, 1988, nil])
+        let stored = try JSONDecoder().decode(ItemDetails.self, from: JSONEncoder().encode(items[0].details))
+        #expect(stored.rating == 8)
+        #expect(stored.popularity == 2317)
+    }
+
+    @Test func ratingIsAPutWithTheLibraryIdentifier() throws {
+        let track = try Plex.page(from: fixture("plex_album_tracks")).items[1]
+        let request = try #require(client.rateRequest(for: track, rating: 8))
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.absoluteString == "http://192.0.2.10:32400/:/rate?identifier=com.plexapp.plugins.library&key=115098&rating=8")
+        #expect(request.value(forHTTPHeaderField: "X-Plex-Token") == "tok-1")
+    }
+
+    @Test func clearingARatingSendsMinusOne() throws {
+        let track = try Plex.page(from: fixture("plex_album_tracks")).items[1]
+        let request = try #require(client.rateRequest(for: track, rating: nil))
+        #expect(request.url?.absoluteString == "http://192.0.2.10:32400/:/rate?identifier=com.plexapp.plugins.library&key=115098&rating=-1")
+        let foreign = MediaItem(itemId: "1", provider: "library", name: "x", uri: "library://track/1", mediaType: .track)
+        #expect(client.rateRequest(for: foreign, rating: 4) == nil)
+    }
+
     @Test func imageURLUsesTheTranscoder() {
         let url = client.imageURL(path: "/library/metadata/45/thumb/1700000000", size: 300)
         #expect(url?.absoluteString == "http://192.0.2.10:32400/photo/:/transcode?width=300&height=300&minSize=1&upscale=1&url=%2Flibrary%2Fmetadata%2F45%2Fthumb%2F1700000000&X-Plex-Token=tok-1")

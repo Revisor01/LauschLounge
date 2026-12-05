@@ -58,6 +58,10 @@ final class PlexMusicStore {
         return PlaybackSource(url: url)
     }
 
+    func rate(_ item: MediaItem, rating: Double?) async throws {
+        try await link.musicClient().rate(item, rating: rating)
+    }
+
     /// The track as MP3 from the server's transcoder, about half the size of a lossless original.
     func smallerDownload(of item: MediaItem) async throws -> URLRequest {
         let client = try await link.musicClient()

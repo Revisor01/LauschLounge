@@ -183,16 +183,40 @@ public struct PlexMusicClient: Sendable {
         return parts.url
     }
 
-    func load(_ path: String, _ parameters: [String: String] = [:], start: Int? = nil, size: Int? = nil) async throws -> Data {
-        guard var parts = URLComponents(url: base.appending(path: path), resolvingAgainstBaseURL: false) else { throw MAError.unexpectedResponse }
+    /// Sets the listener's rating from 0 to 10; nil clears it.
+    public func rate(_ item: MediaItem, rating: Double?) async throws {
+        guard let request = rateRequest(for: item, rating: rating) else { throw MAError.unexpectedResponse }
+        _ = try await send(request)
+    }
+
+    func rateRequest(for item: MediaItem, rating: Double?) -> URLRequest? {
+        guard item.provider == "plex" else { return nil }
+        let value = rating.map { String(Int(min(10, max(0, $0)).rounded())) } ?? "-1"
+        var request = request("/:/rate", ["key": item.itemId, "identifier": "com.plexapp.plugins.library", "rating": value])
+        request?.httpMethod = "PUT"
+        return request
+    }
+
+    private func request(_ path: String, _ parameters: [String: String], start: Int? = nil, size: Int? = nil) -> URLRequest? {
+        guard var parts = URLComponents(url: base.appending(path: path), resolvingAgainstBaseURL: false) else { return nil }
+        parts.percentEncodedPath = parts.percentEncodedPath.replacingOccurrences(of: "%3A", with: ":")
         var query = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         if let start, let size {
             query += [URLQueryItem(name: "X-Plex-Container-Start", value: String(start)), URLQueryItem(name: "X-Plex-Container-Size", value: String(size))]
         }
         parts.queryItems = query.isEmpty ? nil : query
-        guard let url = parts.url else { throw MAError.unexpectedResponse }
+        guard let url = parts.url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 20)
         Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return request
+    }
+
+    func load(_ path: String, _ parameters: [String: String] = [:], start: Int? = nil, size: Int? = nil) async throws -> Data {
+        guard let request = request(path, parameters, start: start, size: size) else { throw MAError.unexpectedResponse }
+        return try await send(request)
+    }
+
+    private func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw MAError.invalidCredentials }
@@ -265,12 +289,14 @@ struct RawMetadata: Decodable {
     let leafCount: Int?
     let gain: Double?
     let albumGain: Double?
+    let userRating: Double?
+    let ratingCount: Int?
     let genres: [String]
 
     enum CodingKeys: String, CodingKey {
         case ratingKey, type, title, originalTitle, parentRatingKey, parentTitle, parentThumb
         case grandparentRatingKey, grandparentTitle, grandparentThumb, thumb, composite, summary
-        case duration, index, parentIndex, year, parentYear, Media, addedAt, viewCount, lastViewedAt, leafCount, Genre
+        case duration, index, parentIndex, year, parentYear, Media, addedAt, viewCount, lastViewedAt, leafCount, Genre, userRating, ratingCount
     }
 
     private struct Media: Decodable { let Part: [Lossy<Part>]? }
@@ -331,6 +357,8 @@ struct RawMetadata: Decodable {
         viewCount = c.lenientInt(.viewCount)
         lastViewedAt = c.lenientInt(.lastViewedAt)
         leafCount = c.lenientInt(.leafCount)
+        userRating = (try? c.decodeIfPresent(Double.self, forKey: .userRating)) ?? ((try? c.decodeIfPresent(String.self, forKey: .userRating)) ?? nil).flatMap(Double.init)
+        ratingCount = c.lenientInt(.ratingCount)
         genres = ((try? c.decodeIfPresent([Lossy<Tag>].self, forKey: .Genre)) ?? nil)?.compactMap(\.value?.tag) ?? []
     }
 
@@ -342,7 +370,7 @@ struct RawMetadata: Decodable {
             added: addedAt.map { Date(timeIntervalSince1970: Double($0)) },
             plays: viewCount, lastPlayed: lastViewedAt.map { Date(timeIntervalSince1970: Double($0)) },
             tracks: kind == .album || kind == .playlist ? leafCount : nil,
-            gain: gain, albumGain: albumGain
+            gain: gain, albumGain: albumGain, rating: userRating, popularity: ratingCount
         )
         switch kind {
         case .track:

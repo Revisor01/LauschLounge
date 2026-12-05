@@ -691,16 +691,20 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     /// Decibels that bring a track, or its whole album, to an even loudness, as the server measured them.
     public var gain: Double?
     public var albumGain: Double?
+    /// The listener's own rating from 0 to 10, two points per star.
+    public var rating: Double?
+    /// How many listeners elsewhere know the track, as Plex takes it from Last.fm.
+    public var popularity: Int?
 
     enum CodingKeys: String, CodingKey {
         case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", tracks
-        case gain, albumGain = "album_gain"
+        case gain, albumGain = "album_gain", rating, popularity
     }
 
     public init(
         description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
         bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil,
-        gain: Double? = nil, albumGain: Double? = nil
+        gain: Double? = nil, albumGain: Double? = nil, rating: Double? = nil, popularity: Int? = nil
     ) {
         self.description = description
         self.genres = genres
@@ -714,6 +718,8 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         self.tracks = tracks
         self.gain = gain
         self.albumGain = albumGain
+        self.rating = rating
+        self.popularity = popularity
     }
 
     public init(from decoder: Decoder) throws {
@@ -730,5 +736,7 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         tracks = (try? c.decodeIfPresent(Int.self, forKey: .tracks)) ?? nil
         gain = (try? c.decodeIfPresent(Double.self, forKey: .gain)) ?? nil
         albumGain = (try? c.decodeIfPresent(Double.self, forKey: .albumGain)) ?? nil
+        rating = (try? c.decodeIfPresent(Double.self, forKey: .rating)) ?? nil
+        popularity = (try? c.decodeIfPresent(Int.self, forKey: .popularity)) ?? nil
     }
 }

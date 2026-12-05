@@ -154,6 +154,16 @@
         }
       }
     },
+    "%lld stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sterne"
+          }
+        }
+      }
+    },
     "%lld tracks · %@": {
       "localizations": {
         "de": {
@@ -2624,6 +2634,16 @@
         }
       }
     },
+    "Popular": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebt"
+          }
+        }
+      }
+    },
     "Popular Stations": {
       "localizations": {
         "de": {
@@ -2730,6 +2750,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Radio"
+          }
+        }
+      }
+    },
+    "Rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerten"
           }
         }
       }
@@ -2890,6 +2920,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podcast-Downloads entfernen"
+          }
+        }
+      }
+    },
+    "Remove Rating": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertung entfernen"
           }
         }
       }

@@ -281,6 +281,37 @@ struct MediaActions: View {
         if item.mediaType == .track, model.canDownload(item) {
             DownloadActions(item: item, podcast: nil)
         }
+        if model.canRate(item) {
+            RatingMenu(item: item)
+        }
+    }
+}
+
+/// One to five stars, as Plex keeps them for the track.
+struct RatingMenu: View {
+    @Environment(AppModel.self) private var model
+    let item: MediaItem
+
+    var body: some View {
+        let stars = model.rating(of: item).map { Int(($0 / 2).rounded()) }
+        Menu {
+            ForEach((1...5).reversed(), id: \.self) { count in
+                Button {
+                    model.rate(item, stars: count)
+                } label: {
+                    if stars == count {
+                        Label { Text(verbatim: String(repeating: "★", count: count)) } icon: { Image(systemName: "checkmark") }
+                    } else {
+                        Text(verbatim: String(repeating: "★", count: count))
+                    }
+                }
+            }
+            if stars != nil {
+                Button("Remove Rating", systemImage: "star.slash", role: .destructive) { model.rate(item, stars: nil) }
+            }
+        } label: {
+            Label("Rate", systemImage: stars == nil ? "star" : "star.fill")
+        }
     }
 }
 

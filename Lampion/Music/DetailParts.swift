@@ -107,11 +107,12 @@ struct TrackLine: View {
     let track: MediaItem
     var numbered = false
     var showsArtist = true
+    var popular = false
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            TrackRow(item: track, numbered: numbered, showsArtist: showsArtist)
+            TrackRow(item: track, numbered: numbered, showsArtist: showsArtist, popular: popular)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
         }
