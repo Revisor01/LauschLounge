@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Hörbücher und Podcasts haben oben wie Musik einen Knopf zu allem, was auf dem iPhone geladen ist; bei Podcasts ersetzt er den Reiter „Geladen“.
 - Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“, was es von dem Künstler dort zusätzlich gibt.
 - Das Download-Menü eines Albums oder einer Playlist nennt den belegten Speicher.
 - Album- und Playlist-Cover zeigen, ob alles geladen ist oder nur ein Teil (gestrichelter Rand).

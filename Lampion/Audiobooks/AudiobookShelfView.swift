@@ -46,6 +46,15 @@ struct AudiobookShelfView: View {
         }
         .overlay { emptyState }
         .navigationTitle("Audiobooks")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    DownloadedBooksView()
+                } label: {
+                    Label("Downloaded", systemImage: "arrow.down.circle")
+                }
+            }
+        }
         .searchable(text: $search, prompt: section == .series ? Text("Series") : Text("Title, author or narrator"))
         .task { await model.books.load() }
         .onAppear { Task { await model.books.refreshProgress() } }

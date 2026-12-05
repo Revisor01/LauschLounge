@@ -4,7 +4,7 @@ import LampionKit
 /// The podcast tab: the newest episode of each show, all episodes, and the shows, straight from their feeds.
 struct PodcastLibraryView: View {
     enum Section: String {
-        case new, episodes, shows, downloads
+        case new, episodes, shows
     }
 
     @Environment(AppModel.self) private var model
@@ -37,7 +37,6 @@ struct PodcastLibraryView: View {
                 Text("New").tag(Section.new.rawValue)
                 Text("Episodes").tag(Section.episodes.rawValue)
                 Text("Podcasts").tag(Section.shows.rawValue)
-                Text("Downloads").tag(Section.downloads.rawValue)
             }
             .pickerStyle(.segmented)
             // The same gap under the title as the other tabs.
@@ -47,7 +46,6 @@ struct PodcastLibraryView: View {
             case .new: newest
             case .episodes: episodes
             case .shows: shows
-            case .downloads: downloaded
             }
         }
         .listStyle(.plain)
@@ -65,6 +63,13 @@ struct PodcastLibraryView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NavigationLink {
+                DownloadedEpisodesView()
+            } label: {
+                Label("Downloaded", systemImage: "arrow.down.circle")
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Menu("Podcasts", systemImage: "plus") {
                 Button("Add Podcast", systemImage: "magnifyingglass") { adding = true }
@@ -156,16 +161,6 @@ struct PodcastLibraryView: View {
         }
     }
 
-    // MARK: Downloads
-
-    @ViewBuilder
-    private var downloaded: some View {
-        let records = model.downloads.index.records.filter { $0.item.mediaType == .podcastEpisode && matches($0.item, podcast: $0.podcast) }
-        ForEach(records) { record in
-            EpisodeRow(episode: record.item, podcast: record.podcast ?? podcast(of: record.item), showsPodcast: true)
-        }
-    }
-
     // MARK: Shows
 
     @ViewBuilder
@@ -219,11 +214,6 @@ struct PodcastLibraryView: View {
                         .buttonStyle(.borderedProminent)
                 }
             }
-        } else if section == .downloads, !model.downloads.index.records.contains(where: { $0.item.mediaType == .podcastEpisode }) {
-            ContentUnavailableView(
-                "No downloads", systemImage: "arrow.down.circle",
-                description: Text("Swipe right on an episode or open it to download. Downloads play without a connection, also on the go.")
-            )
         } else if !search.isEmpty, section == .shows, podcasts.allSatisfy({ !matches($0) }) {
             ContentUnavailableView.search(text: search)
         }
