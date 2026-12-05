@@ -698,8 +698,18 @@ final class AppModel {
         return (loadable.filter { downloads.record(for: $0) != nil }.count, loadable.filter { downloads.isDownloading($0) }.count, loadable.count)
     }
 
+    /// Track counts of albums and playlists once seen, because lists from the server often leave them out.
+    private(set) var trackCounts: [String: Int] = UserDefaults.standard.dictionary(forKey: "music.trackCounts") as? [String: Int] ?? [:]
+
+    func noteTracks(_ tracks: [MediaItem], of collection: MediaItem) {
+        guard !tracks.isEmpty, trackCounts[collection.uri] != tracks.count else { return }
+        trackCounts[collection.uri] = tracks.count
+        UserDefaults.standard.set(trackCounts, forKey: "music.trackCounts")
+    }
+
     /// Loads a whole album or playlist; the files come in the background.
     func downloadAll(_ tracks: [MediaItem], collection: MediaItem?) {
+        if let collection { noteTracks(tracks, of: collection) }
         for track in tracksToDownload(tracks) { download(track, collection: collection) }
     }
 

@@ -228,7 +228,8 @@ struct CoverStatus: View {
         guard item.mediaType == .album || item.mediaType == .playlist else {
             return model.downloads.record(for: item) == nil ? .none : .complete
         }
-        return CollectionCoverage(downloaded: model.downloads.index.records(in: item).count, total: item.details.tracks)
+        let total = model.trackCounts[item.uri] ?? item.details.tracks
+        return CollectionCoverage(downloaded: model.downloads.index.records(in: item).count, total: total)
     }
 
     /// Sources worth telling apart; built-in and local ones go without a badge.

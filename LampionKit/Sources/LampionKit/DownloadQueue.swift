@@ -81,9 +81,9 @@ public struct DownloadQueue: Codable, Sendable, Equatable {
 public enum CollectionCoverage: Sendable, Equatable {
     case none, partial, complete
 
-    /// Without a known track count, every downloaded track counts as the whole.
+    /// Complete only against a known track count.
     public init(downloaded: Int, total: Int?) {
-        if downloaded <= 0 { self = .none } else if let total, downloaded < total { self = .partial } else { self = .complete }
+        if downloaded <= 0 { self = .none } else if let total, downloaded >= total { self = .complete } else { self = .partial }
     }
 }
 

@@ -70,7 +70,9 @@ struct DownloadQueueTests {
         #expect(CollectionCoverage(downloaded: 0, total: 16) == .none)
         #expect(CollectionCoverage(downloaded: 5, total: 16) == .partial)
         #expect(CollectionCoverage(downloaded: 16, total: 16) == .complete)
-        #expect(CollectionCoverage(downloaded: 3, total: nil) == .complete)
+        // Ohne bekannte Titelzahl dürfen einige Titel nicht als ganzes Album gelten.
+        #expect(CollectionCoverage(downloaded: 3, total: nil) == .partial)
+        #expect(CollectionCoverage(downloaded: 0, total: nil) == .none)
         let playlist = MediaItem(itemId: "p", provider: "plex", name: "Liste", uri: "plex://playlist/p", mediaType: .playlist, providerMappings: [])
         let index = DownloadIndex(records: [
             DownloadRecord(item: track("a"), podcast: album, fileName: "a.mp3", bytes: 1, added: .now),

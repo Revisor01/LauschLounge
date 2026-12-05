@@ -57,6 +57,7 @@ struct PlaylistDetailView: View {
         defer { loading = false }
         do {
             tracks = try await model.music.tracks(of: item)
+            model.noteTracks(tracks, of: item)
             failed = nil
         } catch {
             failed = MusicLibrary.message(error)
