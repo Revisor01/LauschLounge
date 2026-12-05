@@ -284,6 +284,26 @@
         }
       }
     },
+    "Album": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        }
+      }
+    },
+    "Album · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album · %@"
+          }
+        }
+      }
+    },
     "Albums": {
       "localizations": {
         "de": {
@@ -3034,6 +3054,16 @@
         }
       }
     },
+    "Search and artist pages also show what Spotify has, marked with its logo. Spotify stays connected either way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche und Künstlerseiten zeigen auch, was es bei Spotify gibt, mit dem Spotify-Zeichen markiert. Spotify bleibt so oder so verbunden."
+          }
+        }
+      }
+    },
     "Search everything": {
       "localizations": {
         "de": {
@@ -3460,6 +3490,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spotify bittet, kurz zu warten."
+          }
+        }
+      }
+    },
+    "Spotify in Results": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify in Ergebnissen"
           }
         }
       }

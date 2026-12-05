@@ -9,13 +9,14 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- „Spotify in Ergebnissen“ (Einstellungen > Musikwiedergabe, an): Suche und Künstlerseiten zeigen Spotify mit, abschaltbar.
 - Automatisch weiterspielen: Endet die Warteschlange mit einem Titel aus Plex, folgen ähnlich klingende Titel aus der eigenen Bibliothek (Einstellungen > Musikwiedergabe, an).
 - Titel aus Plex lassen sich im Menü mit einem bis fünf Sternen bewerten; die Sterne stehen in der Titelzeile und gelten auch in Plexamp.
 - Albumseiten markieren die bekanntesten Titel mit einer Flamme, nach den Hörerzahlen, die Plex mitliefert.
 - Kleinere Downloads: Musik aus Plex lässt sich als MP3 laden, das je nach Titel ein Fünftel bis die Hälfte weniger Platz braucht (Einstellungen > Musikwiedergabe).
 - Lautheit angleichen: Musik aus Plex spielt etwa gleich laut, Alben behalten ihr eigenes Verhältnis (Einstellungen > Musikwiedergabe, an).
 - Hörbücher und Podcasts haben oben wie Musik einen Knopf zu allem, was auf dem iPhone geladen ist; bei Podcasts ersetzt er den Reiter „Geladen“.
-- Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“, was es von dem Künstler dort zusätzlich gibt.
+- Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“ in einer Liste die Alben, die in der Bibliothek fehlen, und die bekanntesten Titel, jeweils mit dem Spotify-Zeichen.
 - Das Download-Menü eines Albums oder einer Playlist nennt den belegten Speicher.
 - Album- und Playlist-Cover zeigen, ob alles geladen ist oder nur ein Teil (gestrichelter Rand).
 - Langes Drücken auf eine Reihe oder ein Buch unter „Reihe fortsetzen“ blendet die Reihe dort aus oder holt sie zurück.

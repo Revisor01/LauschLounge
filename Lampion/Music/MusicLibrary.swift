@@ -293,6 +293,14 @@ final class MusicLibrary {
         return MusicMatch.artist(named: name, among: found?.artists?.items ?? [])
     }
 
+    /// Albums of a Spotify artist; the bridge lists none per artist, so a name search stands in.
+    func spotifyAlbums(of artist: MediaItem) async -> [MediaItem] {
+        if let bridge = spotify.bridge {
+            return MusicMatch.albums(by: artist.name, among: (try? await bridge.search(artist.name, limit: 30))?.albums ?? [])
+        }
+        return (try? await albums(of: artist)) ?? []
+    }
+
     /// Spotify lists in pages of 50; a long playlist needs several, but not without end.
     private func all(_ load: @escaping (Int) async throws -> Spotify.Page) async throws -> [MediaItem] {
         var items: [MediaItem] = []
@@ -320,8 +328,8 @@ final class MusicLibrary {
     /// Searches every connected music source; one that fails leaves the others standing.
     func search(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
-        let bridge = spotify.bridge
-        let webSearch = spotify.hasWebToken && bridge == nil
+        let bridge = MusicSetting.showsSpotify ? spotify.bridge : nil
+        let webSearch = MusicSetting.showsSpotify && spotify.hasWebToken && bridge == nil
         async let fromSpotify: Spotify.SearchResults? = webSearch ? try? spotify.client.search(query) : nil
         async let fromBridge: SpotifyBridge.SearchResults? = bridge != nil ? try? bridge!.search(query) : nil
         var found = await fromPlex ?? Found()

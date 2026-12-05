@@ -122,6 +122,42 @@ struct TrackLine: View {
     }
 }
 
+/// An album as a line among tracks, with its source on the cover.
+struct AlbumLine: View {
+    let album: MediaItem
+
+    var body: some View {
+        NavigationLink(value: album) {
+            HStack(spacing: 12) {
+                ItemArtwork(item: album, size: 120, cornerRadius: 4)
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.name).lineLimit(1)
+                    Group {
+                        if let year = album.year, year > 0 {
+                            Text("Album · \(String(year))")
+                        } else {
+                            Text("Album")
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { MediaActions(item: album) }
+        .overlay(alignment: .bottom) { Divider().padding(.leading, 70) }
+    }
+}
+
 /// Loading and failure inside a detail page.
 struct DetailState: View {
     let loading: Bool

@@ -28,6 +28,19 @@ struct MusicMatchTests {
         #expect(MusicMatch.artist(named: "  ", among: candidates) == nil)
     }
 
+    // Die Suche nach dem Namen liefert auch Sampler anderer Künstler; nur Alben des Künstlers selbst zählen.
+    @Test func searchedAlbumsOnlyByTheArtist() {
+        func album(_ name: String, by artist: String) -> MediaItem {
+            MediaItem(
+                itemId: name, provider: "spotify", name: name, uri: "spotify:album:\(name)", mediaType: .album,
+                artists: [ItemReference(itemId: artist, provider: "spotify", name: artist, uri: "spotify:artist:\(artist)", mediaType: .artist)]
+            )
+        }
+        let found = [album("Diamonds", by: "Elton John"), album("Elton John Tribute", by: "Various Artists"), album("Madman", by: "elton john")]
+        #expect(MusicMatch.albums(by: "Elton John", among: found).map(\.name) == ["Diamonds", "Madman"])
+        #expect(MusicMatch.albums(by: "", among: found).isEmpty)
+    }
+
     @Test func albumsTheLibraryAlreadyHasAreLeftOut() {
         let own = [item("Funk It Up", .album)]
         let others = [
