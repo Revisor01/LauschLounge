@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ · API key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · API-Schlüssel"
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -2054,22 +2064,22 @@
         }
       }
     },
-    "Music and audiobooks from your Jellyfin server. Lausch Lounge signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
+    "Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Lausch Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Lausch Lounge meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
+            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Melde dich mit Name und Passwort an oder mit einem Schlüssel aus dem Jellyfin-Dashboard unter API-Schlüssel und dem Namen des Benutzers, dessen Bibliothek erscheinen soll. Ein Schlüssel öffnet den ganzen Server, Kinderprofile meldest du deshalb besser mit eigenem Namen und Passwort an. Lausch Lounge behält nur das Token oder den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
           }
         }
       }
     },
-    "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. The password stays in this iPhone's keychain and never travels to the server itself.": {
+    "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this iPhone's keychain; the password itself never travels to the server.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik von Navidrome oder einem anderen Server, der Subsonic spricht, etwa Gonic oder Airsonic. Das Passwort bleibt im Schlüsselbund dieses iPhones und geht selbst nie an den Server."
+            "value": "Musik von Navidrome oder einem anderen Server, der Subsonic spricht, etwa Gonic oder Airsonic. Melde dich mit Name und Passwort an oder mit einem Schlüssel, den Navidrome ab 0.65 für jeden Player anlegt und jederzeit widerrufen kann. Passwort und Schlüssel bleiben im Schlüsselbund dieses iPhones; das Passwort selbst geht nie über die Leitung."
           }
         }
       }
@@ -3654,6 +3664,16 @@
         }
       }
     },
+    "Sign In With": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden mit"
+          }
+        }
+      }
+    },
     "Sign In with Plex": {
       "localizations": {
         "de": {
@@ -3690,6 +3710,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Angemeldet als %@"
+          }
+        }
+      }
+    },
+    "Signed in with an API key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit API-Schlüssel angemeldet"
           }
         }
       }
@@ -4074,6 +4104,16 @@
         }
       }
     },
+    "The server does not accept this key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server nimmt diesen Schlüssel nicht an."
+          }
+        }
+      }
+    },
     "The server does not accept this name and password.": {
       "localizations": {
         "de": {
@@ -4160,6 +4200,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Playlist nennt keinen Stream."
+          }
+        }
+      }
+    },
+    "This server has no user of that name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Server gibt es keinen Benutzer mit diesem Namen."
           }
         }
       }

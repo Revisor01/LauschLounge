@@ -34,13 +34,22 @@ public enum Subsonic {
         case frequent
     }
 
-    /// Login with a salted token, so the password itself never travels.
-    static func authentication(user: String, password: String, salt: String) -> [URLQueryItem] {
-        let token = Insecure.MD5.hash(data: Data((password + salt).utf8)).map { String(format: "%02x", $0) }.joined()
-        return [
-            URLQueryItem(name: "u", value: user), URLQueryItem(name: "t", value: token), URLQueryItem(name: "s", value: salt),
-            URLQueryItem(name: "v", value: apiVersion), URLQueryItem(name: "c", value: clientName), URLQueryItem(name: "f", value: "json"),
-        ]
+    /// How the app signs in: name and password, or a key made on the server.
+    public enum Credentials: Sendable, Equatable {
+        case password(user: String, password: String)
+        case apiKey(String)
+    }
+
+    /// A password travels only as a salted token; a key goes alone, since the extension forbids a name beside it.
+    static func authentication(_ credentials: Credentials, salt: String) -> [URLQueryItem] {
+        let common = [URLQueryItem(name: "v", value: apiVersion), URLQueryItem(name: "c", value: clientName), URLQueryItem(name: "f", value: "json")]
+        switch credentials {
+        case let .password(user, password):
+            let token = Insecure.MD5.hash(data: Data((password + salt).utf8)).map { String(format: "%02x", $0) }.joined()
+            return [URLQueryItem(name: "u", value: user), URLQueryItem(name: "t", value: token), URLQueryItem(name: "s", value: salt)] + common
+        case let .apiKey(key):
+            return [URLQueryItem(name: "apiKey", value: key)] + common
+        }
     }
 
     /// The body of an answer; a failed answer becomes an error, a wrong login the credentials error.
@@ -48,8 +57,8 @@ public enum Subsonic {
         let envelope = try JSONDecoder().decode(RawEnvelope.self, from: data)
         let body = envelope.response
         guard body.status == "ok" else {
-            // 40 is a wrong name or password, 41 a token login the server refuses for this account.
-            if let code = body.error?.code, code == 40 || code == 41 { throw MAError.invalidCredentials }
+            // 40 is a wrong name or password, 41 a token login the server refuses for this account, 44 a wrong key.
+            if let code = body.error?.code, [40, 41, 44].contains(code) { throw MAError.invalidCredentials }
             throw MAError.server(code: body.error?.code ?? 0, details: body.error?.message ?? "")
         }
         return body
@@ -110,17 +119,23 @@ public enum Subsonic {
 /// Browses and streams the music of one Subsonic server.
 public struct SubsonicClient: Sendable {
     public let base: URL
-    private let user: String
-    private let password: String
+    private let credentials: Subsonic.Credentials
     private let session: URLSession
     private let salt: @Sendable () -> String
 
-    public init(base: URL, user: String, password: String, session: URLSession = .shared, salt: @escaping @Sendable () -> String = { UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12).description }) {
+    public init(base: URL, credentials: Subsonic.Credentials, session: URLSession = .shared, salt: @escaping @Sendable () -> String = { UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12).description }) {
         self.base = base
-        self.user = user
-        self.password = password
+        self.credentials = credentials
         self.session = session
         self.salt = salt
+    }
+
+    public init(base: URL, user: String, password: String, session: URLSession = .shared, salt: @escaping @Sendable () -> String = { UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12).description }) {
+        self.init(base: base, credentials: .password(user: user, password: password), session: session, salt: salt)
+    }
+
+    public init(base: URL, apiKey: String, session: URLSession = .shared) {
+        self.init(base: base, credentials: .apiKey(apiKey), session: session)
     }
 
     /// Checks address and login; returns the server's own name where it gives one, such as "navidrome".
@@ -206,7 +221,7 @@ public struct SubsonicClient: Sendable {
 
     func url(_ method: String, _ parameters: [String: String] = [:]) -> URL? {
         guard var parts = URLComponents(url: base.appending(path: "rest/\(method)"), resolvingAgainstBaseURL: false) else { return nil }
-        parts.queryItems = Subsonic.authentication(user: user, password: password, salt: salt())
+        parts.queryItems = Subsonic.authentication(credentials, salt: salt())
             + parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         // A plus in the token or a name would read as a space.
         parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")

@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Navidrome und Jellyfin lassen sich wahlweise mit Name und Passwort oder mit einem API-Schlüssel verbinden. Bei Jellyfin gehört zum Schlüssel der Name des Benutzers, dessen Bibliothek erscheinen soll; die Einstellungen zeigen, wenn ein Konto per Schlüssel angemeldet ist.
 - Musik von mehreren Servern wird zusammengefasst: In der Suche, auf der Startseite und in den Listen unter „Alle Quellen“ erscheinen Künstler, Alben und Titel, die auf mehreren Servern liegen, nur einmal, mit dem Zeichen jedes Servers, der sie hat. Gespielt wird vom zuerst genannten.
 - Der Hörbuch-Tab zeigt oben neben der Ansicht eine Auswahl der Server, wenn Hörbücher von mehreren kommen: alle zusammen oder nur Audiobookshelf, Jellyfin oder Plex, wie im Musik-Tab.
 - Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher oder Podcasts. Sender sucht man im Radio-Tab.

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import LampionKit
 
-/// A Subsonic server such as Navidrome: address and name in the settings, the password in the keychain.
+/// A Subsonic server such as Navidrome: address and name in the settings, the password or key in the keychain.
 @MainActor
 @Observable
 final class SubsonicLink {
@@ -11,23 +11,29 @@ final class SubsonicLink {
     /// The server's own name, such as Navidrome, for the source menu.
     private(set) var serverName: String?
     private(set) var isConnected: Bool
+    /// Signed in with a key made on the server instead of name and password.
+    private(set) var usesKey: Bool
 
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic"))
     private static let serverKey = "subsonic.server"
     private static let userKey = "subsonic.user"
     private static let nameKey = "subsonic.name"
+    private static let authKey = "subsonic.auth"
 
     init() {
         let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
         user = ActiveProfile.defaults.string(forKey: Self.userKey)
         serverName = ActiveProfile.defaults.string(forKey: Self.nameKey)
+        usesKey = ActiveProfile.defaults.string(forKey: Self.authKey) == "apiKey"
         isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic")).value?.isEmpty == false
     }
 
     var client: SubsonicClient? {
-        guard let server, let user, let password = keychain.value, !password.isEmpty else { return nil }
-        return SubsonicClient(base: server, user: user, password: password)
+        guard let server, let secret = keychain.value, !secret.isEmpty else { return nil }
+        if usesKey { return SubsonicClient(base: server, apiKey: secret) }
+        guard let user else { return nil }
+        return SubsonicClient(base: server, user: user, password: secret)
     }
 
     func requireClient() throws -> SubsonicClient {
@@ -43,40 +49,58 @@ final class SubsonicLink {
 
     /// Checks the login with the server before keeping it; returns a message when it fails.
     func save(server address: String, user name: String, password: String) async -> String? {
-        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanUser = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var parts = URLComponents(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), parts.host != nil else {
-            return String(localized: "This address does not look right.")
-        }
-        while parts.path.hasSuffix("/") { parts.path.removeLast() }
-        // Whoever copies the address from the browser often brings the app's own path along.
-        if parts.path.hasSuffix("/app") { parts.path.removeLast(4) }
-        guard let url = parts.url else { return String(localized: "This address does not look right.") }
+        guard let url = Self.address(address) else { return String(localized: "This address does not look right.") }
+        return await keep(url, user: cleanUser, secret: password, client: SubsonicClient(base: url, user: cleanUser, password: password),
+                          refused: String(localized: "The server does not accept this name and password."))
+    }
+
+    /// Checks a key made on the server, such as a player key in Navidrome, before keeping it.
+    func save(server address: String, apiKey: String) async -> String? {
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = Self.address(address) else { return String(localized: "This address does not look right.") }
+        return await keep(url, user: nil, secret: key, client: SubsonicClient(base: url, apiKey: key),
+                          refused: String(localized: "The server does not accept this key."))
+    }
+
+    private func keep(_ url: URL, user name: String?, secret: String, client: SubsonicClient, refused: String) async -> String? {
         let type: String?
         do {
-            type = try await SubsonicClient(base: url, user: cleanUser, password: password).ping()
+            type = try await client.ping()
         } catch MAError.invalidCredentials {
-            return String(localized: "The server does not accept this name and password.")
+            return refused
         } catch {
             return error.localizedDescription
         }
         ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
-        ActiveProfile.defaults.set(cleanUser, forKey: Self.userKey)
+        ActiveProfile.defaults.set(name, forKey: Self.userKey)
         ActiveProfile.defaults.set(type, forKey: Self.nameKey)
-        keychain.save(password)
+        ActiveProfile.defaults.set(name == nil ? "apiKey" : "password", forKey: Self.authKey)
+        keychain.save(secret)
         server = url
-        user = cleanUser
+        user = name
         serverName = type
+        usesKey = name == nil
         isConnected = true
         return nil
     }
 
+    private static func address(_ text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var parts = URLComponents(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), parts.host != nil else { return nil }
+        while parts.path.hasSuffix("/") { parts.path.removeLast() }
+        // Whoever copies the address from the browser often brings the app's own path along.
+        if parts.path.hasSuffix("/app") { parts.path.removeLast(4) }
+        return parts.url
+    }
+
     func remove() {
         keychain.save("")
-        for key in [Self.serverKey, Self.userKey, Self.nameKey] { ActiveProfile.defaults.removeObject(forKey: key) }
+        for key in [Self.serverKey, Self.userKey, Self.nameKey, Self.authKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         server = nil
         user = nil
         serverName = nil
+        usesKey = false
         isConnected = false
     }
 }

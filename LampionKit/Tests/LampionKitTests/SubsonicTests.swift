@@ -33,6 +33,26 @@ struct SubsonicTests {
         #expect(query(other.url("ping"))["u"] == "a+b")
     }
 
+    // Mit API-Schlüssel steht nur der Schlüssel in der Adresse; Name und Token verbietet die Erweiterung.
+    @Test func apiKeyStandsAlone() {
+        let keyed = SubsonicClient(base: URL(string: "https://192.0.2.10/navidrome")!, apiKey: "k-123")
+        let parts = query(keyed.url("ping"))
+        #expect(parts["apiKey"] == "k-123")
+        #expect(parts["u"] == nil)
+        #expect(parts["t"] == nil)
+        #expect(parts["s"] == nil)
+        #expect(parts["p"] == nil)
+        #expect(parts["v"] == "1.16.1")
+        #expect(parts["c"] == "Lampion")
+        #expect(parts["f"] == "json")
+    }
+
+    // Navidrome 0.65 antwortet auf einen falschen Schlüssel mit Code 44, am 06.12.2026 gegen den Testserver geprüft.
+    @Test func wrongApiKeyIsCredentialsError() {
+        let data = Data(#"{"subsonic-response":{"status":"failed","version":"1.16.1","type":"navidrome","error":{"code":44,"message":"Invalid API key"}}}"#.utf8)
+        #expect(throws: MAError.invalidCredentials) { try Subsonic.body(from: data) }
+    }
+
     @Test func wrongLoginIsCredentialsError() throws {
         #expect(throws: MAError.invalidCredentials) { try Subsonic.body(from: fixture("subsonic_error")) }
     }

@@ -66,36 +66,49 @@ struct AudiobookshelfSettingsSection: View {
     }
 }
 
-/// A Subsonic server such as Navidrome: address, name and password, checked before they are kept.
+/// A Subsonic server such as Navidrome: address with name and password or with a key, checked before they are kept.
 struct SubsonicSettingsSection: View {
     @Environment(AppModel.self) private var model
+    @State private var method = SignInMethod.password
     @State private var server = ""
     @State private var user = ""
     @State private var password = ""
+    @State private var key = ""
     @State private var message: String?
     @State private var checking = false
+
+    private var complete: Bool {
+        !server.isEmpty && (method == .apiKey ? !key.isEmpty : !user.isEmpty && !password.isEmpty)
+    }
 
     var body: some View {
         let link = model.subsonic
         Section {
             if link.isConnected {
-                AccountRow(name: link.user, server: link.server?.host() ?? "")
+                AccountRow(name: link.user, server: link.server?.host() ?? "", viaKey: link.usesKey)
                 Button("Disconnect", role: .destructive) {
                     link.remove()
                     model.music.clear()
                 }
             } else {
+                SignInMethodPicker(method: $method)
                 TextField("https://music.example", text: $server)
                     .keyboardType(.URL)
                     .textContentType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                TextField("User Name", text: $user)
-                    .textContentType(.username)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                SecureField("Password", text: $password)
-                    .textContentType(.password)
+                if method == .apiKey {
+                    SecureField("API key", text: $key)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } else {
+                    TextField("User Name", text: $user)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField("Password", text: $password)
+                        .textContentType(.password)
+                }
                 Button {
                     Task { await save() }
                 } label: {
@@ -104,7 +117,7 @@ struct SubsonicSettingsSection: View {
                         if checking { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(server.isEmpty || user.isEmpty || password.isEmpty || checking)
+                .disabled(!complete || checking)
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red)
                 }
@@ -112,35 +125,44 @@ struct SubsonicSettingsSection: View {
         } header: {
             Text("Navidrome and Subsonic")
         } footer: {
-            Text("Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. The password stays in this iPhone's keychain and never travels to the server itself.")
+            Text("Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this iPhone's keychain; the password itself never travels to the server.")
         }
     }
 
     private func save() async {
         checking = true
         defer { checking = false }
-        message = await model.subsonic.save(server: server, user: user, password: password)
+        message = method == .apiKey
+            ? await model.subsonic.save(server: server, apiKey: key)
+            : await model.subsonic.save(server: server, user: user, password: password)
         if message == nil {
             password = ""
+            key = ""
             model.music.clear()
         }
     }
 }
 
-/// Jellyfin: address, name and password; only the token from signing in is kept.
+/// Jellyfin: address and name with a password or a dashboard key; only the token or key is kept.
 struct JellyfinSettingsSection: View {
     @Environment(AppModel.self) private var model
+    @State private var method = SignInMethod.password
     @State private var server = ""
     @State private var user = ""
     @State private var password = ""
+    @State private var key = ""
     @State private var message: String?
     @State private var checking = false
+
+    private var complete: Bool {
+        !server.isEmpty && !user.isEmpty && (method == .apiKey ? !key.isEmpty : !password.isEmpty)
+    }
 
     var body: some View {
         let link = model.jellyfin
         Section {
             if link.isConnected {
-                AccountRow(name: link.user, server: link.server?.host() ?? "")
+                AccountRow(name: link.user, server: link.server?.host() ?? "", viaKey: link.usesKey)
                 Toggle("Audiobooks", isOn: Binding(get: { model.books.usesJellyfin }, set: { model.books.setUsesJellyfin($0) }))
                 Button("Disconnect", role: .destructive) {
                     model.books.setUsesJellyfin(false)
@@ -148,6 +170,7 @@ struct JellyfinSettingsSection: View {
                     model.music.clear()
                 }
             } else {
+                SignInMethodPicker(method: $method)
                 TextField("https://jellyfin.example", text: $server)
                     .keyboardType(.URL)
                     .textContentType(.URL)
@@ -157,8 +180,14 @@ struct JellyfinSettingsSection: View {
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                SecureField("Password", text: $password)
-                    .textContentType(.password)
+                if method == .apiKey {
+                    SecureField("API key", text: $key)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } else {
+                    SecureField("Password", text: $password)
+                        .textContentType(.password)
+                }
                 Button {
                     Task { await save() }
                 } label: {
@@ -167,7 +196,7 @@ struct JellyfinSettingsSection: View {
                         if checking { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(server.isEmpty || user.isEmpty || password.isEmpty || checking)
+                .disabled(!complete || checking)
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red)
                 }
@@ -175,18 +204,38 @@ struct JellyfinSettingsSection: View {
         } header: {
             Text("Jellyfin")
         } footer: {
-            Text("Music and audiobooks from your Jellyfin server. Lausch Lounge signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
+            Text("Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Lausch Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
         }
     }
 
     private func save() async {
         checking = true
         defer { checking = false }
-        message = await model.jellyfin.save(server: server, user: user, password: password)
+        message = method == .apiKey
+            ? await model.jellyfin.save(server: server, apiKey: key, user: user)
+            : await model.jellyfin.save(server: server, user: user, password: password)
         if message == nil {
             password = ""
+            key = ""
             model.music.clear()
         }
+    }
+}
+
+/// Name and password, or a key made on the server.
+enum SignInMethod: Hashable {
+    case password, apiKey
+}
+
+struct SignInMethodPicker: View {
+    @Binding var method: SignInMethod
+
+    var body: some View {
+        Picker("Sign In With", selection: $method) {
+            Text("Password").tag(SignInMethod.password)
+            Text("API key").tag(SignInMethod.apiKey)
+        }
+        .pickerStyle(.segmented)
     }
 }
 
@@ -317,6 +366,7 @@ struct CloudSyncSection: View {
 struct AccountRow: View {
     let name: String?
     let server: String
+    var viaKey = false
 
     var body: some View {
         LabeledContent {
@@ -324,7 +374,11 @@ struct AccountRow: View {
         } label: {
             if let name {
                 Text("Signed in as \(name)")
-                Text(verbatim: server)
+            } else if viaKey {
+                Text("Signed in with an API key")
+            }
+            if viaKey, name != nil {
+                Text("\(server) · API key")
             } else {
                 Text(verbatim: server)
             }

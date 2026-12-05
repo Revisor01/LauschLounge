@@ -153,4 +153,18 @@ struct JellyfinTests {
         let other = MediaItem(itemId: "1", provider: "subsonic", name: "S", uri: "subsonic://track/1", mediaType: .track)
         #expect(client.streamURL(for: other) == nil)
     }
+
+    // Ein API-Schlüssel gehört keinem Benutzer; die App sucht den genannten in der Benutzerliste, Groß- und Kleinschreibung egal.
+    @Test func apiKeyFindsTheNamedUser() throws {
+        let data = Data(#"[{"Name":"kind","Id":"u-kind"},{"Name":"Simon","Id":"u-simon"}]"#.utf8)
+        #expect(try Jellyfin.userId(named: "simon", from: data) == "u-simon")
+        #expect(try Jellyfin.userId(named: " Kind ", from: data) == "u-kind")
+        #expect(try Jellyfin.userId(named: "anna", from: data) == nil)
+    }
+
+    @Test func apiKeyGoesInTheHeader() throws {
+        let request = try #require(JellyfinClient.usersRequest(base: URL(string: "https://192.0.2.40:8096")!, apiKey: "key-9", deviceId: "dev-1"))
+        #expect(request.url?.absoluteString == "https://192.0.2.40:8096/Users")
+        #expect(request.value(forHTTPHeaderField: "Authorization")?.hasSuffix(#", Token="key-9""#) == true)
+    }
 }

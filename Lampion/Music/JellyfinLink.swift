@@ -2,13 +2,15 @@ import Foundation
 import Observation
 import LampionKit
 
-/// A Jellyfin server: address and user in the settings, the token from signing in in the keychain; the password is not kept.
+/// A Jellyfin server: address and user in the settings, the token from signing in or a dashboard key in the keychain; the password is not kept.
 @MainActor
 @Observable
 final class JellyfinLink {
     private(set) var server: URL?
     private(set) var user: String?
     private(set) var isConnected: Bool
+    /// Signed in with a key from the dashboard instead of a password.
+    private(set) var usesKey: Bool
     /// Whether the books of its book libraries show; nil until chosen.
     var audiobooks: Bool? {
         didSet { ActiveProfile.defaults.set(audiobooks, forKey: Self.audiobooksKey) }
@@ -20,6 +22,7 @@ final class JellyfinLink {
     private static let userIdKey = "jellyfin.userId"
     private static let deviceKey = "jellyfin.device"
     private static let audiobooksKey = "jellyfin.audiobooks"
+    private static let authKey = "jellyfin.auth"
 
 
     init() {
@@ -27,6 +30,7 @@ final class JellyfinLink {
         server = stored
         user = ActiveProfile.defaults.string(forKey: Self.userKey)
         audiobooks = ActiveProfile.defaults.object(forKey: Self.audiobooksKey) as? Bool
+        usesKey = ActiveProfile.defaults.string(forKey: Self.authKey) == "apiKey"
         isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin")).value?.isEmpty == false
     }
 
@@ -50,40 +54,66 @@ final class JellyfinLink {
 
     /// Signs in with the server before keeping anything; returns a message when it fails.
     func save(server address: String, user name: String, password: String) async -> String? {
-        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanUser = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var parts = URLComponents(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), parts.host != nil else {
-            return String(localized: "This address does not look right.")
-        }
-        parts.fragment = nil
-        parts.query = nil
-        while parts.path.hasSuffix("/") { parts.path.removeLast() }
-        // Whoever copies the address from the browser often brings the web app's path along.
-        if parts.path.hasSuffix("/web") { parts.path.removeLast(4) }
-        guard let url = parts.url else { return String(localized: "This address does not look right.") }
-        let session: Jellyfin.Session
+        guard let url = Self.address(address) else { return String(localized: "This address does not look right.") }
         do {
-            session = try await JellyfinClient.signIn(base: url, user: cleanUser, password: password, deviceId: deviceId)
+            let session = try await JellyfinClient.signIn(base: url, user: cleanUser, password: password, deviceId: deviceId)
+            keep(url, user: cleanUser, session: session, viaKey: false)
+            return nil
         } catch MAError.invalidCredentials {
             return String(localized: "The server does not accept this name and password.")
         } catch {
             return error.localizedDescription
         }
+    }
+
+    /// Signs in with a key from the dashboard; the key opens every user, so the named one decides what shows.
+    func save(server address: String, apiKey: String, user name: String) async -> String? {
+        let cleanUser = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = Self.address(address) else { return String(localized: "This address does not look right.") }
+        do {
+            guard let session = try await JellyfinClient.signIn(base: url, apiKey: key, user: cleanUser, deviceId: deviceId) else {
+                return String(localized: "This server has no user of that name.")
+            }
+            keep(url, user: cleanUser, session: session, viaKey: true)
+            return nil
+        } catch MAError.invalidCredentials {
+            return String(localized: "The server does not accept this key.")
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    private func keep(_ url: URL, user name: String, session: Jellyfin.Session, viaKey: Bool) {
         ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
-        ActiveProfile.defaults.set(cleanUser, forKey: Self.userKey)
+        ActiveProfile.defaults.set(name, forKey: Self.userKey)
         ActiveProfile.defaults.set(session.userId, forKey: Self.userIdKey)
+        ActiveProfile.defaults.set(viaKey ? "apiKey" : "password", forKey: Self.authKey)
         keychain.save(session.token)
         server = url
-        user = cleanUser
+        user = name
+        usesKey = viaKey
         isConnected = true
-        return nil
+    }
+
+    private static func address(_ text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var parts = URLComponents(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), parts.host != nil else { return nil }
+        parts.fragment = nil
+        parts.query = nil
+        while parts.path.hasSuffix("/") { parts.path.removeLast() }
+        // Whoever copies the address from the browser often brings the web app's path along.
+        if parts.path.hasSuffix("/web") { parts.path.removeLast(4) }
+        return parts.url
     }
 
     func remove() {
         keychain.save("")
-        for key in [Self.serverKey, Self.userKey, Self.userIdKey, Self.audiobooksKey] { ActiveProfile.defaults.removeObject(forKey: key) }
+        for key in [Self.serverKey, Self.userKey, Self.userIdKey, Self.audiobooksKey, Self.authKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         server = nil
         user = nil
+        usesKey = false
         audiobooks = nil
         isConnected = false
     }

@@ -48,6 +48,13 @@ public enum Jellyfin {
         return "MediaBrowser " + parts.joined(separator: ", ")
     }
 
+    /// The id of the named user in the server's user list; nil when there is none of that name.
+    public static func userId(named name: String, from data: Data) throws -> String? {
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try JSONDecoder().decode([RawAuth.User].self, from: data)
+            .first { ($0.Name ?? "").compare(wanted, options: .caseInsensitive) == .orderedSame }?.Id
+    }
+
     public static func session(from data: Data) throws -> Session {
         let raw = try JSONDecoder().decode(RawAuth.self, from: data)
         guard !raw.AccessToken.isEmpty else { throw MAError.unexpectedResponse }
@@ -112,6 +119,23 @@ public struct JellyfinClient: Sendable {
         if status == 401 || status == 403 { throw MAError.invalidCredentials }
         guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }
         return try Jellyfin.session(from: data)
+    }
+
+    /// Signs in with a key made in the server's dashboard; a key belongs to no user, so the named one is looked up.
+    /// Returns nil when the server has no user of that name.
+    public static func signIn(base: URL, apiKey: String, user: String, deviceId: String, session: URLSession = .shared) async throws -> Jellyfin.Session? {
+        guard let request = usersRequest(base: base, apiKey: apiKey, deviceId: deviceId) else { throw MAError.invalidAddress }
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401 || status == 403 { throw MAError.invalidCredentials }
+        guard (200..<300).contains(status) else { throw MAError.server(code: status, details: "HTTP \(status)") }
+        return try Jellyfin.userId(named: user, from: data).map { Jellyfin.Session(userId: $0, token: apiKey, serverName: nil) }
+    }
+
+    static func usersRequest(base: URL, apiKey: String, deviceId: String) -> URLRequest? {
+        var request = URLRequest(url: base.appending(path: "Users"), timeoutInterval: 20)
+        request.setValue(Jellyfin.authorization(deviceId: deviceId, token: apiKey), forHTTPHeaderField: "Authorization")
+        return request
     }
 
     public func albums(_ order: Jellyfin.AlbumOrder, start: Int = 0, limit: Int = 60) async throws -> Jellyfin.Page {
@@ -231,7 +255,7 @@ public struct JellyfinClient: Sendable {
 }
 
 struct RawAuth: Decodable {
-    struct User: Decodable { let Id: String; let ServerName: String? }
+    struct User: Decodable { let Id: String; let Name: String?; let ServerName: String? }
     let User: User
     let AccessToken: String
 }
