@@ -283,6 +283,16 @@ final class MusicLibrary {
         }
     }
 
+    /// The same artist on Spotify, found by name, when Spotify is connected.
+    func spotifyArtist(named name: String) async -> MediaItem? {
+        if let bridge = spotify.bridge {
+            return MusicMatch.artist(named: name, among: (try? await bridge.search(name))?.artists ?? [])
+        }
+        guard spotify.hasWebToken else { return nil }
+        let found = try? await spotify.client.search(name, types: [.artist], limit: 10)
+        return MusicMatch.artist(named: name, among: found?.artists?.items ?? [])
+    }
+
     /// Spotify lists in pages of 50; a long playlist needs several, but not without end.
     private func all(_ load: @escaping (Int) async throws -> Spotify.Page) async throws -> [MediaItem] {
         var items: [MediaItem] = []

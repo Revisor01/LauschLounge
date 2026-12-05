@@ -2084,6 +2084,16 @@
         }
       }
     },
+    "On Spotify": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Spotify"
+          }
+        }
+      }
+    },
     "On this iPhone": {
       "localizations": {
         "de": {

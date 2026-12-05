@@ -11,6 +11,8 @@ struct ArtistDetailView: View {
     @State private var failed: String?
     @State private var glow = Theme.glow
     @State private var showsAllTracks = false
+    @State private var spotifyAlbums: [MediaItem] = []
+    @State private var spotifyTracks: [MediaItem] = []
 
     private var artist: MediaItem { item }
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(140)), spacing: 14, alignment: .top)] }
@@ -39,6 +41,20 @@ struct ArtistDetailView: View {
                     }
                 }
                 .padding(.horizontal)
+            }
+            if !spotifyAlbums.isEmpty || !spotifyTracks.isEmpty {
+                DetailSectionTitle(title: "On Spotify")
+                ForEach(spotifyTracks) { track in
+                    TrackLine(track: track, showsArtist: false) { model.play(spotifyTracks, startingAt: track) }
+                }
+                if !spotifyAlbums.isEmpty {
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        ForEach(spotifyAlbums) { album in
+                            CoverCell(item: album, caption: album.year.flatMap { $0 > 0 ? String($0) : nil })
+                        }
+                    }
+                    .padding(.horizontal)
+                }
             }
             DetailState(loading: loading, failed: failed, isEmpty: topTracks.isEmpty && albums.isEmpty)
             if !loading, failed == nil, topTracks.isEmpty, albums.isEmpty {
@@ -79,6 +95,15 @@ struct ArtistDetailView: View {
             failed = MusicLibrary.message(error)
         }
         topTracks = await top
+        await loadSpotify()
+    }
+
+    /// What Spotify has of a library artist beyond the library; the receiver lists no albums, so it gives tracks.
+    private func loadSpotify() async {
+        guard artist.provider == "plex", let match = await model.music.spotifyArtist(named: artist.name) else { return }
+        let found = (try? await model.music.albums(of: match)) ?? []
+        spotifyAlbums = MusicMatch.missing(found, from: albums).newestFirst
+        if found.isEmpty { spotifyTracks = Array(((try? await model.music.tracks(of: match)) ?? []).prefix(10)) }
     }
 }
 

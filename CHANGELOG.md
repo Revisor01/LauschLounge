@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“, was es von dem Künstler dort zusätzlich gibt.
 - Das Download-Menü eines Albums oder einer Playlist nennt den belegten Speicher.
 - Album- und Playlist-Cover zeigen, ob alles geladen ist oder nur ein Teil (gestrichelter Rand).
 - Langes Drücken auf eine Reihe oder ein Buch unter „Reihe fortsetzen“ blendet die Reihe dort aus oder holt sie zurück.
