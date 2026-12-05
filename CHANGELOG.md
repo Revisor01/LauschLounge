@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Einstellungen zeigen bei Plex, Audiobookshelf, Jellyfin und Navidrome, mit welchem Konto die App angemeldet ist.
 - Hörbücher unter „Weiterhören“ lassen sich lange gedrückt aus der Reihe nehmen, auf den Anfang zurücksetzen oder als beendet markieren; das gilt auch in Audiobookshelf.
 - Abgleich über iCloud: Abonnierte Podcasts, der Stand jeder Folge und die Lieblingssender sind auf iPhone und iPad gleich (Einstellungen, an).
 - Hörprotokoll: Gehörte Titel gehen an ListenBrainz (mit dem eigenen Token) und an Last.fm, von jedem Server; der laufende Titel erscheint dort als „läuft gerade“ (Einstellungen > Musikwiedergabe).

@@ -66,8 +66,19 @@ public struct AudiobookshelfClient: Sendable {
 
     /// Whether address and key work.
     public func verify() async throws {
-        let (_, response) = try await session.data(for: request(path: "/api/me"))
+        _ = try await userName()
+    }
+
+    /// The name of the account the key belongs to.
+    public func userName() async throws -> String {
+        let (data, response) = try await session.data(for: request(path: "/api/me"))
         try Self.check(response)
+        return try Self.userName(from: data)
+    }
+
+    static func userName(from data: Data) throws -> String {
+        struct Me: Decodable { let username: String }
+        return try JSONDecoder().decode(Me.self, from: data).username
     }
 
     /// The request for one file, signed with the key; it suits a background download.

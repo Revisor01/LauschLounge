@@ -30,6 +30,20 @@ struct PlexTests {
         #expect(servers[0].accessToken == "server-token")
     }
 
+    // Feldnamen am 05.12.2026 von plex.tv/api/v2/user abgelesen, Werte erfunden.
+    @Test func accountShowsItsName() throws {
+        let user = try Plex.user(from: fixture("plex_user"))
+        #expect(user.uuid == "a1b2c3d4e5f60718")
+        #expect(user.name == "Anna B.")
+        #expect(user.restricted == false)
+    }
+
+    @Test func managedUserWithoutFriendlyNameKeepsTitle() throws {
+        let user = try Plex.user(from: Data(#"{"id":7,"uuid":"k1","title":"Kinder","friendlyName":null,"username":null,"restricted":true}"#.utf8))
+        #expect(user.name == "Kinder")
+        #expect(user.restricted == true)
+    }
+
     @Test func signInPageCarriesCodeAndClient() {
         let url = Plex.signInURL(code: "abc", clientId: "client-1").absoluteString
         #expect(url.hasPrefix("https://app.plex.tv/auth#?"))

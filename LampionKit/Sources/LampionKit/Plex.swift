@@ -36,6 +36,22 @@ public enum Plex {
         return parts.url!
     }
 
+    /// A plex.tv account, the main one or a managed user of a Plex Home.
+    public struct User: Decodable, Sendable, Equatable {
+        public let id: Int
+        public let uuid: String
+        public let title: String
+        public let friendlyName: String?
+        public let restricted: Bool?
+
+        /// What Plex itself shows: the chosen name, else the account title.
+        public var name: String { friendlyName.flatMap { $0.isEmpty ? nil : $0 } ?? title }
+    }
+
+    public static func user(from data: Data) throws -> User {
+        try JSONDecoder().decode(User.self, from: data)
+    }
+
     /// A media server of the account with the ways to reach it.
     public struct Server: Decodable, Sendable, Equatable, Identifiable {
         public struct Connection: Decodable, Sendable, Equatable {
@@ -140,6 +156,13 @@ public struct PlexAccount: Sendable {
         var request = URLRequest(url: URL(string: "https://clients.plex.tv/api/v2/resources?includeHttps=1&includeRelay=1")!, timeoutInterval: 20)
         Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
         return try Plex.servers(from: try await load(request))
+    }
+
+    /// The account a token belongs to.
+    public func user(token: String) async throws -> Plex.User {
+        var request = URLRequest(url: URL(string: "https://plex.tv/api/v2/user")!, timeoutInterval: 15)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return try Plex.user(from: try await load(request))
     }
 
     private func load(_ request: URLRequest) async throws -> Data {

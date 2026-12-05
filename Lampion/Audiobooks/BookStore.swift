@@ -8,13 +8,17 @@ import LampionKit
 final class AudiobookshelfLink {
     private(set) var server: URL?
     private(set) var isConnected: Bool
+    /// The account the key belongs to.
+    private(set) var userName: String?
 
     @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.audiobookshelf")
     private static let serverKey = "audiobookshelf.server"
+    private static let userKey = "audiobookshelf.user"
 
     init() {
         let stored = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
+        userName = UserDefaults.standard.string(forKey: Self.userKey)
         isConnected = stored != nil && KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
     }
 
@@ -43,8 +47,9 @@ final class AudiobookshelfLink {
         guard let url = URL(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), url.host() != nil else {
             return String(localized: "This address does not look right.")
         }
+        let name: String
         do {
-            try await AudiobookshelfClient(base: url, key: cleanKey).verify()
+            name = try await AudiobookshelfClient(base: url, key: cleanKey).userName()
         } catch MAError.invalidCredentials {
             return String(localized: "Audiobookshelf does not accept this key.")
         } catch {
@@ -54,13 +59,27 @@ final class AudiobookshelfLink {
         keychain.save(cleanKey)
         server = url
         isConnected = true
+        keepUserName(name)
         return nil
+    }
+
+    /// Connections from before the name was kept learn it once.
+    func loadUserName() async {
+        guard isConnected, userName == nil, let client else { return }
+        if let name = try? await client.userName() { keepUserName(name) }
+    }
+
+    private func keepUserName(_ name: String) {
+        userName = name
+        UserDefaults.standard.set(name, forKey: Self.userKey)
     }
 
     func remove() {
         keychain.save("")
         UserDefaults.standard.removeObject(forKey: Self.serverKey)
+        UserDefaults.standard.removeObject(forKey: Self.userKey)
         server = nil
+        userName = nil
         isConnected = false
     }
 }

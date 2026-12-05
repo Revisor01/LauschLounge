@@ -15,6 +15,8 @@ final class PlexLink {
 
     private(set) var signIn: SignIn = .idle
     private(set) var serverName: String?
+    /// The plex.tv account signed in, as Plex shows it.
+    private(set) var accountName: String?
     private(set) var isSignedIn: Bool
 
     @ObservationIgnored private let accountKey = KeychainItem(service: "de.godsapp.lampion.plex")
@@ -27,6 +29,7 @@ final class PlexLink {
     private static let serverIdKey = "plex.serverId"
     private static let serverNameKey = "plex.serverName"
     private static let addressesKey = "plex.addresses"
+    private static let accountNameKey = "plex.accountName"
 
     /// Stays the same for this installation, so plex.tv lists Lampion as one device.
     let clientId: String
@@ -40,6 +43,7 @@ final class PlexLink {
             defaults.set(clientId, forKey: Self.clientIdKey)
         }
         serverName = defaults.string(forKey: Self.serverNameKey)
+        accountName = defaults.string(forKey: Self.accountNameKey)
         isSignedIn = KeychainItem(service: "de.godsapp.lampion.plex.server").value?.isEmpty == false
     }
 
@@ -77,8 +81,9 @@ final class PlexLink {
         cancelSignIn()
         accountKey.save("")
         serverKey.save("")
-        for key in [Self.serverIdKey, Self.serverNameKey, Self.addressesKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [Self.serverIdKey, Self.serverNameKey, Self.addressesKey, Self.accountNameKey] { UserDefaults.standard.removeObject(forKey: key) }
         serverName = nil
+        accountName = nil
         reachedAddress = nil
         isSignedIn = false
     }
@@ -99,6 +104,19 @@ final class PlexLink {
         reachedAddress = nil
         isSignedIn = true
         signIn = .idle
+        keepAccountName(try? await account.user(token: token).name)
+    }
+
+    /// Sign-ins from before the name was kept learn it once.
+    func loadAccountName() async {
+        guard isSignedIn, accountName == nil, let token = accountKey.value, !token.isEmpty else { return }
+        keepAccountName(try? await PlexAccount(clientId: clientId).user(token: token).name)
+    }
+
+    private func keepAccountName(_ name: String?) {
+        guard let name else { return }
+        accountName = name
+        UserDefaults.standard.set(name, forKey: Self.accountNameKey)
     }
 
     /// The music library at the address that answered last; covers need an address right away.

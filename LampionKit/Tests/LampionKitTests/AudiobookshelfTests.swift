@@ -14,6 +14,11 @@ struct AudiobookshelfTests {
         #expect(files[0].mimeType == "audio/mp4")
     }
 
+    @Test func accountNameFromMe() throws {
+        #expect(try AudiobookshelfClient.userName(from: fixture("abs_me")) == "hoerer")
+        #expect(throws: (any Error).self) { try AudiobookshelfClient.userName(from: Data(#"{"id":"u"}"#.utf8)) }
+    }
+
     @Test func downloadRequestCarriesTheKey() throws {
         let file = try #require(try AudiobookshelfClient.audioFiles(from: fixture("abs_item")).first)
         let client = AudiobookshelfClient(base: URL(string: "https://abs.example")!, key: "geheim")

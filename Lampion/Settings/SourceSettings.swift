@@ -13,11 +13,8 @@ struct AudiobookshelfSettingsSection: View {
         let link = model.audiobookshelf
         Section {
             if link.isConnected {
-                LabeledContent {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                } label: {
-                    Text(verbatim: link.server?.host() ?? "Audiobookshelf")
-                }
+                AccountRow(name: link.userName, server: link.server?.host() ?? "Audiobookshelf")
+                    .task { await link.loadUserName() }
                 if !model.books.hiddenSeries.isEmpty {
                     NavigationLink {
                         HiddenSeriesView()
@@ -82,11 +79,7 @@ struct SubsonicSettingsSection: View {
         let link = model.subsonic
         Section {
             if link.isConnected {
-                LabeledContent {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                } label: {
-                    Text(verbatim: [link.user, link.server?.host()].compactMap { $0 }.joined(separator: " @ "))
-                }
+                AccountRow(name: link.user, server: link.server?.host() ?? "")
                 Button("Disconnect", role: .destructive) {
                     link.remove()
                     model.music.clear()
@@ -147,11 +140,7 @@ struct JellyfinSettingsSection: View {
         let link = model.jellyfin
         Section {
             if link.isConnected {
-                LabeledContent {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                } label: {
-                    Text(verbatim: [link.user, link.server?.host()].compactMap { $0 }.joined(separator: " @ "))
-                }
+                AccountRow(name: link.user, server: link.server?.host() ?? "")
                 Button("Disconnect", role: .destructive) {
                     link.remove()
                     model.music.clear()
@@ -207,11 +196,8 @@ struct PlexSettingsSection: View {
         let plex = model.plex
         Section {
             if plex.isSignedIn {
-                LabeledContent {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                } label: {
-                    Text("Connected to \(plex.serverName ?? "Plex")")
-                }
+                AccountRow(name: plex.accountName, server: plex.serverName ?? "Plex")
+                    .task { await plex.loadAccountName() }
                 PlexLibraryToggles()
                 Button("Sign Out of Plex", role: .destructive) {
                     plex.signOut()
@@ -297,6 +283,25 @@ struct CloudSyncSection: View {
             Toggle("Sync with iCloud", isOn: $cloud.isEnabled)
         } footer: {
             Text("Followed podcasts, how far each episode was heard and favorite stations stay the same on your iPhone and iPad. Server accounts stay on each device.")
+        }
+    }
+}
+
+/// Which account a source uses, and on which server.
+struct AccountRow: View {
+    let name: String?
+    let server: String
+
+    var body: some View {
+        LabeledContent {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+        } label: {
+            if let name {
+                Text("Signed in as \(name)")
+                Text(verbatim: server)
+            } else {
+                Text(verbatim: server)
+            }
         }
     }
 }
