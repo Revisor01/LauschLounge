@@ -6,7 +6,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Tage nach dem Hören"
+            "value": "Nach %@ Tagen"
           }
         }
       }
@@ -409,7 +409,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbuch gilt als beendet"
+            "value": "Hörbuch beendet"
           }
         }
       }
@@ -1039,7 +1039,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folge gilt als gehört"
+            "value": "Folge gehört"
           }
         }
       }
@@ -2109,7 +2109,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sobald gehört"
+            "value": "Sofort"
           }
         }
       }
@@ -2129,7 +2129,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einen Tag nach dem Hören"
+            "value": "Nach 1 Tag"
           }
         }
       }
@@ -2779,7 +2779,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gehörte Folgen entfernen"
+            "value": "Gehörte entfernen"
           }
         }
       }
