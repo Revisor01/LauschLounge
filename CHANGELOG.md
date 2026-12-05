@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher, Podcasts oder Radio.
+- Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher oder Podcasts. Sender sucht man im Radio-Tab.
 - Der Musik-Tab hat eine eigene Suche nach Künstlern, Alben und Titeln, wie die Tabs Hörbücher, Podcasts und Radio.
 - Jedes Profil verwaltet seine Podcasts und Sender in seinen eigenen Einstellungen: suchen, per Link hinzufügen, aus dem eigenen Profil übernehmen oder entfernen; ein Kinderprofil bekommt dort Kindersender vorgeschlagen.
 - Radiosender lassen sich wie Podcasts per Link hinzufügen: mit der Adresse des Streams oder einer .pls- oder .m3u-Datei; sie landen bei den Favoriten.
@@ -80,7 +80,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Alles spielt direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm; über AirPlay geht der Ton an jeden AirPlay-Lautsprecher.
 - Tabs erscheinen nur für verbundene Quellen: Musik mit Plex, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.
 - Eine Begrüßung beim ersten Start, auf der sich die Quellen gleich verbinden lassen.
-- Eine Suche über Musik aller Quellen, Hörbücher (auch nach Reihe, Autor und Sprecher), abonnierte Podcasts mit ihren Folgen, neue Podcasts zum Abonnieren und Radiosender; jeder Bereich zeigt erst fünf Treffer und klappt auf.
+- Eine Suche über Musik aller Quellen, Hörbücher (auch nach Reihe, Autor und Sprecher), abonnierte Podcasts mit ihren Folgen, und neue Podcasts zum Abonnieren; jeder Bereich zeigt erst fünf Treffer und klappt auf.
 - Wiedergabe mit Cover, Spulen, Lautstärke, Zufall und Wiederholen, bei Hörbüchern und Podcasts mit einstellbaren Sprüngen zurück und vor.
 - Warteschlange ansehen, Titel als Nächstes oder hinten anstellen, umsortieren, entfernen und leeren.
 - Kapitelmarken im Fortschrittsbalken, Wiedergabetempo und Schlaf-Timer bis zum Ende des Kapitels oder der Folge; Radio zeigt „Live“ statt eines Balkens.

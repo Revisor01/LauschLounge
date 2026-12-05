@@ -3,7 +3,7 @@ import LampionKit
 
 /// Which kind of media a search looks through.
 enum SearchScope: Hashable, CaseIterable {
-    case all, music, audiobooks, podcasts, radio
+    case all, music, audiobooks, podcasts
 
     var title: LocalizedStringKey {
         switch self {
@@ -11,7 +11,6 @@ enum SearchScope: Hashable, CaseIterable {
         case .music: "Music"
         case .audiobooks: "Audiobooks"
         case .podcasts: "Podcasts"
-        case .radio: "Radio"
         }
     }
 
@@ -25,7 +24,7 @@ struct SearchView: View {
     @State private var scope: SearchScope = .all
 
     private var scopes: [SearchScope] {
-        [.all] + [(SearchScope.music, model.showsMusic), (.audiobooks, model.showsAudiobooks), (.podcasts, model.showsPodcasts), (.radio, model.showsRadio)]
+        [.all] + [(SearchScope.music, model.showsMusic), (.audiobooks, model.showsAudiobooks), (.podcasts, model.showsPodcasts)]
             .filter(\.1).map(\.0)
     }
 
@@ -39,7 +38,7 @@ struct SearchView: View {
     }
 }
 
-/// The hits for a query: music, audiobooks, podcasts with their episodes, stations and new podcasts.
+/// The hits for a query: music, audiobooks, podcasts with their episodes and new podcasts; stations have their own tab's search.
 struct SearchResults: View {
     @Environment(AppModel.self) private var model
     let query: String
@@ -48,7 +47,6 @@ struct SearchResults: View {
     @State private var books: [MediaItem] = []
     @State private var podcasts: [MediaItem] = []
     @State private var episodes: [Episode] = []
-    @State private var stations: [MediaItem] = []
     @State private var directory: [PodcastSearch.Result] = []
     @State private var searching = false
     @State private var open: Set<String> = []
@@ -63,7 +61,7 @@ struct SearchResults: View {
     private static let collapsed = 5
 
     private var isEmpty: Bool {
-        (music?.isEmpty ?? true) && books.isEmpty && podcasts.isEmpty && episodes.isEmpty && stations.isEmpty && directory.isEmpty
+        (music?.isEmpty ?? true) && books.isEmpty && podcasts.isEmpty && episodes.isEmpty && directory.isEmpty
     }
 
     var body: some View {
@@ -79,7 +77,6 @@ struct SearchResults: View {
             if let music {
                 section("Playlists", music.playlists) { MediaRow(item: $0) }
             }
-            section("Radio", stations) { StationRow(station: $0) }
             section("New Podcasts", directory) { result in
                 DirectoryRow(result: result, following: following) { follow(result.feed) }
             }
@@ -87,7 +84,7 @@ struct SearchResults: View {
         .listStyle(.plain)
         .overlay {
             if query.trimmingCharacters(in: .whitespaces).count < 2 {
-                ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Artists, albums, tracks, audiobooks, podcasts and stations from all sources."))
+                ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Artists, albums, tracks, audiobooks and podcasts from all sources."))
             } else if searching, isEmpty {
                 ProgressView()
             } else if isEmpty {
@@ -130,7 +127,6 @@ struct SearchResults: View {
             books = []
             podcasts = []
             episodes = []
-            stations = []
             directory = []
             open = []
             return
@@ -138,7 +134,6 @@ struct SearchResults: View {
         let music = model.showsMusic && scope.includes(.music)
         let audiobooks = model.showsAudiobooks && scope.includes(.audiobooks)
         let podcasts = model.showsPodcasts && scope.includes(.podcasts)
-        let radio = model.showsRadio && scope.includes(.radio)
         // Waits for a pause in typing, so not every letter becomes a request.
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
@@ -154,14 +149,12 @@ struct SearchResults: View {
         async let foundBooks = audiobooks ? await model.books.search(needle) : []
         // A locked child's profile finds only what it holds; servers answer for the child's own account.
         let open = !model.isLocked
-        async let foundStations = radio && open ? (try? await model.radio.search(needle)) ?? [] : []
         async let foundDirectory = podcasts && open ? (try? await PodcastSearch.search(needle)) ?? [] : []
-        let results = await (foundMusic, foundBooks, foundStations, foundDirectory)
+        let results = await (foundMusic, foundBooks, foundDirectory)
         guard !Task.isCancelled else { return }
         self.music = music ? results.0 : nil
         books = [books, results.1].sequenced
-        stations = Array(results.2.prefix(20))
-        directory = results.3.filter { !model.feeds.isSubscribed($0.feed) }
+        directory = results.2.filter { !model.feeds.isSubscribed($0.feed) }
     }
 
     /// Followed shows by name or author, and their episodes by title, newest first.
