@@ -117,7 +117,12 @@ final class ProfileSession {
     static func ownerConfirms(_ reason: String) async -> Bool {
         let context = LAContext()
         var failure: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &failure) else { return false }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        let available = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &failure)
+        let passcodeSet = failure?.code != LAError.Code.passcodeNotSet.rawValue
+        switch ProfileRegistry.ownerCheck(available: available, passcodeSet: passcodeSet) {
+        case .skip: return true
+        case .refuse: return false
+        case .ask: return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        }
     }
 }

@@ -35,6 +35,14 @@ struct ListenerProfilesTests {
         #expect(registry.needsUnlock(toActivate: "k1") == false)
     }
 
+    @Test func withoutDeviceCodeNobodyIsLockedIn() {
+        // Ohne Gerätecode kann iOS niemanden prüfen; das Kinderprofil darf dann keine Falle sein.
+        #expect(ProfileRegistry.ownerCheck(available: false, passcodeSet: false) == .skip)
+        #expect(ProfileRegistry.ownerCheck(available: true, passcodeSet: true) == .ask)
+        // Gesperrte biometrische Prüfung bei gesetztem Code bleibt eine Sperre.
+        #expect(ProfileRegistry.ownerCheck(available: false, passcodeSet: true) == .refuse)
+    }
+
     @Test func ownerStaysAndRemovingTheActiveGoesHome() {
         var registry = ProfileRegistry()
         registry.addChild(named: "Kinder", id: "k1")

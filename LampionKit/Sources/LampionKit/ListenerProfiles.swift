@@ -58,6 +58,14 @@ public struct ProfileRegistry: Codable, Sendable, Equatable {
         activeId = id
     }
 
+    public enum OwnerCheck: Sendable, Equatable { case ask, skip, refuse }
+
+    /// Without a device code nobody can be checked, so the profile opens rather than locking everyone in.
+    public static func ownerCheck(available: Bool, passcodeSet: Bool) -> OwnerCheck {
+        if available { return .ask }
+        return passcodeSet ? .refuse : .skip
+    }
+
     /// A child's profile is only left after the device owner proves who they are.
     public func needsUnlock(toActivate id: String) -> Bool {
         active.isChild && id != activeId
