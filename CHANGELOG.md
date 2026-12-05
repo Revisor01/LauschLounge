@@ -121,6 +121,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Der Lautsprecher-Knopf in der Wiedergabe öffnet die Auswahl wieder zuverlässig, auch mit einem Tipp auf die Beschriftung.
 - Ein Album-Cover zeigt „ganz geladen“ nur noch, wenn wirklich alle Titel auf dem iPhone sind.
 - Geladene Musik, Folgen und Hörbücher bleiben nach einem Neustart oder Update erhalten und werden nicht noch einmal heruntergeladen.
 - Die Überschrift „Musik“ ist wieder zu sehen und verschwindet nicht mehr hinter der Leiste mit dem Umschalter.

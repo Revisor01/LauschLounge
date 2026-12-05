@@ -265,14 +265,11 @@ struct NowPlayingView: View {
     private func toolbar(_ now: NowPlaying) -> some View {
         HStack(spacing: 0) {
             sleepMenu(now).frame(maxWidth: .infinity)
-            VStack(spacing: 3) {
-                AirPlayButton().font(.title3).frame(height: 26)
-                Text("Speaker").font(.caption2)
-            }
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Speaker")
+            AirPlayButton(title: "Speaker")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
         }
