@@ -60,4 +60,17 @@ struct SourceMergeTests {
         let b = MediaItem(itemId: "2", provider: "subsonic", name: "Auto", uri: "subsonic://playlist/2", mediaType: .playlist)
         #expect(SourceMerge.combined([a, b]).map(\.uri) == ["plex://playlist/1", "subsonic://playlist/2"])
     }
+
+    // Eine große Bibliothek von zwei Servern bleibt beim Nachladen jeder Seite schnell genug.
+    @Test func thousandsStayFast() {
+        let plex = (0..<4000).map { album("p\($0)", "plex", "Album \($0)", by: "Künstler \($0 % 300)") }
+        let subsonic = (0..<4000).map { album("s\($0)", "subsonic", "Album \($0)", by: "Künstler \($0 % 300)") }
+        let start = ContinuousClock.now
+        let merged = SourceMerge.combined(plex + subsonic)
+        let elapsed = ContinuousClock.now - start
+        print("MEASURE merge 8000 albums: \(elapsed)")
+        #expect(merged.count == 4000)
+        #expect(merged.allSatisfy { $0.sources.count == 2 })
+        #expect(elapsed < .seconds(1))
+    }
 }

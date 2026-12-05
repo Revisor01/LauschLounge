@@ -157,12 +157,13 @@ final class MusicLibrary {
         }
         if loaded.isEmpty, let firstError { throw firstError }
         var home = MusicHome()
-        home.recentlyPlayed = Self.sequenced(loaded.map(\.recentlyPlayed))
-        home.recentAlbums = Self.sequenced(loaded.map(\.recentAlbums))
-        home.savedAlbums = loaded.flatMap(\.savedAlbums)
-        home.tracks = loaded.flatMap(\.tracks)
+        // What several servers have shows once, naming each.
+        home.recentlyPlayed = SourceMerge.combined(Self.sequenced(loaded.map(\.recentlyPlayed)))
+        home.recentAlbums = SourceMerge.combined(Self.sequenced(loaded.map(\.recentAlbums)))
+        home.savedAlbums = SourceMerge.combined(loaded.flatMap(\.savedAlbums))
+        home.tracks = SourceMerge.combined(loaded.flatMap(\.tracks))
         home.playlists = Self.sequenced(loaded.map(\.playlists))
-        home.mostPlayed = Self.sequenced(loaded.map(\.mostPlayed))
+        home.mostPlayed = SourceMerge.combined(Self.sequenced(loaded.map(\.mostPlayed)))
         return home
     }
 

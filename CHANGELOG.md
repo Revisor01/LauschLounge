@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Die Musiksuche fasst Künstler, Alben und Titel zusammen, die auf mehreren Servern liegen: Sie erscheinen einmal, mit dem Zeichen jedes Servers, der sie hat, und spielen vom zuerst genannten.
+- Musik von mehreren Servern wird zusammengefasst: In der Suche, auf der Startseite und in den Listen unter „Alle Quellen“ erscheinen Künstler, Alben und Titel, die auf mehreren Servern liegen, nur einmal, mit dem Zeichen jedes Servers, der sie hat. Gespielt wird vom zuerst genannten.
 - Der Hörbuch-Tab zeigt oben neben der Ansicht eine Auswahl der Server, wenn Hörbücher von mehreren kommen: alle zusammen oder nur Audiobookshelf, Jellyfin oder Plex, wie im Musik-Tab.
 - Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher oder Podcasts. Sender sucht man im Radio-Tab.
 - Der Musik-Tab hat eine eigene Suche nach Künstlern, Alben und Titeln, wie die Tabs Hörbücher, Podcasts und Radio.

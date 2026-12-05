@@ -79,7 +79,7 @@ final class LibraryPager {
             let page = try await library.page(section, source: source, after: nil)
             checked = true
             if all || !StoredList.stillValid(items, firstPage: page.items) {
-                items = page.items
+                items = merged(page.items)
                 next = page.next
             }
             hasLoaded = true
@@ -88,6 +88,11 @@ final class LibraryPager {
         } catch {
             failed = MusicLibrary.message(error)
         }
+    }
+
+    /// All sources together list one server after the other; an album that a later one has too joins the first.
+    private func merged(_ list: [MediaItem]) -> [MediaItem] {
+        source.kind == .all ? SourceMerge.combined(list) : list
     }
 
     private func store() {
@@ -101,7 +106,7 @@ final class LibraryPager {
         do {
             let page = try await library.page(section, source: source, after: cursor)
             let fresh = page.items.filter { new in !items.contains { $0.uri == new.uri } }
-            items += fresh
+            items = merged(items + fresh)
             next = page.next
             failed = nil
             store()
