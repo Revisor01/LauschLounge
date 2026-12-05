@@ -121,6 +121,8 @@ final class AppModel {
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
         books.onSessions = { [weak self] in self?.updateHistory() }
         updateHistory()
+        downloads.onSettled = { [weak self] uri, outcome in self?.downloadSettled(uri, outcome) }
+        resumeQueuedDownloads()
         feeds.onEpisodes = { [weak self] in
             self?.removeHeardDownloads()
             self?.downloadNewEpisodes()
@@ -618,7 +620,37 @@ final class AppModel {
         }
     }
 
+    @ObservationIgnored private var downloadQueue = DownloadQueue.load(from: UserDefaults.standard.data(forKey: "downloads.queue"))
+
+    /// Waits for its turn; it shows as loading from now on.
     func download(_ item: MediaItem, collection: MediaItem?) {
+        guard downloads.record(for: item) == nil, !downloadQueue.contains(item.uri) else { return }
+        downloadQueue.add(item, collection: collection)
+        downloads.prepare(item)
+        startQueuedDownloads()
+    }
+
+    private func startQueuedDownloads() {
+        for job in downloadQueue.startable() { start(job.item, collection: job.collection) }
+        UserDefaults.standard.set(try? JSONEncoder().encode(downloadQueue), forKey: "downloads.queue")
+    }
+
+    private func downloadSettled(_ uri: String, _ outcome: DownloadOutcome) {
+        guard downloadQueue.contains(uri) else { return }
+        if let again = downloadQueue.settled(uri, outcome) { downloads.prepare(again) }
+        startQueuedDownloads()
+    }
+
+    /// Picks the queue up again after a restart; downloads the system kept running report back on their own.
+    private func resumeQueuedDownloads() {
+        downloadQueue.restarted()
+        for job in downloadQueue.waiting { downloads.prepare(job.item) }
+        startQueuedDownloads()
+    }
+
+    private func start(_ item: MediaItem, collection: MediaItem?) {
+        if downloads.record(for: item) != nil { return downloadSettled(item.uri, .done) }
+        if downloads.isPending(item) { return }
         Task {
             do {
                 switch item.provider {
@@ -629,7 +661,10 @@ final class AppModel {
                     downloads.prepare(item)
                     let (full, parts) = try await books.downloadParts(of: item)
                     downloads.download(full, parts: parts)
+                    // The queue knows the book by the address it was asked for.
+                    if full.uri != item.uri { downloadSettled(item.uri, .done) }
                 default:
+                    guard downloads.canDownload(item) else { throw MediaError.unavailable }
                     downloads.download(item, podcast: collection)
                 }
             } catch {

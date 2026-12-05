@@ -39,6 +39,16 @@ final class DownloadManager {
     }
 
     @ObservationIgnored private var partShares: [String: Double] = [:]
+    /// Told whenever a download ends, so the queue can start the next.
+    @ObservationIgnored var onSettled: ((String, DownloadOutcome) -> Void)?
+
+    private func settle(_ uri: String, _ outcome: DownloadOutcome) {
+        progress[uri] = nil
+        onSettled?(uri, outcome)
+    }
+
+    /// Whether a download of the item is still known, also one carried over from before a restart.
+    func isPending(_ item: MediaItem) -> Bool { pending.keys.contains { Self.owner(of: $0) == item.uri } }
 
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -124,8 +134,8 @@ final class DownloadManager {
 
     /// Shows that preparing a download already went wrong, before any file was asked for.
     func fail(_ item: MediaItem, _ message: String) {
-        progress[item.uri] = nil
         failures[item.uri] = message
+        settle(item.uri, .failed)
     }
 
     /// Shows a download as started while its address is still being looked up.
@@ -141,7 +151,7 @@ final class DownloadManager {
         tasks.removeValue(forKey: uri)?.cancel()
         pending[uri] = nil
         savePending()
-        progress[uri] = nil
+        settle(uri, .cancelled)
     }
 
     /// Stops every file of a book in several and removes the ones already loaded.
@@ -166,7 +176,7 @@ final class DownloadManager {
     func removeAll() {
         for task in tasks.values { task.cancel() }
         tasks = [:]
-        progress = [:]
+        for uri in progress.keys { settle(uri, .cancelled) }
         pending = [:]
         savePending()
         for record in index.records {
@@ -206,6 +216,7 @@ final class DownloadManager {
             } else {
                 pending[uri] = nil
             }
+            onSettled?(Self.owner(of: uri), .failed)
         }
         savePending()
     }
@@ -233,13 +244,12 @@ final class DownloadManager {
         }
         savePending()
         tasks[uri] = nil
-        progress[uri] = nil
         guard let file, error == nil, (200..<300).contains(status) else {
             if let file { try? FileManager.default.removeItem(at: file) }
             if error != DownloadRelay.cancelled {
                 failures[uri] = error ?? String(localized: "The download failed (\(status)).")
             }
-            return
+            return settle(uri, error == DownloadRelay.cancelled ? .cancelled : .failed)
         }
         let name = DownloadRecord.fileName(for: entry.item, source: entry.source, format: entry.format)
         let target = folder.appending(path: name)
@@ -248,10 +258,11 @@ final class DownloadManager {
             try FileManager.default.moveItem(at: file, to: target)
         } catch {
             failures[uri] = error.localizedDescription
-            return
+            return settle(uri, .failed)
         }
         index.add(DownloadRecord(item: entry.item, podcast: entry.podcast, fileName: name, bytes: FolderSize.bytes(at: target), added: .now))
         save()
+        settle(uri, .done)
     }
 
     /// One file of a book in several arrived; the book is recorded once the last one is there.
@@ -262,11 +273,10 @@ final class DownloadManager {
             if let file { try? FileManager.default.removeItem(at: file) }
             dropParts(of: book)
             savePending()
-            progress[book] = nil
             if error != DownloadRelay.cancelled {
                 failures[book] = error ?? String(localized: "The download failed (\(status)).")
             }
-            return
+            return settle(book, error == DownloadRelay.cancelled ? .cancelled : .failed)
         }
         let name = DownloadRecord.fileName(for: entry.item, source: entry.source, format: entry.format, part: number)
         let target = folder.appending(path: name)
@@ -276,9 +286,8 @@ final class DownloadManager {
         } catch {
             dropParts(of: book)
             savePending()
-            progress[book] = nil
             failures[book] = error.localizedDescription
-            return
+            return settle(book, .failed)
         }
         pending[key]?.done = name
         pending[key]?.bytes = FolderSize.bytes(at: target)
@@ -293,9 +302,9 @@ final class DownloadManager {
             partShares[key] = nil
         }
         savePending()
-        progress[book] = nil
         index.add(DownloadRecord(item: entry.item, podcast: nil, fileName: parts[0].fileName, bytes: bytes, added: .now, parts: parts))
         save()
+        settle(book, .done)
     }
 }
 
