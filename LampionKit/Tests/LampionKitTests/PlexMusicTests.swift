@@ -95,6 +95,22 @@ struct PlexMusicTests {
         #expect(playlist.images.first?.path == "/playlists/30176/composite/1796371672")
     }
 
+    @Test func collectionsKnowTheirTrackCount() throws {
+        #expect(try Plex.page(from: fixture("plex_playlists")).items[0].details.tracks == 4)
+        let json = """
+        {"MediaContainer": {"Metadata": [
+            {"ratingKey": "9", "type": "album", "title": "Album", "leafCount": "16"},
+            {"ratingKey": "10", "type": "track", "title": "Titel", "leafCount": 3}
+        ]}}
+        """
+        let items = try Plex.page(from: Data(json.utf8)).items
+        #expect(items[0].details.tracks == 16)
+        #expect(items[1].details.tracks == nil)
+        let stored = try JSONDecoder().decode(ItemDetails.self, from: JSONEncoder().encode(items[0].details))
+        #expect(stored.tracks == 16)
+        #expect(try JSONDecoder().decode(ItemDetails.self, from: Data("{}".utf8)).tracks == nil)
+    }
+
     @Test func searchGroupsByKindAndSkipsMovies() throws {
         let results = try Plex.searchResults(from: fixture("plex_search"))
         #expect(results.artists.map(\.uri) == ["plex://artist/25737"])

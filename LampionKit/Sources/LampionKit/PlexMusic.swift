@@ -245,12 +245,13 @@ struct RawMetadata: Decodable {
     let addedAt: Int?
     let viewCount: Int?
     let lastViewedAt: Int?
+    let leafCount: Int?
     let genres: [String]
 
     enum CodingKeys: String, CodingKey {
         case ratingKey, type, title, originalTitle, parentRatingKey, parentTitle, parentThumb
         case grandparentRatingKey, grandparentTitle, grandparentThumb, thumb, composite, summary
-        case duration, index, parentIndex, year, parentYear, Media, addedAt, viewCount, lastViewedAt, Genre
+        case duration, index, parentIndex, year, parentYear, Media, addedAt, viewCount, lastViewedAt, leafCount, Genre
     }
 
     private struct Media: Decodable { let Part: [Lossy<Part>]? }
@@ -288,6 +289,7 @@ struct RawMetadata: Decodable {
         addedAt = c.lenientInt(.addedAt)
         viewCount = c.lenientInt(.viewCount)
         lastViewedAt = c.lenientInt(.lastViewedAt)
+        leafCount = c.lenientInt(.leafCount)
         genres = ((try? c.decodeIfPresent([Lossy<Tag>].self, forKey: .Genre)) ?? nil)?.compactMap(\.value?.tag) ?? []
     }
 
@@ -297,7 +299,8 @@ struct RawMetadata: Decodable {
         let details = ItemDetails(
             description: summary, genres: genres, bytes: size,
             added: addedAt.map { Date(timeIntervalSince1970: Double($0)) },
-            plays: viewCount, lastPlayed: lastViewedAt.map { Date(timeIntervalSince1970: Double($0)) }
+            plays: viewCount, lastPlayed: lastViewedAt.map { Date(timeIntervalSince1970: Double($0)) },
+            tracks: kind == .album || kind == .playlist ? leafCount : nil
         )
         switch kind {
         case .track:

@@ -184,7 +184,8 @@ struct CoverStatus: View {
     var body: some View {
         let spoken = item.mediaType == .audiobook || item.mediaType == .podcastEpisode
         let state = spoken ? model.listeningState(of: item) : .unplayed
-        let downloaded = model.downloads.record(for: item) != nil
+        let coverage = coverage(of: item)
+        let downloaded = coverage != .none
         let sources = showsSource && item.mediaType != .artist ? item.sources.filter { Self.badged.contains($0.kind) } : []
         if state != .unplayed || downloaded || !sources.isEmpty {
             GeometryReader { proxy in
@@ -209,7 +210,7 @@ struct CoverStatus: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     HStack(spacing: badge * 0.25) {
                         if state.isFinished { StatusBadge(symbol: "checkmark", size: badge) }
-                        if downloaded { StatusBadge(symbol: "arrow.down", size: badge) }
+                        if downloaded { StatusBadge(symbol: "arrow.down", size: badge, partial: coverage == .partial) }
                     }
                     .padding(min(max(side * 0.05, 3), 10))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -218,37 +219,50 @@ struct CoverStatus: View {
             }
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(accessibility(state, downloaded: downloaded, sources: sources))
+            .accessibilityLabel(accessibility(state, coverage: coverage, sources: sources))
         }
+    }
+
+    /// An album or playlist counts by its tracks on the iPhone, anything else by its own file.
+    private func coverage(of item: MediaItem) -> CollectionCoverage {
+        guard item.mediaType == .album || item.mediaType == .playlist else {
+            return model.downloads.record(for: item) == nil ? .none : .complete
+        }
+        return CollectionCoverage(downloaded: model.downloads.index.records(in: item).count, total: item.details.tracks)
     }
 
     /// Sources worth telling apart; built-in and local ones go without a badge.
     private static let badged: Set<MediaSource.Kind> = [.plex, .spotify, .spokenWord]
 
-    private func accessibility(_ state: ListeningState, downloaded: Bool, sources: [MediaSource]) -> Text {
+    private func accessibility(_ state: ListeningState, coverage: CollectionCoverage, sources: [MediaSource]) -> Text {
         var parts: [Text] = sources.map { Text(verbatim: $0.name) }
         switch state {
         case .finished: parts.append(Text("Heard"))
         case .inProgress: parts.append(Text("Started"))
         case .unplayed: break
         }
-        if downloaded { parts.append(Text("Downloaded")) }
+        switch coverage {
+        case .complete: parts.append(Text("Downloaded"))
+        case .partial: parts.append(Text("Partly Downloaded"))
+        case .none: break
+        }
         return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { Text("\($0), \($1)") }
     }
 }
 
-/// White symbol on the accent, with a thin white ring so it reads on any cover.
+/// White symbol on the accent, with a thin white ring so it reads on any cover; inverted when only part is there.
 private struct StatusBadge: View {
     let symbol: String
     let size: CGFloat
+    var partial = false
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.5, weight: .heavy))
-            .foregroundStyle(.white)
+            .foregroundStyle(partial ? Theme.accent : .white)
             .frame(width: size, height: size)
-            .background(Theme.accent, in: Circle())
-            .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 1))
+            .background(partial ? .white : Theme.accent, in: Circle())
+            .overlay(Circle().stroke(partial ? Theme.accent : .white.opacity(0.85), style: StrokeStyle(lineWidth: partial ? 1.5 : 1, dash: partial ? [2, 2] : [])))
             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
     }
 }

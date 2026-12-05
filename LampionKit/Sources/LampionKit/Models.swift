@@ -686,14 +686,16 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     /// How often the server counted it as played, and when last; Plex keeps this for every player.
     public var plays: Int?
     public var lastPlayed: Date?
+    /// How many tracks an album or playlist holds, where the server says so.
+    public var tracks: Int?
 
     enum CodingKeys: String, CodingKey {
-        case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played"
+        case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", tracks
     }
 
     public init(
         description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
-        bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil
+        bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil
     ) {
         self.description = description
         self.genres = genres
@@ -704,6 +706,7 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         self.added = added
         self.plays = plays
         self.lastPlayed = lastPlayed
+        self.tracks = tracks
     }
 
     public init(from decoder: Decoder) throws {
@@ -717,5 +720,6 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         added = (try? c.decodeIfPresent(Date.self, forKey: .added)) ?? nil
         plays = (try? c.decodeIfPresent(Int.self, forKey: .plays)) ?? nil
         lastPlayed = (try? c.decodeIfPresent(Date.self, forKey: .lastPlayed)) ?? nil
+        tracks = (try? c.decodeIfPresent(Int.self, forKey: .tracks)) ?? nil
     }
 }

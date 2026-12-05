@@ -2274,6 +2274,16 @@
         }
       }
     },
+    "Partly Downloaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilweise geladen"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "de": {
