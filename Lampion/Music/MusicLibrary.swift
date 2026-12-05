@@ -316,8 +316,23 @@ final class MusicLibrary {
         var isEmpty: Bool { artists.isEmpty && albums.isEmpty && tracks.isEmpty && playlists.isEmpty }
     }
 
-    /// Searches every connected music source; one that fails leaves the others standing.
+    /// Searches every connected music source; with several words also for the longest, keeping what holds them all.
     func search(_ query: String) async -> Found {
+        let words = SearchQuery(query)
+        guard let word = words.serverWord else { return await searchSources(query) }
+        async let whole = searchSources(query)
+        async let wider = searchSources(word)
+        var found = await whole
+        let more = await wider
+        found.artists.appendNew(words.filter(more.artists))
+        found.albums.appendNew(words.filter(more.albums))
+        found.tracks.appendNew(words.filter(more.tracks))
+        found.playlists.appendNew(words.filter(more.playlists))
+        return found
+    }
+
+    /// One that fails leaves the others standing.
+    private func searchSources(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
         async let fromSubsonic = try? subsonic.client?.search(query)
         async let fromJellyfin = try? jellyfin.client?.search(query)
@@ -347,5 +362,12 @@ final class MusicLibrary {
 
     static func message(_ error: Error) -> String {
         error.localizedDescription
+    }
+}
+
+private extension Array where Element == MediaItem {
+    mutating func appendNew(_ items: [MediaItem]) {
+        var known = Set(map(\.uri))
+        for item in items where known.insert(item.uri).inserted { append(item) }
     }
 }

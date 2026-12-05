@@ -288,9 +288,17 @@ final class BookStore {
         }
     }
 
-    func search(_ query: String) async -> AudiobookshelfClient.SearchHits? {
-        guard let client = link.client, let library = try? await libraryId(client) else { return nil }
-        return try? await client.search(library: library, query: query)
+    /// The server's books for the whole text, and with several words those of the longest word that hold them all.
+    func search(_ query: String) async -> [MediaItem] {
+        guard let client = link.client, let library = try? await libraryId(client) else { return [] }
+        let words = SearchQuery(query)
+        async let whole = try? await client.search(library: library, query: query).books
+        var books = await whole ?? []
+        if let word = words.serverWord, let wider = try? await client.search(library: library, query: word).books {
+            let known = Set(books.map(\.uri))
+            books += words.filter(wider).filter { !known.contains($0.uri) }
+        }
+        return books
     }
 
     /// The book with chapters and files; lists carry only the short form. A stored copy answers at once and is renewed once per launch.

@@ -110,7 +110,7 @@ struct SearchView: View {
         if model.showsPodcasts { findPodcasts(needle) }
 
         async let foundMusic = model.showsMusic ? model.music.search(needle) : MusicLibrary.Found()
-        async let foundBooks = model.showsAudiobooks ? await model.books.search(needle)?.books ?? [] : []
+        async let foundBooks = model.showsAudiobooks ? await model.books.search(needle) : []
         // A locked child's profile finds only what it holds; servers answer for the child's own account.
         let open = !model.isLocked
         async let foundStations = model.showsRadio && open ? (try? await model.radio.search(needle)) ?? [] : []
@@ -125,11 +125,13 @@ struct SearchView: View {
 
     /// Followed shows by name or author, and their episodes by title, newest first.
     private func findPodcasts(_ needle: String) {
+        let query = SearchQuery(needle)
         let shows = model.feeds.podcasts
-        podcasts = shows.filter { $0.name.localizedStandardContains(needle) || $0.subtitle.localizedStandardContains(needle) }
+        podcasts = shows.filter { query.coversAll([$0.name, $0.subtitle]) }
         episodes = shows.flatMap { show in
             model.feeds.episodes(of: show)
-                .filter { $0.name.localizedStandardContains(needle) }
+                // The show's name may supply words, but not all of them, or every episode of it would match.
+                .filter { query.rank($0.name) != nil || (query.coversAll([$0.name, show.name]) && !query.coversAll([show.name])) }
                 .map { Episode(episode: $0, podcast: show) }
         }
         .sorted { ($0.episode.released ?? .distantPast) > ($1.episode.released ?? .distantPast) }
