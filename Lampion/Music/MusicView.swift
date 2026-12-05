@@ -5,10 +5,13 @@ import LampionKit
 struct MusicView: View {
     @Environment(AppModel.self) private var model
     @State private var section: MusicSection = .home
+    @State private var query = ""
 
     var body: some View {
         Group {
-            if let source = model.music.source {
+            if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                SearchResults(query: query, scope: .music)
+            } else if let source = model.music.source {
                 switch section {
                 case .home: MusicHomeView(header: header) { section = $0 }
                 case .albums: LibraryGrid(pager: model.music.pager(.albums, source), header: header)
@@ -22,6 +25,7 @@ struct MusicView: View {
         .id(model.music.source)
         .task { await model.plexMusic.loadLibraries() }
         .navigationTitle("Music")
+        .searchable(text: $query, prompt: Text("Artists, albums, tracks"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {

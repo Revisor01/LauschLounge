@@ -1,10 +1,49 @@
 import SwiftUI
 import LampionKit
 
-/// One field for everything: music, audiobooks, podcasts with their episodes, stations and new podcasts.
+/// Which kind of media a search looks through.
+enum SearchScope: Hashable, CaseIterable {
+    case all, music, audiobooks, podcasts, radio
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All"
+        case .music: "Music"
+        case .audiobooks: "Audiobooks"
+        case .podcasts: "Podcasts"
+        case .radio: "Radio"
+        }
+    }
+
+    func includes(_ kind: SearchScope) -> Bool { self == .all || self == kind }
+}
+
+/// One field for everything, narrowed to one kind of media if wanted.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
+    @State private var scope: SearchScope = .all
+
+    private var scopes: [SearchScope] {
+        [.all] + [(SearchScope.music, model.showsMusic), (.audiobooks, model.showsAudiobooks), (.podcasts, model.showsPodcasts), (.radio, model.showsRadio)]
+            .filter(\.1).map(\.0)
+    }
+
+    var body: some View {
+        SearchResults(query: query, scope: scope)
+            .navigationTitle("Search")
+            .searchable(text: $query, prompt: Text("Artists, books, podcasts …"))
+            .searchScopes($scope) {
+                ForEach(scopes, id: \.self) { Text($0.title).tag($0) }
+            }
+    }
+}
+
+/// The hits for a query: music, audiobooks, podcasts with their episodes, stations and new podcasts.
+struct SearchResults: View {
+    @Environment(AppModel.self) private var model
+    let query: String
+    var scope: SearchScope = .all
     @State private var music: MusicLibrary.Found?
     @State private var books: [MediaItem] = []
     @State private var podcasts: [MediaItem] = []
@@ -55,9 +94,7 @@ struct SearchView: View {
                 ContentUnavailableView.search(text: query)
             }
         }
-        .navigationTitle("Search")
-        .searchable(text: $query, prompt: Text("Artists, books, podcasts …"))
-        .task(id: query) { await search() }
+        .task(id: "\(scope)|\(query)") { await search() }
     }
 
     /// The first few hits, the rest on demand.
@@ -98,6 +135,10 @@ struct SearchView: View {
             open = []
             return
         }
+        let music = model.showsMusic && scope.includes(.music)
+        let audiobooks = model.showsAudiobooks && scope.includes(.audiobooks)
+        let podcasts = model.showsPodcasts && scope.includes(.podcasts)
+        let radio = model.showsRadio && scope.includes(.radio)
         // Waits for a pause in typing, so not every letter becomes a request.
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
@@ -106,18 +147,18 @@ struct SearchView: View {
         open = []
 
         // What the app already holds shows at once; the servers' answers follow.
-        if model.showsAudiobooks { books = BookSearch.matches(needle, in: model.books.books, series: model.books.series) }
-        if model.showsPodcasts { findPodcasts(needle) }
+        books = audiobooks ? BookSearch.matches(needle, in: model.books.books, series: model.books.series) : []
+        if podcasts { findPodcasts(needle) } else { self.podcasts = []; episodes = [] }
 
-        async let foundMusic = model.showsMusic ? model.music.search(needle) : MusicLibrary.Found()
-        async let foundBooks = model.showsAudiobooks ? await model.books.search(needle) : []
+        async let foundMusic = music ? model.music.search(needle) : MusicLibrary.Found()
+        async let foundBooks = audiobooks ? await model.books.search(needle) : []
         // A locked child's profile finds only what it holds; servers answer for the child's own account.
         let open = !model.isLocked
-        async let foundStations = model.showsRadio && open ? (try? await model.radio.search(needle)) ?? [] : []
-        async let foundDirectory = model.showsPodcasts && open ? (try? await PodcastSearch.search(needle)) ?? [] : []
+        async let foundStations = radio && open ? (try? await model.radio.search(needle)) ?? [] : []
+        async let foundDirectory = podcasts && open ? (try? await PodcastSearch.search(needle)) ?? [] : []
         let results = await (foundMusic, foundBooks, foundStations, foundDirectory)
         guard !Task.isCancelled else { return }
-        music = results.0
+        self.music = music ? results.0 : nil
         books = [books, results.1].sequenced
         stations = Array(results.2.prefix(20))
         directory = results.3.filter { !model.feeds.isSubscribed($0.feed) }
@@ -150,7 +191,7 @@ struct SearchView: View {
 
 /// An episode found in a followed podcast: opens its page.
 private struct EpisodeResultRow: View {
-    let found: SearchView.Episode
+    let found: SearchResults.Episode
 
     var body: some View {
         NavigationLink {

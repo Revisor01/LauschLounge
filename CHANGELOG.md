@@ -9,6 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher, Podcasts oder Radio.
+- Der Musik-Tab hat eine eigene Suche nach Künstlern, Alben und Titeln, wie die Tabs Hörbücher, Podcasts und Radio.
 - Jedes Profil verwaltet seine Podcasts und Sender in seinen eigenen Einstellungen: suchen, per Link hinzufügen, aus dem eigenen Profil übernehmen oder entfernen; ein Kinderprofil bekommt dort Kindersender vorgeschlagen.
 - Radiosender lassen sich wie Podcasts per Link hinzufügen: mit der Adresse des Streams oder einer .pls- oder .m3u-Datei; sie landen bei den Favoriten.
 - Ein Profil kann sich bei Plex als eingeschränkter Nutzer aus dem eigenen Plex Home anmelden, auf Wunsch mit dessen PIN; Plex zeigt ihm dann nur die freigegebenen Bibliotheken.
