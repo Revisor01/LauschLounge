@@ -316,12 +316,12 @@ final class MusicLibrary {
         var isEmpty: Bool { artists.isEmpty && albums.isEmpty && tracks.isEmpty && playlists.isEmpty }
     }
 
-    /// Searches every connected music source; with several words also for the longest, keeping what holds them all.
-    func search(_ query: String) async -> Found {
+    /// Searches every connected music source, or one kind of them; with several words also for the longest, keeping what holds them all.
+    func search(_ query: String, in kind: MusicSource.Kind = .all) async -> Found {
         let words = SearchQuery(query)
-        guard let word = words.serverWord else { return await searchSources(query) }
-        async let whole = searchSources(query)
-        async let wider = searchSources(word)
+        guard let word = words.serverWord else { return await searchSources(query, kind) }
+        async let whole = searchSources(query, kind)
+        async let wider = searchSources(word, kind)
         var found = await whole
         let more = await wider
         found.artists.appendNew(words.filter(more.artists))
@@ -335,10 +335,11 @@ final class MusicLibrary {
     }
 
     /// One that fails leaves the others standing; what several have shows once, naming each.
-    private func searchSources(_ query: String) async -> Found {
-        async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
-        async let fromSubsonic = try? subsonic.client?.search(query)
-        async let fromJellyfin = try? jellyfin.client?.search(query)
+    private func searchSources(_ query: String, _ kind: MusicSource.Kind) async -> Found {
+        let any = kind == .all
+        async let fromPlex: Found? = plexLink.isSignedIn && (any || kind == .plex) ? try? plex.search(query) : nil
+        async let fromSubsonic = any || kind == .subsonic ? try? subsonic.client?.search(query) : nil
+        async let fromJellyfin = any || kind == .jellyfin ? try? jellyfin.client?.search(query) : nil
         var found = await fromPlex ?? Found()
         if let other = await fromSubsonic {
             found.artists += other.artists
@@ -371,7 +372,7 @@ final class MusicLibrary {
     }
 }
 
-private extension Array where Element == MediaItem {
+extension Array where Element == MediaItem {
     mutating func appendNew(_ items: [MediaItem]) {
         var known = Set(map(\.uri))
         for item in items where known.insert(item.uri).inserted { append(item) }

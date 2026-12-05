@@ -12,6 +12,9 @@ final class LibraryPager {
     private(set) var hasLoaded = false
     private(set) var failed: String?
     var filter = ""
+    /// What the server finds for the filter beyond the loaded pages.
+    private(set) var found: [MediaItem] = []
+    private(set) var searching = false
     @ObservationIgnored private var next: String?
     @ObservationIgnored private let cache: DiskCache?
     @ObservationIgnored private var checked = false
@@ -33,11 +36,33 @@ final class LibraryPager {
         }
     }
 
-    /// The loaded entries narrowed by the filter; the filter looks only at what has arrived.
+    /// The loaded entries narrowed by the filter, then what the server found among the rest.
     var shown: [MediaItem] {
         let needle = filter.trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return items }
-        return items.filter { $0.name.localizedStandardContains(needle) || $0.subtitle.localizedStandardContains(needle) }
+        var shown = items.filter { $0.name.localizedStandardContains(needle) || $0.subtitle.localizedStandardContains(needle) }
+        shown.appendNew(found)
+        return source.kind == .all ? SourceMerge.combined(shown) : shown
+    }
+
+    /// Asks the server too, since the loaded pages hold only part of a large library.
+    func search(_ library: MusicLibrary) async {
+        found = []
+        let needle = filter.trimmingCharacters(in: .whitespaces)
+        guard needle.count >= 2 else { return }
+        // Waits for a pause in typing, so not every letter becomes a request.
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        searching = true
+        defer { searching = false }
+        let result = await library.search(needle, in: source.kind)
+        guard !Task.isCancelled else { return }
+        found = switch section {
+        case .albums: result.albums
+        case .artists: result.artists
+        case .playlists: result.playlists
+        case .home: []
+        }
     }
 
     var canLoadMore: Bool { hasLoaded && next != nil }
@@ -120,6 +145,7 @@ struct LibraryList: View {
         .listStyle(.plain)
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, prompt: Text("Filter"))
+        .task(id: pager.filter) { await pager.search(model.music) }
         .task(id: pager.source) { await pager.loadIfNeeded(model.music) }
         .refreshable { await pager.reload(model.music, all: true) }
     }
@@ -152,6 +178,7 @@ struct LibraryGrid: View {
         }
         .overlay { LibraryState(pager: pager) }
         .searchable(text: $pager.filter, prompt: Text("Filter"))
+        .task(id: pager.filter) { await pager.search(model.music) }
         .task(id: pager.source) { await pager.loadIfNeeded(model.music) }
         .refreshable { await pager.reload(model.music, all: true) }
     }
@@ -165,7 +192,7 @@ private struct LibraryState: View {
         if pager.shown.isEmpty {
             if let failed = pager.failed, !pager.loading {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
-            } else if !pager.hasLoaded || pager.loading {
+            } else if !pager.hasLoaded || pager.loading || pager.searching {
                 ProgressView()
             } else if !pager.filter.isEmpty {
                 ContentUnavailableView.search(text: pager.filter)
