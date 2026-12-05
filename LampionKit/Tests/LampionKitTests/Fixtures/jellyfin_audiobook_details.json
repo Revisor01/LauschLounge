@@ -1,0 +1,320 @@
+{
+ "Items": [
+  {
+   "Name": "Benjamin Blümchen als Apotheker",
+   "Id": "bfea2f6e02eeedf73e432aacd9170264",
+   "ParentId": "8bfae5d35b5ae4c147657b1fde834e18",
+   "Type": "AudioBook",
+   "RunTimeTicks": 26664750110,
+   "Artists": [
+    "Elfie Donnelly",
+    "Jürgen Kluckert",
+    "Katja Primel",
+    "Marie Bierstedt"
+   ],
+   "AlbumArtist": "Benjamin Blümchen",
+   "Album": "Benjamin Blümchen als Apotheker",
+   "IndexNumber": 0,
+   "People": [
+    {
+     "Name": "Elfie Donnelly",
+     "Id": "8f88d9eabd9c517700139d4b73eca0ab",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Jürgen Kluckert",
+     "Id": "e39b7bc3942e1f03ba1727c13f226f7f",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Katja Primel",
+     "Id": "92f87cb2732a3d6397cfaadf1b7280df",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marie Bierstedt",
+     "Id": "3b3540e01e454fbe9372166984c070d6",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Benjamin Blümchen",
+     "Id": "39935cd67d974050313e3ff68bfc2e60",
+     "Type": "Author"
+    },
+    {
+     "Name": "Jürgen Kluckert, Katja Primel, Marie Bierstedt",
+     "Id": "5584bd68784af546d139d6aeccb84da1",
+     "Type": "Narrator"
+    }
+   ],
+   "Chapters": [],
+   "MediaSources": [
+    {
+     "Id": "bfea2f6e02eeedf73e432aacd9170264",
+     "Container": "m4b",
+     "Size": 33837801
+    }
+   ]
+  },
+  {
+   "Name": "Benjamin auf hoher See",
+   "Id": "acb8b84f1265624ee7b3a3a6d4ccacf4",
+   "ParentId": "8bfae5d35b5ae4c147657b1fde834e18",
+   "Type": "AudioBook",
+   "RunTimeTicks": 23432083450,
+   "Artists": [
+    "Elfie Donnelly",
+    "Edgar Ott",
+    "Alexander Rosenberg",
+    "Joachim Nottke"
+   ],
+   "AlbumArtist": "Benjamin Blümchen",
+   "Album": "Benjamin auf hoher See",
+   "IndexNumber": 5,
+   "People": [
+    {
+     "Name": "Elfie Donnelly",
+     "Id": "8f88d9eabd9c517700139d4b73eca0ab",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Edgar Ott",
+     "Id": "33d556b733aea2cc2bb145ad4e5c0dbb",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Alexander Rosenberg",
+     "Id": "86ec1047d37633b2419b1bd01d1ebb04",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Joachim Nottke",
+     "Id": "e90e046b817101b60fcbe2cb330a5db1",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Benjamin Blümchen",
+     "Id": "39935cd67d974050313e3ff68bfc2e60",
+     "Type": "Author"
+    },
+    {
+     "Name": "Edgar Ott, Alexander Rosenberg, Joachim Nottke",
+     "Id": "99470de449617f5e954574d465d76a76",
+     "Type": "Narrator"
+    }
+   ],
+   "Chapters": [],
+   "MediaSources": [
+    {
+     "Id": "acb8b84f1265624ee7b3a3a6d4ccacf4",
+     "Container": "m4b",
+     "Size": 38815179
+    }
+   ]
+  },
+  {
+   "Name": "Der Fönig",
+   "Id": "dc3e4a222182e97d3a809c7bf1a22d98",
+   "ParentId": "45b0d1b665ae81a3bfb032bc6d1f445a",
+   "Type": "AudioBook",
+   "RunTimeTicks": 10578744440,
+   "Artists": [
+    "Walter Moers",
+    "Dirk Bach"
+   ],
+   "AlbumArtist": "Walter Moers",
+   "Album": "Der Fönig",
+   "People": [
+    {
+     "Name": "Dirk Bach",
+     "Id": "77646ec1a6e036ed0063e5f81a56307d",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Walter Moers",
+     "Id": "cab5378585f55c65e904df7d600ac814",
+     "Type": "Author"
+    },
+    {
+     "Name": "Dirk Bach",
+     "Id": "77646ec1a6e036ed0063e5f81a56307d",
+     "Type": "Narrator"
+    }
+   ],
+   "Chapters": [
+    {
+     "StartPositionTicks": 0,
+     "Name": "Kapitel 1"
+    },
+    {
+     "StartPositionTicks": 2163400000,
+     "Name": "Kapitel 2"
+    },
+    {
+     "StartPositionTicks": 4406990000,
+     "Name": "Kapitel 3"
+    },
+    {
+     "StartPositionTicks": 7465600000,
+     "Name": "Kapitel 4"
+    }
+   ],
+   "MediaSources": [
+    {
+     "Id": "dc3e4a222182e97d3a809c7bf1a22d98",
+     "Container": "m4b",
+     "Size": 25786506
+    }
+   ]
+  },
+  {
+   "Name": "Titelmusik Petterson und Findus",
+   "Id": "fd75e1f8e4f06de5b7784e2125899b10",
+   "ParentId": "a9ab72f7ec22d885de239c278c8e6c69",
+   "Type": "AudioBook",
+   "RunTimeTicks": 3193440360,
+   "Artists": [
+    "Sven Nordqvist",
+    "Lilian Brock",
+    "Horst Raspe",
+    "Joachim Höppner",
+    "Anita Höfer",
+    "Kathrin Gaube",
+    "Inge Schulz"
+   ],
+   "AlbumArtist": "Sven Nordqvist",
+   "Album": "Neues von Pettersson und Findus",
+   "IndexNumber": 1,
+   "People": [
+    {
+     "Name": "Lilian Brock",
+     "Id": "9e86995d4639190c55e33ec9c72a691d",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Horst Raspe",
+     "Id": "c659e386adce17134b7d5a75813c4c1f",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Joachim Höppner",
+     "Id": "3407475d1eedf0c4b6ea750ac791c7db",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Anita Höfer",
+     "Id": "4bad1dc540c01c419463aaf31bb9706f",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Kathrin Gaube",
+     "Id": "fe94607e0642b74e1cc225e3f83035b7",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Inge Schulz",
+     "Id": "4cdafabf7109af98046d8b8550ad33f2",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sven Nordqvist",
+     "Id": "9208e28b2ed90b59c93bd9314ec69c17",
+     "Type": "Author"
+    },
+    {
+     "Name": "Lilian Brock, Horst Raspe, Joachim Höppner, Anita Höfer, Kathrin Gaube, Inge Schulz",
+     "Id": "ac36489987da630130423ab952428c18",
+     "Type": "Narrator"
+    }
+   ],
+   "Chapters": [
+    {
+     "StartPositionTicks": 480000,
+     "Name": "Titelmusik Petterson und Findus"
+    }
+   ],
+   "MediaSources": [
+    {
+     "Id": "fd75e1f8e4f06de5b7784e2125899b10",
+     "Container": "m4a",
+     "Size": 10221512
+    }
+   ]
+  },
+  {
+   "Name": "Der Alte beendete",
+   "Id": "67a10707107e8dfb84ad5a5dd33ceda5",
+   "ParentId": "a9ab72f7ec22d885de239c278c8e6c69",
+   "Type": "AudioBook",
+   "RunTimeTicks": 4456141500,
+   "Artists": [
+    "Sven Nordqvist",
+    "Lilian Brock",
+    "Horst Raspe",
+    "Joachim Höppner",
+    "Anita Höfer",
+    "Kathrin Gaube",
+    "Inge Schulz"
+   ],
+   "AlbumArtist": "Sven Nordqvist",
+   "Album": "Neues von Pettersson und Findus",
+   "IndexNumber": 2,
+   "People": [
+    {
+     "Name": "Lilian Brock",
+     "Id": "9e86995d4639190c55e33ec9c72a691d",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Horst Raspe",
+     "Id": "c659e386adce17134b7d5a75813c4c1f",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Joachim Höppner",
+     "Id": "3407475d1eedf0c4b6ea750ac791c7db",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Anita Höfer",
+     "Id": "4bad1dc540c01c419463aaf31bb9706f",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Kathrin Gaube",
+     "Id": "fe94607e0642b74e1cc225e3f83035b7",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Inge Schulz",
+     "Id": "4cdafabf7109af98046d8b8550ad33f2",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sven Nordqvist",
+     "Id": "9208e28b2ed90b59c93bd9314ec69c17",
+     "Type": "Author"
+    },
+    {
+     "Name": "Lilian Brock, Horst Raspe, Joachim Höppner, Anita Höfer, Kathrin Gaube, Inge Schulz",
+     "Id": "ac36489987da630130423ab952428c18",
+     "Type": "Narrator"
+    }
+   ],
+   "Chapters": [
+    {
+     "StartPositionTicks": 480000,
+     "Name": "Der Alte beendete"
+    }
+   ],
+   "MediaSources": [
+    {
+     "Id": "67a10707107e8dfb84ad5a5dd33ceda5",
+     "Container": "m4a",
+     "Size": 14198370
+    }
+   ]
+  }
+ ],
+ "TotalRecordCount": 5
+}

@@ -21,6 +21,15 @@ public struct AudiobookshelfClient: Sendable {
         public let ext: String
         public let size: Int64
 
+        init(ino: String, index: Int, mimeType: String?, duration: Double?, ext: String, size: Int64) {
+            self.ino = ino
+            self.index = index
+            self.mimeType = mimeType
+            self.duration = duration
+            self.ext = ext
+            self.size = size
+        }
+
         enum CodingKeys: String, CodingKey { case ino, index, mimeType, duration, metadata }
         enum MetadataKeys: String, CodingKey { case ext, size }
 

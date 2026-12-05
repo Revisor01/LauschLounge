@@ -9,17 +9,24 @@ final class JellyfinLink {
     private(set) var server: URL?
     private(set) var user: String?
     private(set) var isConnected: Bool
+    /// Whether the books of its book libraries show; nil until chosen.
+    var audiobooks: Bool? {
+        didSet { ActiveProfile.defaults.set(audiobooks, forKey: Self.audiobooksKey) }
+    }
 
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin"))
     private static let serverKey = "jellyfin.server"
     private static let userKey = "jellyfin.user"
     private static let userIdKey = "jellyfin.userId"
     private static let deviceKey = "jellyfin.device"
+    private static let audiobooksKey = "jellyfin.audiobooks"
+
 
     init() {
         let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
         user = ActiveProfile.defaults.string(forKey: Self.userKey)
+        audiobooks = ActiveProfile.defaults.object(forKey: Self.audiobooksKey) as? Bool
         isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin")).value?.isEmpty == false
     }
 
@@ -74,9 +81,10 @@ final class JellyfinLink {
 
     func remove() {
         keychain.save("")
-        for key in [Self.serverKey, Self.userKey, Self.userIdKey] { ActiveProfile.defaults.removeObject(forKey: key) }
+        for key in [Self.serverKey, Self.userKey, Self.userIdKey, Self.audiobooksKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         server = nil
         user = nil
+        audiobooks = nil
         isConnected = false
     }
 }

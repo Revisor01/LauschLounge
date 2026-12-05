@@ -2064,6 +2064,16 @@
         }
       }
     },
+    "Music and audiobooks from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Lampion meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
+          }
+        }
+      }
+    },
     "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. The password stays in this iPhone's keychain and never travels to the server itself.": {
       "localizations": {
         "de": {
@@ -2074,22 +2084,12 @@
         }
       }
     },
-    "Music from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password.": {
+    "Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf or Jellyfin.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik von deinem Jellyfin-Server. Lampion meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort."
-          }
-        }
-      }
-    },
-    "Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musik erscheint mit Plex, Jellyfin oder einem Subsonic-Server, Hörbücher mit Audiobookshelf."
+            "value": "Musik gibt es mit Plex, Jellyfin oder einem Subsonic-Server, Hörbücher mit Audiobookshelf oder Jellyfin."
           }
         }
       }

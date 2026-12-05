@@ -1,0 +1,30 @@
+{
+ "Items": [
+  {
+   "Name": "001 - Neues von Pettersson und Findus (Pettersson und Findus 001)",
+   "Id": "a9ab72f7ec22d885de239c278c8e6c69",
+   "ParentId": "c70b80c786143787064cdcd395d8e6c6",
+   "Type": "Folder",
+   "IsFolder": true,
+   "Path": "/media/hoerbuecher/Pettersson und Findus/001 - Neues von Pettersson und Findus (Pettersson und Findus 001)"
+  },
+  {
+   "Name": "Benjamin Blümchen",
+   "Id": "8bfae5d35b5ae4c147657b1fde834e18",
+   "ParentId": "45b0d1b665ae81a3bfb032bc6d1f445a",
+   "Type": "Folder",
+   "IsFolder": true,
+   "Path": "/media/hoerbuecher/Benjamin Blümchen"
+  },
+  {
+   "Name": "Pettersson und Findus",
+   "Id": "c70b80c786143787064cdcd395d8e6c6",
+   "ParentId": "45b0d1b665ae81a3bfb032bc6d1f445a",
+   "Type": "Folder",
+   "IsFolder": true,
+   "Path": "/media/hoerbuecher/Pettersson und Findus"
+  }
+ ],
+ "TotalRecordCount": 3,
+ "StartIndex": 0
+}

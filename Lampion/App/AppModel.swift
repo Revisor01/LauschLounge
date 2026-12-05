@@ -92,7 +92,7 @@ final class AppModel {
     }
 
     var showsMusic: Bool { plex.isSignedIn || subsonic.isConnected || jellyfin.isConnected }
-    var showsAudiobooks: Bool { audiobookshelf.isConnected }
+    var showsAudiobooks: Bool { audiobookshelf.isConnected || books.usesJellyfin }
 
     init(profile: ListenerProfile) {
         self.profile = profile
@@ -117,7 +117,7 @@ final class AppModel {
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
         music = MusicLibrary(plexLink: plex, plex: plexMusic, subsonic: subsonic, jellyfin: jellyfin)
-        books = BookStore(link: audiobookshelf)
+        books = BookStore(link: audiobookshelf, jellyfin: jellyfin)
         player.resolve = { [weak self] item in
             guard let self else { throw MediaError.unavailable }
             return try await self.source(of: item)
@@ -339,6 +339,7 @@ final class AppModel {
         case Subsonic.provider:
             guard let url = try subsonic.requireClient().streamURL(for: item) else { throw MediaError.unavailable }
             return PlaybackSource(url: url)
+        case Jellyfin.provider where item.mediaType == .audiobook: return try await books.source(of: item)
         case Jellyfin.provider:
             guard let url = try jellyfin.requireClient().streamURL(for: item) else { throw MediaError.unavailable }
             return PlaybackSource(url: url)
@@ -366,6 +367,7 @@ final class AppModel {
         switch item.provider {
         case LocalFeed.provider: feeds.state(of: item.uri)
         case "abs": books.state(of: item)
+        case Jellyfin.provider where item.mediaType == .audiobook: books.state(of: item)
         default: nil
         }
     }
@@ -403,6 +405,7 @@ final class AppModel {
         switch item.provider {
         case LocalFeed.provider: feeds.setState(state, for: item.uri)
         case "abs": books.record(item, seconds: 0, finished: played)
+        case Jellyfin.provider where item.mediaType == .audiobook: books.record(item, seconds: 0, finished: played)
         default: break
         }
     }
@@ -434,6 +437,8 @@ final class AppModel {
         case LocalFeed.provider:
             feeds.setState(PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished), for: item.uri)
         case "abs":
+            books.record(item, seconds: seconds, finished: finished)
+        case Jellyfin.provider where item.mediaType == .audiobook:
             books.record(item, seconds: seconds, finished: finished)
         default: break
         }
@@ -582,6 +587,7 @@ final class AppModel {
     func chapters(of item: MediaItem) -> [Chapter] {
         switch item.provider {
         case "abs": (books.detailed(item) ?? item).details.chapters
+        case Jellyfin.provider where item.mediaType == .audiobook: (books.detailed(item) ?? item).details.chapters
         case LocalFeed.provider: episodeChapters.chapters(of: item)
         default: item.details.chapters
         }
@@ -703,6 +709,11 @@ final class AppModel {
                     guard let url = smaller ? client.transcodedURL(for: item) : client.streamURL(for: item) else { throw MediaError.unavailable }
                     let estimate = smaller ? item.duration.map { Int64($0 * MusicSetting.transcodedBytesPerSecond) } : nil
                     downloads.download(item, podcast: collection, request: URLRequest(url: url), format: smaller ? "mp3" : nil, estimate: estimate)
+                case Jellyfin.provider where item.mediaType == .audiobook:
+                    downloads.prepare(item)
+                    let (full, parts) = try await books.downloadParts(of: item)
+                    downloads.download(full, parts: parts)
+                    if full.uri != item.uri { downloadSettled(item.uri, .done) }
                 case Jellyfin.provider:
                     let client = try jellyfin.requireClient()
                     let smaller = MusicSetting.smallerDownloads

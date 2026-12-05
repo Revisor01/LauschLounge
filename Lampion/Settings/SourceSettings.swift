@@ -141,7 +141,9 @@ struct JellyfinSettingsSection: View {
         Section {
             if link.isConnected {
                 AccountRow(name: link.user, server: link.server?.host() ?? "")
+                Toggle("Audiobooks", isOn: Binding(get: { model.books.usesJellyfin }, set: { model.books.setUsesJellyfin($0) }))
                 Button("Disconnect", role: .destructive) {
+                    model.books.setUsesJellyfin(false)
                     link.remove()
                     model.music.clear()
                 }
@@ -173,7 +175,7 @@ struct JellyfinSettingsSection: View {
         } header: {
             Text("Jellyfin")
         } footer: {
-            Text("Music from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password.")
+            Text("Music and audiobooks from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
         }
     }
 
@@ -275,7 +277,7 @@ struct TabSettingsSection: View {
         } header: {
             Text("Tabs")
         } footer: {
-            Text("Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf.")
+            Text("Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf or Jellyfin.")
         }
     }
 }

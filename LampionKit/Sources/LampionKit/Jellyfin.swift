@@ -76,7 +76,7 @@ public enum Jellyfin {
         )
     }
 
-    static func uri(_ type: MediaType, _ id: String) -> String { "\(provider)://\(type.rawValue)/\(id)" }
+    public static func uri(_ type: MediaType, _ id: String) -> String { "\(provider)://\(type.rawValue)/\(id)" }
 
     /// The path is the id of the item that holds the picture.
     static func image(_ id: String?) -> MediaImage? {
@@ -88,7 +88,7 @@ public enum Jellyfin {
 public struct JellyfinClient: Sendable {
     public let base: URL
     private let userId: String
-    private let token: String
+    let token: String
     private let deviceId: String
     private let session: URLSession
 
@@ -205,7 +205,7 @@ public struct JellyfinClient: Sendable {
     func request(_ path: String, _ parameters: [String: String], start: Int? = nil, limit: Int? = nil) -> URLRequest? {
         var query = parameters.merging(["userId": userId]) { a, _ in a }
         if path == "Items" || path.hasPrefix("Artists") || path.hasPrefix("Playlists") {
-            query["Fields"] = Jellyfin.fields
+            query["Fields"] = query["Fields"] ?? Jellyfin.fields
             query["EnableUserData"] = "true"
         }
         if let start { query["StartIndex"] = String(start) }
@@ -216,12 +216,12 @@ public struct JellyfinClient: Sendable {
         return request
     }
 
-    private func load(_ path: String, _ parameters: [String: String], start: Int? = nil, limit: Int? = nil) async throws -> Data {
+    func load(_ path: String, _ parameters: [String: String], start: Int? = nil, limit: Int? = nil) async throws -> Data {
         guard let request = request(path, parameters, start: start, limit: limit) else { throw MAError.unexpectedResponse }
         return try await send(request)
     }
 
-    private func send(_ request: URLRequest) async throws -> Data {
+    func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw MAError.invalidCredentials }

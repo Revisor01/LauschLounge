@@ -1,0 +1,184 @@
+{
+ "Items": [
+  {
+   "Name": "Benjamin Blümchen als Apotheker",
+   "Id": "bfea2f6e02eeedf73e432aacd9170264",
+   "DateCreated": "2021-03-13T14:17:48.0000000Z",
+   "SortName": "0000 - Benjamin Blümchen als Apotheker",
+   "Overview": "Benjamin hilft in der \"Elefanten\"-Apotheke von Herrn Edelweiß aus - seine Freunde Otto und Stella machen mit. Doch eine ",
+   "Genres": [
+    "Kinder",
+    "Abenteuer"
+   ],
+   "RunTimeTicks": 26664750110,
+   "ProductionYear": 2007,
+   "IndexNumber": 0,
+   "ParentId": "8bfae5d35b5ae4c147657b1fde834e18",
+   "Type": "AudioBook",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "LastPlayedDate": "2026-11-30T19:00:00.0000000Z"
+   },
+   "Artists": [
+    "Elfie Donnelly",
+    "Jürgen Kluckert",
+    "Katja Primel",
+    "Marie Bierstedt"
+   ],
+   "AlbumArtist": "Benjamin Blümchen",
+   "Album": "Benjamin Blümchen als Apotheker",
+   "ImageTags": {
+    "Primary": "abfb28f1a66d44e51190e14b1213715a"
+   },
+   "MediaType": "Audio",
+   "Path": "/media/hoerbuecher/Benjamin Blümchen/000 - Benjamin Blümchen als Apotheker (Benjamin Blümchen 000)/000 - Benjamin Blümchen als Apotheker (Benjamin Blümchen 000).m4b"
+  },
+  {
+   "Name": "Benjamin auf hoher See",
+   "Id": "acb8b84f1265624ee7b3a3a6d4ccacf4",
+   "DateCreated": "2021-03-13T14:17:49.0000000Z",
+   "SortName": "0005 - Benjamin auf hoher See",
+   "Overview": "Die Hitze im Zoo ist kaum auszuhalten. Da spazieren Benjamin und Otto einfach zum Neustädter Hafen, denn dort weht immer",
+   "Genres": [
+    "Kinder",
+    "Abenteuer"
+   ],
+   "RunTimeTicks": 23432083450,
+   "ProductionYear": 2010,
+   "IndexNumber": 5,
+   "ParentId": "8bfae5d35b5ae4c147657b1fde834e18",
+   "Type": "AudioBook",
+   "UserData": {
+    "PlaybackPositionTicks": 6000000000,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "LastPlayedDate": "2026-12-04T19:00:00.0000000Z"
+   },
+   "Artists": [
+    "Elfie Donnelly",
+    "Edgar Ott",
+    "Alexander Rosenberg",
+    "Joachim Nottke"
+   ],
+   "AlbumArtist": "Benjamin Blümchen",
+   "Album": "Benjamin auf hoher See",
+   "ImageTags": {
+    "Primary": "cd9bf5b4e686b2bd8642773afb03da03"
+   },
+   "MediaType": "Audio",
+   "Path": "/media/hoerbuecher/Benjamin Blümchen/005 - Benjamin auf hoher See (Benjamin Blümchen 005)/005 - Benjamin auf hoher See (Benjamin Blümchen 005).m4b"
+  },
+  {
+   "Name": "Der Fönig",
+   "Id": "dc3e4a222182e97d3a809c7bf1a22d98",
+   "DateCreated": "2023-10-19T20:32:47.432499Z",
+   "SortName": "Der Fönig",
+   "Overview": "Er will, dass alle Fs und Ks vertauscht werden. Er will auf den Klohmarft. Er will seinen Krieden. Aber dann träumt der ",
+   "Genres": [
+    "Science Fiction & Fantasy",
+    "Humor"
+   ],
+   "RunTimeTicks": 10578744440,
+   "ProductionYear": 2002,
+   "ParentId": "45b0d1b665ae81a3bfb032bc6d1f445a",
+   "Type": "AudioBook",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false
+   },
+   "Artists": [
+    "Walter Moers",
+    "Dirk Bach"
+   ],
+   "AlbumArtist": "Walter Moers",
+   "Album": "Der Fönig",
+   "ImageTags": {
+    "Primary": "2dd0cbfbdd6522b1c0f296b258236fa7"
+   },
+   "MediaType": "Audio",
+   "Path": "/media/hoerbuecher/Der Fönig/Walter Moers - Der Fönig.m4b"
+  },
+  {
+   "Name": "Titelmusik Petterson und Findus",
+   "Id": "fd75e1f8e4f06de5b7784e2125899b10",
+   "DateCreated": "2023-06-15T09:16:45.0000000Z",
+   "SortName": "0001 - 0001 - Titelmusik Petterson und Findus",
+   "Genres": [
+    "Kinder"
+   ],
+   "RunTimeTicks": 3193440360,
+   "ProductionYear": 2002,
+   "IndexNumber": 1,
+   "ParentId": "a9ab72f7ec22d885de239c278c8e6c69",
+   "Type": "AudioBook",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": true,
+    "LastPlayedDate": "2026-12-01T18:00:00.0000000Z"
+   },
+   "Artists": [
+    "Sven Nordqvist",
+    "Lilian Brock",
+    "Horst Raspe",
+    "Joachim Höppner",
+    "Anita Höfer",
+    "Kathrin Gaube",
+    "Inge Schulz"
+   ],
+   "AlbumArtist": "Sven Nordqvist",
+   "Album": "Neues von Pettersson und Findus",
+   "ImageTags": {
+    "Primary": "f0f559f8b0e2874a094c61a391cbf099"
+   },
+   "MediaType": "Audio",
+   "Path": "/media/hoerbuecher/Pettersson und Findus/001 - Neues von Pettersson und Findus (Pettersson und Findus 001)/01 Titelmusik Petterson und Findus.m4a"
+  },
+  {
+   "Name": "Der Alte beendete",
+   "Id": "67a10707107e8dfb84ad5a5dd33ceda5",
+   "DateCreated": "2023-06-15T09:16:45.0000000Z",
+   "SortName": "0001 - 0002 - Der Alte beendete",
+   "Genres": [
+    "Kinder"
+   ],
+   "RunTimeTicks": 4456141500,
+   "ProductionYear": 2002,
+   "IndexNumber": 2,
+   "ParentId": "a9ab72f7ec22d885de239c278c8e6c69",
+   "Type": "AudioBook",
+   "UserData": {
+    "PlaybackPositionTicks": 300000000,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "LastPlayedDate": "2026-12-01T18:10:00.0000000Z"
+   },
+   "Artists": [
+    "Sven Nordqvist",
+    "Lilian Brock",
+    "Horst Raspe",
+    "Joachim Höppner",
+    "Anita Höfer",
+    "Kathrin Gaube",
+    "Inge Schulz"
+   ],
+   "AlbumArtist": "Sven Nordqvist",
+   "Album": "Neues von Pettersson und Findus",
+   "ImageTags": {
+    "Primary": "15572617c5cfd4c8ce19e5cec35b9ee8"
+   },
+   "MediaType": "Audio",
+   "Path": "/media/hoerbuecher/Pettersson und Findus/001 - Neues von Pettersson und Findus (Pettersson und Findus 001)/02 Der Alte beendete.m4a"
+  }
+ ],
+ "TotalRecordCount": 5,
+ "StartIndex": 0
+}
