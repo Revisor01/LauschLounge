@@ -17,6 +17,16 @@
         }
       }
     },
+    "Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
     "Next Track": {
       "localizations": {
         "de": {
@@ -127,6 +137,16 @@
         }
       }
     },
+    "Previous": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      }
+    },
     "Previous Track": {
       "localizations": {
         "de": {
@@ -147,12 +167,12 @@
         }
       }
     },
-    "Shows what plays on your speaker and lets you pause or skip.": {
+    "Shows what plays in Lampion and lets you pause or skip.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt, was auf deinem Lautsprecher läuft, mit Pause und Weiter."
+            "value": "Zeigt, was in Lampion läuft, zum Anhalten und Weiterspringen."
           }
         }
       }
