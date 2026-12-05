@@ -120,7 +120,13 @@ public struct JellyfinClient: Sendable {
     }
 
     public func artists(start: Int = 0, limit: Int = 100) async throws -> Jellyfin.Page {
-        try Jellyfin.page(from: try await load("Artists/AlbumArtists", ["SortBy": "SortName"], start: start, limit: limit), offset: start)
+        guard let request = artistsRequest(start: start, limit: limit) else { throw MAError.unexpectedResponse }
+        return try Jellyfin.page(from: try await send(request), offset: start)
+    }
+
+    /// From the item index: the server's own artist list takes over a minute on large libraries.
+    func artistsRequest(start: Int, limit: Int) -> URLRequest? {
+        request("Items", ["IncludeItemTypes": "MusicArtist", "Recursive": "true", "SortBy": "SortName"], start: start, limit: limit)
     }
 
     public func albums(artist id: String) async throws -> [MediaItem] {

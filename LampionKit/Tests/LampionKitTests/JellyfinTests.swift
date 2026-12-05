@@ -107,6 +107,18 @@ struct JellyfinTests {
         #expect(page.items[0].duration == nil)
     }
 
+    // Die eigene Künstlerliste von Jellyfin braucht bei großen Bibliotheken über eine Minute.
+    @Test func artistsComeFromTheItemIndex() throws {
+        let request = try #require(client.artistsRequest(start: 100, limit: 100))
+        let parts = query(request.url)
+        #expect(request.url?.path() == "/jellyfin/Items")
+        #expect(parts["IncludeItemTypes"] == "MusicArtist")
+        #expect(parts["Recursive"] == "true")
+        #expect(parts["SortBy"] == "SortName")
+        #expect(parts["StartIndex"] == "100")
+        #expect(parts["userId"] == "u1")
+    }
+
     @Test func favoritesSortIntoAlbumsAndTracks() throws {
         let found = try Jellyfin.search(from: fixture("jellyfin_favorites"))
         #expect(found.albums.map(\.name) == ["Nemesis", "Thraximundar"])
