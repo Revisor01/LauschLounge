@@ -89,6 +89,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Die Warteschlange öffnet sich nur noch aus der Wiedergabe-Ansicht; der eigene Knopf bei Musik ist weg, denn sie gilt für Musik, Podcasts und Hörbücher gemeinsam.
 - Hörbücher zeigen beim Öffnen keinen Ladebalken mehr; die gespeicherte Liste steht sofort da, neue Bücher kommen still dazu.
 - Die Podcast-Startseite hat drei klare Abschnitte: Weiterhören, Playlist und Aktuell; die Tagesgruppen darunter bleiben beim Scrollen nicht mehr oben kleben.
 - Der Umschalter auf der Musikseite scrollt mit wie bei Hörbüchern und Podcasts, statt fest oben zu hängen; Herunterziehen zeigt auch auf der Musik-Startseite eine Suche.

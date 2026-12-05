@@ -5,7 +5,6 @@ import LampionKit
 struct MusicView: View {
     @Environment(AppModel.self) private var model
     @State private var section: MusicSection = .home
-    @State private var showsQueue = false
 
     var body: some View {
         Group {
@@ -31,13 +30,6 @@ struct MusicView: View {
                     Label("Downloaded", systemImage: "arrow.down.circle")
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Queue", systemImage: "list.bullet") { showsQueue = true }
-            }
-        }
-        .sheet(isPresented: $showsQueue) {
-            QueueEditorView()
-                .presentationDetents([.medium, .large])
         }
     }
 
