@@ -1,0 +1,168 @@
+{
+ "MediaContainer": {
+  "size": 5,
+  "Metadata": [
+   {
+    "ratingKey": "115464",
+    "key": "/library/metadata/115464",
+    "parentRatingKey": "115463",
+    "grandparentRatingKey": "115462",
+    "title": "Werft die Kissen in die Luft",
+    "parentTitle": "Von Monsterstreiks und Kissenschlachten. Kinderlieder",
+    "grandparentTitle": "3Berlin",
+    "index": 1,
+    "parentIndex": 1,
+    "duration": 197844,
+    "addedAt": 1675538836,
+    "type": "track",
+    "Media": [
+     {
+      "id": 112066,
+      "duration": 197844,
+      "container": "mp4",
+      "Part": [
+       {
+        "id": 114255,
+        "key": "/library/parts/114255/1675538836/file.m4a",
+        "duration": 197844,
+        "file": "/data/01 - Werft die Kissen in die Luft.m4a",
+        "size": 3709619,
+        "container": "mp4"
+       }
+      ]
+     }
+    ],
+    "viewCount": 1,
+    "lastViewedAt": 1764612000
+   },
+   {
+    "ratingKey": "115465",
+    "key": "/library/metadata/115465",
+    "parentRatingKey": "115463",
+    "grandparentRatingKey": "115462",
+    "title": "Ab in die Falle",
+    "parentTitle": "Von Monsterstreiks und Kissenschlachten. Kinderlieder",
+    "grandparentTitle": "3Berlin",
+    "index": 2,
+    "parentIndex": 1,
+    "duration": 190645,
+    "addedAt": 1675538836,
+    "type": "track",
+    "Media": [
+     {
+      "id": 112067,
+      "duration": 190645,
+      "container": "mp4",
+      "Part": [
+       {
+        "id": 114256,
+        "key": "/library/parts/114256/1675538836/file.m4a",
+        "duration": 190645,
+        "file": "/data/02 - Ab in die Falle.m4a",
+        "size": 3593203,
+        "container": "mp4"
+       }
+      ]
+     }
+    ],
+    "viewOffset": 30000,
+    "lastViewedAt": 1764612600
+   },
+   {
+    "ratingKey": "115918",
+    "key": "/library/metadata/115918",
+    "parentRatingKey": "115917",
+    "grandparentRatingKey": "115462",
+    "title": "Kopf und Schultern, Knie und Fuß",
+    "parentTitle": "Summ, Summ, Summ!: Die beliebtesten Spiel- und Bewegungslieder",
+    "grandparentTitle": "3Berlin",
+    "index": 1,
+    "parentIndex": 1,
+    "duration": 130529,
+    "addedAt": 1675546637,
+    "type": "track",
+    "Media": [
+     {
+      "id": 112492,
+      "duration": 130529,
+      "container": "mp4",
+      "Part": [
+       {
+        "id": 114681,
+        "key": "/library/parts/114681/1675546466/file.m4a",
+        "duration": 130529,
+        "file": "/data/01 - Kopf und Schultern, Knie und Fuß.m4a",
+        "size": 3158181,
+        "container": "mp4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "ratingKey": "115919",
+    "key": "/library/metadata/115919",
+    "parentRatingKey": "115917",
+    "grandparentRatingKey": "115462",
+    "title": "Ene mene miste",
+    "parentTitle": "Summ, Summ, Summ!: Die beliebtesten Spiel- und Bewegungslieder",
+    "grandparentTitle": "3Berlin",
+    "index": 2,
+    "parentIndex": 1,
+    "duration": 186141,
+    "addedAt": 1675546637,
+    "type": "track",
+    "Media": [
+     {
+      "id": 112493,
+      "duration": 186141,
+      "container": "mp4",
+      "Part": [
+       {
+        "id": 114682,
+        "key": "/library/parts/114682/1675546466/file.m4a",
+        "duration": 186141,
+        "file": "/data/02 - Ene mene miste.m4a",
+        "size": 4057597,
+        "container": "mp4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "ratingKey": "115914",
+    "key": "/library/metadata/115914",
+    "parentRatingKey": "115904",
+    "grandparentRatingKey": "115903",
+    "title": "Hip Hip Hula Hoop",
+    "parentTitle": "Singen und Bewegen - Das Liederalbum",
+    "grandparentTitle": "3Berlin, Sasha",
+    "index": 1,
+    "parentIndex": 1,
+    "duration": 239089,
+    "addedAt": 1675544811,
+    "type": "track",
+    "Media": [
+     {
+      "id": 112489,
+      "duration": 239089,
+      "container": "mp4",
+      "Part": [
+       {
+        "id": 114944,
+        "key": "/library/parts/114944/1675544538/file.m4a",
+        "duration": 239089,
+        "file": "/data/01 - Hip Hip Hula Hoop.m4a",
+        "size": 10423808,
+        "container": "mp4"
+       }
+      ]
+     }
+    ],
+    "viewCount": 2,
+    "lastViewedAt": 1764500000
+   }
+  ]
+ }
+}

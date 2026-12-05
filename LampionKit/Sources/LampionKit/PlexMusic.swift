@@ -92,7 +92,7 @@ public extension Plex {
 /// Browses and streams the music of one Plex server, reached at one address.
 public struct PlexMusicClient: Sendable {
     public let base: URL
-    private let token: String
+    let token: String
     private let clientId: String
     private let session: URLSession
 
@@ -208,7 +208,7 @@ public struct PlexMusicClient: Sendable {
         return request
     }
 
-    private func request(_ path: String, _ parameters: [String: String], start: Int? = nil, size: Int? = nil) -> URLRequest? {
+    func request(_ path: String, _ parameters: [String: String], start: Int? = nil, size: Int? = nil) -> URLRequest? {
         guard var parts = URLComponents(url: base.appending(path: path), resolvingAgainstBaseURL: false) else { return nil }
         parts.percentEncodedPath = parts.percentEncodedPath.replacingOccurrences(of: "%3A", with: ":")
         var query = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
@@ -227,7 +227,7 @@ public struct PlexMusicClient: Sendable {
         return try await send(request)
     }
 
-    private func send(_ request: URLRequest) async throws -> Data {
+    func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw MAError.invalidCredentials }

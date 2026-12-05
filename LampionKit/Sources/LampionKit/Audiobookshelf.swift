@@ -20,17 +20,20 @@ public struct AudiobookshelfClient: Sendable {
         public let duration: Double?
         public let ext: String
         public let size: Int64
+        /// Where the server keeps the file, for servers that do not find it by its id.
+        public let url: String?
 
-        init(ino: String, index: Int, mimeType: String?, duration: Double?, ext: String, size: Int64) {
+        init(ino: String, index: Int, mimeType: String?, duration: Double?, ext: String, size: Int64, url: String? = nil) {
             self.ino = ino
             self.index = index
             self.mimeType = mimeType
             self.duration = duration
             self.ext = ext
             self.size = size
+            self.url = url
         }
 
-        enum CodingKeys: String, CodingKey { case ino, index, mimeType, duration, metadata }
+        enum CodingKeys: String, CodingKey { case ino, index, mimeType, duration, metadata, url }
         enum MetadataKeys: String, CodingKey { case ext, size }
 
         public init(from decoder: Decoder) throws {
@@ -42,6 +45,7 @@ public struct AudiobookshelfClient: Sendable {
             let m = try c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
             ext = (try m.decodeIfPresent(String.self, forKey: .ext) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased()
             size = try m.decodeIfPresent(Int64.self, forKey: .size) ?? 0
+            url = try c.decodeIfPresent(String.self, forKey: .url)
         }
 
         /// Written in the server's own shape, so a stored file reads back through the same decoder.
@@ -54,6 +58,7 @@ public struct AudiobookshelfClient: Sendable {
             var m = c.nestedContainer(keyedBy: MetadataKeys.self, forKey: .metadata)
             try m.encode(ext, forKey: .ext)
             try m.encode(size, forKey: .size)
+            try c.encodeIfPresent(url, forKey: .url)
         }
     }
 

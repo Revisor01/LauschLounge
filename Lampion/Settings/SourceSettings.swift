@@ -205,6 +205,7 @@ struct PlexSettingsSection: View {
                     plex.signOut()
                     model.plexMusic.clear()
                     model.music.clear()
+                    model.books.serverSwitched("plex")
                 }
             } else {
                 Button {
@@ -229,7 +230,7 @@ struct PlexSettingsSection: View {
         } header: {
             Text("Plex")
         } footer: {
-            Text("Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. You sign in at plex.tv; the token stays in this iPhone's keychain.")
+            Text("Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. A library chosen for audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.")
         }
         .sheet(isPresented: Binding(
             get: { if case .waiting = plex.signIn { true } else { false } },
@@ -249,12 +250,25 @@ struct PlexLibraryToggles: View {
     var body: some View {
         let store = model.plexMusic
         Group {
-            ForEach(store.libraries) { library in
+            ForEach(store.musicLibraries) { library in
                 Toggle(isOn: Binding(
                     get: { store.isEnabled(library) },
                     set: { store.setEnabled(library, $0) }
                 )) {
                     Label { Text(verbatim: library.title) } icon: { Image(systemName: "music.note.house") }
+                }
+            }
+            if !store.libraries.isEmpty {
+                Picker(selection: Binding(
+                    get: { store.bookLibrary },
+                    set: { store.setBookLibrary($0); model.books.serverSwitched("plex") }
+                )) {
+                    Text("None").tag(String?.none)
+                    ForEach(store.libraries) { library in
+                        Text(verbatim: library.title).tag(String?.some(library.key))
+                    }
+                } label: {
+                    Label("Audiobooks", systemImage: "books.vertical")
                 }
             }
             if let failed = store.librariesError {

@@ -11,6 +11,8 @@ final class PlexMusicStore {
     /// Libraries switched off in Settings; a library the server adds later shows up on its own.
     private(set) var hidden: Set<String>
     private(set) var librariesError: String?
+    /// The music library that holds audiobooks; it leaves the music tab and fills the audiobook shelf.
+    private(set) var bookLibrary: String?
 
     @ObservationIgnored private let link: PlexLink
     /// Where an artist was seen, so its albums are asked for in the right library.
@@ -18,16 +20,26 @@ final class PlexMusicStore {
 
     private static let librariesKey = "plex.libraries"
     private static let hiddenKey = "plex.libraries.hidden"
+    private static let booksKey = "plex.libraries.books"
 
     init(link: PlexLink) {
         self.link = link
         libraries = ActiveProfile.defaults.data(forKey: Self.librariesKey)
             .flatMap { try? JSONDecoder().decode([Plex.Section].self, from: $0) } ?? []
         hidden = Set(ActiveProfile.defaults.stringArray(forKey: Self.hiddenKey) ?? [])
+        bookLibrary = ActiveProfile.defaults.string(forKey: Self.booksKey)
     }
 
     /// The libraries shown in the music tab, in the server's order.
-    var enabled: [Plex.Section] { libraries.filter { !hidden.contains($0.key) } }
+    var enabled: [Plex.Section] { musicLibraries.filter { !hidden.contains($0.key) } }
+
+    /// Every library but the one holding audiobooks.
+    var musicLibraries: [Plex.Section] { libraries.filter { $0.key != bookLibrary } }
+
+    func setBookLibrary(_ key: String?) {
+        bookLibrary = key
+        ActiveProfile.defaults.set(key, forKey: Self.booksKey)
+    }
 
     func isEnabled(_ library: Plex.Section) -> Bool { !hidden.contains(library.key) }
 
@@ -114,7 +126,7 @@ final class PlexMusicStore {
     /// Plex answers an artist's albums only inside its library; an artist from a shelf may come from any of them.
     private func firstFound(for artist: MediaItem, _ load: (String) async throws -> [MediaItem]) async throws -> [MediaItem] {
         var candidates = artistLibrary[artist.itemId].map { [$0] } ?? []
-        candidates += (enabled.isEmpty ? libraries : enabled).map(\.key).filter { !candidates.contains($0) }
+        candidates += (enabled.isEmpty ? musicLibraries : enabled).map(\.key).filter { !candidates.contains($0) }
         for library in candidates {
             let items = try await load(library)
             if !items.isEmpty {

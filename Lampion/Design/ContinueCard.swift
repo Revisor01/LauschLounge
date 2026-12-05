@@ -46,7 +46,7 @@ struct ContinueCard: View {
         }
         .frame(width: Appearance.shared.cover(150))
         .contextMenu {
-            if podcast == nil, item.mediaType == .audiobook, [AudiobookshelfClient.provider, Jellyfin.provider].contains(item.provider) {
+            if podcast == nil, item.provider == AudiobookshelfClient.provider || model.books.serves(item) {
                 Button("Play", systemImage: "play") { model.play(item) }
                 PlayedToggle(item: item, finishedWording: true)
                 Button("Reset Progress", systemImage: "arrow.counterclockwise") {

@@ -1,0 +1,61 @@
+{
+ "MediaContainer": {
+  "size": 3,
+  "Metadata": [
+   {
+    "ratingKey": "115463",
+    "key": "/library/metadata/115463/children",
+    "parentRatingKey": "115462",
+    "title": "Von Monsterstreiks und Kissenschlachten. Kinderlieder",
+    "parentTitle": "3Berlin",
+    "summary": "",
+    "thumb": "/library/metadata/115463/thumb/1675540308",
+    "year": 2022,
+    "addedAt": 1675538836,
+    "Genre": [
+     {
+      "tag": "Kinder/Pop"
+     }
+    ],
+    "type": "album",
+    "index": 1
+   },
+   {
+    "ratingKey": "115917",
+    "key": "/library/metadata/115917/children",
+    "parentRatingKey": "115462",
+    "title": "Summ, Summ, Summ!: Die beliebtesten Spiel- und Bewegungslieder",
+    "parentTitle": "3Berlin",
+    "summary": "",
+    "thumb": "/library/metadata/115917/thumb/1675546642",
+    "year": 2014,
+    "addedAt": 1675546637,
+    "Genre": [
+     {
+      "tag": "Kinder"
+     }
+    ],
+    "type": "album",
+    "index": 1
+   },
+   {
+    "ratingKey": "115904",
+    "key": "/library/metadata/115904/children",
+    "parentRatingKey": "115903",
+    "title": "Singen und Bewegen - Das Liederalbum",
+    "parentTitle": "3Berlin, Sasha",
+    "summary": "",
+    "thumb": "/library/metadata/115904/thumb/1675544815",
+    "year": 2022,
+    "addedAt": 1675544809,
+    "Genre": [
+     {
+      "tag": "Children's Music\\\\Sing-Along"
+     }
+    ],
+    "type": "album",
+    "index": 1
+   }
+  ]
+ }
+}

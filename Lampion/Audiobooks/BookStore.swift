@@ -91,21 +91,25 @@ final class BookStore {
     private var absBooks: [MediaItem] = []
     private var absSeries: [AudiobookSeries] = []
     private var absContinue: [MediaItem] = []
-    private var jellyfinShelf = JellyfinShelf()
-    /// Jellyfin keeps no list of what to continue, so leaving one out stays on this iPhone.
-    private var jellyfinHidden: Set<String> = []
+    /// The books of Jellyfin and Plex, by provider.
+    private var serverShelves: [String: ServerShelf] = [:]
+    /// Media servers keep no list of what to continue, so leaving one out stays on this iPhone.
+    private var serverHidden: Set<String> = []
 
-    var books: [MediaItem] { absBooks + jellyfinShelf.books }
-    var series: [AudiobookSeries] { absSeries + jellyfinShelf.series }
-    /// Audiobookshelf's own list, then Jellyfin's books in progress, the newest heard first.
+    private var activeShelves: [ServerShelf] { servers.filter(\.isOn).compactMap { serverShelves[$0.provider] } }
+    var books: [MediaItem] { absBooks + activeShelves.flatMap(\.books) }
+    var series: [AudiobookSeries] { absSeries + activeShelves.flatMap(\.series) }
+    /// Audiobookshelf's own list, then the media servers' books in progress, the newest heard first.
     var continueListening: [MediaItem] {
-        let started = jellyfinShelf.books
-            .filter { !jellyfinHidden.contains($0.uri) && states[$0.uri].map { !($0.fullyPlayed ?? false) && ($0.resumePositionMs ?? 0) > 0 } == true }
-            .sorted { (jellyfinShelf.lastPlayed[$0.uri] ?? .distantPast) > (jellyfinShelf.lastPlayed[$1.uri] ?? .distantPast) }
+        let shelves = activeShelves
+        let lastPlayed = shelves.reduce(into: [String: Date]()) { $0.merge($1.lastPlayed) { a, _ in a } }
+        let started = shelves.flatMap(\.books)
+            .filter { !serverHidden.contains($0.uri) && states[$0.uri].map { !($0.fullyPlayed ?? false) && ($0.resumePositionMs ?? 0) > 0 } == true }
+            .sorted { (lastPlayed[$0.uri] ?? .distantPast) > (lastPlayed[$1.uri] ?? .distantPast) }
         return absContinue + started
     }
 
-    struct JellyfinShelf: Codable, Equatable {
+    struct ServerShelf: Codable, Equatable {
         var books: [MediaItem] = []
         var series: [AudiobookSeries] = []
         var lastPlayed: [String: Date] = [:]
@@ -131,7 +135,8 @@ final class BookStore {
 
     @ObservationIgnored private let link: AudiobookshelfLink
     @ObservationIgnored private let jellyfin: JellyfinLink
-    @ObservationIgnored private var jellyfinRefreshed: Date?
+    @ObservationIgnored private(set) var servers: [any BookServer] = []
+    @ObservationIgnored private var serversRefreshed: Date?
     @ObservationIgnored private var library: String?
     @ObservationIgnored private var refreshed: Date?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
@@ -154,13 +159,14 @@ final class BookStore {
         let seconds: Double
         let duration: Double
         let finished: Bool
-        /// Missing in positions kept before Jellyfin books came along; those are Audiobookshelf's.
+        /// Missing in positions kept before media servers' books came along; those are Audiobookshelf's.
         var provider: String?
     }
 
-    init(link: AudiobookshelfLink, jellyfin: JellyfinLink) {
+    init(link: AudiobookshelfLink, jellyfin: JellyfinLink, plex: PlexLink, plexMusic: PlexMusicStore) {
         self.link = link
         self.jellyfin = jellyfin
+        servers = [JellyfinBooks(link: jellyfin) { link.isConnected }, PlexBooks(link: plex, store: plexMusic)]
         let base = ActiveProfile.caches
         cache = DiskCache(directory: base.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
         let support = ActiveProfile.support
@@ -168,15 +174,17 @@ final class BookStore {
         absBooks = cache.load([MediaItem].self, key: "books") ?? []
         absSeries = cache.load([AudiobookSeries].self, key: "series") ?? []
         absContinue = cache.load([MediaItem].self, key: "continue") ?? []
-        jellyfinShelf = cache.load(JellyfinShelf.self, key: "jellyfin") ?? JellyfinShelf()
-        jellyfinHidden = cache.load(Set<String>.self, key: "jellyfinHidden") ?? []
+        for server in servers {
+            serverShelves[server.provider] = cache.load(ServerShelf.self, key: Self.shelfKey(server.provider))
+        }
+        serverHidden = cache.load(Set<String>.self, key: "jellyfinHidden") ?? []
         hiddenSeries = cache.load(Set<String>.self, key: "hiddenSeries") ?? []
         sessions = cache.load([AudiobookshelfClient.Session].self, key: "sessions") ?? []
         listeningStats = cache.load(AudiobookshelfClient.ListeningStats.self, key: "listeningStats")
         milestones = cache.load([String: Milestones].self, key: "milestones") ?? [:]
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
-        loaded = !absBooks.isEmpty || !jellyfinShelf.books.isEmpty
+        loaded = !books.isEmpty
         let shelf = shelf
         // Thousands of books take a moment to read, so it happens off the main thread.
         detailsTask = Task {
@@ -192,7 +200,7 @@ final class BookStore {
     /// The load belongs to the store, so leaving the screen does not cut it off halfway.
     func load(force: Bool = false) async {
         if let loadTask { return await loadTask.value }
-        guard link.client != nil || usesJellyfin else { return }
+        guard link.client != nil || servers.contains(where: \.isOn) else { return }
         guard force || refreshed.map({ Date.now.timeIntervalSince($0) > freshness }) ?? true else { return }
         let task = Task { await fetch() }
         loadTask = task
@@ -204,9 +212,9 @@ final class BookStore {
         loading = true
         defer { loading = false }
         await deliverProgress()
-        let fromJellyfin = await fetchJellyfin()
+        let fromServers = await fetchServers()
         guard let client = link.client else {
-            if fromJellyfin { refreshed = .now }
+            if fromServers { refreshed = .now }
             return
         }
         do {
@@ -248,7 +256,7 @@ final class BookStore {
     /// Only the listening positions, for a quick refresh when the app comes back.
     func refreshProgress() async {
         await deliverProgress()
-        if usesJellyfin, jellyfinRefreshed.map({ Date.now.timeIntervalSince($0) > 60 }) ?? true { await fetchJellyfin() }
+        if serversRefreshed.map({ Date.now.timeIntervalSince($0) > 60 }) ?? true { await fetchServers() }
         guard let client = link.client else { return }
         guard let progress = try? await client.mediaProgress() else { return }
         apply(progress)
@@ -322,20 +330,20 @@ final class BookStore {
     /// The server's books for the whole text, and with several words those of the longest word that hold them all.
     func search(_ query: String) async -> [MediaItem] {
         let words = SearchQuery(query)
-        let fromJellyfin = words.filter(jellyfinShelf.books)
-        guard let client = link.client, let library = try? await libraryId(client) else { return fromJellyfin }
+        let fromServers = words.filter(activeShelves.flatMap(\.books))
+        guard let client = link.client, let library = try? await libraryId(client) else { return fromServers }
         async let whole = try? await client.search(library: library, query: query).books
         var books = await whole ?? []
         if let word = words.serverWord, let wider = try? await client.search(library: library, query: word).books {
             let known = Set(books.map(\.uri))
             books += words.filter(wider).filter { !known.contains($0.uri) }
         }
-        return books + fromJellyfin
+        return books + fromServers
     }
 
     /// The book with chapters and files; lists carry only the short form. A stored copy answers at once and is renewed once per launch.
     func book(_ item: MediaItem) async throws -> AudiobookshelfClient.Book {
-        if item.provider == Jellyfin.provider { return try await jellyfinBook(item) }
+        if let server = server(of: item) { return try await serverBook(item, from: server) }
         if let known = full[item.uri] {
             if let client = link.client, renewed.insert(item.uri).inserted {
                 Task {
@@ -357,7 +365,7 @@ final class BookStore {
     /// Fetches chapters and files of every book not yet on the device, a hundred at a time.
     private func storeDetails() {
         guard detailsProgress == nil else { return }
-        guard let client = link.client else { return storeJellyfinDetails() }
+        guard let client = link.client else { return storeServerDetails() }
         let previous = detailsTask
         detailsTask = Task {
             await previous?.value
@@ -374,7 +382,7 @@ final class BookStore {
                 if (start / Self.batch) % 5 == 4 { saveDetails() }
             }
             saveDetails()
-            storeJellyfinDetails()
+            storeServerDetails()
         }
     }
 
@@ -395,54 +403,80 @@ final class BookStore {
     /// The full item once it was opened or played, for its chapters.
     func detailed(_ item: MediaItem) -> MediaItem? { full[item.uri]?.item }
 
-    // MARK: Jellyfin
+    // MARK: Media servers
 
     /// Jellyfin's books are on unless switched off; with Audiobookshelf connected they start off, so books do not show twice.
-    var usesJellyfin: Bool {
-        guard jellyfin.isConnected else { return false }
-        return jellyfin.audiobooks ?? !link.isConnected
-    }
+    var usesJellyfin: Bool { server(Jellyfin.provider)?.isOn ?? false }
 
     func setUsesJellyfin(_ on: Bool) {
         jellyfin.audiobooks = on
-        if on {
+        serverSwitched(Jellyfin.provider)
+    }
+
+    /// Loads a server's books once switched on, and drops them once switched off.
+    func serverSwitched(_ provider: String) {
+        guard let server = server(provider) else { return }
+        if server.isOn {
             Task { await load(force: true) }
         } else {
-            jellyfinShelf = JellyfinShelf()
-            cache.save(jellyfinShelf, key: "jellyfin")
-            loaded = !absBooks.isEmpty
+            serverShelves[provider] = nil
+            cache.save(ServerShelf(), key: Self.shelfKey(provider))
+            loaded = !books.isEmpty
         }
     }
 
-    /// Returns whether Jellyfin answered.
+    /// Whether the book belongs to a media server that is switched on.
+    func serves(_ item: MediaItem) -> Bool { item.mediaType == .audiobook && server(of: item) != nil }
+
+    private func server(_ provider: String) -> (any BookServer)? { servers.first { $0.provider == provider } }
+
+    private func server(of item: MediaItem) -> (any BookServer)? {
+        guard item.mediaType == .audiobook, let server = server(item.provider), server.isOn else { return nil }
+        return server
+    }
+
+    /// The first key stays what it was when only Jellyfin had books, so its shelf survives the update.
+    private static func shelfKey(_ provider: String) -> String { provider == Jellyfin.provider ? "jellyfin" : "shelf-\(provider)" }
+
+    private static func uri(_ provider: String, _ itemId: String) -> String { "\(provider)://audiobook/\(itemId)" }
+
+    /// Returns whether any server answered.
     @discardableResult
-    private func fetchJellyfin() async -> Bool {
-        guard usesJellyfin, let client = jellyfin.client else { return false }
+    private func fetchServers() async -> Bool {
+        var answered = false
+        for server in servers where server.isOn {
+            if await fetch(server) { answered = true }
+        }
+        if answered { serversRefreshed = .now }
+        return answered
+    }
+
+    private func fetch(_ server: any BookServer) async -> Bool {
+        let provider = server.provider
         do {
-            guard let found = try await client.bookShelf() else {
-                jellyfinShelf = JellyfinShelf()
+            guard let found = try await server.shelf() else {
+                serverShelves[provider] = ServerShelf()
                 return true
             }
-            var next = states.filter { !$0.key.hasPrefix(Jellyfin.provider + "://") }
+            var next = states.filter { !$0.key.hasPrefix(provider + "://") }
             var lastPlayed: [String: Date] = [:]
             for (uri, progress) in found.progress {
                 next[uri] = PlayState(resumePositionMs: progress.finished ? 0 : Int(progress.seconds * 1000), fullyPlayed: progress.finished)
                 if let date = progress.lastPlayed { lastPlayed[uri] = date }
             }
-            for entry in pending.values where entry.provider == Jellyfin.provider {
-                next[Jellyfin.uri(.audiobook, entry.itemId)] = PlayState(resumePositionMs: Int(entry.seconds * 1000), fullyPlayed: entry.finished)
+            for entry in pending.values where entry.provider == provider {
+                next[Self.uri(provider, entry.itemId)] = PlayState(resumePositionMs: Int(entry.seconds * 1000), fullyPlayed: entry.finished)
             }
             states = next
             cache.save(next, key: "states")
             for book in found.books where full[book.item.uri]?.audioFiles.map(\.ino) != book.audioFiles.map(\.ino) {
                 full[book.item.uri] = book
             }
-            let shelf = JellyfinShelf(books: found.books.map(\.item), series: found.series, lastPlayed: lastPlayed)
-            if shelf != jellyfinShelf {
-                jellyfinShelf = shelf
-                cache.save(shelf, key: "jellyfin")
+            let shelf = ServerShelf(books: found.books.map(\.item), series: found.series, lastPlayed: lastPlayed)
+            if shelf != serverShelves[provider] {
+                serverShelves[provider] = shelf
+                cache.save(shelf, key: Self.shelfKey(provider))
             }
-            jellyfinRefreshed = .now
             loaded = true
             error = nil
             storeDetails()
@@ -453,50 +487,49 @@ final class BookStore {
         }
     }
 
-    private func jellyfinBook(_ item: MediaItem) async throws -> AudiobookshelfClient.Book {
+    private func serverBook(_ item: MediaItem, from server: any BookServer) async throws -> AudiobookshelfClient.Book {
         guard let known = full[item.uri] else { throw MediaError.unavailable }
-        if Self.isDetailed(known) { return known }
-        let client = try jellyfin.requireClient()
-        guard let fresh = try await client.detailed([known]).first else { return known }
+        guard server.needsDetails(known) else { return known }
+        guard let fresh = try await server.detailed([known]).first else { return known }
         full[item.uri] = fresh
         saveDetails()
         return fresh
     }
 
-    private static func isDetailed(_ book: AudiobookshelfClient.Book) -> Bool {
-        book.audioFiles.allSatisfy { !$0.ext.isEmpty }
-    }
-
-    /// Narrators, chapters and file sizes of Jellyfin's books, a hundred at a time.
-    private func storeJellyfinDetails() {
-        guard detailsProgress == nil, let client = jellyfin.client else { return }
+    /// Narrators, chapters and file sizes of the servers' books that send them in bulk, a hundred at a time.
+    private func storeServerDetails() {
+        guard detailsProgress == nil else { return }
+        let bulk = servers.filter { $0.isOn && $0.detailsInBulk }
+        guard !bulk.isEmpty else { return }
         let previous = detailsTask
         detailsTask = Task {
             await previous?.value
-            let missing = jellyfinShelf.books.compactMap { full[$0.uri] }.filter { !Self.isDetailed($0) }
-            guard !missing.isEmpty else { return }
-            detailsProgress = SyncProgress(total: missing.count)
-            defer { detailsProgress = nil }
-            for start in stride(from: 0, to: missing.count, by: Self.batch) {
-                guard !Task.isCancelled else { break }
-                let batch = Array(missing[start..<min(start + Self.batch, missing.count)])
-                guard let found = try? await client.detailed(batch) else { break }
-                for book in found { full[book.item.uri] = book }
-                detailsProgress?.done = min(start + batch.count, missing.count)
-                if (start / Self.batch) % 5 == 4 { saveDetails() }
+            for server in bulk {
+                let missing = (serverShelves[server.provider]?.books ?? []).compactMap { full[$0.uri] }.filter(server.needsDetails)
+                guard !missing.isEmpty else { continue }
+                detailsProgress = SyncProgress(total: missing.count)
+                defer { detailsProgress = nil }
+                for start in stride(from: 0, to: missing.count, by: Self.batch) {
+                    guard !Task.isCancelled else { break }
+                    let batch = Array(missing[start..<min(start + Self.batch, missing.count)])
+                    guard let found = try? await server.detailed(batch) else { break }
+                    for book in found { full[book.item.uri] = book }
+                    detailsProgress?.done = min(start + batch.count, missing.count)
+                    if (start / Self.batch) % 5 == 4 { saveDetails() }
+                }
+                saveDetails()
             }
-            saveDetails()
         }
     }
 
-    private func discardJellyfinProgress(_ item: MediaItem) async {
-        guard let client = jellyfin.client, let book = full[item.uri] else { return }
+    private func discardServerProgress(_ item: MediaItem, on server: any BookServer) async {
+        guard let book = full[item.uri] else { return }
         let before = (states[item.uri], pending[item.itemId])
         pending[item.itemId] = nil
         savePending()
         states[item.uri] = PlayState(resumePositionMs: 0, fullyPlayed: false)
         do {
-            try await client.discardProgress(of: book)
+            try await server.discardProgress(of: book)
             error = nil
         } catch {
             states[item.uri] = before.0
@@ -510,14 +543,13 @@ final class BookStore {
 
     /// The book's files as one stream; a book in several files plays them in a row.
     func source(of item: MediaItem) async throws -> PlaybackSource {
-        if item.provider == Jellyfin.provider {
-            let client = try jellyfin.requireClient()
-            let tracks = AudiobookshelfClient.streamTracks(try await book(item).audioFiles)
+        if let server = server(of: item) {
+            let book = try await book(item)
+            let tracks = AudiobookshelfClient.streamTracks(book.audioFiles)
+            let files = Dictionary(book.audioFiles.map { ($0.ino, $0) }, uniquingKeysWith: { first, _ in first })
             guard !tracks.isEmpty else { throw MediaError.unavailable }
-            return PlaybackSource(parts: try tracks.map {
-                guard let url = client.bookFileURL($0.ino) else { throw MediaError.unavailable }
-                return PlaybackSource.Part(url: url, start: $0.startOffset)
-            })
+            let urls = try await server.fileURLs(try tracks.map { guard let file = files[$0.ino] else { throw MediaError.unavailable }; return file })
+            return PlaybackSource(parts: zip(tracks, urls).map { PlaybackSource.Part(url: $1, start: $0.startOffset) })
         }
         guard let client = link.client else { throw MAError.authenticationFailed }
         let tracks = AudiobookshelfClient.streamTracks(try await book(item).audioFiles)
@@ -529,15 +561,15 @@ final class BookStore {
 
     /// What a download needs: the full item and every file with where it begins in the book.
     func downloadParts(of item: MediaItem) async throws -> (MediaItem, [(request: URLRequest, format: String, start: Double)]) {
-        if item.provider == Jellyfin.provider {
-            let client = try jellyfin.requireClient()
+        if let server = server(of: item) {
             let book = try await book(item)
             let tracks = AudiobookshelfClient.streamTracks(book.audioFiles)
             let files = Dictionary(book.audioFiles.map { ($0.ino, $0) }, uniquingKeysWith: { first, _ in first })
             guard !tracks.isEmpty else { throw MediaError.unavailable }
-            return (book.item, try tracks.map { track in
-                guard let url = client.bookFileURL(track.ino), let file = files[track.ino] else { throw MediaError.unavailable }
-                return (URLRequest(url: url, timeoutInterval: 120), file.ext, track.startOffset)
+            let ordered = try tracks.map { guard let file = files[$0.ino] else { throw MediaError.unavailable }; return file }
+            let urls = try await server.fileURLs(ordered)
+            return (book.item, zip(zip(tracks, ordered), urls).map { pair, url in
+                (URLRequest(url: url, timeoutInterval: 120), pair.1.ext, pair.0.startOffset)
             })
         }
         guard let client = link.client else { throw MAError.authenticationFailed }
@@ -560,9 +592,9 @@ final class BookStore {
     func record(_ item: MediaItem, seconds: Int, finished: Bool) {
         let duration = item.duration ?? full[item.uri]?.item.duration ?? 0
         pending[item.itemId] = PendingProgress(itemId: item.itemId, seconds: finished ? duration : Double(seconds), duration: duration, finished: finished, provider: item.provider)
-        if item.provider == Jellyfin.provider {
-            if jellyfinHidden.remove(item.uri) != nil { cache.save(jellyfinHidden, key: "jellyfinHidden") }
-            jellyfinShelf.lastPlayed[item.uri] = .now
+        if server(of: item) != nil {
+            if serverHidden.remove(item.uri) != nil { cache.save(serverHidden, key: "jellyfinHidden") }
+            serverShelves[item.provider]?.lastPlayed[item.uri] = .now
         }
         states[item.uri] = PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished)
         if finished { dropFromContinueListening(item) }
@@ -572,9 +604,9 @@ final class BookStore {
 
     /// Takes a book out of "Continue Listening" and keeps its position; it comes back once listened to again.
     func hideFromContinueListening(_ item: MediaItem) async {
-        if item.provider == Jellyfin.provider {
-            jellyfinHidden.insert(item.uri)
-            cache.save(jellyfinHidden, key: "jellyfinHidden")
+        if server(of: item) != nil {
+            serverHidden.insert(item.uri)
+            cache.save(serverHidden, key: "jellyfinHidden")
             return
         }
         guard let client = link.client else { return }
@@ -594,7 +626,7 @@ final class BookStore {
 
     /// Forgets the position in a book, here and on the server.
     func discardProgress(_ item: MediaItem) async {
-        if item.provider == Jellyfin.provider { return await discardJellyfinProgress(item) }
+        if let server = server(of: item) { return await discardServerProgress(item, on: server) }
         guard let client = link.client else { return }
         let before = (absContinue, states[item.uri], pending[item.itemId])
         pending[item.itemId] = nil
@@ -623,9 +655,9 @@ final class BookStore {
     func deliverProgress() async {
         for entry in pending.values {
             do {
-                if entry.provider == Jellyfin.provider {
-                    guard let client = jellyfin.client, let book = full[Jellyfin.uri(.audiobook, entry.itemId)] else { continue }
-                    try await client.saveProgress(of: book, seconds: entry.seconds, finished: entry.finished)
+                if let provider = entry.provider, provider != AudiobookshelfClient.provider {
+                    guard let server = server(provider), let book = full[Self.uri(provider, entry.itemId)] else { continue }
+                    try await server.saveProgress(of: book, seconds: entry.seconds, finished: entry.finished)
                 } else {
                     guard let client = link.client else { continue }
                     try await client.updateProgress(itemId: entry.itemId, currentTime: entry.seconds, duration: entry.duration, isFinished: entry.finished)
@@ -672,9 +704,9 @@ final class BookStore {
         absBooks = []
         absSeries = []
         absContinue = []
-        jellyfinShelf = JellyfinShelf()
-        jellyfinHidden = []
-        jellyfinRefreshed = nil
+        serverShelves = [:]
+        serverHidden = []
+        serversRefreshed = nil
         hiddenSeries = []
         sessions = []
         listeningStats = nil

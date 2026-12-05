@@ -1,0 +1,19 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "Metadata": [
+   {
+    "ratingKey": "115914",
+    "parentRatingKey": "115904",
+    "title": "Hip Hip Hula Hoop",
+    "type": "track",
+    "duration": 239089,
+    "Chapter": [
+     {"id": 1, "index": 1, "startTimeOffset": 0, "endTimeOffset": 61000, "tag": "Anfang"},
+     {"id": 2, "index": 2, "startTimeOffset": 61000, "endTimeOffset": 150500, "tag": "Mitte"},
+     {"id": 3, "index": 3, "startTimeOffset": 150500, "endTimeOffset": 239089, "tag": "Schluss"}
+    ]
+   }
+  ]
+ }
+}
