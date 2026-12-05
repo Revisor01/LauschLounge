@@ -394,6 +394,16 @@
         }
       }
     },
+    "Artists, albums, tracks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Künstler, Alben, Titel"
+          }
+        }
+      }
+    },
     "Artists, albums, tracks, audiobooks, podcasts and stations from all sources.": {
       "localizations": {
         "de": {

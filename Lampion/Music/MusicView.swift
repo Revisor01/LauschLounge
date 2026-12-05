@@ -11,10 +11,10 @@ struct MusicView: View {
         Group {
             if let source = model.music.source {
                 switch section {
-                case .home: MusicHomeView { section = $0 }
-                case .albums: LibraryGrid(pager: model.music.pager(.albums, source))
-                case .artists: LibraryList(pager: model.music.pager(.artists, source))
-                case .playlists: LibraryList(pager: model.music.pager(.playlists, source))
+                case .home: MusicHomeView(header: header) { section = $0 }
+                case .albums: LibraryGrid(pager: model.music.pager(.albums, source), header: header)
+                case .artists: LibraryList(pager: model.music.pager(.artists, source), header: header)
+                case .playlists: LibraryList(pager: model.music.pager(.playlists, source), header: header)
                 }
             } else {
                 ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex or Spotify in Settings."))
@@ -22,22 +22,6 @@ struct MusicView: View {
         }
         .id(model.music.source)
         .task { await model.plexMusic.loadLibraries() }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack(spacing: 10) {
-                Picker("Section", selection: $section) {
-                    Text("Home").tag(MusicSection.home)
-                    Text("Albums").tag(MusicSection.albums)
-                    Text("Artists").tag(MusicSection.artists)
-                    Text("Playlists").tag(MusicSection.playlists)
-                }
-                .pickerStyle(.segmented)
-                SourceMenu()
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            // Only behind the strip: reaching into the safe area, the bar covered the large title.
-            .background(.bar, ignoresSafeAreaEdges: [])
-        }
         .navigationTitle("Music")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -55,6 +39,22 @@ struct MusicView: View {
             QueueEditorView()
                 .presentationDetents([.medium, .large])
         }
+    }
+
+    /// The section switch scrolls with the page, as on the other tabs.
+    private var header: AnyView {
+        AnyView(
+            HStack(spacing: 10) {
+                Picker("Section", selection: $section) {
+                    Text("Home").tag(MusicSection.home)
+                    Text("Albums").tag(MusicSection.albums)
+                    Text("Artists").tag(MusicSection.artists)
+                    Text("Playlists").tag(MusicSection.playlists)
+                }
+                .pickerStyle(.segmented)
+                SourceMenu()
+            }
+        )
     }
 }
 
@@ -97,29 +97,49 @@ struct SourceMenu: View {
 /// The start screen: what was played, what is new, liked songs and playlists.
 struct MusicHomeView: View {
     @Environment(AppModel.self) private var model
+    var header: AnyView
     var open: (MusicSection) -> Void
+    @State private var query = ""
+    @State private var found: MusicLibrary.Found?
+
+    private var searching: Bool { query.trimmingCharacters(in: .whitespaces).count >= 2 }
 
     var body: some View {
         let home = model.music.home
         let mixed = model.music.source?.kind == .all
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 28) {
-                DownloadedShelf()
-                if let home {
-                    Shelf(title: "Recently Played", items: home.recentlyPlayed, showsSource: mixed)
-                    Shelf(title: "Most Played", items: home.mostPlayed, showsSource: mixed)
-                    Shelf(title: "Recently Added", items: home.recentAlbums, showsSource: mixed) { open(.albums) }
-                    Shelf(title: "Your Albums", items: home.savedAlbums) { open(.albums) }
-                    if !home.tracks.isEmpty {
-                        TrackShelf(title: "Liked Songs", tracks: home.tracks)
+            header
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+            if searching {
+                results
+            } else {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    DownloadedShelf()
+                    if let home {
+                        Shelf(title: "Recently Played", items: home.recentlyPlayed, showsSource: mixed)
+                        Shelf(title: "Most Played", items: home.mostPlayed, showsSource: mixed)
+                        Shelf(title: "Recently Added", items: home.recentAlbums, showsSource: mixed) { open(.albums) }
+                        Shelf(title: "Your Albums", items: home.savedAlbums) { open(.albums) }
+                        if !home.tracks.isEmpty {
+                            TrackShelf(title: "Liked Songs", tracks: home.tracks)
+                        }
+                        Shelf(title: "Playlists", items: home.playlists, showsSource: mixed) { open(.playlists) }
                     }
-                    Shelf(title: "Playlists", items: home.playlists, showsSource: mixed) { open(.playlists) }
                 }
+                .padding(.vertical, 12)
             }
-            .padding(.vertical, 12)
         }
+        .searchable(text: $query, prompt: Text("Artists, albums, tracks"))
+        .task(id: query) { await search() }
         .overlay {
-            if home == nil {
+            if searching {
+                if found == nil {
+                    ProgressView()
+                } else if found?.isEmpty == true {
+                    ContentUnavailableView.search(text: query)
+                }
+            } else if home == nil {
                 if let failed = model.music.homeError {
                     ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
                 } else if model.downloadedMusic.isEmpty {
@@ -131,6 +151,35 @@ struct MusicHomeView: View {
         }
         .task(id: model.music.source) { await model.music.loadHome() }
         .refreshable { await model.music.loadHome(force: true) }
+    }
+
+    /// Results from all music sources, in the order of the search tab.
+    private var results: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            if let found {
+                ForEach([("Artists", found.artists), ("Albums", found.albums), ("Tracks", found.tracks), ("Playlists", found.playlists)], id: \.0) { title, items in
+                    if !items.isEmpty {
+                        DetailSectionTitle(title: LocalizedStringKey(title))
+                        ForEach(items) { item in
+                            MediaRow(item: item)
+                                .padding(.horizontal)
+                                .padding(.vertical, 6)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func search() async {
+        found = nil
+        guard searching else { return }
+        // Waits for a pause in typing, so not every letter becomes a request.
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        let result = await model.music.search(query.trimmingCharacters(in: .whitespaces))
+        guard !Task.isCancelled else { return }
+        found = result
     }
 }
 

@@ -87,6 +87,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Der Umschalter auf der Musikseite scrollt mit wie bei Hörbüchern und Podcasts, statt fest oben zu hängen; Herunterziehen zeigt auch auf der Musik-Startseite eine Suche.
 - Geladene Musik, Hörbücher und Podcast-Folgen stehen in gleich aufgebauten Listen mit Cover, Titel und Größe; Wischen nach links entfernt den Download.
 - Hörbuch- und Folgenseiten zeigen den Fortschritt nur noch auf dem Cover; der lange Balken unter dem Abspielknopf ist weg, die Restzeit steht im Knopf.
 - Das Widget ist neu gestaltet: Hintergrund in der Farbe des Covers, großes Cover, weißer Abspielknopf und ein mitlaufender Fortschrittsbalken.

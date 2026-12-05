@@ -101,10 +101,16 @@ extension MusicLibrary {
 struct LibraryList: View {
     @Environment(AppModel.self) private var model
     let pager: LibraryPager
+    var header: AnyView?
 
     var body: some View {
         @Bindable var pager = pager
         List {
+            if let header {
+                header
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+            }
             ForEach(pager.shown) { item in
                 MediaRow(item: item)
                     .onAppear { if item == pager.items.last { Task { await pager.loadMore(model.music) } } }
@@ -113,7 +119,7 @@ struct LibraryList: View {
         }
         .listStyle(.plain)
         .overlay { LibraryState(pager: pager) }
-        .searchable(text: $pager.filter, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("Filter"))
+        .searchable(text: $pager.filter, prompt: Text("Filter"))
         .task(id: pager.source) { await pager.loadIfNeeded(model.music) }
         .refreshable { await pager.reload(model.music, all: true) }
     }
@@ -123,12 +129,18 @@ struct LibraryList: View {
 struct LibraryGrid: View {
     @Environment(AppModel.self) private var model
     let pager: LibraryPager
+    var header: AnyView?
 
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16, alignment: .top)] }
 
     var body: some View {
         @Bindable var pager = pager
         ScrollView {
+            if let header {
+                header
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+            }
             LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(pager.shown) { item in
                     CoverCell(item: item, showsSource: pager.source.kind == .all)
