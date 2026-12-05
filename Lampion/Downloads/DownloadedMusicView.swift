@@ -17,7 +17,7 @@ struct CollectionDownloadIconButton: View {
                     Text("Downloaded · \(size)")
                     Button("Remove Download", systemImage: "trash", role: .destructive) { model.removeDownloads(tracks) }
                 } label: {
-                    SideButton { Image(systemName: "iphone").foregroundStyle(Theme.accent) }
+                    SideButton { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent) }
                 }
                 .accessibilityLabel(Text("Downloaded"))
             } else if state.loading > 0 {

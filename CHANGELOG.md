@@ -84,7 +84,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Das Widget ist neu gestaltet: Hintergrund in der Farbe des Covers, großes Cover, weißer Abspielknopf und ein mitlaufender Fortschrittsbalken.
 - Kürzere Beschriftungen in den Einstellungen, damit Auswahl und Wert in eine Zeile passen.
 - Bei Alben, Playlists und Künstlern ist „Zufällig“ ein kleiner Symbolknopf; der Abspielen-Knopf nennt bei Alben und Playlists die Gesamtdauer.
-- Geladenes trägt jetzt ein iPhone-Zeichen statt eines Pfeils, damit es sich vom Knopf zum Herunterladen unterscheidet.
+- Der Download-Knopf eines Albums oder einer Playlist zeigt nach dem Laden einen Haken, damit er sich vom Knopf zum Herunterladen unterscheidet.
 - Downloads warten in einer gemeinsamen Warteschlange über alle Alben hinweg; es laden höchstens drei gleichzeitig, ein fehlgeschlagener Titel wird einmal wiederholt, und die Warteschlange läuft nach einem Neustart weiter.
 - Folgenzeilen haben keinen eigenen Abspielen-Knopf mehr; abgespielt wird über die Folge selbst, langes Drücken oder Wischen.
 - Unter „Weiterhören“ stehen im Podcast-Tab die neuen Folgen als eigene Playlist mit Cover, Länge und Abspielen-Knopf, darunter gegliedert nach Heute, Gestern, Diese Woche, Diesen Monat und Früher.

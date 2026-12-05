@@ -14,7 +14,7 @@ struct DownloadBadge: View {
                 .controlSize(.mini)
                 .accessibilityLabel("Downloading")
         } else if downloads.record(for: item) != nil {
-            Image(systemName: "iphone")
+            Image(systemName: "arrow.down.circle.fill")
                 .foregroundStyle(Theme.accent)
                 .accessibilityLabel("Downloaded")
         } else if downloads.failures[item.uri] != nil {
