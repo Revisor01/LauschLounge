@@ -91,7 +91,9 @@ struct SpokenWordTests {
     }
 
     @Test func chapterMarkers() {
-        #expect(chapters.markers(duration: 200) == [30.761 / 200, 118.701 / 200])
+        let expected: [Double] = [30.761 / 200, 118.701 / 200]
+        let markers: [Double] = chapters.markers(duration: 200)
+        #expect(markers == expected)
         #expect(chapters.markers(duration: 100) == [0.30761])
         #expect(chapters.markers(duration: 0) == [])
     }
