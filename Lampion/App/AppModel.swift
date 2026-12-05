@@ -10,6 +10,9 @@ final class AppModel {
     var errorMessage: String?
     var showsNowPlaying = false
 
+    /// One model for the phone and the car, so both play from the same queue.
+    static let shared = AppModel()
+
     // MARK: Sources
 
     let plex = PlexLink()

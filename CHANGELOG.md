@@ -136,3 +136,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Geladene Folgen, Titel und Hörbücher zeigen ihre echte Größe statt 0 kB; schon geladene werden beim nächsten Start nachgemessen.
 - Radio spielt nach einer Pause wieder live weiter, statt den alten Rest aus dem Puffer nachzuholen.
 - Hörbücher, die aus mehreren Dateien bestehen, spielen durchgehend, lassen sich über Dateigrenzen hinweg spulen und als Ganzes aufs iPhone laden.
+
+### Sonstiges
+
+- CarPlay ist vorbereitet: Musik, Hörbücher, Podcasts und Radio als Listen, dazu „Jetzt läuft“; sichtbar wird es, sobald Apple die CarPlay-Freigabe erteilt.

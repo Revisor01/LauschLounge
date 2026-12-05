@@ -5,7 +5,7 @@ import LampionKit
 /// Entry point of Lampion.
 @main
 struct LampionApp: App {
-    @State private var model = AppModel()
+    @State private var model = AppModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
