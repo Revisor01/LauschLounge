@@ -183,6 +183,17 @@ public struct PlexMusicClient: Sendable {
         return parts.url
     }
 
+    /// Tracks that sound like this one, nearest first, from the server's sonic analysis.
+    public func similarTracks(to item: MediaItem) async throws -> [MediaItem] {
+        guard let request = similarRequest(to: item) else { return [] }
+        return try Plex.page(from: try await send(request)).items.filter { $0.mediaType == .track }
+    }
+
+    func similarRequest(to item: MediaItem) -> URLRequest? {
+        guard item.provider == "plex", item.mediaType == .track else { return nil }
+        return request("/library/metadata/\(item.itemId)/nearest", ["limit": "30", "maxDistance": "0.4"])
+    }
+
     /// Sets the listener's rating from 0 to 10; nil clears it.
     public func rate(_ item: MediaItem, rating: Double?) async throws {
         guard let request = rateRequest(for: item, rating: rating) else { throw MAError.unexpectedResponse }

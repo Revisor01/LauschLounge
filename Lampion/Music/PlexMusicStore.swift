@@ -58,6 +58,10 @@ final class PlexMusicStore {
         return PlaybackSource(url: url)
     }
 
+    func similarTracks(to item: MediaItem) async throws -> [MediaItem] {
+        try await link.musicClient().similarTracks(to: item)
+    }
+
     func rate(_ item: MediaItem, rating: Double?) async throws {
         try await link.musicClient().rate(item, rating: rating)
     }

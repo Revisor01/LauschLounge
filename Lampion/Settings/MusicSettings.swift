@@ -5,9 +5,12 @@ import LampionKit
 enum MusicSetting {
     static let loudnessKey = "music.loudness"
     static let smallerDownloadsKey = "music.smallerDownloads"
+    static let autoplayKey = "music.autoplay"
     /// The transcoder ignores the asked bitrate; measured output lay between 130 and 220 kbit/s.
     static let transcodedBytesPerSecond = 22_000.0
 
+    /// On unless switched off, as in Plexamp.
+    static var autoplay: Bool { UserDefaults.standard.object(forKey: autoplayKey) as? Bool ?? true }
     static var smallerDownloads: Bool { UserDefaults.standard.bool(forKey: smallerDownloadsKey) }
 
     /// On unless switched off, as in Plexamp.
@@ -18,6 +21,7 @@ struct MusicSettingsView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(MusicSetting.loudnessKey) private var evensLoudness = true
     @AppStorage(MusicSetting.smallerDownloadsKey) private var smallerDownloads = false
+    @AppStorage(MusicSetting.autoplayKey) private var autoplay = true
 
     var body: some View {
         Form {
@@ -26,6 +30,11 @@ struct MusicSettingsView: View {
                     .onChange(of: evensLoudness) { model.player.applyVolume() }
             } footer: {
                 Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs Plex to have analysed the music.")
+            }
+            Section {
+                Toggle("Autoplay", isOn: $autoplay)
+            } footer: {
+                Text("When the queue ends, similar tracks from your Plex library play on. Not while repeat is on.")
             }
             Section {
                 Picker("Download Quality", selection: $smallerDownloads) {

@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Automatisch weiterspielen: Endet die Warteschlange mit einem Titel aus Plex, folgen ähnlich klingende Titel aus der eigenen Bibliothek (Einstellungen > Musikwiedergabe, an).
 - Titel aus Plex lassen sich im Menü mit einem bis fünf Sternen bewerten; die Sterne stehen in der Titelzeile und gelten auch in Plexamp.
 - Albumseiten markieren die bekanntesten Titel mit einer Flamme, nach den Hörerzahlen, die Plex mitliefert.
 - Kleinere Downloads: Musik aus Plex lässt sich als MP3 laden, das je nach Titel ein Fünftel bis die Hälfte weniger Platz braucht (Einstellungen > Musikwiedergabe).

@@ -777,7 +777,25 @@ final class AppModel {
     @ObservationIgnored private var lastSnapshot: NowPlayingSnapshot?
     @ObservationIgnored private var widgetArtwork: (url: URL, data: Data)?
 
+    /// The track whose similar ones were last asked for, so each end of the queue asks once.
+    @ObservationIgnored private var autoplaySeed: String?
+
+    /// When the last track of the queue starts, similar ones are added so the music goes on.
+    private func continueWithSimilar() {
+        guard MusicSetting.autoplay, player.repeatMode == .off, let seed = player.entry?.item, seed.provider == "plex", seed.mediaType == .track,
+              player.index == player.queue.count - 1, autoplaySeed != seed.uri else { return }
+        autoplaySeed = seed.uri
+        Task {
+            guard let candidates = try? await plexMusic.similarTracks(to: seed), player.entry?.item.uri == seed.uri else { return }
+            let picked = Autoplay.pick(candidates, after: seed, excluding: Set(player.queue.map(\.item.uri)))
+            guard !picked.isEmpty else { return }
+            PlaybackRecorder.shared.note(.app, "autoplay: \(picked.count) similar tracks")
+            player.enqueue(picked.map { PhonePlayer.Entry($0) }, next: false)
+        }
+    }
+
     private func playerChanged() {
+        continueWithSimilar()
         noteListening()
         noteTime()
         if let item = player.item, item.mediaType == .podcastEpisode {
