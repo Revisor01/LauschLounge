@@ -33,7 +33,6 @@ struct AudiobookShelfView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal)
             .padding(.vertical, 8)
-            syncStatus
             if !search.isEmpty, section != .series {
                 allBooks
             } else {
@@ -99,18 +98,6 @@ struct AudiobookShelfView: View {
             }
         }
         .padding(.bottom)
-    }
-
-    /// What is loading right now, with how far it got; a short note when series stayed out.
-    @ViewBuilder
-    private var syncStatus: some View {
-        Group {
-            if model.books.loading, model.books.loaded {
-                SyncProgressRow(title: "Loading audiobooks…", progress: nil)
-            }
-        }
-        .padding(.horizontal)
-        .padding(.bottom, 8)
     }
 
     private func shelf<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {

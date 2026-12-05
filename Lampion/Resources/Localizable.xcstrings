@@ -1684,16 +1684,6 @@
         }
       }
     },
-    "Loading audiobooks…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hörbücher werden geladen …"
-          }
-        }
-      }
-    },
     "Loading in the Background": {
       "localizations": {
         "de": {
