@@ -29,12 +29,12 @@ struct MusicSettingsView: View {
                 Toggle("Even Loudness", isOn: $evensLoudness)
                     .onChange(of: evensLoudness) { model.player.applyVolume() }
             } footer: {
-                Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs Plex to have analysed the music.")
+                Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analysed the music.")
             }
             Section {
                 Toggle("Autoplay", isOn: $autoplay)
             } footer: {
-                Text("When the queue ends, similar tracks from your Plex library play on. Not while repeat is on.")
+                Text("When the queue ends, similar tracks from your library play on. Not while repeat is on.")
             }
             Section {
                 Picker("Download Quality", selection: $smallerDownloads) {
@@ -42,8 +42,9 @@ struct MusicSettingsView: View {
                     Text("Smaller (MP3)").tag(true)
                 }
             } footer: {
-                Text("Smaller downloads are converted by the Plex server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.")
+                Text("Smaller downloads are converted by the server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.")
             }
+            ListeningServicesSection()
         }
         .navigationTitle("Music")
         .navigationBarTitleDisplayMode(.inline)

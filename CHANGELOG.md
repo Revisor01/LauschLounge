@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Hörprotokoll: Gehörte Titel gehen an ListenBrainz (mit dem eigenen Token) und an Last.fm, von jedem Server; der laufende Titel erscheint dort als „läuft gerade“ (Einstellungen > Musikwiedergabe).
 - Musik von Jellyfin: Startseite mit zuletzt gehörten, neuen, oft gehörten und Lieblingsalben, dazu Alben, Künstler, Playlists, Suche, Downloads in beiden Qualitäten und automatisches Weiterspielen über den Mix des Servers; gehörte Titel zählt der Server mit.
 - Musik von Navidrome und anderen Subsonic-Servern: Startseite mit zuletzt gehörten, neuen, oft gehörten und markierten Alben, dazu Alben, Künstler, Playlists, Suche, Sterne, Downloads in beiden Qualitäten und automatisches Weiterspielen; gehörte Titel zählt der Server mit.
 - Automatisch weiterspielen: Endet die Warteschlange mit einem Titel aus Plex, folgen ähnlich klingende Titel aus der eigenen Bibliothek (Einstellungen > Musikwiedergabe, an).

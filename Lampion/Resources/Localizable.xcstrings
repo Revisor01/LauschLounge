@@ -1084,6 +1084,26 @@
         }
       }
     },
+    "Every track heard goes to your ListenBrainz profile, from every server. The token is on your profile page under Settings; it stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder gehörte Titel geht an dein ListenBrainz-Profil, von jedem Server. Den Token findest du auf deiner Profilseite unter Einstellungen; er bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
+    "Every track heard is scrobbled to Last.fm. Lampion keeps only the session, not the password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder gehörte Titel wird an Last.fm gemeldet. Lampion behält nur die Sitzung, nicht das Passwort."
+          }
+        }
+      }
+    },
     "Expanded": {
       "localizations": {
         "de": {
@@ -1534,6 +1554,16 @@
         }
       }
     },
+    "Last.fm does not accept this name and password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nimmt diesen Namen und dieses Passwort nicht an."
+          }
+        }
+      }
+    },
     "Latest": {
       "localizations": {
         "de": {
@@ -1560,6 +1590,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Links"
+          }
+        }
+      }
+    },
+    "ListenBrainz does not know this token.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ListenBrainz kennt diesen Token nicht."
           }
         }
       }
@@ -1654,12 +1694,12 @@
         }
       }
     },
-    "Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs Plex to have analysed the music.": {
+    "Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analysed the music.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laute Titel spielen leiser, damit Alben etwa gleich laut klingen. Ein Album behält sein eigenes Verhältnis. Plex muss die Musik dafür analysiert haben."
+            "value": "Laute Titel spielen leiser, damit Alben etwa gleich laut klingen. Ein Album behält sein eigenes Verhältnis. Der Server muss die Musik dafür analysiert haben."
           }
         }
       }
@@ -3204,6 +3244,16 @@
         }
       }
     },
+    "Sign In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden"
+          }
+        }
+      }
+    },
     "Sign In with Plex": {
       "localizations": {
         "de": {
@@ -3314,12 +3364,12 @@
         }
       }
     },
-    "Smaller downloads are converted by the Plex server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.": {
+    "Smaller downloads are converted by the server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kleinere Downloads wandelt der Plex-Server um, sie brauchen je nach Titel ein Fünftel bis die Hälfte weniger Platz. Bereits geladene Titel bleiben, wie sie sind."
+            "value": "Kleinere Downloads wandelt der Server um, sie brauchen je nach Titel ein Fünftel bis die Hälfte weniger Platz. Bereits geladene Titel bleiben, wie sie sind."
           }
         }
       }
@@ -3734,6 +3784,16 @@
         }
       }
     },
+    "User Token": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzer-Token"
+          }
+        }
+      }
+    },
     "Volume": {
       "localizations": {
         "de": {
@@ -3764,12 +3824,12 @@
         }
       }
     },
-    "When the queue ends, similar tracks from your Plex library play on. Not while repeat is on.": {
+    "When the queue ends, similar tracks from your library play on. Not while repeat is on.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endet die Warteschlange, spielen ähnliche Titel aus deiner Plex-Bibliothek weiter. Nicht bei Wiederholung."
+            "value": "Endet die Warteschlange, spielen ähnliche Titel aus deiner Bibliothek weiter. Nicht bei Wiederholung."
           }
         }
       }

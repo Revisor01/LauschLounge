@@ -40,6 +40,8 @@ Lautsprecher.
 - **Radio** — aus dem offenen Senderverzeichnis radio-browser.info: beliebte
   Sender, Suche, Favoriten
 - **Suche** — über alle verbundenen Quellen
+- **Hörprotokoll** — gehörte Titel gehen an ListenBrainz und Last.fm, von jedem
+  Server
 - **Jetzt läuft** — Cover, Spulen, Lautstärke, Zufall und Wiederholen; bei
   Hörbüchern und Podcasts einstellbare Sprünge zurück und vor
 - **AirPlay** — der Ton geht an jeden AirPlay-Lautsprecher

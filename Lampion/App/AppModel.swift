@@ -16,6 +16,7 @@ final class AppModel {
     let plexMusic: PlexMusicStore
     let subsonic = SubsonicLink()
     let jellyfin = JellyfinLink()
+    let listeningServices = ListeningServicesStore()
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
@@ -813,9 +814,11 @@ final class AppModel {
         }
         guard isPlaying, let current, current.mediaType == .track, scrobbling?.item.uri != current.uri else { return }
         scrobbling = (current, .now)
+        listeningServices.playingNow(current)
     }
 
     private func scrobble(_ item: MediaItem, at date: Date) {
+        listeningServices.heard(item, at: date)
         switch item.provider {
         case Subsonic.provider:
             guard let client = subsonic.client else { return }
