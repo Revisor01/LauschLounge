@@ -186,11 +186,11 @@ public enum ListeningShelf {
         _ items: [MediaItem], sort: ShelfSort = .recent, filter: ShelfFilter = .all,
         search: String = "", states: [String: PlayState] = [:]
     ) -> [MediaItem] {
-        let needle = search.trimmingCharacters(in: .whitespaces)
+        let query = SearchQuery(search)
         let kept = items.filter { item in
             guard filter.matches(item.listeningState(states[item.uri])) else { return false }
-            guard !needle.isEmpty else { return true }
-            return ([item.name] + item.authors + item.narrators).contains { $0.localizedStandardContains(needle) }
+            guard !query.words.isEmpty else { return true }
+            return query.coversAll([item.name] + item.authors + item.narrators)
         }
         func ascending(_ a: String, _ b: String) -> Bool { a.localizedStandardCompare(b) == .orderedAscending }
         /// Sorts by a key and keeps the server's order among equals; items without a key go last.

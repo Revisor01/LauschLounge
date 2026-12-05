@@ -117,8 +117,8 @@ struct AudiobookShelfView: View {
     // MARK: Series
 
     private var seriesGrid: some View {
-        let needle = search.trimmingCharacters(in: .whitespaces)
-        let shown = needle.isEmpty ? model.books.series : model.books.series.filter { $0.name.localizedStandardContains(needle) }
+        let query = SearchQuery(search)
+        let shown = query.words.isEmpty ? model.books.series : model.books.series.filter { query.coversAll([$0.name]) }
         return LazyVGrid(columns: columns, spacing: 20) {
             ForEach(shown) { SeriesCell(series: $0) }
         }

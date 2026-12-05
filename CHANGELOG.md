@@ -91,7 +91,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
-- Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für Musik, Hörbücher und Podcasts.
+- Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für die Suche und für die Filter in den Tabs Hörbücher und Podcasts.
 - Die Warteschlange öffnet sich nur noch aus der Wiedergabe-Ansicht; der eigene Knopf bei Musik ist weg, denn sie gilt für Musik, Podcasts und Hörbücher gemeinsam.
 - Hörbücher zeigen beim Öffnen keinen Ladebalken mehr; die gespeicherte Liste steht sofort da, neue Bücher kommen still dazu.
 - Die Podcast-Startseite hat drei klare Abschnitte: Weiterhören, Playlist und Aktuell; die Tagesgruppen darunter bleiben beim Scrollen nicht mehr oben kleben.

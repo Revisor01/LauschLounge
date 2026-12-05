@@ -26,9 +26,9 @@ struct PodcastLibraryView: View {
     private func podcast(of episode: MediaItem) -> MediaItem { feeds.podcast(of: episode) }
 
     private func matches(_ item: MediaItem, podcast: MediaItem? = nil) -> Bool {
-        let needle = search.trimmingCharacters(in: .whitespaces)
-        guard !needle.isEmpty else { return true }
-        return [item.name, item.publisher ?? "", podcast?.name ?? ""].contains { $0.localizedStandardContains(needle) }
+        let query = SearchQuery(search)
+        guard !query.words.isEmpty else { return true }
+        return query.coversAll([item.name, item.publisher ?? "", podcast?.name ?? ""])
     }
 
     var body: some View {

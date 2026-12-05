@@ -159,6 +159,9 @@ struct SpokenWordTests {
         #expect(ListeningShelf.arrange(items, filter: .unplayed).map(\.itemId) == ["1"])
         #expect(ListeningShelf.arrange(items, search: "apfel").map(\.itemId) == ["2", "1"])
         #expect(ListeningShelf.arrange(items, search: "cäs").map(\.itemId) == ["2"])
+        let bibi = MediaItem(itemId: "b", provider: "abs", name: "Bibi Blocksberg und die Weihnachtsmänner", uri: "abs://b", mediaType: .audiobook)
+        // Wörter in beliebiger Reihenfolge, auch im Hörbuch-Tab.
+        #expect(ListeningShelf.arrange(items + [bibi], search: "Bibi weihnachtsmänner").map(\.itemId) == ["b"])
         let states = ["library://audiobook/1": PlayState(resumePositionMs: 0, fullyPlayed: true)]
         #expect(ListeningShelf.arrange(items, filter: .finished, states: states).map(\.itemId) == ["2", "1"])
         #expect(ListeningShelf.episodes(items, unplayedOnly: true).map(\.itemId) == ["3", "1"])
