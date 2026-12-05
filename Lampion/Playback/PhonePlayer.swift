@@ -81,7 +81,8 @@ final class PhonePlayer {
     /// Called when what the lock screen and widget show changes.
     @ObservationIgnored var onChange: (() -> Void)?
 
-    @ObservationIgnored private let player = AVPlayer()
+    // A queue player loads the next file of a book while the current one still plays.
+    @ObservationIgnored private let player = AVQueuePlayer()
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
@@ -98,6 +99,8 @@ final class PhonePlayer {
     @ObservationIgnored private var parts: [PlaybackSource.Part] = []
     @ObservationIgnored private var timeline = PartTimeline(starts: [0])
     @ObservationIgnored private var part = 0
+    /// The following file of the item, already queued behind the current one.
+    @ObservationIgnored private var upcoming: (index: Int, item: AVPlayerItem)?
     /// Set while a file is swapped or a seek lands, so the old item's clock does not move the position.
     @ObservationIgnored private var settling = false
 
@@ -346,15 +349,41 @@ final class PhonePlayer {
 
     /// Puts one file of the item into the player, at a point within that file.
     private func open(part index: Int, at offset: Double) {
+        let item = makeItem(part: index)
+        attach(item, part: index)
+        settling = true
+        player.removeAllItems()
+        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
+        player.replaceCurrentItem(with: item)
+        queueNext()
+        guard !isLive else { settling = false; return }
+        // With several files the whole length comes from the source; one file knows its own best.
+        if parts.count == 1, let asset = item.asset as? AVURLAsset {
+            let id = entry?.id
+            Task { [weak self] in
+                if let length = try? await asset.load(.duration).seconds, length.isFinite, length > 0, self?.entry?.id == id {
+                    self?.duration = length
+                }
+            }
+        }
+        land(at: offset)
+    }
+
+    private func makeItem(part index: Int) -> AVPlayerItem {
         let source = parts[index]
-        part = index
         let asset = source.headers.isEmpty
             ? AVURLAsset(url: source.url)
             : AVURLAsset(url: source.url, options: ["AVURLAssetHTTPHeaderFieldsKey": source.headers])
         let item = AVPlayerItem(asset: asset)
-        watch(item)
         // Spoken word keeps its pitch when sped up.
         item.audioTimePitchAlgorithm = .timeDomain
+        return item
+    }
+
+    /// Follows the item that now plays: its end, its buffer and its state.
+    private func attach(_ item: AVPlayerItem, part index: Int) {
+        part = index
+        watch(item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.ended() }
@@ -368,21 +397,22 @@ final class PhonePlayer {
             let now = item.currentTime().seconds
             Task { @MainActor in self?.rangesChanged(ranges, at: now, of: item) }
         }
-        settling = true
-        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
-        player.replaceCurrentItem(with: item)
-        guard !isLive else { settling = false; return }
-        // With several files the whole length comes from the source; one file knows its own best.
-        if parts.count == 1 {
-            let id = entry?.id
-            Task { [weak self] in
-                if let length = try? await asset.load(.duration).seconds, length.isFinite, length > 0, self?.entry?.id == id {
-                    self?.duration = length
-                }
+    }
+
+    /// Queues the following file, so it is loaded before the current one ends; without one the player stops at the end.
+    private func queueNext() {
+        if let upcoming, player.items().contains(upcoming.item) { player.remove(upcoming.item) }
+        upcoming = nil
+        if part + 1 < parts.count, let current = player.currentItem {
+            let next = makeItem(part: part + 1)
+            if player.canInsert(next, after: current) {
+                player.insert(next, after: current)
+                upcoming = (part + 1, next)
             }
         }
-        land(at: offset)
+        player.actionAtItemEnd = upcoming == nil ? .pause : .advance
     }
+
 
     private func land(at offset: Double) {
         settling = true
@@ -416,7 +446,7 @@ final class PhonePlayer {
         recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
         player.pause()
         // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
-        if isLive { player.replaceCurrentItem(with: nil) }
+        if isLive { player.removeAllItems() }
         isPlaying = false
         report(finished: false)
         onChange?()
@@ -460,7 +490,8 @@ final class PhonePlayer {
         loadTask?.cancel()
         player.pause()
         report(finished: false)
-        player.replaceCurrentItem(with: nil)
+        player.removeAllItems()
+        upcoming = nil
         rangesObservation = nil
         buffered = nil
         parts = []
@@ -518,8 +549,17 @@ final class PhonePlayer {
     private func ended() {
         recorder.note(.ended, "file \(part + 1) of \(parts.count) at \(Int(position)) s")
         if part + 1 < parts.count {
-            open(part: part + 1, at: 0)
-            if isPlaying { player.playImmediately(atRate: Float(speed)) }
+            if let upcoming, upcoming.index == part + 1 {
+                // The queue moves on by itself; the app only follows, so no gap while the next file loads.
+                if player.currentItem !== upcoming.item { player.advanceToNextItem() }
+                settling = false
+                attach(upcoming.item, part: upcoming.index)
+                queueNext()
+                if isPlaying, player.rate == 0 { player.playImmediately(atRate: Float(speed)) }
+            } else {
+                open(part: part + 1, at: 0)
+                if isPlaying { player.playImmediately(atRate: Float(speed)) }
+            }
             return
         }
         report(finished: true)
