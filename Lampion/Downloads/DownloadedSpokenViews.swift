@@ -1,6 +1,44 @@
 import SwiftUI
 import LampionKit
 
+/// One line in the downloaded lists, alike for music, books and episodes.
+struct DownloadedLine<Cover: View>: View {
+    let title: String
+    let subtitle: String
+    let detail: Text
+    @ViewBuilder let cover: Cover
+
+    var body: some View {
+        HStack(spacing: 12) {
+            cover.frame(width: 56, height: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).lineLimit(1)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                detail
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+            }
+        }
+    }
+}
+
+/// The count and size above a downloaded list.
+struct DownloadedSummary: View {
+    let text: Text
+
+    var body: some View {
+        text
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .listRowSeparator(.hidden)
+    }
+}
+
 /// The episodes on this iPhone, newest download first; they play without a connection.
 struct DownloadedEpisodesView: View {
     @Environment(AppModel.self) private var model
@@ -10,13 +48,26 @@ struct DownloadedEpisodesView: View {
         List {
             if !records.isEmpty {
                 let size = records.reduce(Int64(0)) { $0 + $1.bytes }.formatted(.byteCount(style: .file))
-                Text("\(records.count) episodes · \(size)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .listRowSeparator(.hidden)
+                DownloadedSummary(text: Text("\(records.count) episodes · \(size)"))
             }
             ForEach(records) { record in
-                EpisodeRow(episode: record.item, podcast: record.podcast ?? model.feeds.podcast(of: record.item), showsPodcast: true)
+                let podcast = record.podcast ?? model.feeds.podcast(of: record.item)
+                NavigationLink {
+                    EpisodeDetailView(episode: record.item, podcast: podcast)
+                } label: {
+                    DownloadedLine(title: record.item.name, subtitle: podcast.name, detail: Text(record.bytes.formatted(.byteCount(style: .file)))) {
+                        ArtworkView(
+                            url: (record.item.thumb ?? podcast.thumb).flatMap { model.imageURL(for: $0, size: 160) },
+                            fallbackURL: podcast.thumb.flatMap { model.imageURL(for: $0, size: 160) },
+                            mediaType: .podcastEpisode, cornerRadius: 6
+                        )
+                        .overlay { CoverStatus(item: record.item, cornerRadius: 6, showsSource: false) }
+                    }
+                }
+                .swipeActions {
+                    Button("Remove", systemImage: "trash", role: .destructive) { model.downloads.remove(record.item) }
+                        .labelStyle(.iconOnly)
+                }
             }
         }
         .listStyle(.plain)
@@ -32,27 +83,32 @@ struct DownloadedEpisodesView: View {
     }
 }
 
-/// The audiobooks on this iPhone, as covers.
+/// The audiobooks on this iPhone, in the same list as music and episodes.
 struct DownloadedBooksView: View {
     @Environment(AppModel.self) private var model
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16, alignment: .top)] }
 
     var body: some View {
         let records = model.downloads.index.records.filter { $0.item.mediaType == .audiobook }
-        ScrollView {
+        List {
             if !records.isEmpty {
                 let size = records.reduce(Int64(0)) { $0 + $1.bytes }.formatted(.byteCount(style: .file))
-                Text("\(records.count) books · \(size)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
-                LazyVGrid(columns: columns, spacing: 18) {
-                    ForEach(records) { AudiobookCell(item: $0.item) }
+                DownloadedSummary(text: Text("\(records.count) books · \(size)"))
+            }
+            ForEach(records) { record in
+                NavigationLink {
+                    AudiobookDetailView(item: record.item)
+                } label: {
+                    DownloadedLine(title: record.item.name, subtitle: record.item.authors.joined(separator: ", "), detail: Text(record.bytes.formatted(.byteCount(style: .file)))) {
+                        ItemArtwork(item: record.item, size: 160, cornerRadius: 6, showsSource: false)
+                    }
                 }
-                .padding(.horizontal)
+                .swipeActions {
+                    Button("Remove", systemImage: "trash", role: .destructive) { model.downloads.remove(record.item) }
+                        .labelStyle(.iconOnly)
+                }
             }
         }
+        .listStyle(.plain)
         .overlay {
             if records.isEmpty {
                 ContentUnavailableView(

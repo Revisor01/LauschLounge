@@ -66,10 +66,8 @@ struct DownloadedMusicView: View {
                         shuffle: { model.playDownloaded(all, shuffled: true) }
                     )
                     .listRowSeparator(.hidden)
-                    Text("\(all.count) tracks · \(all.reduce(Int64(0)) { $0 + $1.bytes }.formatted(.byteCount(style: .file)))")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .listRowSeparator(.hidden)
+                    let size = all.reduce(Int64(0)) { $0 + $1.bytes }.formatted(.byteCount(style: .file))
+                    DownloadedSummary(text: Text("\(all.count) tracks · \(size)"))
                 }
             }
             ForEach(collections) { group in
@@ -104,19 +102,9 @@ private struct CollectionRow: View {
     let group: DownloadedCollection
 
     var body: some View {
-        HStack(spacing: 12) {
+        let size = group.bytes.formatted(.byteCount(style: .file))
+        DownloadedLine(title: group.title, subtitle: group.subtitle, detail: Text("\(group.records.count) tracks · \(size)")) {
             ArtworkView(url: group.artwork.flatMap { model.imageURL(for: $0, size: 160) }, mediaType: .album, cornerRadius: 6)
-                .frame(width: 56, height: 56)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(group.title).lineLimit(1)
-                Text(group.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Text("\(group.records.count) tracks · \(group.bytes.formatted(.byteCount(style: .file)))")
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
-            }
         }
     }
 }
