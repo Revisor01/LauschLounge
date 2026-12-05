@@ -894,6 +894,16 @@
         }
       }
     },
+    "Download Quality": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Qualität"
+          }
+        }
+      }
+    },
     "Download failed": {
       "localizations": {
         "de": {
@@ -2294,6 +2304,16 @@
         }
       }
     },
+    "Original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
     "Other Players": {
       "localizations": {
         "de": {
@@ -3280,6 +3300,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klein"
+          }
+        }
+      }
+    },
+    "Smaller (MP3)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleiner (MP3)"
+          }
+        }
+      }
+    },
+    "Smaller downloads are converted by the Plex server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleinere Downloads wandelt der Plex-Server um, sie brauchen je nach Titel ein Fünftel bis die Hälfte weniger Platz. Bereits geladene Titel bleiben, wie sie sind."
           }
         }
       }

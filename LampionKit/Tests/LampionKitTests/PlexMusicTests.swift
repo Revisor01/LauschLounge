@@ -165,6 +165,20 @@ struct PlexMusicTests {
         #expect(client.streamURL(for: foreign) == nil)
     }
 
+    // Kleinere Downloads: der Server wandelt in MP3 um, nur mit Abfrageparametern, sonst lehnt er ab.
+    @Test func smallerDownloadAsksTheTranscoderForMP3() throws {
+        let track = try Plex.page(from: fixture("plex_album_tracks")).items[1]
+        let url = try #require(client.transcodedDownloadURL(for: track, session: "s-1"))
+        #expect(url.absoluteString == "http://192.0.2.10:32400/music/:/transcode/universal/start.mp3?path=%2Flibrary%2Fmetadata%2F115098&mediaIndex=0&partIndex=0&protocol=http&directPlay=0&directStream=0&session=s-1&X-Plex-Client-Identifier=c&X-Plex-Product=Lampion&X-Plex-Platform=iOS&X-Plex-Token=tok-1")
+    }
+
+    @Test func noTranscodedDownloadForOtherItems() throws {
+        let album = try Plex.page(from: fixture("plex_albums")).items[0]
+        #expect(client.transcodedDownloadURL(for: album, session: "s") == nil)
+        let foreign = MediaItem(itemId: "1", provider: "library", name: "x", uri: "library://track/1", mediaType: .track)
+        #expect(client.transcodedDownloadURL(for: foreign, session: "s") == nil)
+    }
+
     @Test func imageURLUsesTheTranscoder() {
         let url = client.imageURL(path: "/library/metadata/45/thumb/1700000000", size: 300)
         #expect(url?.absoluteString == "http://192.0.2.10:32400/photo/:/transcode?width=300&height=300&minSize=1&upscale=1&url=%2Flibrary%2Fmetadata%2F45%2Fthumb%2F1700000000&X-Plex-Token=tok-1")

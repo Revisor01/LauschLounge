@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Kleinere Downloads: Musik aus Plex lässt sich als MP3 laden, das je nach Titel ein Fünftel bis die Hälfte weniger Platz braucht (Einstellungen > Musikwiedergabe).
 - Lautheit angleichen: Musik aus Plex spielt etwa gleich laut, Alben behalten ihr eigenes Verhältnis (Einstellungen > Musikwiedergabe, an).
 - Hörbücher und Podcasts haben oben wie Musik einen Knopf zu allem, was auf dem iPhone geladen ist; bei Podcasts ersetzt er den Reiter „Geladen“.
 - Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“, was es von dem Künstler dort zusätzlich gibt.

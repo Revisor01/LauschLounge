@@ -659,6 +659,11 @@ final class AppModel {
         Task {
             do {
                 switch item.provider {
+                case "plex" where MusicSetting.smallerDownloads:
+                    let request = try await plexMusic.smallerDownload(of: item)
+                    // The transcoder streams without a length, so progress counts against its usual bitrate.
+                    let estimate = item.duration.map { Int64($0 * MusicSetting.transcodedBytesPerSecond) }
+                    downloads.download(item, podcast: collection, request: request, format: "mp3", estimate: estimate)
                 case "plex":
                     let source = try await plexMusic.source(of: item)
                     downloads.download(item, podcast: collection, request: source.request, format: nil)

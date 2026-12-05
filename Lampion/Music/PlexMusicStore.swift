@@ -58,6 +58,13 @@ final class PlexMusicStore {
         return PlaybackSource(url: url)
     }
 
+    /// The track as MP3 from the server's transcoder, about half the size of a lossless original.
+    func smallerDownload(of item: MediaItem) async throws -> URLRequest {
+        let client = try await link.musicClient()
+        guard let url = client.transcodedDownloadURL(for: item, session: "lampion-\(UUID().uuidString)") else { throw MediaError.unavailable }
+        return URLRequest(url: url)
+    }
+
     func albums(in library: String, sort: Plex.AlbumSort = .title, start: Int = 0, size: Int = 60) async throws -> Plex.Page {
         try await link.musicClient().albums(section: library, sort: sort, start: start, size: size)
     }

@@ -36,6 +36,8 @@ final class DownloadManager {
         /// Set once this file is in place, while the others still load.
         var done: String?
         var bytes: Int64?
+        /// Expected size when the server streams without telling it, as the transcoder does.
+        var estimate: Int64?
     }
 
     @ObservationIgnored private var partShares: [String: Double] = [:]
@@ -92,11 +94,11 @@ final class DownloadManager {
     }
 
     /// Starts a download from a prepared request, such as one signed for Audiobookshelf.
-    func download(_ item: MediaItem, podcast: MediaItem?, request: URLRequest, format: String?) {
+    func download(_ item: MediaItem, podcast: MediaItem?, request: URLRequest, format: String?, estimate: Int64? = nil) {
         guard record(for: item) == nil, tasks[item.uri] == nil, let source = request.url else { return }
         let task = session.downloadTask(with: request)
         task.taskDescription = item.uri
-        pending[item.uri] = PendingDownload(item: item, podcast: podcast, source: source, format: format)
+        pending[item.uri] = PendingDownload(item: item, podcast: podcast, source: source, format: format, estimate: estimate)
         savePending()
         tasks[item.uri] = task
         progress[item.uri] = 0
@@ -204,8 +206,8 @@ final class DownloadManager {
         for task in running {
             guard let uri = task.taskDescription, pending[uri] != nil else { task.cancel(); continue }
             tasks[uri] = task
-            let expected = task.countOfBytesExpectedToReceive
-            progress[uri] = expected > 0 ? Double(task.countOfBytesReceived) / Double(expected) : 0
+            let expected = task.countOfBytesExpectedToReceive > 0 ? task.countOfBytesExpectedToReceive : pending[uri]?.estimate ?? 0
+            progress[uri] = expected > 0 ? min(1, Double(task.countOfBytesReceived) / Double(expected)) : 0
         }
         // Entries whose task the system no longer knows will not finish anymore.
         let known = Set(running.compactMap(\.taskDescription))
@@ -224,8 +226,10 @@ final class DownloadManager {
     // MARK: Session events
 
     fileprivate func received(_ written: Int64, of expected: Int64, uri: String) {
-        guard let entry = pending[uri], expected > 0 else { return }
-        let share = min(1, Double(written) / Double(expected))
+        guard let entry = pending[uri] else { return }
+        let size = expected > 0 ? expected : entry.estimate ?? 0
+        guard size > 0 else { return }
+        let share = min(1, Double(written) / Double(size))
         guard entry.part != nil, let total = entry.total else { progress[uri] = share; return }
         partShares[uri] = share
         let book = Self.owner(of: uri)

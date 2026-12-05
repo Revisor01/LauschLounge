@@ -158,6 +158,20 @@ public struct PlexMusicClient: Sendable {
         return parts?.url
     }
 
+    /// A track converted by the server to MP3 at its transcoder bitrate, for smaller downloads.
+    public func transcodedDownloadURL(for item: MediaItem, session: String) -> URL? {
+        guard item.provider == "plex", item.mediaType == .track else { return nil }
+        guard var parts = URLComponents(url: base.appending(path: "/music/:/transcode/universal/start.mp3"), resolvingAgainstBaseURL: false) else { return nil }
+        parts.percentEncodedPath = parts.percentEncodedPath.replacingOccurrences(of: "%3A", with: ":")
+        let encode: (String) -> String = { $0.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? $0 }
+        parts.percentEncodedQuery = [
+            "path=\(encode("/library/metadata/\(item.itemId)"))", "mediaIndex=0", "partIndex=0", "protocol=http",
+            "directPlay=0", "directStream=0", "session=\(encode(session))", "X-Plex-Client-Identifier=\(encode(clientId))",
+            "X-Plex-Product=\(encode(Plex.product))", "X-Plex-Platform=iOS", "X-Plex-Token=\(encode(token))",
+        ].joined(separator: "&")
+        return parts.url
+    }
+
     /// A square cover scaled by the server, so the app does not load the full-size image.
     public func imageURL(path: String, size: Int) -> URL? {
         guard var parts = URLComponents(url: base.appending(path: "/photo/:/transcode"), resolvingAgainstBaseURL: false) else { return nil }

@@ -1,9 +1,14 @@
 import SwiftUI
 import LampionKit
 
-/// How music plays: even loudness and more to come.
+/// How music plays and loads.
 enum MusicSetting {
     static let loudnessKey = "music.loudness"
+    static let smallerDownloadsKey = "music.smallerDownloads"
+    /// The transcoder ignores the asked bitrate; measured output lay between 130 and 220 kbit/s.
+    static let transcodedBytesPerSecond = 22_000.0
+
+    static var smallerDownloads: Bool { UserDefaults.standard.bool(forKey: smallerDownloadsKey) }
 
     /// On unless switched off, as in Plexamp.
     static var evensLoudness: Bool { UserDefaults.standard.object(forKey: loudnessKey) as? Bool ?? true }
@@ -12,6 +17,7 @@ enum MusicSetting {
 struct MusicSettingsView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(MusicSetting.loudnessKey) private var evensLoudness = true
+    @AppStorage(MusicSetting.smallerDownloadsKey) private var smallerDownloads = false
 
     var body: some View {
         Form {
@@ -20,6 +26,14 @@ struct MusicSettingsView: View {
                     .onChange(of: evensLoudness) { model.player.applyVolume() }
             } footer: {
                 Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs Plex to have analysed the music.")
+            }
+            Section {
+                Picker("Download Quality", selection: $smallerDownloads) {
+                    Text("Original").tag(false)
+                    Text("Smaller (MP3)").tag(true)
+                }
+            } footer: {
+                Text("Smaller downloads are converted by the Plex server and need less space, depending on the track a fifth to a half. Tracks already downloaded stay as they are.")
             }
         }
         .navigationTitle("Music")
