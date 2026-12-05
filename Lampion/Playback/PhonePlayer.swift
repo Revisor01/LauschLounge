@@ -69,6 +69,8 @@ final class PhonePlayer {
     @ObservationIgnored var speedOf: ((MediaItem) -> Double?)?
     /// Percent from which this item counts as heard.
     @ObservationIgnored var finishOf: ((MediaItem) -> Int)?
+    /// The volume an entry plays at, below one to even out loudness.
+    @ObservationIgnored var volumeOf: ((Entry) -> Float)?
     /// Seconds before the end where the item stops and the next begins.
     @ObservationIgnored var outroOf: ((MediaItem) -> Int?)?
     @ObservationIgnored private var skippedOutro = false
@@ -367,6 +369,7 @@ final class PhonePlayer {
             Task { @MainActor in self?.rangesChanged(ranges, at: now, of: item) }
         }
         settling = true
+        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
         player.replaceCurrentItem(with: item)
         guard !isLive else { settling = false; return }
         // With several files the whole length comes from the source; one file knows its own best.
@@ -390,6 +393,11 @@ final class PhonePlayer {
     }
 
     // MARK: Control
+
+    /// Takes a changed loudness setting over at once, not only from the next track.
+    func applyVolume() {
+        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
+    }
 
     func resume() {
         guard entry != nil else { return }

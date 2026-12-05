@@ -688,14 +688,19 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     public var lastPlayed: Date?
     /// How many tracks an album or playlist holds, where the server says so.
     public var tracks: Int?
+    /// Decibels that bring a track, or its whole album, to an even loudness, as the server measured them.
+    public var gain: Double?
+    public var albumGain: Double?
 
     enum CodingKeys: String, CodingKey {
         case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", tracks
+        case gain, albumGain = "album_gain"
     }
 
     public init(
         description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
-        bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil
+        bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil,
+        gain: Double? = nil, albumGain: Double? = nil
     ) {
         self.description = description
         self.genres = genres
@@ -707,6 +712,8 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         self.plays = plays
         self.lastPlayed = lastPlayed
         self.tracks = tracks
+        self.gain = gain
+        self.albumGain = albumGain
     }
 
     public init(from decoder: Decoder) throws {
@@ -721,5 +728,7 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         plays = (try? c.decodeIfPresent(Int.self, forKey: .plays)) ?? nil
         lastPlayed = (try? c.decodeIfPresent(Date.self, forKey: .lastPlayed)) ?? nil
         tracks = (try? c.decodeIfPresent(Int.self, forKey: .tracks)) ?? nil
+        gain = (try? c.decodeIfPresent(Double.self, forKey: .gain)) ?? nil
+        albumGain = (try? c.decodeIfPresent(Double.self, forKey: .albumGain)) ?? nil
     }
 }

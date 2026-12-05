@@ -40,6 +40,13 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink {
+                        MusicSettingsView()
+                    } label: {
+                        Label("Music Playback", systemImage: "music.note")
+                    }
+                }
+                Section {
+                    NavigationLink {
                         StorageView()
                     } label: {
                         Label("Storage and Downloads", systemImage: "internaldrive")

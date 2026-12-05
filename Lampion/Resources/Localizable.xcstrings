@@ -1074,6 +1074,16 @@
         }
       }
     },
+    "Even Loudness": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautheit angleichen"
+          }
+        }
+      }
+    },
     "Expanded": {
       "localizations": {
         "de": {
@@ -1644,6 +1654,16 @@
         }
       }
     },
+    "Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs Plex to have analysed the music.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laute Titel spielen leiser, damit Alben etwa gleich laut klingen. Ein Album behält sein eigenes Verhältnis. Plex muss die Musik dafür analysiert haben."
+          }
+        }
+      }
+    },
     "Made with": {
       "localizations": {
         "de": {
@@ -1780,6 +1800,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Musik"
+          }
+        }
+      }
+    },
+    "Music Playback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikwiedergabe"
           }
         }
       }

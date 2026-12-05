@@ -113,6 +113,11 @@ final class AppModel {
         player.finishOf = { [weak self] item in
             self?.ownSettings(of: item)?.finishAt ?? FinishSetting.percent(for: item.mediaType)
         }
+        player.volumeOf = { entry in
+            guard entry.item.mediaType == .track, MusicSetting.evensLoudness else { return 1 }
+            let details = entry.item.details
+            return Loudness.volume(gain: details.gain, albumGain: details.albumGain, album: entry.collection?.mediaType == .album)
+        }
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }
         spotify.onChange = { [weak self] in self?.spotifyChanged() }

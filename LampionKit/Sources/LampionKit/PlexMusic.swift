@@ -1,6 +1,9 @@
 import Foundation
 
 public extension Plex {
+    /// Asks for the audio streams too, because only they carry the measured loudness.
+    static let withStreams = ["includeElements": "Stream"]
+
     /// A library of the server; only music libraries are browsed.
     struct Section: Sendable, Equatable, Identifiable, Codable {
         public let key: String
@@ -122,14 +125,14 @@ public struct PlexMusicClient: Sendable {
     }
 
     public func tracks(album ratingKey: String) async throws -> [MediaItem] {
-        try Plex.page(from: try await load("/library/metadata/\(ratingKey)/children")).items
+        try Plex.page(from: try await load("/library/metadata/\(ratingKey)/children", Plex.withStreams)).items
     }
 
     /// The most played tracks of an artist first, or all of them in album order.
     public func tracks(artist ratingKey: String, section: String, popular: Bool, size: Int = 50) async throws -> [MediaItem] {
         let data = popular
-            ? try await load("/library/sections/\(section)/all", ["type": "10", "artist.id": ratingKey, "sort": "ratingCount:desc"], start: 0, size: size)
-            : try await load("/library/metadata/\(ratingKey)/allLeaves", start: 0, size: size)
+            ? try await load("/library/sections/\(section)/all", ["type": "10", "artist.id": ratingKey, "sort": "ratingCount:desc"].merging(Plex.withStreams) { $1 }, start: 0, size: size)
+            : try await load("/library/metadata/\(ratingKey)/allLeaves", Plex.withStreams, start: 0, size: size)
         return try Plex.page(from: data).items
     }
 
@@ -138,7 +141,7 @@ public struct PlexMusicClient: Sendable {
     }
 
     public func tracks(playlist ratingKey: String, start: Int = 0, size: Int = 200) async throws -> Plex.Page {
-        try Plex.page(from: try await load("/playlists/\(ratingKey)/items", start: start, size: size))
+        try Plex.page(from: try await load("/playlists/\(ratingKey)/items", Plex.withStreams, start: start, size: size))
     }
 
     public func search(_ query: String, section: String? = nil, limit: Int = 10) async throws -> Plex.SearchResults {
@@ -246,6 +249,8 @@ struct RawMetadata: Decodable {
     let viewCount: Int?
     let lastViewedAt: Int?
     let leafCount: Int?
+    let gain: Double?
+    let albumGain: Double?
     let genres: [String]
 
     enum CodingKeys: String, CodingKey {
@@ -255,7 +260,26 @@ struct RawMetadata: Decodable {
     }
 
     private struct Media: Decodable { let Part: [Lossy<Part>]? }
-    private struct Part: Decodable { let key: String; let size: Int64? }
+    private struct Part: Decodable { let key: String; let size: Int64?; let Stream: [Lossy<AudioStream>]? }
+    /// Plex sends the measured loudness as text, such as "-2.14".
+    private struct AudioStream: Decodable {
+        let streamType: Int?
+        let gain: Double?
+        let albumGain: Double?
+
+        enum CodingKeys: String, CodingKey { case streamType, gain, albumGain }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            streamType = c.lenientInt(.streamType)
+            func number(_ key: CodingKeys) -> Double? {
+                if let value = try? c.decodeIfPresent(Double.self, forKey: key) { return value }
+                return ((try? c.decodeIfPresent(String.self, forKey: key)) ?? nil).flatMap(Double.init)
+            }
+            gain = number(.gain)
+            albumGain = number(.albumGain)
+        }
+    }
     private struct Tag: Decodable { let tag: String }
 
     init(from decoder: Decoder) throws {
@@ -286,6 +310,9 @@ struct RawMetadata: Decodable {
         let part = media?.lazy.compactMap { $0.value?.Part?.first?.value }.first
         partKey = part?.key
         size = part?.size
+        let audio = part?.Stream?.lazy.compactMap(\.value).first { $0.streamType == 2 }
+        gain = audio?.gain
+        albumGain = audio?.albumGain
         addedAt = c.lenientInt(.addedAt)
         viewCount = c.lenientInt(.viewCount)
         lastViewedAt = c.lenientInt(.lastViewedAt)
@@ -300,7 +327,8 @@ struct RawMetadata: Decodable {
             description: summary, genres: genres, bytes: size,
             added: addedAt.map { Date(timeIntervalSince1970: Double($0)) },
             plays: viewCount, lastPlayed: lastViewedAt.map { Date(timeIntervalSince1970: Double($0)) },
-            tracks: kind == .album || kind == .playlist ? leafCount : nil
+            tracks: kind == .album || kind == .playlist ? leafCount : nil,
+            gain: gain, albumGain: albumGain
         )
         switch kind {
         case .track:
