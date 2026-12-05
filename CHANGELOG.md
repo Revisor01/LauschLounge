@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Hörbücher unter „Weiterhören“ lassen sich lange gedrückt aus der Reihe nehmen, auf den Anfang zurücksetzen oder als beendet markieren; das gilt auch in Audiobookshelf.
 - Abgleich über iCloud: Abonnierte Podcasts, der Stand jeder Folge und die Lieblingssender sind auf iPhone und iPad gleich (Einstellungen, an).
 - Hörprotokoll: Gehörte Titel gehen an ListenBrainz (mit dem eigenen Token) und an Last.fm, von jedem Server; der laufende Titel erscheint dort als „läuft gerade“ (Einstellungen > Musikwiedergabe).
 - Musik von Jellyfin: Startseite mit zuletzt gehörten, neuen, oft gehörten und Lieblingsalben, dazu Alben, Künstler, Playlists, Suche, Downloads in beiden Qualitäten und automatisches Weiterspielen über den Mix des Servers; gehörte Titel zählt der Server mit.

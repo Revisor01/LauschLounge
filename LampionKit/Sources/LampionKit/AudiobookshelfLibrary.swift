@@ -26,6 +26,8 @@ public extension AudiobookshelfClient {
 
     /// The listener's progress in one book.
     struct Progress: Decodable, Sendable, Hashable {
+        /// The server's own key for this progress, which hiding and discarding need.
+        public var id: String?
         public let libraryItemId: String
         public let currentTime: Double
         public let duration: Double
@@ -35,6 +37,8 @@ public extension AudiobookshelfClient {
         public let lastUpdate: Int64?
         public var started: Date?
         public var finished: Date?
+        /// Taken out of "Continue Listening"; the server clears it once the position moves again.
+        public var hidden = false
 
         public init(libraryItemId: String, currentTime: Double, duration: Double, progress: Double, isFinished: Bool, lastUpdate: Int64? = nil) {
             self.libraryItemId = libraryItemId
@@ -45,10 +49,11 @@ public extension AudiobookshelfClient {
             self.lastUpdate = lastUpdate
         }
 
-        enum CodingKeys: String, CodingKey { case libraryItemId, currentTime, duration, progress, isFinished, lastUpdate, startedAt, finishedAt }
+        enum CodingKeys: String, CodingKey { case id, libraryItemId, currentTime, duration, progress, isFinished, lastUpdate, startedAt, finishedAt, hideFromContinueListening }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try? c.decodeIfPresent(String.self, forKey: .id)
             libraryItemId = try c.decode(String.self, forKey: .libraryItemId)
             currentTime = (try? c.decodeIfPresent(Double.self, forKey: .currentTime)) ?? 0
             duration = (try? c.decodeIfPresent(Double.self, forKey: .duration)) ?? 0
@@ -57,6 +62,7 @@ public extension AudiobookshelfClient {
             lastUpdate = try? c.decodeIfPresent(Int64.self, forKey: .lastUpdate)
             started = (try? c.decodeIfPresent(Double.self, forKey: .startedAt)).flatMap { $0 }.map { Date(timeIntervalSince1970: $0 / 1000) }
             finished = (try? c.decodeIfPresent(Double.self, forKey: .finishedAt)).flatMap { $0 }.map { Date(timeIntervalSince1970: $0 / 1000) }
+            hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hideFromContinueListening)) ?? false
         }
 
         public var resumePositionMs: Int { Int((currentTime * 1000).rounded()) }
@@ -126,6 +132,17 @@ public extension AudiobookshelfClient {
     func bookRequest(itemId: String) -> URLRequest { request(path: "/api/items/\(itemId)", query: ["expanded": "1"]) }
 
     func progressRequest(itemId: String) -> URLRequest { request(path: "/api/me/progress/\(itemId)") }
+
+    func hideFromContinueListeningRequest(progressId: String) -> URLRequest {
+        request(path: "/api/me/progress/\(progressId)/remove-from-continue-listening")
+    }
+
+    /// Deletes the progress, so the book counts as never started.
+    func discardProgressRequest(progressId: String) -> URLRequest {
+        var request = request(path: "/api/me/progress/\(progressId)")
+        request.httpMethod = "DELETE"
+        return request
+    }
 
     func searchRequest(library: String, query: String, limit: Int = 25) -> URLRequest {
         request(path: "/api/libraries/\(library)/search", query: ["q": query, "limit": "\(limit)"])
@@ -228,6 +245,20 @@ public extension AudiobookshelfClient {
         return try JSONDecoder().decode(Progress.self, from: data)
     }
 
+    /// Takes a book out of "Continue Listening"; one without progress is not in it anyway.
+    func hideFromContinueListening(itemId: String) async throws {
+        guard let id = try await progress(itemId: itemId)?.id else { return }
+        let (_, response) = try await session.data(for: hideFromContinueListeningRequest(progressId: id))
+        try Self.check(response)
+    }
+
+    /// Forgets where the listener stands in a book.
+    func discardProgress(itemId: String) async throws {
+        guard let id = try await progress(itemId: itemId)?.id else { return }
+        let (_, response) = try await session.data(for: discardProgressRequest(progressId: id))
+        try Self.check(response)
+    }
+
     func updateProgress(itemId: String, currentTime: Double, duration: Double, isFinished: Bool = false) async throws {
         let (_, response) = try await session.data(for: progressUpdateRequest(itemId: itemId, currentTime: currentTime, duration: duration, isFinished: isFinished))
         try Self.check(response)
@@ -283,6 +314,7 @@ public extension AudiobookshelfClient {
 
     static func inProgress(from data: Data, progress: [String: Progress] = [:]) throws -> [MediaItem] {
         try JSONDecoder().decode(InProgressDTO.self, from: data).libraryItems.compactMap(\.value).filter(\.isBook)
+            .filter { progress[$0.id]?.hidden != true }
             .map { $0.mediaItem(progress: progress[$0.id]) }
     }
 

@@ -2974,6 +2974,16 @@
         }
       }
     },
+    "Remove from Continue Listening": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus „Weiterhören“ entfernen"
+          }
+        }
+      }
+    },
     "Remove from Favorites": {
       "localizations": {
         "de": {
@@ -3020,6 +3030,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wiederholen"
+          }
+        }
+      }
+    },
+    "Reset Progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt zurücksetzen"
           }
         }
       }

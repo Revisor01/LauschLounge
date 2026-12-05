@@ -127,6 +127,22 @@ struct AudiobookshelfLibraryTests {
         #expect(items[1].resumePositionMs == 1_020_750)
     }
 
+    @Test func hiddenBookLeavesContinueListening() throws {
+        // Die Liste des Servers enthält ausgeblendete Bücher weiter, nur der Fortschritt trägt den Merker.
+        let me = Data(#"{"mediaProgress":[{"id":"progress-0001","libraryItemId":"43adfcb7-16c6-4923-bcd7-f7ab9727bfc6","currentTime":799,"hideFromContinueListening":true},{"id":"progress-0002","libraryItemId":"2da1dc2f-998d-412c-b1ad-8b41b05edd86","currentTime":1020.75}]}"#.utf8)
+        let progress = try ABS.mediaProgress(from: me)
+        #expect(progress["43adfcb7-16c6-4923-bcd7-f7ab9727bfc6"]?.hidden == true)
+        #expect(progress["43adfcb7-16c6-4923-bcd7-f7ab9727bfc6"]?.id == "progress-0001")
+        let items = try ABS.inProgress(from: fixture("abs_items_in_progress"), progress: progress)
+        #expect(items.map(\.name) == ["Der verhexte Eulenstaub"])
+    }
+
+    @Test func progressKnowsItsOwnId() throws {
+        let progress = try ABS.mediaProgress(from: fixture("abs_me"))
+        #expect(progress["2da1dc2f-998d-412c-b1ad-8b41b05edd86"]?.id == "progress-0002")
+        #expect(progress["2da1dc2f-998d-412c-b1ad-8b41b05edd86"]?.hidden == false)
+    }
+
     @Test func singleProgressDecodes() throws {
         let progress = try JSONDecoder().decode(ABS.Progress.self, from: fixture("abs_progress"))
         #expect(progress.libraryItemId == "43adfcb7-16c6-4923-bcd7-f7ab9727bfc6")
@@ -264,6 +280,15 @@ struct AudiobookshelfLibraryTests {
         #expect(client.continueSeriesRequest(seriesId: "s1", hidden: false).url?.absoluteString
                 == "https://abs.example/api/me/series/s1/readd-to-continue-listening")
         #expect(client.continueSeriesRequest(seriesId: "s1", hidden: true).httpMethod == "GET")
+    }
+
+    @Test func hideAndDiscardUseTheProgressId() {
+        let hide = client.hideFromContinueListeningRequest(progressId: "progress-0001")
+        #expect(hide.url?.absoluteString == "https://abs.example/api/me/progress/progress-0001/remove-from-continue-listening")
+        #expect(hide.httpMethod == "GET")
+        let discard = client.discardProgressRequest(progressId: "progress-0001")
+        #expect(discard.url?.absoluteString == "https://abs.example/api/me/progress/progress-0001")
+        #expect(discard.httpMethod == "DELETE")
     }
 
     @Test func readRequestsHitTheRightRoutes() {

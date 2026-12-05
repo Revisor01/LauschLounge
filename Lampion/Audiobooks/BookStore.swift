@@ -368,8 +368,53 @@ final class BookStore {
         let duration = item.duration ?? full[item.uri]?.item.duration ?? 0
         pending[item.itemId] = PendingProgress(itemId: item.itemId, seconds: finished ? duration : Double(seconds), duration: duration, finished: finished)
         states[item.uri] = PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished)
+        if finished { dropFromContinueListening(item) }
         savePending()
         Task { await deliverProgress() }
+    }
+
+    /// Takes a book out of "Continue Listening" and keeps its position; it comes back once listened to again.
+    func hideFromContinueListening(_ item: MediaItem) async {
+        guard let client = link.client else { return }
+        let before = continueListening
+        dropFromContinueListening(item)
+        do {
+            // A position not yet delivered would bring the book straight back.
+            await deliverProgress()
+            try await client.hideFromContinueListening(itemId: item.itemId)
+            error = nil
+        } catch {
+            continueListening = before
+            cache.save(before, key: "continue")
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Forgets the position in a book, here and on the server.
+    func discardProgress(_ item: MediaItem) async {
+        guard let client = link.client else { return }
+        let before = (continueListening, states[item.uri], pending[item.itemId])
+        pending[item.itemId] = nil
+        savePending()
+        states[item.uri] = PlayState(resumePositionMs: 0, fullyPlayed: false)
+        dropFromContinueListening(item)
+        do {
+            try await client.discardProgress(itemId: item.itemId)
+            error = nil
+        } catch {
+            continueListening = before.0
+            cache.save(before.0, key: "continue")
+            states[item.uri] = before.1
+            pending[item.itemId] = before.2
+            savePending()
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func dropFromContinueListening(_ item: MediaItem) {
+        guard continueListening.contains(where: { $0.uri == item.uri }) else { return }
+        continueListening.removeAll { $0.uri == item.uri }
+        cache.save(continueListening, key: "continue")
     }
 
     func deliverProgress() async {

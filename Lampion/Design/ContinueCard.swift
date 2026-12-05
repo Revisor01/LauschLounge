@@ -45,5 +45,17 @@ struct ContinueCard: View {
             .lineLimit(1)
         }
         .frame(width: Appearance.shared.cover(150))
+        .contextMenu {
+            if podcast == nil, item.provider == AudiobookshelfClient.provider {
+                Button("Play", systemImage: "play") { model.play(item) }
+                PlayedToggle(item: item, finishedWording: true)
+                Button("Reset Progress", systemImage: "arrow.counterclockwise") {
+                    Task { await model.books.discardProgress(item) }
+                }
+                Button("Remove from Continue Listening", systemImage: "minus.circle") {
+                    Task { await model.books.hideFromContinueListening(item) }
+                }
+            }
+        }
     }
 }
