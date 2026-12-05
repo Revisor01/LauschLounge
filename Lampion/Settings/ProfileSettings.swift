@@ -55,12 +55,12 @@ struct ProfilesSection: View {
                 }
             }
             Button("Add Profile", systemImage: "plus") { adding = true }
+                .sheet(isPresented: $adding) { NewProfileView() }
         } header: {
             Text("Profiles")
         } footer: {
             Text("Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks for Face ID or the device code.")
         }
-        .sheet(isPresented: $adding) { NewProfileView() }
     }
 }
 
