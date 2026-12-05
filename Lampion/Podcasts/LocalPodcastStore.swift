@@ -107,7 +107,7 @@ final class LocalPodcastStore {
     }
 
     /// Takes over the shows and what was heard of them from Music Assistant.
-    /// - Returns: how many shows were new; shows without a feed, such as from Spotify, stay behind.
+    /// - Returns: how many shows were new; shows without a feed stay behind.
     @discardableResult
     func adopt(podcasts: [MediaItem], episodes: [MediaItem]) async -> Int {
         let entries = podcasts.compactMap { podcast in podcast.subscribedFeed.map { OPML.Entry(title: podcast.name, feed: $0) } }

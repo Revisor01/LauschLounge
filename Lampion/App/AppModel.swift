@@ -19,7 +19,6 @@ final class AppModel {
     let feeds = LocalPodcastStore()
     let episodeChapters = ChapterStore()
     let radio = RadioStore()
-    let spotify = SpotifyLink()
     let music: MusicLibrary
     let downloads = DownloadManager()
     let player = PhonePlayer()
@@ -79,7 +78,7 @@ final class AppModel {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
     }
 
-    var showsMusic: Bool { plex.isSignedIn || spotify.isSignedIn }
+    var showsMusic: Bool { plex.isSignedIn }
     var showsAudiobooks: Bool { audiobookshelf.isConnected }
 
     init() {
@@ -101,7 +100,7 @@ final class AppModel {
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
-        music = MusicLibrary(plexLink: plex, plex: plexMusic, spotify: spotify)
+        music = MusicLibrary(plexLink: plex, plex: plexMusic)
         books = BookStore(link: audiobookshelf)
         player.resolve = { [weak self] item in
             guard let self else { throw MediaError.unavailable }
@@ -120,8 +119,6 @@ final class AppModel {
         }
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }
-        spotify.onChange = { [weak self] in self?.spotifyChanged() }
-        spotify.onStream = { [weak self] on in self?.bridgeStream(on) }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
         books.onSessions = { [weak self] in self?.updateHistory() }
@@ -154,16 +151,7 @@ final class AppModel {
 
     // MARK: Now playing
 
-    /// Spotify plays in its own app; when it is the last thing started, it is what Lampion shows.
-    var spotifyInFront: Bool { spotify.isActive && !player.isActive || spotify.isActive && spotify.startedLast }
-
     var nowPlaying: NowPlaying? {
-        if spotifyInFront, let state = spotify.playback, let item = state.item {
-            return NowPlaying(
-                title: item.name, subtitle: item.subtitle, artwork: item.thumb.flatMap { imageURL(for: $0, size: 600) },
-                duration: item.duration, mediaType: .track, source: "spotify"
-            )
-        }
         guard let entry = player.entry else { return nil }
         let item = entry.item
         // A chapter's own picture stands in for the cover while the chapter plays.
@@ -175,7 +163,7 @@ final class AppModel {
         )
     }
 
-    var isPlaying: Bool { spotifyInFront ? spotify.isPlaying : player.isPlaying }
+    var isPlaying: Bool { player.isPlaying }
 
     /// The artist of a track, the show of an episode, the author of a book, the country of a station.
     func subtitle(of entry: PhonePlayer.Entry) -> String {
@@ -188,7 +176,6 @@ final class AppModel {
 
     /// Whether the album or playlist is what plays now.
     func isCurrent(collection: MediaItem) -> Bool {
-        if spotifyInFront { return spotify.playback?.context?.uri == collection.uri }
         return player.entry?.collection?.uri == collection.uri
     }
 
@@ -206,19 +193,15 @@ final class AppModel {
     }
 
     func isCurrent(_ item: MediaItem) -> Bool {
-        if spotifyInFront { return spotify.playback?.item?.uri == item.uri }
         return player.entry?.item.uri == item.uri
     }
 
-    var position: Double { spotifyInFront ? spotify.position : player.position }
+    var position: Double { player.position }
 
-    /// How far the audio on this iPhone is loaded; Spotify and other players do not say.
-    var loadedPosition: Double? { spotifyInFront ? nil : player.loaded }
+    /// How far the audio on this iPhone is loaded.
+    var loadedPosition: Double? { player.loaded }
 
-    /// The position at a moment; Spotify reports seldom, so it is carried forward from its last report.
-    func livePosition(at date: Date) -> Double {
-        spotifyInFront ? spotify.position(at: date) : player.position
-    }
+    func livePosition(at date: Date) -> Double { player.position }
 
     /// Bars for the waveform scrubber; no source measures loudness, so they are drawn from the track's name.
     func waveformSamples(for item: MediaItem, count: Int) async -> [Float] {
@@ -234,13 +217,7 @@ final class AppModel {
 
     /// Plays items in a row, from `start` on.
     func play(_ items: [MediaItem], startingAt start: MediaItem? = nil, collection: MediaItem? = nil, option: QueueOption = .play, shuffle: Bool = false) {
-        guard let first = items.first else { return }
-        if first.provider == "spotify" {
-            if player.isPlaying, !spotify.usesBridge { player.pause() }
-            return spotify.play(items, startingAt: start, context: collection, shuffle: shuffle) { [weak self] message in self?.errorMessage = message }
-        }
-        if spotify.isPlaying { spotify.pause() }
-        spotify.startedLast = false
+        guard !items.isEmpty else { return }
         let entries = items.map { PhonePlayer.Entry($0, collection: collection) }
         switch option {
         case .next, .replaceNext: player.enqueue(entries, next: true)
@@ -251,15 +228,14 @@ final class AppModel {
         }
     }
 
-    /// Starts an album or playlist; Spotify plays it as a whole, the rest track by track.
+    /// Starts an album or playlist track by track.
     func play(collection: MediaItem, tracks: [MediaItem], startingAt start: MediaItem? = nil, shuffle: Bool = false) {
         play(tracks, startingAt: start, collection: collection, shuffle: shuffle)
     }
 
-    var isShuffled: Bool { spotifyInFront ? spotify.shuffleOn : player.shuffled }
+    var isShuffled: Bool { player.shuffled }
 
     var repeatState: RepeatMode {
-        if spotifyInFront { return spotify.repeatState }
         return switch player.repeatMode {
         case .off: .off
         case .all: .all
@@ -268,15 +244,14 @@ final class AppModel {
     }
 
     func toggleShuffle() {
-        if spotifyInFront { spotify.setShuffle(!spotify.shuffleOn) } else { player.toggleShuffle() }
+        player.toggleShuffle()
     }
 
     func cycleRepeat() {
-        if spotifyInFront { spotify.cycleRepeat() } else { player.cycleRepeat() }
+        player.cycleRepeat()
     }
 
     func transport(_ command: TransportCommand) {
-        if spotifyInFront { return spotify.transport(command) }
         switch command {
         case .play: player.resume()
         case .pause: player.pause()
@@ -288,12 +263,10 @@ final class AppModel {
     }
 
     func seek(to seconds: Double) {
-        if spotifyInFront { return spotify.seek(to: seconds) }
         player.seek(to: seconds)
     }
 
     func skip(seconds: Int) {
-        if spotifyInFront { return spotify.seek(to: spotify.position + Double(seconds)) }
         player.skip(seconds)
     }
 
@@ -310,9 +283,6 @@ final class AppModel {
         switch item.provider {
         case "plex": return try await plexMusic.source(of: item)
         case "abs": return try await books.source(of: item)
-        case Self.bridgeProvider:
-            guard let bridge = spotify.bridge else { throw MediaError.unavailable }
-            return PlaybackSource(url: bridge.streamURL)
         case "radio":
             radio.played(item)
             guard let url = item.providerMappings.first?.url.flatMap(URL.init(string:)) else { throw MediaError.unavailable }
@@ -414,8 +384,7 @@ final class AppModel {
     /// Counts a start once per item until another one plays; a pause in between is the same listening.
     private func noteListening() {
         guard isPlaying else { return }
-        let item = spotifyInFront ? spotify.playback?.item : player.item
-        guard let item, item.provider != "spotify-bridge", item.uri != lastHeardURI else { return }
+        guard let item = player.item, item.uri != lastHeardURI else { return }
         lastHeardURI = item.uri
         ownHistory.started(item)
         saveHistory()
@@ -424,7 +393,6 @@ final class AppModel {
     /// What kind of listening is going on now, if anything plays.
     private var playingKind: ListeningLog.Kind? {
         guard isPlaying, let now = nowPlaying else { return nil }
-        if now.source == "spotify" || player.item?.provider == Self.bridgeProvider { return .music }
         switch now.mediaType {
         case .audiobook: return .audiobook
         case .podcastEpisode: return .podcast
@@ -546,7 +514,7 @@ final class AppModel {
     // MARK: Chapters and sleep timer
 
     var currentChapters: [Chapter] {
-        guard !spotifyInFront, let item = player.item else { return [] }
+        guard let item = player.item else { return [] }
         return chapters(of: item)
     }
 
@@ -620,7 +588,7 @@ final class AppModel {
         switch item.provider {
         case "plex": plex.isSignedIn
         case "abs": audiobookshelf.isConnected
-        case "radio", "spotify": false
+        case "radio": false
         default: downloads.canDownload(item)
         }
     }
@@ -832,26 +800,10 @@ final class AppModel {
         transport(command)
     }
 
-    /// Called by Spotify's state, which changes outside the app.
-    func spotifyChanged() { playerChanged() }
-
-    private static let bridgeProvider = "spotify-bridge"
-
-    /// The bridge's sound as a live entry; what plays is shown from the bridge's own state.
-    private func bridgeStream(_ on: Bool) {
-        guard on else {
-            if player.entry?.item.provider == Self.bridgeProvider { player.pause() }
-            return
-        }
-        if player.entry?.item.provider == Self.bridgeProvider { return player.resume() }
-        let stream = MediaItem(itemId: "stream", provider: Self.bridgeProvider, name: "Spotify", uri: "\(Self.bridgeProvider)://stream", mediaType: .radio)
-        player.play([PhonePlayer.Entry(stream)])
-    }
-
     private func publishSnapshot() {
         let now = nowPlaying
         var snapshot = NowPlayingSnapshot(
-            playerId: "phone", queueId: "phone", playerName: now?.source == "spotify" ? "Spotify" : "Lampion",
+            playerId: "phone", queueId: "phone", playerName: "Lampion",
             title: now?.title, subtitle: now?.subtitle, state: isPlaying ? .playing : .paused,
             elapsed: position, duration: now?.duration
         )
@@ -941,10 +893,7 @@ final class AppModel {
         }
         guard phase == .active else { return }
         removeHeardDownloads()
-        Task {
-            await spotify.refreshPlayback()
-            await books.deliverProgress()
-        }
+        Task { await books.deliverProgress() }
     }
 
     /// Drops the lists and covers kept on this device; the next visit loads them again.
@@ -987,7 +936,7 @@ struct NowPlaying: Equatable {
     let artwork: URL?
     let duration: Double?
     let mediaType: MediaType
-    /// The provider it comes from, such as plex, abs, feed, radio or spotify.
+    /// The provider it comes from, such as plex, abs, feed or radio.
     let source: String
 
     /// Spoken-word items get skip buttons instead of next and previous.

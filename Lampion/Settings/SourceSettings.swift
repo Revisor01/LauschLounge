@@ -69,124 +69,6 @@ struct AudiobookshelfSettingsSection: View {
     }
 }
 
-/// Spotify: preferably one's own bridge, address and key; the Web API with an own client ID stays as the other way.
-struct SpotifySettingsSection: View {
-    @Environment(AppModel.self) private var model
-    @State private var address = ""
-    @State private var key = ""
-    @State private var checking = false
-
-    var body: some View {
-        @Bindable var spotify = model.spotify
-        Section {
-            if let bridge = spotify.bridge {
-                LabeledContent {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                } label: {
-                    Text(verbatim: bridge.base.host() ?? "Spotify")
-                }
-                if let pairing = spotify.pairing {
-                    PairingRow(pairing: pairing)
-                    Button("Check Again") { Task { await spotify.checkPairing() } }
-                }
-                Button("Disconnect", role: .destructive) {
-                    spotify.removeBridge()
-                    model.music.clear()
-                }
-            } else {
-                TextField("https://spotify.example", text: $address)
-                    .keyboardType(.URL)
-                    .textContentType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                SecureField("Key", text: $key)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button {
-                    Task { await save() }
-                } label: {
-                    HStack {
-                        Text("Check and Save")
-                        if checking { Spacer(); ProgressView() }
-                    }
-                }
-                .disabled(address.isEmpty || key.isEmpty || checking)
-                if let failed = spotify.bridgeError {
-                    Text(failed).font(.footnote).foregroundStyle(.red)
-                }
-            }
-        } header: {
-            Text("Spotify")
-        } footer: {
-            Text("With your own Spotify bridge the sound plays right here on the iPhone, also over AirPlay; that needs Premium. Enter the bridge's address and key; they stay in this iPhone's keychain.")
-        }
-        if !spotify.usesBridge {
-            Section {
-                if spotify.hasWebToken {
-                    LabeledContent {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                    } label: {
-                        Text("Signed in to Spotify")
-                    }
-                    Button("Sign Out of Spotify", role: .destructive) {
-                        spotify.signOut()
-                        model.music.clear()
-                    }
-                } else {
-                    TextField("Client ID", text: $spotify.clientId)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .font(.body.monospaced())
-                    Button {
-                        spotify.signIn()
-                    } label: {
-                        Label("Sign In with Spotify", systemImage: "person.crop.circle.badge.checkmark")
-                    }
-                    .disabled(spotify.clientId.trimmingCharacters(in: .whitespaces).isEmpty)
-                    if let failed = spotify.signInError {
-                        Text(failed).font(.footnote).foregroundStyle(.red)
-                    }
-                }
-            } header: {
-                Text("Spotify without a Bridge")
-            } footer: {
-                Text("Spotify plays in its own app and Lampion steers it; that needs Premium. Create an app at developer.spotify.com, add \(SpotifyLink.redirectURI) as redirect URI and enter its client ID here.")
-            }
-        }
-    }
-
-    private func save() async {
-        checking = true
-        defer { checking = false }
-        if await model.spotify.saveBridge(address: address, key: key) {
-            key = ""
-            model.music.clear()
-        }
-    }
-}
-
-/// The bridge waits for an account: the code to enter at Spotify's pairing page.
-private struct PairingRow: View {
-    let pairing: SpotifyBridge.PairingCode
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Pair the bridge with your Spotify account: open the page below and enter this code.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Text(verbatim: pairing.code)
-                .font(.title2.monospaced().weight(.semibold))
-                .textSelection(.enabled)
-            if let url = URL(string: pairing.url) {
-                Link(destination: url) {
-                    Text(verbatim: url.host() ?? pairing.url)
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
 /// Plex: signed in once at plex.tv, Lampion never sees the password.
 struct PlexSettingsSection: View {
     @Environment(AppModel.self) private var model
@@ -270,7 +152,7 @@ struct TabSettingsSection: View {
         } header: {
             Text("Tabs")
         } footer: {
-            Text("Music shows up with Plex or Spotify, audiobooks with Audiobookshelf.")
+            Text("Music shows up with Plex, audiobooks with Audiobookshelf.")
         }
     }
 }

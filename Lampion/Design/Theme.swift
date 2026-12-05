@@ -48,7 +48,6 @@ struct SourceDot: View {
         let domain = provider.split(separator: "-").first.map(String.init) ?? provider
         switch domain {
         case "library", "filesystem_local", "filesystem_smb": return .secondary
-        case "spotify": return .green
         case "plex": return .orange
         case "audiobookshelf": return .brown
         case "tunein", "radiobrowser", "ard_audiothek": return .teal

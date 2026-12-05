@@ -16,7 +16,6 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 PlexSettingsSection()
-                SpotifySettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
                 AppearanceSection()

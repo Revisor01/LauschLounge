@@ -6,14 +6,11 @@ enum MusicSetting {
     static let loudnessKey = "music.loudness"
     static let smallerDownloadsKey = "music.smallerDownloads"
     static let autoplayKey = "music.autoplay"
-    static let showsSpotifyKey = "music.showsSpotify"
     /// The transcoder ignores the asked bitrate; measured output lay between 130 and 220 kbit/s.
     static let transcodedBytesPerSecond = 22_000.0
 
     /// On unless switched off, as in Plexamp.
     static var autoplay: Bool { UserDefaults.standard.object(forKey: autoplayKey) as? Bool ?? true }
-    /// On unless switched off; Spotify stays connected either way.
-    static var showsSpotify: Bool { UserDefaults.standard.object(forKey: showsSpotifyKey) as? Bool ?? true }
     static var smallerDownloads: Bool { UserDefaults.standard.bool(forKey: smallerDownloadsKey) }
 
     /// On unless switched off, as in Plexamp.
@@ -25,7 +22,6 @@ struct MusicSettingsView: View {
     @AppStorage(MusicSetting.loudnessKey) private var evensLoudness = true
     @AppStorage(MusicSetting.smallerDownloadsKey) private var smallerDownloads = false
     @AppStorage(MusicSetting.autoplayKey) private var autoplay = true
-    @AppStorage(MusicSetting.showsSpotifyKey) private var showsSpotify = true
 
     var body: some View {
         Form {
@@ -39,11 +35,6 @@ struct MusicSettingsView: View {
                 Toggle("Autoplay", isOn: $autoplay)
             } footer: {
                 Text("When the queue ends, similar tracks from your Plex library play on. Not while repeat is on.")
-            }
-            Section {
-                Toggle("Spotify in Results", isOn: $showsSpotify)
-            } footer: {
-                Text("Search and artist pages also show what Spotify has, marked with its logo. Spotify stays connected either way.")
             }
             Section {
                 Picker("Download Quality", selection: $smallerDownloads) {

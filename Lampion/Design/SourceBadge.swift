@@ -6,7 +6,6 @@ extension MediaSource {
     @MainActor var tint: Color {
         switch kind {
         case .plex: Color(red: 0.86, green: 0.58, blue: 0.04)
-        case .spotify: Color(red: 0.11, green: 0.68, blue: 0.33)
         case .builtin: Theme.accent
         case .local: Color.secondary
         case .spokenWord: Color.brown

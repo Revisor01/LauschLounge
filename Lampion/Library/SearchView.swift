@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// One field for everything: music, audiobooks, podcasts with their episodes, stations and new podcasts; Spotify after the own sources.
+/// One field for everything: music, audiobooks, podcasts with their episodes, stations and new podcasts.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""

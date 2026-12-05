@@ -11,8 +11,6 @@ struct ArtistDetailView: View {
     @State private var failed: String?
     @State private var glow = Theme.glow
     @State private var showsAllTracks = false
-    @State private var spotifyAlbums: [MediaItem] = []
-    @State private var spotifyTracks: [MediaItem] = []
 
     private var artist: MediaItem { item }
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(140)), spacing: 14, alignment: .top)] }
@@ -41,13 +39,6 @@ struct ArtistDetailView: View {
                     }
                 }
                 .padding(.horizontal)
-            }
-            if !spotifyAlbums.isEmpty || !spotifyTracks.isEmpty {
-                DetailSectionTitle(title: "On Spotify")
-                ForEach(spotifyAlbums) { AlbumLine(album: $0) }
-                ForEach(spotifyTracks) { track in
-                    TrackLine(track: track, showsArtist: false) { model.play(spotifyTracks, startingAt: track) }
-                }
             }
             DetailState(loading: loading, failed: failed, isEmpty: topTracks.isEmpty && albums.isEmpty)
             if !loading, failed == nil, topTracks.isEmpty, albums.isEmpty {
@@ -79,8 +70,7 @@ struct ArtistDetailView: View {
         guard albums.isEmpty, topTracks.isEmpty else { return }
         loading = true
         defer { loading = false }
-        // Spotify gives apps in development mode no top tracks, so only Plex is asked.
-        async let top = artist.provider == "plex" ? (try? model.music.tracks(of: artist)) ?? [] : []
+        async let top = (try? model.music.tracks(of: artist)) ?? []
         do {
             albums = try await model.music.albums(of: artist).newestFirst
             failed = nil
@@ -88,15 +78,6 @@ struct ArtistDetailView: View {
             failed = MusicLibrary.message(error)
         }
         topTracks = await top
-        await loadSpotify()
-    }
-
-    /// What Spotify has of a library artist beyond the library: albums the library lacks, then its best-known tracks.
-    private func loadSpotify() async {
-        guard MusicSetting.showsSpotify, artist.provider == "plex", let match = await model.music.spotifyArtist(named: artist.name) else { return }
-        async let tracks = (try? model.music.tracks(of: match)) ?? []
-        spotifyAlbums = MusicMatch.missing(await model.music.spotifyAlbums(of: match), from: albums).newestFirst
-        spotifyTracks = Array(await tracks.prefix(10))
     }
 }
 

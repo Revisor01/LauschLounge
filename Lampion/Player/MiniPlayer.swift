@@ -27,7 +27,7 @@ struct MiniPlayer: View {
                     model.transport(.playPause)
                 } label: {
                     Group {
-                        if model.player.isBuffering, !model.spotifyInFront {
+                        if model.player.isBuffering {
                             ProgressView()
                         } else {
                             Image(systemName: model.isPlaying ? (now.isLive ? "stop.fill" : "pause.fill") : "play.fill")

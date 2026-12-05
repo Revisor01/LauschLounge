@@ -15,7 +15,7 @@
 
 ## What it is about
 
-Music lives on Plex or Spotify, audiobooks on Audiobookshelf, podcasts in their
+Music lives on Plex, audiobooks on Audiobookshelf, podcasts in their
 feeds, radio on the web. Lampion brings it into one app: fast, built from iOS
 controls, with widgets and shortcuts. It talks directly to your sources; no
 server in between and no third-party account. Everything plays on the iPhone,
@@ -23,8 +23,8 @@ and AirPlay carries the sound to any speaker.
 
 ## Features
 
-- **Music** — from Plex and Spotify: home, albums, artists and playlists; with
-  both connected, a button switches between them
+- **Music** — from Plex: home, albums, artists and playlists; with several
+  libraries, a button switches between them
 - **Audiobooks** — from Audiobookshelf: continue listening, series, chapters,
   narrators, sleep timer, speed; progress syncs with the server
 - **Podcasts** — straight from their feeds: search, subscribe by address or
@@ -50,11 +50,6 @@ Every source is optional; tabs show only for connected sources.
 
 - **Plex** — sign in through plex.tv
 - **Audiobookshelf** — server address and an API key
-- **Spotify** — Premium and your own app in the
-  [Spotify developer dashboard](https://developer.spotify.com/dashboard) with
-  the redirect URI `lampion://spotify-callback`; Spotify allows this for
-  personal use with up to five accounts. Playback happens in the Spotify app,
-  Lampion controls it.
 - **Podcasts and radio** — no account needed
 
 ## Compatibility
@@ -90,7 +85,7 @@ Lampion
 ├── Lampion/         — the app (SwiftUI)
 ├── LampionWidget/   — widgets and Control Center toggle
 ├── Shared/          — App Intents used by app and widget
-├── LampionKit/      — Plex, Spotify, Audiobookshelf, feeds and radio
+├── LampionKit/      — Plex, Audiobookshelf, feeds and radio
 └── project.yml      — project description for XcodeGen
 ```
 
@@ -113,8 +108,8 @@ Lampion is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 If you modify Lampion and make it available to others, you publish your source
 code under the same license. The App Store version is distributed by the author.
 
-Lampion is an independent project and not an official product of Plex,
-Spotify or Audiobookshelf.
+Lampion is an independent project and not an official product of Plex or
+Audiobookshelf.
 
 ## Contact
 

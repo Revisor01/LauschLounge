@@ -9,14 +9,12 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- „Spotify in Ergebnissen“ (Einstellungen > Musikwiedergabe, an): Suche und Künstlerseiten zeigen Spotify mit, abschaltbar.
 - Automatisch weiterspielen: Endet die Warteschlange mit einem Titel aus Plex, folgen ähnlich klingende Titel aus der eigenen Bibliothek (Einstellungen > Musikwiedergabe, an).
 - Titel aus Plex lassen sich im Menü mit einem bis fünf Sternen bewerten; die Sterne stehen in der Titelzeile und gelten auch in Plexamp.
 - Albumseiten markieren die bekanntesten Titel mit einer Flamme, nach den Hörerzahlen, die Plex mitliefert.
 - Kleinere Downloads: Musik aus Plex lässt sich als MP3 laden, das je nach Titel ein Fünftel bis die Hälfte weniger Platz braucht (Einstellungen > Musikwiedergabe).
 - Lautheit angleichen: Musik aus Plex spielt etwa gleich laut, Alben behalten ihr eigenes Verhältnis (Einstellungen > Musikwiedergabe, an).
 - Hörbücher und Podcasts haben oben wie Musik einen Knopf zu allem, was auf dem iPhone geladen ist; bei Podcasts ersetzt er den Reiter „Geladen“.
-- Künstlerseiten aus der eigenen Bibliothek zeigen unter „Bei Spotify“ in einer Liste die Alben, die in der Bibliothek fehlen, und die bekanntesten Titel, jeweils mit dem Spotify-Zeichen.
 - Das Download-Menü eines Albums oder einer Playlist nennt den belegten Speicher.
 - Album- und Playlist-Cover zeigen, ob alles geladen ist oder nur ein Teil (gestrichelter Rand).
 - Langes Drücken auf eine Reihe oder ein Buch unter „Reihe fortsetzen“ blendet die Reihe dort aus oder holt sie zurück.
@@ -36,10 +34,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Hörbücher bleiben auf dem Gerät: Kapitel und Dateien aller Bücher werden im Hintergrund gesichert, so öffnen sich Buchseiten sofort und auch ohne Verbindung.
 - Die Hörstatistik ist klar gegliedert: Heute, Überblick und Wohin die Zeit ging stehen jeweils in eigenen Abschnitten mit sichtbaren Karten.
 - Musik von Plex: Startseite mit zuletzt gehörten und neuen Alben, dazu Alben, Künstler und Playlists; Anmeldung über plex.tv, zu Hause wie unterwegs.
-- Musik von Spotify: eigene Alben, Lieblingssongs, gefolgte Künstler und Playlists; Spotify spielt in der Spotify-App und Lampion steuert sie (mit Premium und einer eigenen Spotify-App für den persönlichen Gebrauch).
-- Spotify über eine eigene Brücke: In den Einstellungen nur Adresse und Schlüssel eintragen, dann spielt Spotify direkt auf dem iPhone, im Hintergrund, auf dem Sperrbildschirm und über AirPlay; zu sehen sind eigene Alben, Playlists, Künstler und Lieblingssongs. Wartet die Brücke noch auf ein Konto, zeigt Lampion den Code zum Verbinden. Die Alben eines Künstlers gibt es über die Brücke noch nicht.
-- „Alle Quellen“ im Musik-Tab: Startseite, Alben, Künstler und Playlists zeigen Plex und Spotify zusammen, Spotify immer zuletzt, jedes Cover mit dem Zeichen seiner Quelle; einzeln wählen lassen sich die Quellen weiter oben rechts.
-- Die Suche findet auch über die Spotify-Brücke Titel, Alben, Künstler und Playlists, nach den Treffern aus Plex.
+- „Alle Quellen“ im Musik-Tab: Startseite, Alben, Künstler und Playlists zeigen alle Plex-Bibliotheken zusammen, jedes Cover mit dem Zeichen seiner Quelle; einzeln wählen lassen sich die Quellen weiter oben rechts.
 - Verlauf über die Uhr oben in jedem Tab: alles Gehörte nach Tagen, mit wie oft gestartet und wie oft zu Ende gehört; Einträge lassen sich wegwischen oder der Verlauf ganz leeren.
 - Die Hörbuchseite zeigt „Gehört“ deutlich unter dem Titel und auf dem Cover, dazu wie oft; Genres, zuletzt gehört und Anzahl der Starts stehen als Kacheln, ein Genre öffnet seine Bücher, und die Kapitelliste lässt sich einklappen.
 - Jedes Hörbuch, Album und jede Folge zeigt seinen Verlauf: wann es in die Bibliothek kam, wann und wie lange es gehört wurde, auch auf anderen Abspielern, und was dieses iPhone dazu weiß.
@@ -51,7 +46,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Eigene Hauptfarbe frei wählbar in den Einstellungen unter Darstellung; Flächen und Kacheln nutzen durchgehend denselben ruhigen Ton.
 - Player neu geordnet: Wiedergabe als farbiger Knopf in der Mitte, daneben Zufall und Wiederholen bei Musik oder Tempo und Kapitel beim gesprochenen Wort; darunter eine ruhige Leiste mit Timer, Lautsprecher und Warteschlange.
 - Der Schlaftimer steht jetzt bei allem bereit, auch bei Musik (bis zum Ende des Titels) und Radio.
-- Zufall und Wiederholen wirken auch, wenn Spotify spielt.
 - Folgen zeigen ihre Nummer und Staffel als Kachel, wo der Feed sie angibt.
 - Die Kacheln mit Angaben zu Buch, Album und Folge stehen als Raster untereinander, ohne seitliches Scrollen.
 - Der Verlauf zeigt auch Hörbücher, die mit anderen Abspielern an Audiobookshelf gehört wurden, etwa im Browser.
@@ -62,7 +56,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Kacheln auch bei Alben (Jahr, Titelzahl, Dauer, Genre, zuletzt gehört) und bei Podcastfolgen (wie oft gehört, zuletzt gehört).
 - Speicher je Medienart: Musik, Hörbücher und Podcasts zeigen ihre Downloads mit Größe und lassen sich einzeln leeren; gehörte Folgen und beendete Bücher können automatisch verschwinden, und das automatische Laden der Podcasts sitzt jetzt hier.
 - Hauptfarbe und Covergröße in den Einstellungen unter „Darstellung“ wählbar.
-- Sind Plex und Spotify verbunden, wechselt ein Knopf oben im Musik-Tab zwischen beiden.
+- Sind mehrere Musikbibliotheken verbunden, wechselt ein Knopf oben im Musik-Tab zwischen ihnen.
 - Mehrere Plex-Musikbibliotheken: In den Einstellungen lässt sich jede Bibliothek ein- und ausschalten, im Musik-Tab wechselt der Knopf oben zwischen ihnen, und die Suche findet in allen eingeschalteten.
 - Alle Hörbücher als Liste mit Länge oder Restzeit und Fortschritt, wahlweise als Raster; sortierbar nach neu, alt, Titel, Autor, Länge und Fortschritt.
 - Die Seite eines Hörbuchs zeigt den Fortschritt auf dem Cover, Autor, Sprecher und Genres unter dem Titel, die Restzeit im Abspielknopf, Reihe, Dauer, Erscheinungsjahr und Verlag als kleine Kacheln (die Reihe öffnet sich mit einem Tipp) und die Kapitel in einem eigenen Block.
@@ -72,7 +66,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Podcastfolgen automatisch laden: Unter Speicher festlegen, wie viele der neuesten ungehörten Folgen je Podcast auf dem iPhone liegen (1 bis 10); neue Folgen kommen von selbst, ab und zu auch im Hintergrund, auf Wunsch nur im WLAN.
 - Podcasts mit der neuesten Folge jeder Sendung, einer Wiedergabeliste aus den neuesten ungehörten Folgen, allen Folgen, Shownotes, Links und Kapiteln.
 - Alles spielt direkt auf dem iPhone, auch im Hintergrund und mit Steuerung auf dem Sperrbildschirm; über AirPlay geht der Ton an jeden AirPlay-Lautsprecher.
-- Tabs erscheinen nur für verbundene Quellen: Musik mit Plex oder Spotify, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.
+- Tabs erscheinen nur für verbundene Quellen: Musik mit Plex, Hörbücher mit Audiobookshelf; Podcasts und Radio lassen sich in den Einstellungen ausblenden.
 - Eine Begrüßung beim ersten Start, auf der sich die Quellen gleich verbinden lassen.
 - Eine Suche über Musik aller Quellen, Hörbücher (auch nach Reihe, Autor und Sprecher), abonnierte Podcasts mit ihren Folgen, neue Podcasts zum Abonnieren und Radiosender; jeder Bereich zeigt erst fünf Treffer und klappt auf.
 - Wiedergabe mit Cover, Spulen, Lautstärke, Zufall und Wiederholen, bei Hörbüchern und Podcasts mit einstellbaren Sprüngen zurück und vor.
@@ -101,13 +95,14 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Unter „Weiterhören“ stehen im Podcast-Tab die neuen Folgen als eigene Playlist mit Cover, Länge und Abspielen-Knopf, darunter gegliedert nach Heute, Gestern, Diese Woche, Diesen Monat und Früher.
 - Der Abstand zwischen Überschrift und Umschalter ist in Musik, Hörbüchern und Podcasts gleich.
 - Auf den Seiten eines Hörbuchs oder einer Folge steht keine Quelle mehr im Cover.
-- Woher ein Album, eine Playlist oder ein Titel kommt (Plex, Spotify, Audiobookshelf), steht jetzt oben links im Cover statt als Kürzel neben dem Text.
+- Woher ein Album, eine Playlist oder ein Titel kommt (Plex, Audiobookshelf), steht jetzt oben links im Cover statt als Kürzel neben dem Text.
 - Alben und Playlists laden sich über einen quadratischen Knopf neben Abspielen und Zufällig, wie bei Hörbüchern; er zeigt den Fortschritt und bietet geladen das Entfernen an.
 - Die Knöpfe beim Wischen über eine Zeile zeigen nur noch ihr Symbol und sind dadurch schmal; VoiceOver liest weiter ihren Namen.
 
 ### Entfernt
 
-- Lampion braucht keinen Music-Assistant-Server mehr und verbindet sich direkt mit Plex, Spotify, Audiobookshelf, Podcast-Feeds und Radiosendern; damit entfallen die Lautsprecherwahl des Servers, Lautsprechergruppen, Favoriten und Radio aus einem Titel.
+- Spotify ist nicht mehr dabei: Lampion ist eine App für eigene Server, Musik kommt aus der eigenen Bibliothek.
+- Lampion braucht keinen Music-Assistant-Server mehr und verbindet sich direkt mit Plex, Audiobookshelf, Podcast-Feeds und Radiosendern; damit entfallen die Lautsprecherwahl des Servers, Lautsprechergruppen, Favoriten und Radio aus einem Titel.
 - Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben

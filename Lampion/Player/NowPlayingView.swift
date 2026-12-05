@@ -33,7 +33,7 @@ struct NowPlayingView: View {
         }
         .task(id: model.player.item?.uri) {
             waveform = []
-            guard let item = model.player.item, item.mediaType == .track, !model.spotifyInFront else { return }
+            guard let item = model.player.item, item.mediaType == .track else { return }
             waveform = await model.waveformSamples(for: item, count: 120)
         }
     }

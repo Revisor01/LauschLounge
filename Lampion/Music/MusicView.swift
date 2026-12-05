@@ -17,7 +17,7 @@ struct MusicView: View {
                 case .playlists: LibraryList(pager: model.music.pager(.playlists, source), header: header)
                 }
             } else {
-                ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex or Spotify in Settings."))
+                ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex in Settings."))
             }
         }
         .id(model.music.source)
@@ -58,7 +58,7 @@ struct MusicView: View {
     }
 }
 
-/// Switches between all sources together, the Plex libraries and Spotify when there is more than one.
+/// Switches between all sources together and the single libraries when there is more than one.
 struct SourceMenu: View {
     @Environment(AppModel.self) private var model
 

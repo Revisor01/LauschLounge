@@ -63,7 +63,7 @@ struct MusicSourceTests {
         #expect(MediaSource(domain: "plex").monogram == "P")
         #expect(MediaSource(domain: "plex").kind == .plex)
         #expect(MediaSource(domain: "spotify").monogram == "S")
-        #expect(MediaSource(domain: "spotify").kind == .spotify)
+        #expect(MediaSource(domain: "spotify").kind == .other)
         #expect(MediaSource(domain: "builtin").name == "Music Assistant")
         #expect(MediaSource(domain: "builtin").monogram == "MA")
         #expect(MediaSource(domain: "filesystem_local").symbolName == "internaldrive")

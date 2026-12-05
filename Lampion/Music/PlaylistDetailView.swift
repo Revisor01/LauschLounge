@@ -36,7 +36,7 @@ struct PlaylistDetailView: View {
                     shuffleDisabled: tracks.isEmpty,
                     duration: tracks.compactMap(\.duration).reduce(0, +)
                 ) {
-                    if playlist.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: playlist) }
+                    CollectionDownloadIconButton(tracks: tracks, collection: playlist)
                 }
                 .disabled(tracks.isEmpty)
             }

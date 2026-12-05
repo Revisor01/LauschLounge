@@ -22,7 +22,6 @@ struct OnboardingView: View {
                 }
                 .listRowBackground(Color.clear)
                 PlexSettingsSection()
-                SpotifySettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
                 Section {

@@ -56,7 +56,7 @@ public extension Array where Element == ProviderInstance {
 public struct MediaSource: Sendable, Hashable, Identifiable {
     /// Groups of sources that share a look.
     public enum Kind: String, Sendable {
-        case plex, spotify, builtin, local, spokenWord, other
+        case plex, builtin, local, spokenWord, other
     }
 
     public let domain: String
@@ -93,7 +93,6 @@ public struct MediaSource: Sendable, Hashable, Identifiable {
     public var kind: Kind {
         switch domain {
         case "plex": .plex
-        case "spotify": .spotify
         case "builtin": .builtin
         case _ where Self.localDomains.contains(domain): .local
         case _ where Self.spokenWordDomains.contains(domain): .spokenWord

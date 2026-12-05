@@ -80,7 +80,7 @@ struct AlbumDetailView: View {
                 shuffleDisabled: tracks.isEmpty,
                 duration: tracks.compactMap(\.duration).reduce(0, +)
             ) {
-                if album.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: album) }
+                CollectionDownloadIconButton(tracks: tracks, collection: album)
             }
             .disabled(tracks.isEmpty)
             facts

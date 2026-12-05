@@ -328,8 +328,8 @@ struct RatingMenu: View {
 }
 
 extension MediaItem {
-    /// Spotify plays in its own app with its own queue, and a station has no end to queue after.
-    var canQueue: Bool { provider != Spotify.provider && !mediaType.opensAsCollection && mediaType != .radio }
+    /// A station has no end to queue after.
+    var canQueue: Bool { !mediaType.opensAsCollection && mediaType != .radio }
 }
 
 extension MediaType {
