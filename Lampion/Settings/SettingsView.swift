@@ -97,7 +97,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 } footer: {
                     VStack(spacing: 4) {
-                        Text(verbatim: "Lampion v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                        Text(verbatim: "Lausch Lounge v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                         HStack(spacing: 4) {
                             Text("Made with")
                             Image(systemName: "bird")

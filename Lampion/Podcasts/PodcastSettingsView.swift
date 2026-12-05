@@ -32,9 +32,9 @@ struct PodcastSettingsView: View {
                     ))
                 } footer: {
                     if notificationsDenied {
-                        Text("Notifications for Lampion are off in the iPhone's Settings.")
+                        Text("Notifications for Lausch Lounge are off in the iPhone's Settings.")
                     } else {
-                        Text("A short note when a new episode appears. The iPhone decides how often Lampion may look in the background.")
+                        Text("A short note when a new episode appears. The iPhone decides how often Lausch Lounge may look in the background.")
                     }
                 }
                 Section {

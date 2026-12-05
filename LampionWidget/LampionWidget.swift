@@ -45,7 +45,7 @@ struct NowPlayingWidget: Widget {
             NowPlayingWidgetView(entry: entry)
         }
         .configurationDisplayName("Now Playing")
-        .description("Shows what plays in Lampion and lets you pause or skip.")
+        .description("Shows what plays in Lausch Lounge and lets you pause or skip.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
@@ -85,7 +85,7 @@ struct NowPlayingWidgetView: View {
             Spacer(minLength: 0)
             Text("Nothing is playing")
                 .font(.headline)
-            Text("Play something in Lampion.")
+            Text("Play something in Lausch Lounge.")
                 .font(.caption)
                 .opacity(0.75)
         }
@@ -266,12 +266,12 @@ private struct WidgetBackground: View {
 struct PlayPauseControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKinds.playPauseControl, provider: PlayPauseValueProvider()) { isPlaying in
-            ControlWidgetToggle("Lampion", isOn: isPlaying, action: SetPlayingIntent()) { on in
+            ControlWidgetToggle("Lausch Lounge", isOn: isPlaying, action: SetPlayingIntent()) { on in
                 Label(on ? LocalizedStringKey("Playing") : LocalizedStringKey("Paused"), systemImage: on ? "pause.fill" : "play.fill")
             }
         }
         .displayName("Play or Pause")
-        .description("Plays or pauses the speaker last chosen in Lampion.")
+        .description("Plays or pauses the speaker last chosen in Lausch Lounge.")
     }
 }
 

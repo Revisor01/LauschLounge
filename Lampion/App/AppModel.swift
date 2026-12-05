@@ -932,7 +932,7 @@ final class AppModel {
     private func publishSnapshot() {
         let now = nowPlaying
         var snapshot = NowPlayingSnapshot(
-            playerId: "phone", queueId: "phone", playerName: "Lampion",
+            playerId: "phone", queueId: "phone", playerName: "Lausch Lounge",
             title: now?.title, subtitle: now?.subtitle, state: isPlaying ? .playing : .paused,
             elapsed: position, duration: now?.duration
         )

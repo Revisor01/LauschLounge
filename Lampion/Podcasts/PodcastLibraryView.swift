@@ -88,7 +88,7 @@ struct PodcastLibraryView: View {
     /// The share sheet needs a file with a name, not bare data.
     private func writeExport() -> URL? {
         guard !feeds.isEmpty else { return nil }
-        let file = URL.temporaryDirectory.appending(path: "Lampion Podcasts.opml")
+        let file = URL.temporaryDirectory.appending(path: "Lausch Lounge Podcasts.opml")
         return (try? feeds.opml().write(to: file, options: .atomic)) == nil ? nil : file
     }
 

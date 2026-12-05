@@ -25,7 +25,7 @@ struct PlaybackJournalView: View {
                     }
                 }
             } footer: {
-                Text("Lampion notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.")
+                Text("Lausch Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.")
             }
         }
         .overlay {

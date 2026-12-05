@@ -7,12 +7,12 @@
     "Claude Debussy": {
       "shouldTranslate": false
     },
-    "Goes back in Lampion.": {
+    "Goes back in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht in Lampion zurück."
+            "value": "Geht in Lausch Lounge zurück."
           }
         }
       }
@@ -57,12 +57,12 @@
         }
       }
     },
-    "Open Lampion and play something first.": {
+    "Open Lausch Lounge and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Lampion und spiel zuerst etwas ab."
+            "value": "Öffne Lausch Lounge und spiel zuerst etwas ab."
           }
         }
       }
@@ -97,12 +97,12 @@
         }
       }
     },
-    "Play something in Lampion.": {
+    "Play something in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiel etwas in Lampion ab."
+            "value": "Spiel etwas in Lausch Lounge ab."
           }
         }
       }
@@ -117,22 +117,22 @@
         }
       }
     },
-    "Plays or pauses the speaker last chosen in Lampion.": {
+    "Plays or pauses the speaker last chosen in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet oder pausiert den zuletzt in Lampion gewählten Lautsprecher."
+            "value": "Startet oder pausiert den zuletzt in Lausch Lounge gewählten Lautsprecher."
           }
         }
       }
     },
-    "Plays or pauses what Lampion plays.": {
+    "Plays or pauses what Lausch Lounge plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt oder pausiert, was in Lampion läuft."
+            "value": "Spielt oder pausiert, was in Lausch Lounge läuft."
           }
         }
       }
@@ -167,22 +167,22 @@
         }
       }
     },
-    "Shows what plays in Lampion and lets you pause or skip.": {
+    "Shows what plays in Lausch Lounge and lets you pause or skip.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt, was in Lampion läuft, zum Anhalten und Weiterspringen."
+            "value": "Zeigt, was in Lausch Lounge läuft, zum Anhalten und Weiterspringen."
           }
         }
       }
     },
-    "Skips to the next item in Lampion.": {
+    "Skips to the next item in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Springt in Lampion zum Nächsten."
+            "value": "Springt in Lausch Lounge zum Nächsten."
           }
         }
       }

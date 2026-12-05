@@ -175,7 +175,7 @@ struct JellyfinSettingsSection: View {
         } header: {
             Text("Jellyfin")
         } footer: {
-            Text("Music and audiobooks from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
+            Text("Music and audiobooks from your Jellyfin server. Lausch Lounge signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
         }
     }
 

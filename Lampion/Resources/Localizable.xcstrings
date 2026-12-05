@@ -234,12 +234,12 @@
         }
       }
     },
-    "A short note when a new episode appears. The iPhone decides how often Lampion may look in the background.": {
+    "A short note when a new episode appears. The iPhone decides how often Lausch Lounge may look in the background.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine kurze Mitteilung, wenn eine neue Folge erscheint. Wie oft Lampion im Hintergrund nachsehen darf, entscheidet das iPhone."
+            "value": "Eine kurze Mitteilung, wenn eine neue Folge erscheint. Wie oft Lausch Lounge im Hintergrund nachsehen darf, entscheidet das iPhone."
           }
         }
       }
@@ -1214,12 +1214,12 @@
         }
       }
     },
-    "Every track heard is scrobbled to Last.fm. Lampion keeps only the session, not the password.": {
+    "Every track heard is scrobbled to Last.fm. Lausch Lounge keeps only the session, not the password.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder gehörte Titel wird an Last.fm gemeldet. Lampion behält nur die Sitzung, nicht das Passwort."
+            "value": "Jeder gehörte Titel wird an Last.fm gemeldet. Lausch Lounge behält nur die Sitzung, nicht das Passwort."
           }
         }
       }
@@ -1414,12 +1414,12 @@
         }
       }
     },
-    "Goes back in Lampion.": {
+    "Goes back in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht in Lampion zurück."
+            "value": "Geht in Lausch Lounge zurück."
           }
         }
       }
@@ -1644,26 +1644,6 @@
         }
       }
     },
-    "Lampion can follow your %lld podcasts itself, straight from their feeds, and keeps what you have heard. They then play on the iPhone and over AirPlay, without the server.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lampion kann deine %lld Podcasts selbst abonnieren, direkt über ihre Feeds, und behält, was du schon gehört hast. Sie spielen dann auf dem iPhone und über AirPlay, ohne Server."
-          }
-        }
-      }
-    },
-    "Lampion notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lampion notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
-          }
-        }
-      }
-    },
     "Lantern": {
       "localizations": {
         "de": {
@@ -1730,6 +1710,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktuell"
+          }
+        }
+      }
+    },
+    "Lausch Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
           }
         }
       }
@@ -2064,12 +2054,12 @@
         }
       }
     },
-    "Music and audiobooks from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
+    "Music and audiobooks from your Jellyfin server. Lausch Lounge signs in once and keeps only the token in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Lampion meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
+            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Lausch Lounge meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
           }
         }
       }
@@ -2414,12 +2404,12 @@
         }
       }
     },
-    "Notifications for Lampion are off in the iPhone's Settings.": {
+    "Notifications for Lausch Lounge are off in the iPhone's Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mitteilungen für Lampion sind in den Einstellungen des iPhones ausgeschaltet."
+            "value": "Mitteilungen für Lausch Lounge sind in den Einstellungen des iPhones ausgeschaltet."
           }
         }
       }
@@ -2554,12 +2544,12 @@
         }
       }
     },
-    "Open Lampion and play something first.": {
+    "Open Lausch Lounge and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Lampion und spiel zuerst etwas ab."
+            "value": "Öffne Lausch Lounge und spiel zuerst etwas ab."
           }
         }
       }
@@ -2924,12 +2914,12 @@
         }
       }
     },
-    "Plays or pauses what Lampion plays.": {
+    "Plays or pauses what Lausch Lounge plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt oder pausiert, was in Lampion läuft."
+            "value": "Spielt oder pausiert, was in Lausch Lounge läuft."
           }
         }
       }
@@ -3754,12 +3744,12 @@
         }
       }
     },
-    "Skips to the next item in Lampion.": {
+    "Skips to the next item in Lausch Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Springt in Lampion zum Nächsten."
+            "value": "Springt in Lausch Lounge zum Nächsten."
           }
         }
       }
@@ -4324,12 +4314,12 @@
         }
       }
     },
-    "What you listen to in Lampion shows up here.": {
+    "What you listen to in Lausch Lounge shows up here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was du in Lampion hörst, erscheint hier."
+            "value": "Was du in Lausch Lounge hörst, erscheint hier."
           }
         }
       }
@@ -4565,13 +4555,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unterstütze Lampion"
+            "value": "Unterstütze Lausch Lounge"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support Lampion"
+            "value": "Support Lausch Lounge"
           }
         }
       }

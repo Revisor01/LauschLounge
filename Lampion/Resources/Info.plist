@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Lampion</string>
+	<string>Lausch Lounge</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -49,9 +49,9 @@
 		<true/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Lampion asks for Face ID before a children's profile is left or its settings are opened.</string>
+	<string>Lausch Lounge asks for Face ID before a children's profile is left or its settings are opened.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Lampion reaches your Plex and Audiobookshelf servers on this network.</string>
+	<string>Lausch Lounge reaches your Plex and Audiobookshelf servers on this network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
