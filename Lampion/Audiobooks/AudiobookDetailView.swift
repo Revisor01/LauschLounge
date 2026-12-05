@@ -162,9 +162,6 @@ struct AudiobookDetailView: View {
                 }
             }
             SpokenActionRow(item: book, podcast: nil, showsTime: true, finishedWording: true)
-            if case .inProgress(let fraction) = state {
-                ProgressView(value: fraction).tint(Theme.accent)
-            }
         }
         .frame(maxWidth: .infinity)
     }

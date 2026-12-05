@@ -345,30 +345,3 @@ struct StateButton: View {
     }
 }
 
-/// A thin bar with the time left underneath.
-struct ListeningProgress: View {
-    @Environment(AppModel.self) private var model
-    let item: MediaItem
-
-    var body: some View {
-        let state = model.listeningState(of: item)
-        VStack(alignment: .leading, spacing: 6) {
-            if case .inProgress(let fraction) = state {
-                ProgressView(value: fraction).tint(Theme.accent)
-            }
-            HStack {
-                switch state {
-                case .finished:
-                    Label("Finished", systemImage: "checkmark.circle.fill")
-                case .inProgress:
-                    if let left = model.remainingSeconds(of: item) { Text("\(formatSpan(left)) left") }
-                case .unplayed:
-                    if let duration = item.duration, duration > 0 { Text(formatSpan(duration)) }
-                }
-                Spacer()
-            }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-        }
-    }
-}

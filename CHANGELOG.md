@@ -86,6 +86,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Hörbuch- und Folgenseiten zeigen den Fortschritt nur noch auf dem Cover; der lange Balken unter dem Abspielknopf ist weg, die Restzeit steht im Knopf.
 - Das Widget ist neu gestaltet: Hintergrund in der Farbe des Covers, großes Cover, weißer Abspielknopf und ein mitlaufender Fortschrittsbalken.
 - Kürzere Beschriftungen in den Einstellungen, damit Auswahl und Wert in eine Zeile passen.
 - Bei Alben, Playlists und Künstlern ist „Zufällig“ ein kleiner Symbolknopf; der Abspielen-Knopf nennt bei Alben und Playlists die Gesamtdauer.
