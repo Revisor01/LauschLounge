@@ -60,7 +60,29 @@ final class RadioStore {
         recent.insert(station, at: 0)
         recent = Array(recent.prefix(Self.recentLimit))
         write(recent, to: "recent.json")
+        guard RadioBrowser.uuid(fromURI: station.uri) != nil else { return }
         Task { [directory] in try? await directory.click(uuid: station.itemId) }
+    }
+
+    func addFavorite(_ station: MediaItem) {
+        if !isFavorite(station) { toggleFavorite(station) }
+    }
+
+    /// The address the player opens: a playlist file is read for the stream it names.
+    static func stream(behind address: URL) async throws -> URL {
+        var contentType: String?
+        if !CustomStation.isPlaylist(address, contentType: nil) {
+            var head = URLRequest(url: address, timeoutInterval: 10)
+            head.httpMethod = "HEAD"
+            // Some stream servers refuse HEAD; then the address itself is taken.
+            contentType = (try? await URLSession.shared.data(for: head).1 as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type")
+            guard CustomStation.isPlaylist(address, contentType: contentType) else { return address }
+        }
+        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: address, timeoutInterval: 15))
+        guard let stream = CustomStation.firstStream(inPlaylist: String(decoding: data.prefix(64_000), as: UTF8.self)) else {
+            throw MAError.server(code: 0, details: String(localized: "This playlist names no stream."))
+        }
+        return stream
     }
 
     /// The most liked stations of the country the iPhone is set to.

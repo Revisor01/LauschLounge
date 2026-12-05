@@ -8,6 +8,7 @@ struct RadioView: View {
     @State private var results: [MediaItem] = []
     @State private var searching = false
     @State private var searchError: String?
+    @State private var addingLink = false
 
     private var radio: RadioStore { model.radio }
 
@@ -78,6 +79,12 @@ struct RadioView: View {
             }
         }
         .navigationTitle("Radio")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Add Station by Link", systemImage: "plus") { addingLink = true }
+            }
+        }
+        .sheet(isPresented: $addingLink) { AddStationView() }
         .searchable(text: $query, prompt: Text("Find a station"))
         .task { await radio.loadTop() }
         .task { if model.profile.isChild { await radio.loadChildren() } }
@@ -141,6 +148,71 @@ struct StationRow: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel(model.radio.isFavorite(station) ? Text("Remove from Favorites") : Text("Add to Favorites"))
             }
+        }
+    }
+}
+
+/// A station outside the directory, added by the address of its stream.
+struct AddStationView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var address = ""
+    @State private var name = ""
+    @State private var checking = false
+    @State private var message: String?
+
+    private var url: URL? {
+        let text = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: text.contains("://") ? text : "https://" + text), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", url.host() != nil else { return nil }
+        return url
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("https://stream.example/live.mp3", text: $address)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Name", text: $name)
+                } footer: {
+                    Text("The address of the stream itself, or of a .pls or .m3u file. Stations often list it on their website for other players.")
+                }
+                if let message {
+                    Text(message).font(.footnote).foregroundStyle(.red)
+                }
+            }
+            .navigationTitle("Add Station")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if checking {
+                        ProgressView()
+                    } else {
+                        Button("Add") { Task { await add() } }
+                            .disabled(url == nil)
+                    }
+                }
+            }
+        }
+    }
+
+    private func add() async {
+        guard let url else { return }
+        checking = true
+        defer { checking = false }
+        do {
+            let stream = try await RadioStore.stream(behind: url)
+            model.radio.addFavorite(CustomStation.item(name: name, stream: stream))
+            dismiss()
+        } catch {
+            message = error.localizedDescription
         }
     }
 }
