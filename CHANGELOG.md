@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Jedes Profil verwaltet seine Podcasts und Sender in seinen eigenen Einstellungen: suchen, per Link hinzufügen, aus dem eigenen Profil übernehmen oder entfernen; ein Kinderprofil bekommt dort Kindersender vorgeschlagen.
 - Radiosender lassen sich wie Podcasts per Link hinzufügen: mit der Adresse des Streams oder einer .pls- oder .m3u-Datei; sie landen bei den Favoriten.
 - Ein Profil kann sich bei Plex als eingeschränkter Nutzer aus dem eigenen Plex Home anmelden, auf Wunsch mit dessen PIN; Plex zeigt ihm dann nur die freigegebenen Bibliotheken.
 - Profile für andere Personen und für Kinder: Jedes Profil hat eigene Server-Konten, Folgenstände, Downloads und einen eigenen Verlauf. Ein Kinderprofil spielt nur die Podcasts und Sender, die die Eltern auswählen; neue Podcasts suchen, Abos kündigen und die Einstellungen öffnen geht dort nur mit Face ID oder dem Gerätecode, ebenso das Verlassen des Profils. Auf einem Gerät ohne Gerätecode bleibt niemand darin gefangen.

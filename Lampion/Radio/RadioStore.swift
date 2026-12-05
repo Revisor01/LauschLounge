@@ -12,6 +12,7 @@ final class RadioStore {
     private(set) var topError: String?
     /// Stations the directory tags for children, offered in a child's profile.
     private(set) var children: [MediaItem] = []
+    private(set) var childrenLoaded = false
 
     @ObservationIgnored private let directory = RadioBrowserClient()
     @ObservationIgnored private let folder: URL
@@ -106,6 +107,7 @@ final class RadioStore {
             }
         }
         children = found
+        childrenLoaded = true
     }
 
     private static let childrenTags = ["kinder", "kids", "children"]

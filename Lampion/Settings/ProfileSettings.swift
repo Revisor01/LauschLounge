@@ -154,14 +154,22 @@ struct ProfileSection: View {
     var body: some View {
         Section {
             NavigationLink {
-                OwnerPodcastPicker()
+                ProfilePodcastsView()
             } label: {
-                Label("Podcasts from My Profile", systemImage: "mic")
+                LabeledContent {
+                    Text(verbatim: "\(model.feeds.subscriptions.count)")
+                } label: {
+                    Label("Podcasts", systemImage: "mic")
+                }
             }
             NavigationLink {
-                OwnerStationPicker()
+                ProfileStationsView()
             } label: {
-                Label("Stations from My Favorites", systemImage: "dot.radiowaves.left.and.right")
+                LabeledContent {
+                    Text(verbatim: "\(model.radio.favorites.count)")
+                } label: {
+                    Label("Radio", systemImage: "dot.radiowaves.left.and.right")
+                }
             }
             Button("Leave Profile", systemImage: "rectangle.portrait.and.arrow.right") {
                 Task { await session.activate(ListenerProfile.mainId) }
@@ -233,5 +241,87 @@ struct OwnerStationPicker: View {
         }
         .navigationTitle("Stations")
         .onAppear { owned = RadioStore.ownerFavorites() }
+    }
+}
+
+/// The podcasts of the profile open now: added here, taken over from the owner, or dropped.
+struct ProfilePodcastsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var adding = false
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(model.feeds.podcasts) { podcast in
+                    Text(verbatim: podcast.name)
+                        .swipeActions {
+                            Button("Unfollow", role: .destructive) { model.feeds.unsubscribe(podcast) }
+                        }
+                }
+            }
+            Section {
+                Button("Add Podcast", systemImage: "magnifyingglass") { adding = true }
+                NavigationLink {
+                    OwnerPodcastPicker()
+                } label: {
+                    Label("Podcasts from My Profile", systemImage: "person.crop.circle")
+                }
+            }
+        }
+        .navigationTitle("Podcasts")
+        .sheet(isPresented: $adding) { AddPodcastView() }
+    }
+}
+
+/// The stations of the profile open now: found, added by link, suggested for children, or taken over from the owner.
+struct ProfileStationsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var query = ""
+    @State private var results: [MediaItem] = []
+    @State private var addingLink = false
+
+    private var radio: RadioStore { model.radio }
+
+    var body: some View {
+        List {
+            if query.isEmpty {
+                if !radio.favorites.isEmpty {
+                    Section("Favorites") {
+                        ForEach(radio.favorites) { StationRow(station: $0) }
+                    }
+                }
+                if model.profile.isChild {
+                    Section("Children's Stations") {
+                        if !radio.childrenLoaded {
+                            ProgressView().frame(maxWidth: .infinity)
+                        } else if radio.children.isEmpty {
+                            Text("The radio directory does not answer.").foregroundStyle(.secondary)
+                        }
+                        ForEach(radio.children.filter { !radio.isFavorite($0) }) { StationRow(station: $0) }
+                    }
+                }
+                Section {
+                    Button("Add Station by Link", systemImage: "link") { addingLink = true }
+                    NavigationLink {
+                        OwnerStationPicker()
+                    } label: {
+                        Label("Stations from My Favorites", systemImage: "person.crop.circle")
+                    }
+                }
+            } else {
+                ForEach(results) { StationRow(station: $0) }
+            }
+        }
+        .navigationTitle("Radio")
+        .searchable(text: $query, prompt: Text("Find a station"))
+        .task { if model.profile.isChild { await radio.loadChildren() } }
+        .task(id: query) {
+            let needle = query.trimmingCharacters(in: .whitespaces)
+            guard needle.count >= 2 else { results = []; return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            results = (try? await radio.search(needle)) ?? []
+        }
+        .sheet(isPresented: $addingLink) { AddStationView() }
     }
 }
