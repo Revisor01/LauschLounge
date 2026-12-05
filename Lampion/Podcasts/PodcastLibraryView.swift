@@ -100,8 +100,7 @@ struct PodcastLibraryView: View {
             .filter { matches($0, podcast: podcast(of: $0)) }
         if !started.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Continue Listening")
-                    .font(.title3.weight(.semibold))
+                SectionHeading(title: "Continue Listening")
                     .padding(.horizontal)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 16) {
@@ -123,19 +122,25 @@ struct PodcastLibraryView: View {
         let latest = EpisodeFeed.playlist(latestEpisodes, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
         if !latest.isEmpty {
+            SectionHeading(title: "Playlist")
+                .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 4, trailing: 16))
+                .listRowSeparator(.hidden)
             NewEpisodesHeader(episodes: latest)
-                .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
+                .listRowSeparator(.hidden)
+            SectionHeading(title: "Latest")
+                .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 4, trailing: 16))
                 .listRowSeparator(.hidden)
             loadingRow
+            // Plain rows rather than list sections, whose headers stick to the top and stack over the headings.
             ForEach(ReleaseGroup.split(latest), id: \.group) { group in
-                SwiftUI.Section {
-                    ForEach(group.episodes) { episode in
-                        EpisodeRow(episode: episode, podcast: podcast(of: episode), showsPodcast: true)
-                    }
-                } header: {
-                    Text(group.group.title)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                Text(group.group.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 2, trailing: 16))
+                    .listRowSeparator(.hidden)
+                ForEach(group.episodes) { episode in
+                    EpisodeRow(episode: episode, podcast: podcast(of: episode), showsPodcast: true)
                 }
             }
         } else {
@@ -221,6 +226,17 @@ struct PodcastLibraryView: View {
 }
 
 /// The newest unheard episodes as one playlist, with a cover of its own like a streaming service's.
+/// A section title on a tab's start page, alike on every tab.
+struct SectionHeading: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.title3.weight(.semibold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 private struct NewEpisodesHeader: View {
     @Environment(AppModel.self) private var model
     let episodes: [MediaItem]
