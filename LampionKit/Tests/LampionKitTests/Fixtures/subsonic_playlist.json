@@ -1,0 +1,165 @@
+{
+ "subsonic-response": {
+  "status": "ok",
+  "version": "1.16.1",
+  "type": "navidrome",
+  "serverVersion": "0.65.0 (b2debbb3)",
+  "openSubsonic": true,
+  "playlist": {
+   "id": "3fVxiSV2uJ3Wa9VJzkln2h",
+   "name": "Amazing",
+   "songCount": 5,
+   "duration": 1002,
+   "owner": "demo",
+   "created": "2026-12-04T15:19:12.485382858Z",
+   "changed": "2026-12-04T23:49:09.994411206Z",
+   "coverArt": "pl-3fVxiSV2uJ3Wa9VJzkln2h_826f8b84514ee829",
+   "readonly": false,
+   "entry": [
+    {
+     "id": "5F7PzncEVihD0YqtzhOHDZ",
+     "parent": "4ArIoYRbh0CaV7mFckEkXe",
+     "isDir": false,
+     "title": "Daniel",
+     "album": "Fairytale",
+     "artist": "Natasha Beller",
+     "track": 1,
+     "year": 2018,
+     "genre": "Trip-Hop",
+     "coverArt": "mf-5F7PzncEVihD0YqtzhOHDZ_e468b385c2afebf3",
+     "size": 6409934,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "duration": 243,
+     "bitRate": 192,
+     "path": "Natasha Beller/Fairytale/01 - Daniel.mp3",
+     "playCount": 4723,
+     "created": "2025-03-26T22:26:49.217966733Z",
+     "albumId": "4ArIoYRbh0CaV7mFckEkXe",
+     "artistId": "40opqiyTRvIX5R96ih5pDL",
+     "type": "music",
+     "userRating": 5,
+     "averageRating": 5,
+     "played": "2026-12-04T11:30:48.584Z",
+     "bpm": 0,
+     "comment": "Courtesy of https://blocsonic.com/",
+     "sortName": "daniel",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "Trip-Hop"
+      }
+     ],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "40opqiyTRvIX5R96ih5pDL",
+       "name": "Natasha Beller"
+      }
+     ],
+     "displayArtist": "Natasha Beller",
+     "albumArtists": [
+      {
+       "id": "40opqiyTRvIX5R96ih5pDL",
+       "name": "Natasha Beller"
+      }
+     ],
+     "displayAlbumArtist": "Natasha Beller",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    },
+    {
+     "id": "1msH4Olyhb26XRzPlP7M8q",
+     "parent": "19N46bjvCDzl6OTQhDv5do",
+     "isDir": false,
+     "title": "Without You (Instrumental)",
+     "album": "Take to the Skies!",
+     "artist": "Forget the Whale",
+     "track": 8,
+     "year": 2018,
+     "genre": "poprock",
+     "coverArt": "mf-1msH4Olyhb26XRzPlP7M8q_d3eae96d8eb2a295",
+     "size": 7197184,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "starred": "2026-12-02T01:33:28.683078917Z",
+     "duration": 302,
+     "bitRate": 189,
+     "path": "Forget the Whale/Take to the Skies!/08 - Without You (Instrumental).mp3",
+     "playCount": 104,
+     "created": "2025-03-26T22:26:41.168100283Z",
+     "albumId": "19N46bjvCDzl6OTQhDv5do",
+     "artistId": "4We5GCR5qWUG0TLWJqVBDi",
+     "type": "music",
+     "userRating": 5,
+     "averageRating": 5,
+     "played": "2026-11-26T07:51:31.446989983Z",
+     "bpm": 0,
+     "comment": "http://www.jamendo.com cc_standard",
+     "sortName": "without you (instrumental)",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "poprock"
+      }
+     ],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "4We5GCR5qWUG0TLWJqVBDi",
+       "name": "Forget the Whale"
+      }
+     ],
+     "displayArtist": "Forget the Whale",
+     "albumArtists": [
+      {
+       "id": "4We5GCR5qWUG0TLWJqVBDi",
+       "name": "Forget the Whale"
+      }
+     ],
+     "displayAlbumArtist": "Forget the Whale",
+     "contributors": [
+      {
+       "role": "composer",
+       "artist": {
+        "id": "4We5GCR5qWUG0TLWJqVBDi",
+        "name": "Forget the Whale"
+       }
+      }
+     ],
+     "displayComposer": "Forget the Whale",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    }
+   ]
+  }
+ }
+}

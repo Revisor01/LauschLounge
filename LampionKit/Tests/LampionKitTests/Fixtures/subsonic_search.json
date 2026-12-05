@@ -1,0 +1,223 @@
+{
+ "subsonic-response": {
+  "status": "ok",
+  "version": "1.16.1",
+  "type": "navidrome",
+  "serverVersion": "0.65.0 (b2debbb3)",
+  "openSubsonic": true,
+  "searchResult3": {
+   "album": [
+    {
+     "id": "6oq0g9th4iTM8a0y0T88tr",
+     "name": "netBloc Vol. 24: tiuqottigeloot",
+     "artist": "Various Artists",
+     "artistId": "63sqASlAfjbGMuLP4JhnZU",
+     "coverArt": "al-6oq0g9th4iTM8a0y0T88tr_de1d39e3b5f3cf8c",
+     "songCount": 12,
+     "duration": 2615,
+     "playCount": 3720,
+     "created": "2025-03-26T22:26:49.251317085Z",
+     "year": 2009,
+     "genre": "Netlabel",
+     "played": "2026-12-04T21:10:15.881786424Z",
+     "userRating": 4,
+     "averageRating": 4,
+     "genres": [
+      {
+       "name": "Netlabel"
+      }
+     ],
+     "musicBrainzId": "",
+     "isCompilation": true,
+     "sortName": "netbloc vol. 24: tiuqottigeloot",
+     "discTitles": [],
+     "originalReleaseDate": {},
+     "releaseDate": {},
+     "releaseTypes": [],
+     "recordLabels": [],
+     "moods": [],
+     "artists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayArtist": "Various Artists",
+     "explicitStatus": "",
+     "version": ""
+    },
+    {
+     "id": "6dGMsiesuYw9lti9yGIGWY",
+     "name": "netBloc Vol. 42: Live, The Universe & Everything",
+     "artist": "Various Artists",
+     "artistId": "63sqASlAfjbGMuLP4JhnZU",
+     "coverArt": "al-6dGMsiesuYw9lti9yGIGWY_ebbb154f246c04a5",
+     "songCount": 11,
+     "duration": 2954,
+     "playCount": 10563,
+     "created": "2025-03-26T22:26:49.337934811Z",
+     "year": 2013,
+     "played": "2026-12-04T21:42:50.796287437Z",
+     "userRating": 5,
+     "averageRating": 5,
+     "genres": [],
+     "musicBrainzId": "",
+     "isCompilation": true,
+     "sortName": "netbloc vol. 42: live, the universe & everything",
+     "discTitles": [],
+     "originalReleaseDate": {},
+     "releaseDate": {},
+     "releaseTypes": [],
+     "recordLabels": [],
+     "moods": [],
+     "artists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayArtist": "Various Artists",
+     "explicitStatus": "",
+     "version": ""
+    }
+   ],
+   "song": [
+    {
+     "id": "31BIGNuVDZaGkbinlXzCVA",
+     "parent": "2rRMBoWZLXXnWKg3W7qFuM",
+     "isDir": false,
+     "title": "Networking",
+     "album": "Shaking The Habitual",
+     "artist": "The Knife",
+     "track": 9,
+     "year": 2013,
+     "genre": "Electronic",
+     "coverArt": "al-2rRMBoWZLXXnWKg3W7qFuM_efd3d04b8c390458",
+     "size": 13137740,
+     "contentType": "audio/mp4",
+     "suffix": "m4a",
+     "duration": 401,
+     "bitRate": 257,
+     "path": "The Knife/Shaking The Habitual/09 - Networking.m4a",
+     "playCount": 96,
+     "created": "2025-03-26T22:26:44.449182119Z",
+     "albumId": "2rRMBoWZLXXnWKg3W7qFuM",
+     "artistId": "0Qg0EyigYQqs3B5wVa3BfO",
+     "type": "music",
+     "userRating": 1,
+     "averageRating": 1,
+     "played": "2026-12-04T17:45:18.048163944Z",
+     "bpm": 0,
+     "comment": "",
+     "sortName": "networking",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "Electronic"
+      }
+     ],
+     "replayGain": {
+      "trackGain": -7.26,
+      "albumGain": -7.97,
+      "trackPeak": 1.103263,
+      "albumPeak": 1.536296
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 16,
+     "moods": [],
+     "artists": [
+      {
+       "id": "0Qg0EyigYQqs3B5wVa3BfO",
+       "name": "The Knife"
+      }
+     ],
+     "displayArtist": "The Knife",
+     "albumArtists": [
+      {
+       "id": "0Qg0EyigYQqs3B5wVa3BfO",
+       "name": "The Knife"
+      }
+     ],
+     "displayAlbumArtist": "The Knife",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    },
+    {
+     "id": "18BogOcHJOa9miohoFkr9T",
+     "parent": "6oq0g9th4iTM8a0y0T88tr",
+     "isDir": false,
+     "title": "Microphone",
+     "album": "netBloc Vol. 24: tiuqottigeloot",
+     "artist": "Muha",
+     "track": 4,
+     "year": 2009,
+     "genre": "Netlabel",
+     "coverArt": "mf-18BogOcHJOa9miohoFkr9T_de1d39e3b5f3cf8c",
+     "size": 4501954,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "starred": "2026-11-20T20:17:08.271405385Z",
+     "duration": 181,
+     "bitRate": 192,
+     "path": "Various Artists/netBloc Vol. 24: tiuqottigeloot/04 - Microphone.mp3",
+     "playCount": 243,
+     "created": "2025-03-26T22:26:49.26834323Z",
+     "albumId": "6oq0g9th4iTM8a0y0T88tr",
+     "artistId": "56chxzpPBzDAxWwWpTje1H",
+     "type": "music",
+     "userRating": 1,
+     "averageRating": 1,
+     "played": "2026-12-02T14:29:22.94914584Z",
+     "bpm": 0,
+     "comment": "Courtesy of https://blocsonic.com",
+     "sortName": "microphone",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "Netlabel"
+      }
+     ],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "56chxzpPBzDAxWwWpTje1H",
+       "name": "Muha"
+      }
+     ],
+     "displayArtist": "Muha",
+     "albumArtists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayAlbumArtist": "Various Artists",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    }
+   ]
+  }
+ }
+}

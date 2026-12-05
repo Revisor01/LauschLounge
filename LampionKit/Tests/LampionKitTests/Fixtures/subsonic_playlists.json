@@ -1,0 +1,35 @@
+{
+ "subsonic-response": {
+  "status": "ok",
+  "version": "1.16.1",
+  "type": "navidrome",
+  "serverVersion": "0.65.0 (b2debbb3)",
+  "openSubsonic": true,
+  "playlists": {
+   "playlist": [
+    {
+     "id": "3fVxiSV2uJ3Wa9VJzkln2h",
+     "name": "Amazing",
+     "songCount": 5,
+     "duration": 1002,
+     "owner": "demo",
+     "created": "2026-12-04T15:19:12.485382858Z",
+     "changed": "2026-12-04T23:49:09.994411206Z",
+     "coverArt": "pl-3fVxiSV2uJ3Wa9VJzkln2h_826f8b84514ee829",
+     "readonly": false
+    },
+    {
+     "id": "2VrGzDSISU2yzyHRigkXot",
+     "name": "Demo Playlist",
+     "songCount": 1,
+     "duration": 195,
+     "owner": "demo",
+     "created": "2026-12-04T16:03:48.713820758Z",
+     "changed": "2026-12-04T20:36:30.835853431Z",
+     "coverArt": "pl-2VrGzDSISU2yzyHRigkXot_aefa127f607c7a02",
+     "readonly": false
+    }
+   ]
+  }
+ }
+}

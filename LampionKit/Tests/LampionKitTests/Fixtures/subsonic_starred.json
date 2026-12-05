@@ -1,0 +1,282 @@
+{
+ "subsonic-response": {
+  "status": "ok",
+  "version": "1.16.1",
+  "type": "navidrome",
+  "serverVersion": "0.65.0 (b2debbb3)",
+  "openSubsonic": true,
+  "starred2": {
+   "artist": [
+    {
+     "id": "2Y3qQA6zJC3ObbBrF9ZBoV",
+     "name": "Brock Berrigan",
+     "coverArt": "ar-2Y3qQA6zJC3ObbBrF9ZBoV_68eac2ad10357b81",
+     "albumCount": 3,
+     "starred": "2026-12-04T05:06:57.421899734Z",
+     "userRating": 5,
+     "averageRating": 5,
+     "artistImageUrl": "https://192.0.2.10/share/img/bild?size=600",
+     "musicBrainzId": "",
+     "sortName": "brock berrigan",
+     "roles": [
+      "albumartist",
+      "artist",
+      "composer",
+      "maincredit"
+     ]
+    },
+    {
+     "id": "6xs2hcHrWg1V4kLPc9f8t0",
+     "name": "Brad Sucks",
+     "coverArt": "ar-6xs2hcHrWg1V4kLPc9f8t0_596f8550562a443f",
+     "albumCount": 1,
+     "starred": "2026-12-04T05:00:55.149016209Z",
+     "userRating": 3,
+     "averageRating": 3,
+     "artistImageUrl": "https://192.0.2.10/share/img/bild?size=600",
+     "musicBrainzId": "",
+     "sortName": "brad sucks",
+     "roles": [
+      "albumartist",
+      "artist",
+      "composer",
+      "maincredit"
+     ]
+    }
+   ],
+   "album": [
+    {
+     "id": "1rffCeEENbliq9u5VS2tKM",
+     "name": "My latin way",
+     "artist": "VOODOOCUTS",
+     "artistId": "1jjQMAZrG3lUsJ0YH6ZRS0",
+     "coverArt": "al-1rffCeEENbliq9u5VS2tKM_ec3dad50386888d9",
+     "songCount": 3,
+     "duration": 625,
+     "playCount": 1703,
+     "created": "2025-03-26T22:26:48.049247749Z",
+     "starred": "2026-12-04T20:35:45.824546979Z",
+     "year": 2013,
+     "played": "2026-12-04T20:38:01.06060207Z",
+     "userRating": 1,
+     "averageRating": 1,
+     "genres": [],
+     "musicBrainzId": "",
+     "isCompilation": false,
+     "sortName": "my latin way",
+     "discTitles": [],
+     "originalReleaseDate": {},
+     "releaseDate": {},
+     "releaseTypes": [],
+     "recordLabels": [],
+     "moods": [],
+     "artists": [
+      {
+       "id": "1jjQMAZrG3lUsJ0YH6ZRS0",
+       "name": "VOODOOCUTS"
+      }
+     ],
+     "displayArtist": "VOODOOCUTS",
+     "explicitStatus": "",
+     "version": ""
+    },
+    {
+     "id": "19N46bjvCDzl6OTQhDv5do",
+     "name": "Take to the Skies!",
+     "artist": "Forget the Whale",
+     "artistId": "4We5GCR5qWUG0TLWJqVBDi",
+     "coverArt": "al-19N46bjvCDzl6OTQhDv5do_d3eae96d8eb2a295",
+     "songCount": 8,
+     "duration": 2313,
+     "playCount": 967,
+     "created": "2025-03-26T22:26:41.163546119Z",
+     "starred": "2026-12-04T20:30:35.959870822Z",
+     "year": 2018,
+     "genre": "poprock",
+     "played": "2026-12-05T00:20:42.20282931Z",
+     "userRating": 5,
+     "averageRating": 5,
+     "genres": [
+      {
+       "name": "poprock"
+      },
+      {
+       "name": "Rock"
+      },
+      {
+       "name": "bluesrock"
+      }
+     ],
+     "musicBrainzId": "",
+     "isCompilation": false,
+     "sortName": "take to the skies!",
+     "discTitles": [],
+     "originalReleaseDate": {},
+     "releaseDate": {},
+     "releaseTypes": [],
+     "recordLabels": [
+      {
+       "name": "http://www.jamendo.com"
+      }
+     ],
+     "moods": [],
+     "artists": [
+      {
+       "id": "4We5GCR5qWUG0TLWJqVBDi",
+       "name": "Forget the Whale"
+      }
+     ],
+     "displayArtist": "Forget the Whale",
+     "explicitStatus": "",
+     "version": ""
+    }
+   ],
+   "song": [
+    {
+     "id": "2zdoqysV72vnZSLuPvrkPE",
+     "parent": "4KdCweaEJoWAGVULLth3fb",
+     "isDir": false,
+     "title": "Rain",
+     "album": "Chromosome Corrupt EP",
+     "artist": "Ugress",
+     "track": 1,
+     "year": 2007,
+     "genre": "Electronic",
+     "coverArt": "al-4KdCweaEJoWAGVULLth3fb_29d817d89685276d",
+     "size": 3899520,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "starred": "2026-12-04T23:54:19.412842208Z",
+     "duration": 243,
+     "bitRate": 128,
+     "path": "Ugress/Chromosome Corrupt EP/01 - Rain.mp3",
+     "playCount": 1064,
+     "created": "2025-03-26T22:26:47.688696704Z",
+     "albumId": "4KdCweaEJoWAGVULLth3fb",
+     "artistId": "5xcMPJdeEgNrGtnzYbzAqb",
+     "type": "music",
+     "userRating": 4,
+     "averageRating": 4,
+     "played": "2026-12-03T00:45:37.357405274Z",
+     "bpm": 0,
+     "comment": "",
+     "sortName": "rain",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "Electronic"
+      }
+     ],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "5xcMPJdeEgNrGtnzYbzAqb",
+       "name": "Ugress"
+      }
+     ],
+     "displayArtist": "Ugress",
+     "albumArtists": [
+      {
+       "id": "5xcMPJdeEgNrGtnzYbzAqb",
+       "name": "Ugress"
+      }
+     ],
+     "displayAlbumArtist": "Ugress",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    },
+    {
+     "id": "68Crc4oWFkNc4tHwbz4jBb",
+     "parent": "2H5O1iiagaGhDjeEB6O0dX",
+     "isDir": false,
+     "title": "Forever Lost ft Lafa Taylor",
+     "album": "Pushing Through The Pavement",
+     "artist": "The Polish Ambassador",
+     "track": 5,
+     "year": 2014,
+     "genre": "Electronic",
+     "coverArt": "mf-68Crc4oWFkNc4tHwbz4jBb_cc413e600cf015cf",
+     "size": 7181824,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "starred": "2026-12-04T23:54:14.631749028Z",
+     "duration": 268,
+     "bitRate": 213,
+     "path": "The Polish Ambassador/Pushing Through The Pavement/05 - Forever Lost ft Lafa Taylor.mp3",
+     "playCount": 160,
+     "created": "2025-03-26T22:26:48.069260797Z",
+     "albumId": "2H5O1iiagaGhDjeEB6O0dX",
+     "artistId": "3Vy6szDT2gBLGKc8yCcf5r",
+     "type": "music",
+     "userRating": 5,
+     "averageRating": 5,
+     "played": "2026-12-04T20:53:12.120365275Z",
+     "bpm": 0,
+     "comment": "http://www.jamendo.com cc_standard",
+     "sortName": "forever lost ft lafa taylor",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [
+      {
+       "name": "Electronic"
+      }
+     ],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "3Vy6szDT2gBLGKc8yCcf5r",
+       "name": "The Polish Ambassador"
+      }
+     ],
+     "displayArtist": "The Polish Ambassador",
+     "albumArtists": [
+      {
+       "id": "3Vy6szDT2gBLGKc8yCcf5r",
+       "name": "The Polish Ambassador"
+      }
+     ],
+     "displayAlbumArtist": "The Polish Ambassador",
+     "contributors": [
+      {
+       "role": "composer",
+       "artist": {
+        "id": "3Vy6szDT2gBLGKc8yCcf5r",
+        "name": "The Polish Ambassador"
+       }
+      }
+     ],
+     "displayComposer": "The Polish Ambassador",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    }
+   ]
+  }
+ }
+}

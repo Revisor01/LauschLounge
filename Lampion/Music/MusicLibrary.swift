@@ -4,7 +4,7 @@ import LampionKit
 
 /// What the music tab browses: everything together or one library; chosen at the top when there are several.
 struct MusicSource: Hashable, Identifiable {
-    enum Kind: String { case all, plex }
+    enum Kind: String { case all, plex, subsonic }
 
     let kind: Kind
     /// The library's key on its server.
@@ -20,6 +20,10 @@ struct MusicSource: Hashable, Identifiable {
 
     static func plex(_ library: Plex.Section) -> MusicSource {
         MusicSource(kind: .plex, library: library.key, name: library.title.isEmpty ? "Plex" : library.title)
+    }
+
+    static func subsonic(named name: String) -> MusicSource {
+        MusicSource(kind: .subsonic, library: nil, name: name)
     }
 }
 
@@ -68,10 +72,14 @@ final class MusicLibrary {
     private let freshness: TimeInterval = 15 * 60
     @ObservationIgnored private let plexLink: PlexLink
     @ObservationIgnored private let plex: PlexMusicStore
+    @ObservationIgnored private let subsonic: SubsonicLink
+    /// The server sends all artists at once; the list pages through this copy.
+    @ObservationIgnored private var subsonicArtists: [MediaItem] = []
 
-    init(plexLink: PlexLink, plex: PlexMusicStore) {
+    init(plexLink: PlexLink, plex: PlexMusicStore, subsonic: SubsonicLink) {
         self.plexLink = plexLink
         self.plex = plex
+        self.subsonic = subsonic
         chosen = UserDefaults.standard.string(forKey: "music.shown")
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         cache = DiskCache(directory: base.appending(path: "Lampion/Music", directoryHint: .isDirectory))
@@ -85,7 +93,8 @@ final class MusicLibrary {
     }
 
     private var connected: [MusicSource] {
-        plexLink.isSignedIn ? plex.enabled.map(MusicSource.plex) : []
+        let plexSources = plexLink.isSignedIn ? plex.enabled.map(MusicSource.plex) : []
+        return plexSources + (subsonic.isConnected ? [.subsonic(named: subsonic.displayName)] : [])
     }
 
     /// The source shown: the chosen one while it is connected, else the first connected.
@@ -120,6 +129,7 @@ final class MusicLibrary {
     private func home(of source: MusicSource) async throws -> MusicHome {
         switch source.kind {
         case .plex: try await plexHome(source.library ?? "")
+        case .subsonic: try await subsonicHome()
         case .all: try await combinedHome()
         }
     }
@@ -166,6 +176,24 @@ final class MusicLibrary {
         return home
     }
 
+    private func subsonicHome() async throws -> MusicHome {
+        let client = try subsonic.requireClient()
+        async let played = try? client.albums(.recent, size: 20).items
+        async let added = client.albums(.newest, size: 20).items
+        async let starred = try? client.starred()
+        async let lists = try? client.playlists()
+        async let most = try? client.albums(.frequent, size: 20).items
+        var home = MusicHome()
+        home.recentAlbums = try await added
+        home.recentlyPlayed = await played ?? []
+        let kept = await starred
+        home.savedAlbums = kept?.albums ?? []
+        home.tracks = kept?.tracks ?? []
+        home.playlists = await lists ?? []
+        home.mostPlayed = await most ?? []
+        return home
+    }
+
     // MARK: Lists
 
     func page(_ section: MusicSection, source: MusicSource, after cursor: String?) async throws -> LibraryPage {
@@ -181,6 +209,16 @@ final class MusicLibrary {
         case (.plex, .playlists):
             let page = try await plex.playlists(start: offset)
             return LibraryPage(items: page.items, next: page.hasMore ? String(page.nextOffset) : nil)
+        case (.subsonic, .albums):
+            let page = try await subsonic.requireClient().albums(.title, size: 60, offset: offset)
+            return LibraryPage(items: page.items, next: page.nextOffset.map(String.init))
+        case (.subsonic, .artists):
+            if offset == 0 { subsonicArtists = try await subsonic.requireClient().artists() }
+            let end = min(offset + 100, subsonicArtists.count)
+            let items = offset < end ? Array(subsonicArtists[offset..<end]) : []
+            return LibraryPage(items: items, next: end < subsonicArtists.count ? String(end) : nil)
+        case (.subsonic, .playlists):
+            return LibraryPage(items: offset == 0 ? try await subsonic.requireClient().playlists() : [], next: nil)
         case (_, .home), (.all, _):
             return LibraryPage(items: [], next: nil)
         }
@@ -207,6 +245,14 @@ final class MusicLibrary {
     func tracks(of collection: MediaItem) async throws -> [MediaItem] {
         switch collection.provider {
         case "plex": return try await plex.tracks(of: collection)
+        case Subsonic.provider:
+            let client = try subsonic.requireClient()
+            switch collection.mediaType {
+            case .album: return try await client.tracks(album: collection.itemId)
+            case .playlist: return try await client.tracks(playlist: collection.itemId)
+            case .artist: return try await client.topTracks(artist: collection.name)
+            default: return []
+            }
         default: return []
         }
     }
@@ -214,6 +260,7 @@ final class MusicLibrary {
     func albums(of artist: MediaItem) async throws -> [MediaItem] {
         switch artist.provider {
         case "plex": return try await plex.albums(of: artist)
+        case Subsonic.provider: return try await subsonic.requireClient().albums(artist: artist.itemId)
         default: return []
         }
     }
@@ -232,13 +279,21 @@ final class MusicLibrary {
     /// Searches every connected music source; one that fails leaves the others standing.
     func search(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
-        return await fromPlex ?? Found()
+        async let fromSubsonic = try? subsonic.client?.search(query)
+        var found = await fromPlex ?? Found()
+        if let other = await fromSubsonic {
+            found.artists += other.artists
+            found.albums += other.albums
+            found.tracks += other.tracks
+        }
+        return found
     }
 
     func clear() {
         homes = [:]
         pagers = [:]
         homeRefreshed = [:]
+        subsonicArtists = []
         cache.clear()
     }
 

@@ -233,7 +233,7 @@ struct CoverStatus: View {
     }
 
     /// Sources worth telling apart; built-in and local ones go without a badge.
-    private static let badged: Set<MediaSource.Kind> = [.plex, .spokenWord]
+    private static let badged: Set<MediaSource.Kind> = [.plex, .subsonic, .spokenWord]
 
     private func accessibility(_ state: ListeningState, coverage: CollectionCoverage, sources: [MediaSource]) -> Text {
         var parts: [Text] = sources.map { Text(verbatim: $0.name) }

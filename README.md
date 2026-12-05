@@ -21,7 +21,7 @@
 
 ## Worum es geht
 
-Musik liegt bei Plex, Hörbücher bei Audiobookshelf, Podcasts in
+Musik liegt bei Plex oder Navidrome, Hörbücher bei Audiobookshelf, Podcasts in
 ihren Feeds, Radio im Netz. Lampion holt das in eine App: schnell, mit den
 Bedienelementen von iOS, mit Widgets und Kurzbefehlen. Die App spricht direkt
 mit deinen Quellen; ein Zwischenserver oder ein Konto bei einem Dritten ist
@@ -30,8 +30,9 @@ Lautsprecher.
 
 ## Funktionen
 
-- **Musik** — von Plex: Startseite, Alben, Künstler und Playlists; bei mehreren
-  Bibliotheken wechselt ein Knopf zwischen ihnen
+- **Musik** — von Plex und Subsonic-Servern wie Navidrome: Startseite, Alben,
+  Künstler und Playlists; bei mehreren Bibliotheken wechselt ein Knopf zwischen
+  ihnen
 - **Hörbücher** — von Audiobookshelf: „Weiterhören“, Reihen, Kapitel, Sprecher,
   Schlaf-Timer, Tempo; der Hörstand gleicht sich mit dem Server ab
 - **Podcasts** — direkt aus den Feeds: suchen, per Adresse oder OPML-Datei
@@ -58,6 +59,7 @@ Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 
 - **Plex** — Anmeldung über plex.tv
 - **Audiobookshelf** — Adresse des Servers und ein API-Schlüssel
+- **Navidrome und andere Subsonic-Server** — Adresse, Benutzername und Passwort
 - **Podcasts und Radio** — ohne Konto
 
 ## Kompatibilität
@@ -99,7 +101,7 @@ Lampion
 ├── Lampion/         — die App (SwiftUI)
 ├── LampionWidget/   — Widgets und Schalter fürs Kontrollzentrum
 ├── Shared/          — App Intents, von App und Widget genutzt
-├── LampionKit/      — Anbindung an Plex, Audiobookshelf, Feeds und Radio
+├── LampionKit/      — Anbindung an Plex, Subsonic, Audiobookshelf, Feeds und Radio
 └── project.yml      — Projektbeschreibung für XcodeGen
 ```
 

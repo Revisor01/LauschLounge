@@ -49,6 +49,7 @@ struct SourceDot: View {
         switch domain {
         case "library", "filesystem_local", "filesystem_smb": return .secondary
         case "plex": return .orange
+        case "subsonic": return .blue
         case "audiobookshelf": return .brown
         case "tunein", "radiobrowser", "ard_audiothek": return .teal
         default: return .gray

@@ -16,6 +16,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 PlexSettingsSection()
+                SubsonicSettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
                 AppearanceSection()

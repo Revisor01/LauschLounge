@@ -744,12 +744,12 @@
         }
       }
     },
-    "Connect Plex in Settings.": {
+    "Connect Plex or a Subsonic server in Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde Plex in den Einstellungen."
+            "value": "Verbinde Plex oder einen Subsonic-Server in den Einstellungen."
           }
         }
       }
@@ -1804,12 +1804,22 @@
         }
       }
     },
-    "Music shows up with Plex, audiobooks with Audiobookshelf.": {
+    "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. The password stays in this iPhone's keychain and never travels to the server itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik erscheint mit Plex, Hörbücher mit Audiobookshelf."
+            "value": "Musik von Navidrome oder einem anderen Server, der Subsonic spricht, etwa Gonic oder Airsonic. Das Passwort bleibt im Schlüsselbund dieses iPhones und geht selbst nie an den Server."
+          }
+        }
+      }
+    },
+    "Music shows up with Plex or a Subsonic server, audiobooks with Audiobookshelf.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik erscheint mit Plex oder einem Subsonic-Server, Hörbücher mit Audiobookshelf."
           }
         }
       }
@@ -1820,6 +1830,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name oder Feed-Adresse"
+          }
+        }
+      }
+    },
+    "Navidrome and Subsonic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navidrome und Subsonic"
           }
         }
       }
@@ -2320,6 +2340,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teilweise geladen"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
           }
         }
       }
@@ -3484,6 +3514,16 @@
         }
       }
     },
+    "The server does not accept this name and password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server nimmt diesen Namen und dieses Passwort nicht an."
+          }
+        }
+      }
+    },
     "This Month": {
       "localizations": {
         "de": {
@@ -3664,6 +3704,16 @@
         }
       }
     },
+    "User Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzername"
+          }
+        }
+      }
+    },
     "Volume": {
       "localizations": {
         "de": {
@@ -3780,6 +3830,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "https://audiobookshelf.example"
+          }
+        }
+      }
+    },
+    "https://music.example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://music.example"
           }
         }
       }

@@ -17,7 +17,7 @@ struct MusicView: View {
                 case .playlists: LibraryList(pager: model.music.pager(.playlists, source), header: header)
                 }
             } else {
-                ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex in Settings."))
+                ContentUnavailableView("No music source", systemImage: "music.note", description: Text("Connect Plex or a Subsonic server in Settings."))
             }
         }
         .id(model.music.source)

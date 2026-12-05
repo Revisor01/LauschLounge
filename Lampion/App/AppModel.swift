@@ -14,6 +14,7 @@ final class AppModel {
 
     let plex = PlexLink()
     let plexMusic: PlexMusicStore
+    let subsonic = SubsonicLink()
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
@@ -78,7 +79,7 @@ final class AppModel {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
     }
 
-    var showsMusic: Bool { plex.isSignedIn }
+    var showsMusic: Bool { plex.isSignedIn || subsonic.isConnected }
     var showsAudiobooks: Bool { audiobookshelf.isConnected }
 
     init() {
@@ -100,7 +101,7 @@ final class AppModel {
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
-        music = MusicLibrary(plexLink: plex, plex: plexMusic)
+        music = MusicLibrary(plexLink: plex, plex: plexMusic, subsonic: subsonic)
         books = BookStore(link: audiobookshelf)
         player.resolve = { [weak self] item in
             guard let self else { throw MediaError.unavailable }
@@ -139,6 +140,7 @@ final class AppModel {
     func imageURL(for image: MediaImage, size: Int = 0) -> URL? {
         switch image.provider {
         case "plex": plexMusic.imageURL(path: image.path, size: size)
+        case Subsonic.provider: subsonic.client?.imageURL(coverArt: image.path, size: max(size, 200))
         case "abs": audiobookshelf.imageURL(path: image.path)
         default: URL(string: image.path)
         }
@@ -282,6 +284,9 @@ final class AppModel {
         }
         switch item.provider {
         case "plex": return try await plexMusic.source(of: item)
+        case Subsonic.provider:
+            guard let url = try subsonic.requireClient().streamURL(for: item) else { throw MediaError.unavailable }
+            return PlaybackSource(url: url)
         case "abs": return try await books.source(of: item)
         case "radio":
             radio.played(item)
@@ -587,6 +592,7 @@ final class AppModel {
     func canDownload(_ item: MediaItem) -> Bool {
         switch item.provider {
         case "plex": plex.isSignedIn
+        case Subsonic.provider: subsonic.isConnected
         case "abs": audiobookshelf.isConnected
         case "radio": false
         default: downloads.canDownload(item)
@@ -635,6 +641,12 @@ final class AppModel {
                 case "plex":
                     let source = try await plexMusic.source(of: item)
                     downloads.download(item, podcast: collection, request: source.request, format: nil)
+                case Subsonic.provider:
+                    let client = try subsonic.requireClient()
+                    let smaller = MusicSetting.smallerDownloads
+                    guard let url = smaller ? client.transcodedURL(for: item) : client.streamURL(for: item) else { throw MediaError.unavailable }
+                    let estimate = smaller ? item.duration.map { Int64($0 * MusicSetting.transcodedBytesPerSecond) } : nil
+                    downloads.download(item, podcast: collection, request: URLRequest(url: url), format: smaller ? "mp3" : nil, estimate: estimate)
                 case "abs":
                     downloads.prepare(item)
                     let (full, parts) = try await books.downloadParts(of: item)
@@ -684,14 +696,18 @@ final class AppModel {
         return value > 0 ? value : nil
     }
 
-    func canRate(_ item: MediaItem) -> Bool { item.provider == "plex" && item.mediaType == .track }
+    func canRate(_ item: MediaItem) -> Bool { ["plex", Subsonic.provider].contains(item.provider) && item.mediaType == .track }
 
     /// Stars from 1 to 5, nil to clear; Plex counts two points per star.
     func rate(_ item: MediaItem, stars: Int?) {
         let value = stars.map { Double($0 * 2) }
         Task {
             do {
-                try await plexMusic.rate(item, rating: value)
+                if item.provider == Subsonic.provider {
+                    try await subsonic.requireClient().rate(item, stars: stars)
+                } else {
+                    try await plexMusic.rate(item, rating: value)
+                }
                 ratings[item.uri] = value ?? 0
             } catch {
                 errorMessage = error.localizedDescription
@@ -750,11 +766,11 @@ final class AppModel {
 
     /// When the last track of the queue starts, similar ones are added so the music goes on.
     private func continueWithSimilar() {
-        guard MusicSetting.autoplay, player.repeatMode == .off, let seed = player.entry?.item, seed.provider == "plex", seed.mediaType == .track,
+        guard MusicSetting.autoplay, player.repeatMode == .off, let seed = player.entry?.item, ["plex", Subsonic.provider].contains(seed.provider), seed.mediaType == .track,
               player.index == player.queue.count - 1, autoplaySeed != seed.uri else { return }
         autoplaySeed = seed.uri
         Task {
-            guard let candidates = try? await plexMusic.similarTracks(to: seed), player.entry?.item.uri == seed.uri else { return }
+            guard let candidates = await similarTracks(to: seed), player.entry?.item.uri == seed.uri else { return }
             let picked = Autoplay.pick(candidates, after: seed, excluding: Set(player.queue.map(\.item.uri)))
             guard !picked.isEmpty else { return }
             PlaybackRecorder.shared.note(.app, "autoplay: \(picked.count) similar tracks")
@@ -762,7 +778,37 @@ final class AppModel {
         }
     }
 
+    /// Without a source for similar tracks a Subsonic server answers none, so random ones from the library follow.
+    private func similarTracks(to seed: MediaItem) async -> [MediaItem]? {
+        guard seed.provider == Subsonic.provider else { return try? await plexMusic.similarTracks(to: seed) }
+        guard let client = subsonic.client else { return nil }
+        if let similar = try? await client.similarTracks(to: seed), !similar.isEmpty { return similar }
+        return try? await client.randomTracks()
+    }
+
+    /// The track heard since when, to tell its server once it counts.
+    @ObservationIgnored private var scrobbling: (item: MediaItem, since: Date)?
+
+    /// Reports a track as heard when the next one starts; the time counts from its start, pauses included.
+    private func scrobbleChanged() {
+        let current = player.item
+        if let pending = scrobbling, pending.item.uri != current?.uri {
+            scrobbling = nil
+            if ScrobbleRule.counts(duration: pending.item.duration, heard: Date.now.timeIntervalSince(pending.since)) {
+                scrobble(pending.item, at: pending.since)
+            }
+        }
+        guard isPlaying, let current, current.mediaType == .track, scrobbling?.item.uri != current.uri else { return }
+        scrobbling = (current, .now)
+    }
+
+    private func scrobble(_ item: MediaItem, at date: Date) {
+        guard item.provider == Subsonic.provider, let client = subsonic.client else { return }
+        Task { try? await client.scrobble(item, at: date) }
+    }
+
     private func playerChanged() {
+        scrobbleChanged()
         continueWithSimilar()
         noteListening()
         noteTime()

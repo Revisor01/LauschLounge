@@ -1,0 +1,230 @@
+{
+ "subsonic-response": {
+  "status": "ok",
+  "version": "1.16.1",
+  "type": "navidrome",
+  "serverVersion": "0.65.0 (b2debbb3)",
+  "openSubsonic": true,
+  "album": {
+   "id": "6dGMsiesuYw9lti9yGIGWY",
+   "name": "netBloc Vol. 42: Live, The Universe & Everything",
+   "artist": "Various Artists",
+   "artistId": "63sqASlAfjbGMuLP4JhnZU",
+   "coverArt": "al-6dGMsiesuYw9lti9yGIGWY_ebbb154f246c04a5",
+   "songCount": 11,
+   "duration": 2954,
+   "playCount": 10563,
+   "created": "2025-03-26T22:26:49.337934811Z",
+   "year": 2013,
+   "played": "2026-12-04T21:42:50.796287437Z",
+   "userRating": 5,
+   "averageRating": 5,
+   "genres": [],
+   "musicBrainzId": "",
+   "isCompilation": true,
+   "sortName": "netbloc vol. 42: live, the universe & everything",
+   "discTitles": [],
+   "originalReleaseDate": {},
+   "releaseDate": {},
+   "releaseTypes": [],
+   "recordLabels": [],
+   "moods": [],
+   "artists": [
+    {
+     "id": "63sqASlAfjbGMuLP4JhnZU",
+     "name": "Various Artists"
+    }
+   ],
+   "displayArtist": "Various Artists",
+   "explicitStatus": "",
+   "version": "",
+   "song": [
+    {
+     "id": "0uTqxDgHNaihj2pIciP0h8",
+     "parent": "6dGMsiesuYw9lti9yGIGWY",
+     "isDir": false,
+     "title": "Feijão",
+     "album": "netBloc Vol. 42: Live, The Universe & Everything",
+     "artist": "Dr. Quandary",
+     "track": 1,
+     "year": 2013,
+     "coverArt": "mf-0uTqxDgHNaihj2pIciP0h8_ebbb154f246c04a5",
+     "size": 5365035,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "duration": 218,
+     "bitRate": 192,
+     "path": "Various Artists/netBloc Vol. 42: Live, The Universe & Everything/01 - Feijão.mp3",
+     "playCount": 3950,
+     "created": "2025-03-26T22:26:49.348640872Z",
+     "albumId": "6dGMsiesuYw9lti9yGIGWY",
+     "artistId": "0VBxu6h9ST5P62ePfkmG1P",
+     "type": "music",
+     "userRating": 3,
+     "averageRating": 3,
+     "played": "2026-12-04T18:03:56.213Z",
+     "bpm": 0,
+     "comment": "Courtesy of https://blocsonic.com",
+     "sortName": "feijao",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "0VBxu6h9ST5P62ePfkmG1P",
+       "name": "Dr. Quandary"
+      }
+     ],
+     "displayArtist": "Dr. Quandary",
+     "albumArtists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayAlbumArtist": "Various Artists",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    },
+    {
+     "id": "0j0F4WPUjFFvKCjGFQsTIb",
+     "parent": "6dGMsiesuYw9lti9yGIGWY",
+     "isDir": false,
+     "title": "SYNESTHESIA",
+     "album": "netBloc Vol. 42: Live, The Universe & Everything",
+     "artist": "Devaine",
+     "track": 2,
+     "year": 2013,
+     "coverArt": "mf-0j0F4WPUjFFvKCjGFQsTIb_ebbb154f246c04a5",
+     "size": 5543085,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "starred": "2026-12-02T10:00:48.652550622Z",
+     "duration": 226,
+     "bitRate": 192,
+     "path": "Various Artists/netBloc Vol. 42: Live, The Universe & Everything/02 - SYNESTHESIA.mp3",
+     "playCount": 1527,
+     "created": "2025-03-26T22:26:49.352557817Z",
+     "albumId": "6dGMsiesuYw9lti9yGIGWY",
+     "artistId": "0jqNp8NTvpoMvgjzacg2ff",
+     "type": "music",
+     "played": "2026-12-04T17:33:59.627309533Z",
+     "bpm": 0,
+     "comment": "Courtesy of https://blocsonic.com",
+     "sortName": "synesthesia",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "0jqNp8NTvpoMvgjzacg2ff",
+       "name": "Devaine"
+      }
+     ],
+     "displayArtist": "Devaine",
+     "albumArtists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayAlbumArtist": "Various Artists",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    },
+    {
+     "id": "5jcBwJ9qHBZBYeoCqa5idl",
+     "parent": "6dGMsiesuYw9lti9yGIGWY",
+     "isDir": false,
+     "title": "Tomorrow's Here Today",
+     "album": "netBloc Vol. 42: Live, The Universe & Everything",
+     "artist": "Celebration",
+     "track": 3,
+     "year": 2013,
+     "coverArt": "mf-5jcBwJ9qHBZBYeoCqa5idl_ebbb154f246c04a5",
+     "size": 5682906,
+     "contentType": "audio/mpeg",
+     "suffix": "mp3",
+     "duration": 231,
+     "bitRate": 192,
+     "path": "Various Artists/netBloc Vol. 42: Live, The Universe & Everything/03 - Tomorrow's Here Today.mp3",
+     "playCount": 1029,
+     "created": "2025-03-26T22:26:49.356545517Z",
+     "albumId": "6dGMsiesuYw9lti9yGIGWY",
+     "artistId": "7xSSgejYrro426gR2QH0Je",
+     "type": "music",
+     "userRating": 5,
+     "averageRating": 5,
+     "played": "2026-12-04T17:37:51.392640785Z",
+     "bpm": 0,
+     "comment": "Courtesy of https://blocsonic.com",
+     "sortName": "tomorrow's here today",
+     "mediaType": "song",
+     "musicBrainzId": "",
+     "isrc": [],
+     "genres": [],
+     "replayGain": {
+      "trackGain": 0,
+      "albumGain": 0,
+      "trackPeak": 1,
+      "albumPeak": 1
+     },
+     "channelCount": 2,
+     "samplingRate": 44100,
+     "bitDepth": 0,
+     "moods": [],
+     "artists": [
+      {
+       "id": "7xSSgejYrro426gR2QH0Je",
+       "name": "Celebration"
+      }
+     ],
+     "displayArtist": "Celebration",
+     "albumArtists": [
+      {
+       "id": "63sqASlAfjbGMuLP4JhnZU",
+       "name": "Various Artists"
+      }
+     ],
+     "displayAlbumArtist": "Various Artists",
+     "contributors": [],
+     "displayComposer": "",
+     "explicitStatus": "",
+     "groupings": [],
+     "works": [],
+     "movements": []
+    }
+   ]
+  }
+ }
+}
