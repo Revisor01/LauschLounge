@@ -210,7 +210,7 @@ struct CoverStatus: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     HStack(spacing: badge * 0.25) {
                         if state.isFinished { StatusBadge(symbol: "checkmark", size: badge) }
-                        if downloaded { StatusBadge(symbol: "arrow.down", size: badge, partial: coverage == .partial) }
+                        if downloaded { StatusBadge(symbol: "iphone", size: badge, partial: coverage == .partial) }
                     }
                     .padding(min(max(side * 0.05, 3), 10))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)

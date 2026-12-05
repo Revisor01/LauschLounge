@@ -300,7 +300,7 @@ struct DownloadIconButton: View {
                 Text("Downloaded · \(record.bytes.formatted(.byteCount(style: .file)))")
                 Button("Remove Download", systemImage: "trash", role: .destructive) { downloads.remove(item) }
             } label: {
-                SideButton { Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.accent) }
+                SideButton { Image(systemName: "iphone").foregroundStyle(Theme.accent) }
             }
             .accessibilityLabel(Text("Downloaded"))
         } else if model.canDownload(item) {
