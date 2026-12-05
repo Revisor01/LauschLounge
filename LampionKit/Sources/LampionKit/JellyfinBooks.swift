@@ -2,19 +2,6 @@ import Foundation
 
 /// Audiobooks from Jellyfin's book libraries, in the shape the book shelf knows from Audiobookshelf.
 public extension Jellyfin {
-    /// Books, series and positions of every book library the user may see.
-    struct BookShelf: Sendable, Equatable {
-        public let books: [AudiobookshelfClient.Book]
-        public let series: [AudiobookSeries]
-        /// By book URI.
-        public let progress: [String: BookProgress]
-    }
-
-    struct BookProgress: Codable, Sendable, Equatable {
-        public let seconds: Double
-        public let finished: Bool
-        public let lastPlayed: Date?
-    }
 
     /// Ids of the libraries Jellyfin keeps books in.
     internal static func bookLibraries(from data: Data) throws -> [String] {
@@ -106,13 +93,7 @@ public extension Jellyfin {
 
     /// The file a position falls into, and the position within it.
     internal static func file(at seconds: Double, in book: AudiobookshelfClient.Book) -> (id: String, seconds: Double)? {
-        var offset = 0.0
-        for (index, file) in book.audioFiles.enumerated() {
-            let length = file.duration ?? 0
-            if seconds < offset + length || index == book.audioFiles.count - 1 { return (file.ino, max(0, seconds - offset)) }
-            offset += length
-        }
-        return nil
+        book.file(at: seconds).map { ($0.file.ino, $0.seconds) }
     }
 
     // MARK: Building
@@ -167,22 +148,15 @@ public extension Jellyfin {
         return AudiobookshelfClient.Book(item: item, libraryId: nil, audioFiles: audio)
     }
 
-    /// Finished once every file is; otherwise the position in the file heard last.
     private static func progress(of files: [RawBookEntry]) -> BookProgress {
-        let last = files.compactMap { $0.UserData?.LastPlayedDate.flatMap(ISODate.parse) }.max()
-        if files.allSatisfy({ $0.UserData?.Played == true }) { return BookProgress(seconds: 0, finished: true, lastPlayed: last) }
-        var offset = 0.0
-        var best: (date: Date, seconds: Double)?
-        for entry in files {
-            let length = entry.RunTimeTicks.map { Double($0) / ticksPerSecond } ?? 0
-            if let data = entry.UserData, let date = ISODate.parse(data.LastPlayedDate) {
-                let inside = Double(data.PlaybackPositionTicks ?? 0) / ticksPerSecond
-                let position = data.Played == true ? offset + length : offset + inside
-                if (inside > 0 || data.Played == true), best.map({ date > $0.date }) ?? true { best = (date, position) }
-            }
-            offset += length
-        }
-        return BookProgress(seconds: best?.seconds ?? 0, finished: false, lastPlayed: last)
+        BookProgress(files: files.map { entry in
+            FileProgress(
+                duration: entry.RunTimeTicks.map { Double($0) / ticksPerSecond } ?? 0,
+                position: Double(entry.UserData?.PlaybackPositionTicks ?? 0) / ticksPerSecond,
+                played: entry.UserData?.Played == true,
+                lastPlayed: ISODate.parse(entry.UserData?.LastPlayedDate)
+            )
+        })
     }
 
     private static func splitNames(_ joined: String) -> [String] {
@@ -199,7 +173,7 @@ public extension Jellyfin {
 
 public extension JellyfinClient {
     /// Every book of the user's book libraries; nil when the server has none.
-    func bookShelf() async throws -> Jellyfin.BookShelf? {
+    func bookShelf() async throws -> BookShelf? {
         let libraries = try Jellyfin.bookLibraries(from: try await load("UserViews", [:]))
         guard !libraries.isEmpty else { return nil }
         var entries: [Jellyfin.RawBookEntry] = []

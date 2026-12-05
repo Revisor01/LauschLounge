@@ -104,6 +104,61 @@ public struct SeriesRefresh: Sendable, Equatable {
     public var isComplete: Bool { failed == 0 }
 }
 
+/// Books, series and positions of a media server's book libraries.
+public struct BookShelf: Sendable, Equatable {
+    public let books: [AudiobookshelfClient.Book]
+    public let series: [AudiobookSeries]
+    /// By book URI.
+    public let progress: [String: BookProgress]
+}
+
+public struct BookProgress: Codable, Sendable, Equatable {
+    public let seconds: Double
+    public let finished: Bool
+    public let lastPlayed: Date?
+}
+
+/// What one file of a book tells about where the listener is.
+struct FileProgress {
+    let duration: Double
+    let position: Double
+    let played: Bool
+    let lastPlayed: Date?
+}
+
+extension BookProgress {
+    /// Finished once every file is; otherwise the position in the file heard last.
+    init(files: [FileProgress]) {
+        let last = files.compactMap(\.lastPlayed).max()
+        if !files.isEmpty, files.allSatisfy(\.played) {
+            self.init(seconds: 0, finished: true, lastPlayed: last)
+            return
+        }
+        var offset = 0.0
+        var best: (date: Date, seconds: Double)?
+        for file in files {
+            if let date = file.lastPlayed, file.position > 0 || file.played, best.map({ date > $0.date }) ?? true {
+                best = (date, file.played ? offset + file.duration : offset + file.position)
+            }
+            offset += file.duration
+        }
+        self.init(seconds: best?.seconds ?? 0, finished: false, lastPlayed: last)
+    }
+}
+
+extension AudiobookshelfClient.Book {
+    /// The file a position falls into, and the position within it.
+    func file(at seconds: Double) -> (file: AudiobookshelfClient.AudioFile, seconds: Double)? {
+        var offset = 0.0
+        for (index, file) in audioFiles.enumerated() {
+            let length = file.duration ?? 0
+            if seconds < offset + length || index == audioFiles.count - 1 { return (file, max(0, seconds - offset)) }
+            offset += length
+        }
+        return nil
+    }
+}
+
 public extension MediaItem {
     /// The title without the series part that Audiobookshelf appends after a bar.
     var bookTitle: String {

@@ -7,7 +7,7 @@ import Testing
 struct JellyfinBooksTests {
     private let client = JellyfinClient(base: URL(string: "https://192.0.2.20")!, userId: "u1", token: "tok-1", deviceId: "dev-1")
 
-    private func shelf() throws -> Jellyfin.BookShelf {
+    private func shelf() throws -> BookShelf {
         let entries = try Jellyfin.bookEntries(from: fixture("jellyfin_audiobooks")).entries
         return Jellyfin.shelf(entries: entries, folders: try Jellyfin.folders(from: fixture("jellyfin_book_folders")))
     }
@@ -47,7 +47,7 @@ struct JellyfinBooksTests {
     @Test func positionsFromTheServer() throws {
         let progress = try shelf().progress
         #expect(progress["jellyfin://audiobook/bfea2f6e02eeedf73e432aacd9170264"]?.finished == true)
-        #expect(progress["jellyfin://audiobook/acb8b84f1265624ee7b3a3a6d4ccacf4"] == Jellyfin.BookProgress(seconds: 600, finished: false, lastPlayed: ISODate.parse("2026-12-04T19:00:00.0000000Z")))
+        #expect(progress["jellyfin://audiobook/acb8b84f1265624ee7b3a3a6d4ccacf4"] == BookProgress(seconds: 600, finished: false, lastPlayed: ISODate.parse("2026-12-04T19:00:00.0000000Z")))
         #expect(progress["jellyfin://audiobook/dc3e4a222182e97d3a809c7bf1a22d98"]?.seconds == 0)
         // Erste Datei gehört, in der zweiten 30 Sekunden weit.
         #expect(progress["jellyfin://audiobook/fd75e1f8e4f06de5b7784e2125899b10"]?.seconds == 319.344036 + 30)
