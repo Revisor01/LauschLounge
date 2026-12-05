@@ -157,7 +157,7 @@ struct MusicHomeView: View {
                     if !items.isEmpty {
                         DetailSectionTitle(title: LocalizedStringKey(title))
                         ForEach(items) { item in
-                            MediaRow(item: item)
+                            MediaRow(item: item, showsSources: model.music.sources.count > 1)
                                 .padding(.horizontal)
                                 .padding(.vertical, 6)
                         }

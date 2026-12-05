@@ -67,9 +67,9 @@ struct SearchResults: View {
     var body: some View {
         List {
             if let music {
-                section("Artists", music.artists) { MediaRow(item: $0) }
-                section("Albums", music.albums) { MediaRow(item: $0) }
-                section("Tracks", music.tracks) { MediaRow(item: $0) }
+                section("Artists", music.artists) { MediaRow(item: $0, showsSources: model.music.sources.count > 1) }
+                section("Albums", music.albums) { MediaRow(item: $0, showsSources: model.music.sources.count > 1) }
+                section("Tracks", music.tracks) { MediaRow(item: $0, showsSources: model.music.sources.count > 1) }
             }
             section("Audiobooks", books) { AudiobookRow(item: $0) }
             section("Podcasts", podcasts) { MediaRow(item: $0) }

@@ -328,10 +328,13 @@ final class MusicLibrary {
         found.albums.appendNew(words.filter(more.albums))
         found.tracks.appendNew(words.filter(more.tracks))
         found.playlists.appendNew(words.filter(more.playlists))
+        found.artists = SourceMerge.combined(found.artists)
+        found.albums = SourceMerge.combined(found.albums)
+        found.tracks = SourceMerge.combined(found.tracks)
         return found
     }
 
-    /// One that fails leaves the others standing.
+    /// One that fails leaves the others standing; what several have shows once, naming each.
     private func searchSources(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
         async let fromSubsonic = try? subsonic.client?.search(query)
@@ -347,6 +350,9 @@ final class MusicLibrary {
             found.albums += other.albums
             found.tracks += other.tracks
         }
+        found.artists = SourceMerge.combined(found.artists)
+        found.albums = SourceMerge.combined(found.albums)
+        found.tracks = SourceMerge.combined(found.tracks)
         return found
     }
 

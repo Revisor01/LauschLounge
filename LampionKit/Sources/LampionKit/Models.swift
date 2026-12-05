@@ -151,7 +151,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
     public let fullyPlayed: Bool?
     public let trackNumber: Int?
     public let discNumber: Int?
-    public let providerMappings: [ProviderMapping]
+    public var providerMappings: [ProviderMapping]
     public let narrators: [String]
     public let publisher: String?
     public let details: ItemDetails

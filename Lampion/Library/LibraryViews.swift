@@ -228,6 +228,8 @@ struct CoverCell: View {
 struct MediaRow: View {
     @Environment(AppModel.self) private var model
     let item: MediaItem
+    /// In results from several servers, each server that has it.
+    var showsSources = false
 
     var body: some View {
         Group {
@@ -270,6 +272,7 @@ struct MediaRow: View {
                 }
             }
             Spacer(minLength: 8)
+            if showsSources { SourceBadges(item: item, size: 18, filled: true) }
         }
         .contentShape(Rectangle())
     }
