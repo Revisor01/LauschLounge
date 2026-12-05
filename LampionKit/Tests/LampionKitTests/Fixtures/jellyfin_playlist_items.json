@@ -1,0 +1,268 @@
+{
+ "Items": [
+  {
+   "Name": "Thunderdays",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "933e3a903b3ea327b4acfbeb46445b92",
+   "PlaylistItemId": "933e3a903b3ea327b4acfbeb46445b92",
+   "DateCreated": "2019-11-28T06:07:05.6661927Z",
+   "HasLyrics": false,
+   "Container": "mp3",
+   "PremiereDate": "0001-01-01T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "mp3",
+     "Size": 3405951,
+     "Bitrate": 192306
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [
+    "Electronic"
+   ],
+   "RunTimeTicks": 1416881630,
+   "IndexNumber": 1,
+   "IsFolder": false,
+   "ParentId": "920673748d7c8a4aa03144614f1f947f",
+   "Type": "Audio",
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "6ca4fc40460773bb0ac0cd7c74ca4807"
+    }
+   ],
+   "ParentBackdropItemId": "9ebcc113abb3ee375dbf1d68c9576ed5",
+   "ParentBackdropImageTags": [
+    "025c78bd3f77fd7a91b7c5ce59c606b9"
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 55,
+    "IsFavorite": false,
+    "LastPlayedDate": "2026-12-05T02:14:44.826323Z",
+    "Played": true,
+    "ItemId": "933e3a903b3ea327b4acfbeb46445b92"
+   },
+   "Artists": [
+    "Binaerpilot"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "Album": "Promo",
+   "AlbumId": "920673748d7c8a4aa03144614f1f947f",
+   "AlbumPrimaryImageTag": "dcdaa02d4c5425aa20d7dbd3dc0df5fc",
+   "AlbumArtist": "Binaerpilot",
+   "AlbumArtists": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Audio",
+   "NormalizationGain": -8.7,
+   "AlbumNormalizationGain": -8.1
+  },
+  {
+   "Name": "Cornered! (Promo Edit)",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "3f5cc1daea4e59e9204d939ba3e5345e",
+   "PlaylistItemId": "3f5cc1daea4e59e9204d939ba3e5345e",
+   "DateCreated": "2019-11-28T06:07:15.3541597Z",
+   "HasLyrics": false,
+   "Container": "mp3",
+   "PremiereDate": "0001-01-01T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "mp3",
+     "Size": 4125791,
+     "Bitrate": 192287
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [
+    "Electronic"
+   ],
+   "RunTimeTicks": 1716506120,
+   "IndexNumber": 4,
+   "IsFolder": false,
+   "ParentId": "920673748d7c8a4aa03144614f1f947f",
+   "Type": "Audio",
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "6ca4fc40460773bb0ac0cd7c74ca4807"
+    }
+   ],
+   "ParentBackdropItemId": "9ebcc113abb3ee375dbf1d68c9576ed5",
+   "ParentBackdropImageTags": [
+    "025c78bd3f77fd7a91b7c5ce59c606b9"
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 8,
+    "IsFavorite": false,
+    "LastPlayedDate": "2026-12-05T01:27:28.6766573Z",
+    "Played": true,
+    "ItemId": "3f5cc1daea4e59e9204d939ba3e5345e"
+   },
+   "Artists": [
+    "Binaerpilot"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "Album": "Promo",
+   "AlbumId": "920673748d7c8a4aa03144614f1f947f",
+   "AlbumPrimaryImageTag": "dcdaa02d4c5425aa20d7dbd3dc0df5fc",
+   "AlbumArtist": "Binaerpilot",
+   "AlbumArtists": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Audio",
+   "NormalizationGain": -7.5,
+   "AlbumNormalizationGain": -8.1
+  },
+  {
+   "Name": "Bend",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "a794b7c125d436df8dc2d870ad7b7e1e",
+   "PlaylistItemId": "a794b7c125d436df8dc2d870ad7b7e1e",
+   "DateCreated": "2019-11-28T06:07:13.4661661Z",
+   "HasLyrics": false,
+   "Container": "mp3",
+   "PremiereDate": "2006-01-01T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "mp3",
+     "Size": 6429605,
+     "Bitrate": 192254
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [
+    "Electronic"
+   ],
+   "RunTimeTicks": 2675461220,
+   "ProductionYear": 2006,
+   "IndexNumber": 1,
+   "IsFolder": false,
+   "ParentId": "f21ea9ece4e6e26ec26ebfb81b82ad78",
+   "Type": "Audio",
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "6ca4fc40460773bb0ac0cd7c74ca4807"
+    }
+   ],
+   "ParentBackdropItemId": "9ebcc113abb3ee375dbf1d68c9576ed5",
+   "ParentBackdropImageTags": [
+    "025c78bd3f77fd7a91b7c5ce59c606b9"
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 39,
+    "IsFavorite": true,
+    "LastPlayedDate": "2026-12-05T01:18:27.9201613Z",
+    "Played": true,
+    "ItemId": "a794b7c125d436df8dc2d870ad7b7e1e"
+   },
+   "Artists": [
+    "Binaerpilot"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "Album": "You Can't Stop Da Funk",
+   "AlbumId": "f21ea9ece4e6e26ec26ebfb81b82ad78",
+   "AlbumPrimaryImageTag": "95b159065964e1210d8c39d255920ebc",
+   "AlbumArtist": "Binaerpilot",
+   "AlbumArtists": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Audio",
+   "NormalizationGain": -6.6000004
+  },
+  {
+   "Name": "Earthfall",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "f717d85df782816c2ab75423e32f740b",
+   "PlaylistItemId": "f717d85df782816c2ab75423e32f740b",
+   "DateCreated": "2024-01-15T09:38:16.0000000Z",
+   "Container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "PremiereDate": "2010-06-16T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "mp4",
+     "Size": 180998964,
+     "Bitrate": 763564
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [],
+   "CommunityRating": 4.5,
+   "RunTimeTicks": 18963580000,
+   "ProductionYear": 2010,
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "IsFolder": false,
+   "ParentId": "c83a32158113f6961530bbc1bcf916a7",
+   "Type": "Episode",
+   "GenreItems": [],
+   "ParentBackdropItemId": "9bd5926326d651153928e0d11c6ee7cb",
+   "ParentBackdropImageTags": [
+    "970367b9a680d18ccf8502ae3e111b92"
+   ],
+   "UserData": {
+    "Rating": 1,
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 19,
+    "IsFavorite": false,
+    "Likes": false,
+    "LastPlayedDate": "2026-12-05T02:31:58.7582386Z",
+    "Played": true,
+    "ItemId": "f717d85df782816c2ab75423e32f740b"
+   },
+   "SeriesName": "Pioneer One",
+   "SeriesId": "9bd5926326d651153928e0d11c6ee7cb",
+   "SeasonId": "c83a32158113f6961530bbc1bcf916a7",
+   "SeriesPrimaryImageTag": "b2dfa2770ea69e5bd933b4bf2784597a",
+   "SeasonName": "Season 1",
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "745a7a9a17c6332bda53814ec489f281"
+   },
+   "BackdropImageTags": [],
+   "ParentPrimaryImageItemId": "9bd5926326d651153928e0d11c6ee7cb",
+   "ParentPrimaryImageTag": "b2dfa2770ea69e5bd933b4bf2784597a",
+   "LocationType": "FileSystem",
+   "MediaType": "Video"
+  }
+ ],
+ "TotalRecordCount": 4,
+ "StartIndex": 0
+}

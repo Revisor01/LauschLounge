@@ -744,12 +744,12 @@
         }
       }
     },
-    "Connect Plex or a Subsonic server in Settings.": {
+    "Connect Plex, Jellyfin or a Subsonic server in Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde Plex oder einen Subsonic-Server in den Einstellungen."
+            "value": "Verbinde Plex, Jellyfin oder einen Subsonic-Server in den Einstellungen."
           }
         }
       }
@@ -1454,6 +1454,16 @@
         }
       }
     },
+    "Jellyfin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin"
+          }
+        }
+      }
+    },
     "Lampion can follow your %lld podcasts itself, straight from their feeds, and keeps what you have heard. They then play on the iPhone and over AirPlay, without the server.": {
       "localizations": {
         "de": {
@@ -1814,12 +1824,22 @@
         }
       }
     },
-    "Music shows up with Plex or a Subsonic server, audiobooks with Audiobookshelf.": {
+    "Music from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik erscheint mit Plex oder einem Subsonic-Server, Hörbücher mit Audiobookshelf."
+            "value": "Musik von deinem Jellyfin-Server. Lampion meldet sich einmal an und behält nur den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort."
+          }
+        }
+      }
+    },
+    "Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik erscheint mit Plex, Jellyfin oder einem Subsonic-Server, Hörbücher mit Audiobookshelf."
           }
         }
       }
@@ -3830,6 +3850,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "https://audiobookshelf.example"
+          }
+        }
+      }
+    },
+    "https://jellyfin.example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://jellyfin.example"
           }
         }
       }

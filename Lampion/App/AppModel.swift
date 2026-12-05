@@ -15,6 +15,7 @@ final class AppModel {
     let plex = PlexLink()
     let plexMusic: PlexMusicStore
     let subsonic = SubsonicLink()
+    let jellyfin = JellyfinLink()
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
@@ -79,7 +80,7 @@ final class AppModel {
         didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
     }
 
-    var showsMusic: Bool { plex.isSignedIn || subsonic.isConnected }
+    var showsMusic: Bool { plex.isSignedIn || subsonic.isConnected || jellyfin.isConnected }
     var showsAudiobooks: Bool { audiobookshelf.isConnected }
 
     init() {
@@ -101,7 +102,7 @@ final class AppModel {
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
         plexMusic = PlexMusicStore(link: plex)
-        music = MusicLibrary(plexLink: plex, plex: plexMusic, subsonic: subsonic)
+        music = MusicLibrary(plexLink: plex, plex: plexMusic, subsonic: subsonic, jellyfin: jellyfin)
         books = BookStore(link: audiobookshelf)
         player.resolve = { [weak self] item in
             guard let self else { throw MediaError.unavailable }
@@ -141,6 +142,7 @@ final class AppModel {
         switch image.provider {
         case "plex": plexMusic.imageURL(path: image.path, size: size)
         case Subsonic.provider: subsonic.client?.imageURL(coverArt: image.path, size: max(size, 200))
+        case Jellyfin.provider: jellyfin.client?.imageURL(itemId: image.path, size: max(size, 200))
         case "abs": audiobookshelf.imageURL(path: image.path)
         default: URL(string: image.path)
         }
@@ -286,6 +288,9 @@ final class AppModel {
         case "plex": return try await plexMusic.source(of: item)
         case Subsonic.provider:
             guard let url = try subsonic.requireClient().streamURL(for: item) else { throw MediaError.unavailable }
+            return PlaybackSource(url: url)
+        case Jellyfin.provider:
+            guard let url = try jellyfin.requireClient().streamURL(for: item) else { throw MediaError.unavailable }
             return PlaybackSource(url: url)
         case "abs": return try await books.source(of: item)
         case "radio":
@@ -593,6 +598,7 @@ final class AppModel {
         switch item.provider {
         case "plex": plex.isSignedIn
         case Subsonic.provider: subsonic.isConnected
+        case Jellyfin.provider: jellyfin.isConnected
         case "abs": audiobookshelf.isConnected
         case "radio": false
         default: downloads.canDownload(item)
@@ -643,6 +649,12 @@ final class AppModel {
                     downloads.download(item, podcast: collection, request: source.request, format: nil)
                 case Subsonic.provider:
                     let client = try subsonic.requireClient()
+                    let smaller = MusicSetting.smallerDownloads
+                    guard let url = smaller ? client.transcodedURL(for: item) : client.streamURL(for: item) else { throw MediaError.unavailable }
+                    let estimate = smaller ? item.duration.map { Int64($0 * MusicSetting.transcodedBytesPerSecond) } : nil
+                    downloads.download(item, podcast: collection, request: URLRequest(url: url), format: smaller ? "mp3" : nil, estimate: estimate)
+                case Jellyfin.provider:
+                    let client = try jellyfin.requireClient()
                     let smaller = MusicSetting.smallerDownloads
                     guard let url = smaller ? client.transcodedURL(for: item) : client.streamURL(for: item) else { throw MediaError.unavailable }
                     let estimate = smaller ? item.duration.map { Int64($0 * MusicSetting.transcodedBytesPerSecond) } : nil
@@ -766,7 +778,7 @@ final class AppModel {
 
     /// When the last track of the queue starts, similar ones are added so the music goes on.
     private func continueWithSimilar() {
-        guard MusicSetting.autoplay, player.repeatMode == .off, let seed = player.entry?.item, ["plex", Subsonic.provider].contains(seed.provider), seed.mediaType == .track,
+        guard MusicSetting.autoplay, player.repeatMode == .off, let seed = player.entry?.item, ["plex", Subsonic.provider, Jellyfin.provider].contains(seed.provider), seed.mediaType == .track,
               player.index == player.queue.count - 1, autoplaySeed != seed.uri else { return }
         autoplaySeed = seed.uri
         Task {
@@ -780,6 +792,7 @@ final class AppModel {
 
     /// Without a source for similar tracks a Subsonic server answers none, so random ones from the library follow.
     private func similarTracks(to seed: MediaItem) async -> [MediaItem]? {
+        if seed.provider == Jellyfin.provider { return try? await jellyfin.client?.similarTracks(to: seed) }
         guard seed.provider == Subsonic.provider else { return try? await plexMusic.similarTracks(to: seed) }
         guard let client = subsonic.client else { return nil }
         if let similar = try? await client.similarTracks(to: seed), !similar.isEmpty { return similar }
@@ -803,8 +816,15 @@ final class AppModel {
     }
 
     private func scrobble(_ item: MediaItem, at date: Date) {
-        guard item.provider == Subsonic.provider, let client = subsonic.client else { return }
-        Task { try? await client.scrobble(item, at: date) }
+        switch item.provider {
+        case Subsonic.provider:
+            guard let client = subsonic.client else { return }
+            Task { try? await client.scrobble(item, at: date) }
+        case Jellyfin.provider:
+            guard let client = jellyfin.client else { return }
+            Task { try? await client.markPlayed(item, at: date) }
+        default: break
+        }
     }
 
     private func playerChanged() {

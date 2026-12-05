@@ -179,9 +179,9 @@ struct SubsonicTests {
     }
 
     @Test func nanosecondDates() {
-        #expect(Subsonic.date("2026-12-04T21:42:50.796287437Z") == Date(timeIntervalSince1970: 1_796_420_570))
-        #expect(Subsonic.date("2026-12-04T21:42:50Z") == Date(timeIntervalSince1970: 1_796_420_570))
-        #expect(Subsonic.date("") == nil)
-        #expect(Subsonic.date(nil) == nil)
+        #expect(ISODate.parse("2026-12-04T21:42:50.796287437Z") == Date(timeIntervalSince1970: 1_796_420_570))
+        #expect(ISODate.parse("2026-12-04T21:42:50Z") == Date(timeIntervalSince1970: 1_796_420_570))
+        #expect(ISODate.parse("") == nil)
+        #expect(ISODate.parse(nil) == nil)
     }
 }

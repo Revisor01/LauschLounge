@@ -23,6 +23,7 @@ struct OnboardingView: View {
                 .listRowBackground(Color.clear)
                 PlexSettingsSection()
                 SubsonicSettingsSection()
+                JellyfinSettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
                 Section {

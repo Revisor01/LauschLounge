@@ -134,6 +134,71 @@ struct SubsonicSettingsSection: View {
     }
 }
 
+/// Jellyfin: address, name and password; only the token from signing in is kept.
+struct JellyfinSettingsSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var server = ""
+    @State private var user = ""
+    @State private var password = ""
+    @State private var message: String?
+    @State private var checking = false
+
+    var body: some View {
+        let link = model.jellyfin
+        Section {
+            if link.isConnected {
+                LabeledContent {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+                } label: {
+                    Text(verbatim: [link.user, link.server?.host()].compactMap { $0 }.joined(separator: " @ "))
+                }
+                Button("Disconnect", role: .destructive) {
+                    link.remove()
+                    model.music.clear()
+                }
+            } else {
+                TextField("https://jellyfin.example", text: $server)
+                    .keyboardType(.URL)
+                    .textContentType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextField("User Name", text: $user)
+                    .textContentType(.username)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                SecureField("Password", text: $password)
+                    .textContentType(.password)
+                Button {
+                    Task { await save() }
+                } label: {
+                    HStack {
+                        Text("Check and Save")
+                        if checking { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(server.isEmpty || user.isEmpty || password.isEmpty || checking)
+                if let message {
+                    Text(message).font(.footnote).foregroundStyle(.red)
+                }
+            }
+        } header: {
+            Text("Jellyfin")
+        } footer: {
+            Text("Music from your Jellyfin server. Lampion signs in once and keeps only the token in this iPhone's keychain, not the password.")
+        }
+    }
+
+    private func save() async {
+        checking = true
+        defer { checking = false }
+        message = await model.jellyfin.save(server: server, user: user, password: password)
+        if message == nil {
+            password = ""
+            model.music.clear()
+        }
+    }
+}
+
 /// Plex: signed in once at plex.tv, Lampion never sees the password.
 struct PlexSettingsSection: View {
     @Environment(AppModel.self) private var model
@@ -217,7 +282,7 @@ struct TabSettingsSection: View {
         } header: {
             Text("Tabs")
         } footer: {
-            Text("Music shows up with Plex or a Subsonic server, audiobooks with Audiobookshelf.")
+            Text("Music shows up with Plex, Jellyfin or a Subsonic server, audiobooks with Audiobookshelf.")
         }
     }
 }

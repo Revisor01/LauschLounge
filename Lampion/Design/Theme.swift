@@ -50,6 +50,7 @@ struct SourceDot: View {
         case "library", "filesystem_local", "filesystem_smb": return .secondary
         case "plex": return .orange
         case "subsonic": return .blue
+        case "jellyfin": return .purple
         case "audiobookshelf": return .brown
         case "tunein", "radiobrowser", "ard_audiothek": return .teal
         default: return .gray

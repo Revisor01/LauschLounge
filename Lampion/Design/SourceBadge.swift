@@ -7,6 +7,7 @@ extension MediaSource {
         switch kind {
         case .plex: Color(red: 0.86, green: 0.58, blue: 0.04)
         case .subsonic: Color(red: 0.0, green: 0.45, blue: 0.85)
+        case .jellyfin: Color(red: 0.6, green: 0.35, blue: 0.85)
         case .builtin: Theme.accent
         case .local: Color.secondary
         case .spokenWord: Color.brown

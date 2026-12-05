@@ -105,15 +105,6 @@ public enum Subsonic {
     static func image(_ coverArt: String?) -> MediaImage? {
         coverArt.flatMap { $0.isEmpty ? nil : MediaImage(type: "thumb", path: $0, provider: provider) }
     }
-
-    /// Navidrome writes nanoseconds, which the system parser does not take.
-    static func date(_ text: String?) -> Date? {
-        guard var text, !text.isEmpty else { return nil }
-        if let dot = text.firstIndex(of: "."), let end = text[dot...].firstIndex(where: { !$0.isNumber && $0 != "." }) {
-            text.removeSubrange(dot..<end)
-        }
-        return ISO8601DateFormatter().date(from: text)
-    }
 }
 
 /// Browses and streams the music of one Subsonic server.
@@ -310,7 +301,7 @@ struct RawAlbum: Decodable {
             ItemReference(itemId: $0, provider: Subsonic.provider, name: artist ?? "", uri: Subsonic.uri(.artist, $0), mediaType: .artist)
         }
         let details = ItemDetails(
-            genres: genreNames(genres, genre), added: Subsonic.date(created), plays: playCount, lastPlayed: Subsonic.date(played),
+            genres: genreNames(genres, genre), added: ISODate.parse(created), plays: playCount, lastPlayed: ISODate.parse(played),
             tracks: songCount, rating: userRating.map { Double($0 * 2) }
         )
         return MediaItem(
@@ -358,7 +349,7 @@ struct RawSong: Decodable {
         // Navidrome writes zero with a peak of one when it never measured the track.
         let measured = replayGain.map { !($0.trackGain == 0 && $0.albumGain == 0 && $0.trackPeak == 1) } ?? false
         let details = ItemDetails(
-            genres: genreNames(genres, genre), bytes: size, added: Subsonic.date(created), plays: playCount, lastPlayed: Subsonic.date(played),
+            genres: genreNames(genres, genre), bytes: size, added: ISODate.parse(created), plays: playCount, lastPlayed: ISODate.parse(played),
             gain: measured ? replayGain?.trackGain : nil, albumGain: measured ? replayGain?.albumGain : nil,
             rating: userRating.map { Double($0 * 2) }
         )

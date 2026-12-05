@@ -1,0 +1,72 @@
+{
+ "Items": [
+  {
+   "Name": "Jellyfin",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "90b750a2cec4eb338c0dab3b40b8bb13",
+   "DateCreated": "2025-02-22T02:32:10.745844Z",
+   "HasLyrics": false,
+   "Container": "flac",
+   "PremiereDate": "2024-01-01T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "flac",
+     "Size": 17494001,
+     "Bitrate": 764552
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [
+    "Rap"
+   ],
+   "RunTimeTicks": 1830508539,
+   "ProductionYear": 2024,
+   "IndexNumber": 10,
+   "IsFolder": false,
+   "ParentId": "f7e6d83954e06a0d46724a6068fa21ff",
+   "Type": "Audio",
+   "GenreItems": [
+    {
+     "Name": "Rap",
+     "Id": "76e2da7a09c2d58a10116d7ab66d9798"
+    }
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 49,
+    "IsFavorite": false,
+    "LastPlayedDate": "2026-12-05T00:06:34.6198905Z",
+    "Played": true,
+    "ItemId": "90b750a2cec4eb338c0dab3b40b8bb13"
+   },
+   "Artists": [
+    "Leap Fidei"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Leap Fidei",
+     "Id": "78e6763b3d9b58c349a58ce5eb7877c1"
+    }
+   ],
+   "Album": "Nemesis",
+   "AlbumId": "f7e6d83954e06a0d46724a6068fa21ff",
+   "AlbumPrimaryImageTag": "ad7aa784dbeeee675398f15467f5e61d",
+   "AlbumArtist": "Leap Fidei",
+   "AlbumArtists": [
+    {
+     "Name": "Leap Fidei",
+     "Id": "78e6763b3d9b58c349a58ce5eb7877c1"
+    }
+   ],
+   "ImageTags": {
+    "Primary": "e6ee40d5a27e25e143eebbe5b9bb489f"
+   },
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Audio",
+   "NormalizationGain": -4.3999996
+  }
+ ],
+ "TotalRecordCount": 1,
+ "StartIndex": 0
+}

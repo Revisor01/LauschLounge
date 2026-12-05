@@ -1,0 +1,176 @@
+{
+ "Items": [
+  {
+   "Name": "Bend",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "a794b7c125d436df8dc2d870ad7b7e1e",
+   "DateCreated": "2019-11-28T06:07:13.4661661Z",
+   "HasLyrics": false,
+   "Container": "mp3",
+   "PremiereDate": "2006-01-01T00:00:00.0000000Z",
+   "MediaSources": [
+    {
+     "Container": "mp3",
+     "Size": 6429605,
+     "Bitrate": 192254
+    }
+   ],
+   "ChannelId": null,
+   "Genres": [
+    "Electronic"
+   ],
+   "RunTimeTicks": 2675461220,
+   "ProductionYear": 2006,
+   "IndexNumber": 1,
+   "IsFolder": false,
+   "ParentId": "f21ea9ece4e6e26ec26ebfb81b82ad78",
+   "Type": "Audio",
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "6ca4fc40460773bb0ac0cd7c74ca4807"
+    }
+   ],
+   "ParentBackdropItemId": "9ebcc113abb3ee375dbf1d68c9576ed5",
+   "ParentBackdropImageTags": [
+    "025c78bd3f77fd7a91b7c5ce59c606b9"
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 39,
+    "IsFavorite": true,
+    "LastPlayedDate": "2026-12-05T01:18:27.9201613Z",
+    "Played": true,
+    "ItemId": "a794b7c125d436df8dc2d870ad7b7e1e"
+   },
+   "Artists": [
+    "Binaerpilot"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "Album": "You Can't Stop Da Funk",
+   "AlbumId": "f21ea9ece4e6e26ec26ebfb81b82ad78",
+   "AlbumPrimaryImageTag": "95b159065964e1210d8c39d255920ebc",
+   "AlbumArtist": "Binaerpilot",
+   "AlbumArtists": [
+    {
+     "Name": "Binaerpilot",
+     "Id": "9ebcc113abb3ee375dbf1d68c9576ed5"
+    }
+   ],
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Audio",
+   "NormalizationGain": -6.6000004
+  },
+  {
+   "Name": "Nemesis",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "f7e6d83954e06a0d46724a6068fa21ff",
+   "DateCreated": "2025-02-22T02:32:09.0178164Z",
+   "PremiereDate": "2024-08-23T00:00:00.0000000Z",
+   "ChannelId": null,
+   "Genres": [
+    "Rap"
+   ],
+   "RunTimeTicks": 1830508539,
+   "ProductionYear": 2024,
+   "IsFolder": true,
+   "ParentId": "78e6763b3d9b58c349a58ce5eb7877c1",
+   "Type": "MusicAlbum",
+   "GenreItems": [
+    {
+     "Name": "Rap",
+     "Id": "76e2da7a09c2d58a10116d7ab66d9798"
+    }
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "ItemId": "f7e6d83954e06a0d46724a6068fa21ff"
+   },
+   "ChildCount": 1,
+   "Artists": [
+    "Leap Fidei"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Leap Fidei",
+     "Id": "78e6763b3d9b58c349a58ce5eb7877c1"
+    }
+   ],
+   "AlbumArtist": "Leap Fidei",
+   "AlbumArtists": [
+    {
+     "Name": "Leap Fidei",
+     "Id": "78e6763b3d9b58c349a58ce5eb7877c1"
+    }
+   ],
+   "ImageTags": {
+    "Primary": "ad7aa784dbeeee675398f15467f5e61d"
+   },
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Unknown"
+  },
+  {
+   "Name": "Thraximundar",
+   "ServerId": "f0b3381645f04afb9a0e392e74b6a1b0",
+   "Id": "9f4119bdf8257b3f75141745432d0171",
+   "DateCreated": "2025-02-22T05:02:44.1863879Z",
+   "PremiereDate": "2013-01-01T00:00:00.0000000Z",
+   "ChannelId": null,
+   "Genres": [
+    "Progressive Rock"
+   ],
+   "RunTimeTicks": 3254508839,
+   "ProductionYear": 2013,
+   "IsFolder": true,
+   "ParentId": "6330eeddf969d120c0c4c054770f0ee0",
+   "Type": "MusicAlbum",
+   "GenreItems": [
+    {
+     "Name": "Progressive Rock",
+     "Id": "bef9e2e89c007f0fc015d75a1626f97c"
+    }
+   ],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "ItemId": "9f4119bdf8257b3f75141745432d0171"
+   },
+   "ChildCount": 1,
+   "Artists": [
+    "Joshua Boniface"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Joshua Boniface",
+     "Id": "6330eeddf969d120c0c4c054770f0ee0"
+    }
+   ],
+   "AlbumArtist": "Joshua Boniface",
+   "AlbumArtists": [
+    {
+     "Name": "Joshua Boniface",
+     "Id": "6330eeddf969d120c0c4c054770f0ee0"
+    }
+   ],
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Unknown"
+  }
+ ],
+ "TotalRecordCount": 3,
+ "StartIndex": 0
+}

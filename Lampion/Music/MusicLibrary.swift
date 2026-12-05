@@ -4,7 +4,7 @@ import LampionKit
 
 /// What the music tab browses: everything together or one library; chosen at the top when there are several.
 struct MusicSource: Hashable, Identifiable {
-    enum Kind: String { case all, plex, subsonic }
+    enum Kind: String { case all, plex, subsonic, jellyfin }
 
     let kind: Kind
     /// The library's key on its server.
@@ -25,6 +25,8 @@ struct MusicSource: Hashable, Identifiable {
     static func subsonic(named name: String) -> MusicSource {
         MusicSource(kind: .subsonic, library: nil, name: name)
     }
+
+    static let jellyfin = MusicSource(kind: .jellyfin, library: nil, name: "Jellyfin")
 }
 
 /// The parts of the music tab.
@@ -73,13 +75,15 @@ final class MusicLibrary {
     @ObservationIgnored private let plexLink: PlexLink
     @ObservationIgnored private let plex: PlexMusicStore
     @ObservationIgnored private let subsonic: SubsonicLink
+    @ObservationIgnored private let jellyfin: JellyfinLink
     /// The server sends all artists at once; the list pages through this copy.
     @ObservationIgnored private var subsonicArtists: [MediaItem] = []
 
-    init(plexLink: PlexLink, plex: PlexMusicStore, subsonic: SubsonicLink) {
+    init(plexLink: PlexLink, plex: PlexMusicStore, subsonic: SubsonicLink, jellyfin: JellyfinLink) {
         self.plexLink = plexLink
         self.plex = plex
         self.subsonic = subsonic
+        self.jellyfin = jellyfin
         chosen = UserDefaults.standard.string(forKey: "music.shown")
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         cache = DiskCache(directory: base.appending(path: "Lampion/Music", directoryHint: .isDirectory))
@@ -94,7 +98,7 @@ final class MusicLibrary {
 
     private var connected: [MusicSource] {
         let plexSources = plexLink.isSignedIn ? plex.enabled.map(MusicSource.plex) : []
-        return plexSources + (subsonic.isConnected ? [.subsonic(named: subsonic.displayName)] : [])
+        return plexSources + (subsonic.isConnected ? [.subsonic(named: subsonic.displayName)] : []) + (jellyfin.isConnected ? [.jellyfin] : [])
     }
 
     /// The source shown: the chosen one while it is connected, else the first connected.
@@ -130,6 +134,7 @@ final class MusicLibrary {
         switch source.kind {
         case .plex: try await plexHome(source.library ?? "")
         case .subsonic: try await subsonicHome()
+        case .jellyfin: try await jellyfinHome()
         case .all: try await combinedHome()
         }
     }
@@ -194,6 +199,24 @@ final class MusicLibrary {
         return home
     }
 
+    private func jellyfinHome() async throws -> MusicHome {
+        let client = try jellyfin.requireClient()
+        async let played = try? client.albums(.recent, limit: 20).items
+        async let added = client.albums(.newest, limit: 20).items
+        async let hearts = try? client.favorites()
+        async let lists = try? client.playlists()
+        async let most = try? client.albums(.frequent, limit: 20).items
+        var home = MusicHome()
+        home.recentAlbums = try await added
+        home.recentlyPlayed = await played ?? []
+        let kept = await hearts
+        home.savedAlbums = kept?.albums ?? []
+        home.tracks = kept?.tracks ?? []
+        home.playlists = await lists ?? []
+        home.mostPlayed = await most ?? []
+        return home
+    }
+
     // MARK: Lists
 
     func page(_ section: MusicSection, source: MusicSource, after cursor: String?) async throws -> LibraryPage {
@@ -219,6 +242,14 @@ final class MusicLibrary {
             return LibraryPage(items: items, next: end < subsonicArtists.count ? String(end) : nil)
         case (.subsonic, .playlists):
             return LibraryPage(items: offset == 0 ? try await subsonic.requireClient().playlists() : [], next: nil)
+        case (.jellyfin, .albums):
+            let page = try await jellyfin.requireClient().albums(.title, start: offset)
+            return LibraryPage(items: page.items, next: page.nextOffset.map(String.init))
+        case (.jellyfin, .artists):
+            let page = try await jellyfin.requireClient().artists(start: offset)
+            return LibraryPage(items: page.items, next: page.nextOffset.map(String.init))
+        case (.jellyfin, .playlists):
+            return LibraryPage(items: offset == 0 ? try await jellyfin.requireClient().playlists() : [], next: nil)
         case (_, .home), (.all, _):
             return LibraryPage(items: [], next: nil)
         }
@@ -245,6 +276,14 @@ final class MusicLibrary {
     func tracks(of collection: MediaItem) async throws -> [MediaItem] {
         switch collection.provider {
         case "plex": return try await plex.tracks(of: collection)
+        case Jellyfin.provider:
+            let client = try jellyfin.requireClient()
+            switch collection.mediaType {
+            case .album: return try await client.tracks(album: collection.itemId)
+            case .playlist: return try await client.tracks(playlist: collection.itemId)
+            case .artist: return try await client.topTracks(artist: collection.itemId)
+            default: return []
+            }
         case Subsonic.provider:
             let client = try subsonic.requireClient()
             switch collection.mediaType {
@@ -261,6 +300,7 @@ final class MusicLibrary {
         switch artist.provider {
         case "plex": return try await plex.albums(of: artist)
         case Subsonic.provider: return try await subsonic.requireClient().albums(artist: artist.itemId)
+        case Jellyfin.provider: return try await jellyfin.requireClient().albums(artist: artist.itemId)
         default: return []
         }
     }
@@ -280,8 +320,14 @@ final class MusicLibrary {
     func search(_ query: String) async -> Found {
         async let fromPlex: Found? = plexLink.isSignedIn ? try? plex.search(query) : nil
         async let fromSubsonic = try? subsonic.client?.search(query)
+        async let fromJellyfin = try? jellyfin.client?.search(query)
         var found = await fromPlex ?? Found()
         if let other = await fromSubsonic {
+            found.artists += other.artists
+            found.albums += other.albums
+            found.tracks += other.tracks
+        }
+        if let other = await fromJellyfin {
             found.artists += other.artists
             found.albums += other.albums
             found.tracks += other.tracks
