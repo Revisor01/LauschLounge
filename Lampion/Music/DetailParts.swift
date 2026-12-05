@@ -35,6 +35,8 @@ struct PlayButtons<Accessory: View>: View {
     var shuffle: () -> Void
     var radio: (() -> Void)?
     var shuffleDisabled = false
+    /// The whole length, shown under the word as on audiobooks.
+    var duration: Double?
     /// A square button at the end, such as loading the whole album.
     @ViewBuilder var accessory: Accessory
 
@@ -42,19 +44,32 @@ struct PlayButtons<Accessory: View>: View {
         HStack(spacing: 10) {
             Button(action: play) {
                 // A plain stack, because a list row drops the icon of a Label on a filled button.
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     Image(systemName: "play.fill")
-                    Text("Play")
+                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Play")
+                            .font(.headline)
+                        if let duration, duration > 0 {
+                            Text(verbatim: formatSpan(duration))
+                                .font(.caption.weight(.medium))
+                                .opacity(0.85)
+                        }
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             Button(action: shuffle) {
-                Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity)
+                SideButton { Image(systemName: "shuffle").foregroundStyle(Theme.accent) }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .disabled(shuffleDisabled)
+            .opacity(shuffleDisabled ? 0.4 : 1)
+            .accessibilityLabel("Shuffle")
             if let radio {
                 Button(action: radio) {
                     Image(systemName: "dot.radiowaves.left.and.right")
@@ -69,8 +84,8 @@ struct PlayButtons<Accessory: View>: View {
 }
 
 extension PlayButtons where Accessory == EmptyView {
-    init(play: @escaping () -> Void, shuffle: @escaping () -> Void, radio: (() -> Void)? = nil, shuffleDisabled: Bool = false) {
-        self.init(play: play, shuffle: shuffle, radio: radio, shuffleDisabled: shuffleDisabled) { EmptyView() }
+    init(play: @escaping () -> Void, shuffle: @escaping () -> Void, radio: (() -> Void)? = nil, shuffleDisabled: Bool = false, duration: Double? = nil) {
+        self.init(play: play, shuffle: shuffle, radio: radio, shuffleDisabled: shuffleDisabled, duration: duration) { EmptyView() }
     }
 }
 

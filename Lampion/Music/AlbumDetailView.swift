@@ -76,7 +76,8 @@ struct AlbumDetailView: View {
             PlayButtons(
                 play: { model.play(collection: album, tracks: tracks) },
                 shuffle: { model.play(collection: album, tracks: tracks, shuffle: true) },
-                shuffleDisabled: tracks.isEmpty
+                shuffleDisabled: tracks.isEmpty,
+                duration: tracks.compactMap(\.duration).reduce(0, +)
             ) {
                 if album.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: album) }
             }

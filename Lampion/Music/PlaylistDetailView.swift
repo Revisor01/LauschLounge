@@ -33,7 +33,8 @@ struct PlaylistDetailView: View {
                 PlayButtons(
                     play: { model.play(collection: playlist, tracks: tracks) },
                     shuffle: { model.play(collection: playlist, tracks: tracks, shuffle: true) },
-                    shuffleDisabled: tracks.isEmpty
+                    shuffleDisabled: tracks.isEmpty,
+                    duration: tracks.compactMap(\.duration).reduce(0, +)
                 ) {
                     if playlist.provider != Spotify.provider { CollectionDownloadIconButton(tracks: tracks, collection: playlist) }
                 }

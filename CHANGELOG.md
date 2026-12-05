@@ -80,6 +80,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Bei Alben, Playlists und Künstlern ist „Zufällig“ ein kleiner Symbolknopf; der Abspielen-Knopf nennt bei Alben und Playlists die Gesamtdauer.
 - Geladenes trägt jetzt ein iPhone-Zeichen statt eines Pfeils, damit es sich vom Knopf zum Herunterladen unterscheidet.
 - Downloads warten in einer gemeinsamen Warteschlange über alle Alben hinweg; es laden höchstens drei gleichzeitig, ein fehlgeschlagener Titel wird einmal wiederholt, und die Warteschlange läuft nach einem Neustart weiter.
 - Folgenzeilen haben keinen eigenen Abspielen-Knopf mehr; abgespielt wird über die Folge selbst, langes Drücken oder Wischen.
