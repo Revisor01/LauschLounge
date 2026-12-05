@@ -2354,16 +2354,6 @@
         }
       }
     },
-    "None": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine"
-          }
-        }
-      }
-    },
     "Not Started": {
       "localizations": {
         "de": {
@@ -4414,12 +4404,12 @@
         }
       }
     },
-    "Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. A library chosen for audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
+    "Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Musikbibliotheken von deinem Plex-Server, zu Hause und unterwegs; jede Bibliothek, die hier eingeschaltet ist, kannst du im Musik-Tab auswählen. Eine Bibliothek, die du für Hörbücher wählst, erscheint stattdessen im Hörbuchregal, jedes Album als ein Buch. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
+            "value": "Deine Musikbibliotheken von deinem Plex-Server, zu Hause und unterwegs; jede Bibliothek, die hier auf Musik steht, kannst du im Musik-Tab auswählen. Eine Bibliothek auf Hörbücher erscheint stattdessen im Hörbuchregal, jedes Album als ein Buch. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }

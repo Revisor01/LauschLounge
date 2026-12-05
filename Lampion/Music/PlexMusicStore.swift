@@ -8,11 +8,9 @@ import LampionKit
 final class PlexMusicStore {
     /// Every music library of the server, kept on disk so the tab knows them before the server answers.
     private(set) var libraries: [Plex.Section]
-    /// Libraries switched off in Settings; a library the server adds later shows up on its own.
-    private(set) var hidden: Set<String>
+    /// What each library is for; a library the server adds later counts as music.
+    private(set) var uses: [String: LibraryUse]
     private(set) var librariesError: String?
-    /// The music library that holds audiobooks; it leaves the music tab and fills the audiobook shelf.
-    private(set) var bookLibrary: String?
 
     @ObservationIgnored private let link: PlexLink
     /// Where an artist was seen, so its albums are asked for in the right library.
@@ -21,31 +19,31 @@ final class PlexMusicStore {
     private static let librariesKey = "plex.libraries"
     private static let hiddenKey = "plex.libraries.hidden"
     private static let booksKey = "plex.libraries.books"
+    private static let usesKey = "plex.libraries.use"
 
     init(link: PlexLink) {
         self.link = link
         libraries = ActiveProfile.defaults.data(forKey: Self.librariesKey)
             .flatMap { try? JSONDecoder().decode([Plex.Section].self, from: $0) } ?? []
-        hidden = Set(ActiveProfile.defaults.stringArray(forKey: Self.hiddenKey) ?? [])
-        bookLibrary = ActiveProfile.defaults.string(forKey: Self.booksKey)
+        let defaults = ActiveProfile.defaults
+        uses = defaults.data(forKey: Self.usesKey).flatMap { try? JSONDecoder().decode([String: LibraryUse].self, from: $0) }
+            ?? LibraryUse.migrated(hidden: Set(defaults.stringArray(forKey: Self.hiddenKey) ?? []), audiobooks: defaults.string(forKey: Self.booksKey))
     }
 
     /// The libraries shown in the music tab, in the server's order.
-    var enabled: [Plex.Section] { musicLibraries.filter { !hidden.contains($0.key) } }
+    var enabled: [Plex.Section] { libraries.filter { use(of: $0) == .music } }
 
-    /// Every library but the one holding audiobooks.
-    var musicLibraries: [Plex.Section] { libraries.filter { $0.key != bookLibrary } }
+    /// Every library not holding audiobooks.
+    var musicLibraries: [Plex.Section] { libraries.filter { use(of: $0) != .audiobooks } }
 
-    func setBookLibrary(_ key: String?) {
-        bookLibrary = key
-        ActiveProfile.defaults.set(key, forKey: Self.booksKey)
-    }
+    /// The libraries whose albums fill the audiobook shelf.
+    var bookLibraries: [String] { libraries.filter { use(of: $0) == .audiobooks }.map(\.key) }
 
-    func isEnabled(_ library: Plex.Section) -> Bool { !hidden.contains(library.key) }
+    func use(of library: Plex.Section) -> LibraryUse { uses[library.key] ?? .music }
 
-    func setEnabled(_ library: Plex.Section, _ on: Bool) {
-        if on { hidden.remove(library.key) } else { hidden.insert(library.key) }
-        ActiveProfile.defaults.set(hidden.sorted(), forKey: Self.hiddenKey)
+    func setUse(_ use: LibraryUse, for library: Plex.Section) {
+        uses[library.key] = use
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(uses), forKey: Self.usesKey)
     }
 
     func loadLibraries() async {
@@ -187,7 +185,7 @@ final class PlexMusicStore {
         for artist in artists where artist.mediaType == .artist { artistLibrary[artist.itemId] = library }
     }
 
-    /// Forgets the server's libraries on sign-out; the choice of hidden ones stays for the next sign-in.
+    /// Forgets the server's libraries on sign-out; the choice of their use stays for the next sign-in.
     func clear() {
         libraries = []
         artistLibrary = [:]

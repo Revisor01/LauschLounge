@@ -230,7 +230,7 @@ struct PlexSettingsSection: View {
         } header: {
             Text("Plex")
         } footer: {
-            Text("Your music libraries from your Plex server, at home and on the go; each library switched on here can be picked in the music tab. A library chosen for audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.")
+            Text("Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.")
         }
         .sheet(isPresented: Binding(
             get: { if case .waiting = plex.signIn { true } else { false } },
@@ -243,32 +243,27 @@ struct PlexSettingsSection: View {
     }
 }
 
-/// Which of the server's music libraries the music tab shows; each one becomes a source of its own.
+/// What each of the server's music libraries is for: the music tab, the audiobook shelf or nothing.
 struct PlexLibraryToggles: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let store = model.plexMusic
         Group {
-            ForEach(store.musicLibraries) { library in
-                Toggle(isOn: Binding(
-                    get: { store.isEnabled(library) },
-                    set: { store.setEnabled(library, $0) }
-                )) {
-                    Label { Text(verbatim: library.title) } icon: { Image(systemName: "music.note.house") }
-                }
-            }
-            if !store.libraries.isEmpty {
+            ForEach(store.libraries) { library in
                 Picker(selection: Binding(
-                    get: { store.bookLibrary },
-                    set: { store.setBookLibrary($0); model.books.serverSwitched("plex") }
-                )) {
-                    Text("None").tag(String?.none)
-                    ForEach(store.libraries) { library in
-                        Text(verbatim: library.title).tag(String?.some(library.key))
+                    get: { store.use(of: library) },
+                    set: { use in
+                        let books = store.bookLibraries
+                        store.setUse(use, for: library)
+                        if books != store.bookLibraries { model.books.serverSwitched("plex") }
                     }
+                )) {
+                    Text("Music").tag(LibraryUse.music)
+                    Text("Audiobooks").tag(LibraryUse.audiobooks)
+                    Text("Off").tag(LibraryUse.off)
                 } label: {
-                    Label("Audiobooks", systemImage: "books.vertical")
+                    Label { Text(verbatim: library.title) } icon: { Image(systemName: Self.symbol(store.use(of: library))) }
                 }
             }
             if let failed = store.librariesError {
@@ -276,6 +271,14 @@ struct PlexLibraryToggles: View {
             }
         }
         .task { await store.loadLibraries() }
+    }
+
+    private static func symbol(_ use: LibraryUse) -> String {
+        switch use {
+        case .music: "music.note.house"
+        case .audiobooks: "books.vertical"
+        case .off: "eye.slash"
+        }
     }
 }
 

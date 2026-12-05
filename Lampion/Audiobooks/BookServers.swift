@@ -71,12 +71,16 @@ final class PlexBooks: BookServer {
     }
 
     let provider = "plex"
-    var isOn: Bool { link.isSignedIn && store.bookLibrary != nil }
+    var isOn: Bool { link.isSignedIn && !store.bookLibraries.isEmpty }
     let detailsInBulk = false
 
     func shelf() async throws -> BookShelf? {
-        guard let section = store.bookLibrary else { return nil }
-        return try await link.musicClient().bookShelf(section: section)
+        let sections = store.bookLibraries
+        guard !sections.isEmpty else { return nil }
+        let client = try await link.musicClient()
+        var shelves: [BookShelf] = []
+        for section in sections { shelves.append(try await client.bookShelf(section: section)) }
+        return .merged(shelves)
     }
 
     func needsDetails(_ book: AudiobookshelfClient.Book) -> Bool {

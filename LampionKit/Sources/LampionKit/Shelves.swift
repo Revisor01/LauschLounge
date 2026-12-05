@@ -259,3 +259,14 @@ public enum StoredList {
         !stored.isEmpty && stored.count >= firstPage.count && zip(stored, firstPage).allSatisfy { $0.uri == $1.uri }
     }
 }
+
+public extension BookShelf {
+    /// Several libraries as one shelf, books and series in name order.
+    static func merged(_ shelves: [BookShelf]) -> BookShelf {
+        BookShelf(
+            books: shelves.flatMap(\.books).sorted { $0.item.name.localizedStandardCompare($1.item.name) == .orderedAscending },
+            series: shelves.flatMap(\.series).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
+            progress: shelves.reduce(into: [:]) { all, shelf in all.merge(shelf.progress) { first, _ in first } }
+        )
+    }
+}
