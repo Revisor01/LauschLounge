@@ -151,4 +151,4 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Sonstiges
 
-- CarPlay ist vorbereitet: Musik, Hörbücher, Podcasts und Radio als Listen, dazu „Jetzt läuft“; sichtbar wird es, sobald Apple die CarPlay-Freigabe erteilt.
+- CarPlay: Musik, Hörbücher, Podcasts und Radio wie auf dem iPhone, mit zuletzt Gespieltem, Neuem, Playlists, Weiterhören, nächster Folge einer Serie und den eigenen Podcasts. Alben, Playlists und Podcasts lassen sich öffnen, Hörbücher und Folgen zeigen, wie weit sie gehört sind. Die Listen folgen dem iPhone, und „Jetzt läuft“ hat einen Knopf fürs Tempo.
