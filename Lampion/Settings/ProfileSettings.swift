@@ -6,7 +6,7 @@ struct ProfileButton: View {
     @Environment(ProfileSession.self) private var session
 
     var body: some View {
-        if !session.registry.children.isEmpty {
+        if !session.registry.others.isEmpty {
             let active = session.active
             Menu {
                 ForEach(session.registry.profiles) { profile in
@@ -16,15 +16,15 @@ struct ProfileButton: View {
                         if profile.id == active.id {
                             Label(profile.title, systemImage: "checkmark")
                         } else {
-                            Text(profile.title)
+                            Label(profile.title, systemImage: profile.symbol)
                         }
                     }
                 }
             } label: {
-                if active.isChild {
-                    Label(active.title, systemImage: "figure.and.child.holdinghands").labelStyle(.titleAndIcon)
-                } else {
+                if active.isMain {
                     Label("Profiles", systemImage: "person.crop.circle")
+                } else {
+                    Label(active.title, systemImage: active.symbol).labelStyle(.titleAndIcon)
                 }
             }
         }
@@ -36,74 +36,108 @@ extension ListenerProfile {
         if isMain, name.isEmpty { return String(localized: "Me") }
         return name
     }
+
+    var symbol: String { isChild ? "figure.and.child.holdinghands" : "person.crop.circle" }
 }
 
-/// The owner's settings: children's profiles to add, rename and remove.
+/// The owner's settings: profiles for other people and children, to add, change and remove.
 struct ProfilesSection: View {
     @Environment(ProfileSession.self) private var session
-    @State private var naming = false
-    @State private var name = ""
+    @State private var adding = false
 
     var body: some View {
         Section {
-            ForEach(session.registry.children) { child in
+            ForEach(session.registry.others) { profile in
                 NavigationLink {
-                    ChildProfileView(child: child)
+                    ProfileDetailView(profile: profile)
                 } label: {
-                    Label { Text(verbatim: child.name) } icon: { Image(systemName: "figure.and.child.holdinghands") }
+                    Label { Text(verbatim: profile.name) } icon: { Image(systemName: profile.symbol) }
                 }
             }
-            Button("Add Children's Profile", systemImage: "plus") {
-                name = ""
-                naming = true
-            }
+            Button("Add Profile", systemImage: "plus") { adding = true }
         } header: {
             Text("Profiles")
         } footer: {
-            Text("A children's profile plays only what you choose for it and has accounts of its own. Leaving it asks for Face ID or the device code.")
+            Text("Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks for Face ID or the device code.")
         }
-        .alert("New Children's Profile", isPresented: $naming) {
-            TextField("Name", text: $name)
-            Button("Add") { session.addChild(named: name) }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-            Button("Cancel", role: .cancel) {}
+        .sheet(isPresented: $adding) { NewProfileView() }
+    }
+}
+
+/// Name and kind of a new profile.
+struct NewProfileView: View {
+    @Environment(ProfileSession.self) private var session
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var isChild = true
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                Picker("For", selection: $isChild) {
+                    Text("A Child").tag(true)
+                    Text("Another Person").tag(false)
+                }
+                .pickerStyle(.inline)
+            }
+            .navigationTitle("New Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        session.add(named: name, isChild: isChild)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
         }
     }
 }
 
-/// One child's profile, seen from the owner's: name, switching over, removing.
-struct ChildProfileView: View {
+/// One profile, seen from the owner's: name, kind, switching over, removing.
+struct ProfileDetailView: View {
     @Environment(ProfileSession.self) private var session
     @Environment(\.dismiss) private var dismiss
-    let child: ListenerProfile
+    let profile: ListenerProfile
     @State private var name = ""
     @State private var confirmsRemoval = false
 
     var body: some View {
         Form {
-            Section("Name") {
+            Section {
                 TextField("Name", text: $name)
-                    .onSubmit { session.rename(child.id, to: name) }
+                    .onSubmit { session.rename(profile.id, to: name) }
+                Toggle("Child's Profile", isOn: Binding(
+                    get: { session.registry.profile(profile.id)?.isChild ?? profile.isChild },
+                    set: { session.setChild(profile.id, $0) }
+                ))
+            } footer: {
+                Text("A child's profile is locked and plays only what you choose for it.")
             }
             Section {
                 Button("Switch to This Profile", systemImage: "arrow.right.circle") {
-                    Task { await session.activate(child.id) }
+                    Task { await session.activate(profile.id) }
                 }
             } footer: {
-                Text("Then open the lock at the top right to add the profile's servers, podcasts and stations.")
+                Text("Then add the profile's servers, podcasts and stations in its settings.")
             }
             Section {
                 Button("Remove Profile", systemImage: "trash", role: .destructive) { confirmsRemoval = true }
             }
         }
-        .navigationTitle(Text(verbatim: child.name))
-        .onAppear { name = child.name }
+        .navigationTitle(Text(verbatim: profile.name))
+        .onAppear { name = profile.name }
         .onDisappear {
-            if !name.trimmingCharacters(in: .whitespaces).isEmpty, name != child.name { session.rename(child.id, to: name) }
+            if !name.trimmingCharacters(in: .whitespaces).isEmpty, name != profile.name { session.rename(profile.id, to: name) }
         }
         .confirmationDialog("Remove this profile?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
             Button("Remove Profile", role: .destructive) {
-                session.remove(child.id)
+                session.remove(profile.id)
                 dismiss()
             }
         } message: {
@@ -112,8 +146,8 @@ struct ChildProfileView: View {
     }
 }
 
-/// Inside an opened child's profile: what it may play, and the way back.
-struct ChildProfileSection: View {
+/// Inside another profile: what it plays, and the way back.
+struct ProfileSection: View {
     @Environment(AppModel.self) private var model
     @Environment(ProfileSession.self) private var session
 
@@ -129,13 +163,17 @@ struct ChildProfileSection: View {
             } label: {
                 Label("Stations from My Favorites", systemImage: "dot.radiowaves.left.and.right")
             }
-            Button("Leave Children's Profile", systemImage: "rectangle.portrait.and.arrow.right") {
+            Button("Leave Profile", systemImage: "rectangle.portrait.and.arrow.right") {
                 Task { await session.activate(ListenerProfile.mainId) }
             }
         } header: {
             Text(verbatim: model.profile.name)
         } footer: {
-            Text("Music and audiobooks come from the accounts below: give this profile an account on your server that sees only the children's libraries.")
+            if model.profile.isChild {
+                Text("Music and audiobooks come from the accounts below: give this profile an account on your server that sees only the children's libraries.")
+            } else {
+                Text("Music and audiobooks come from the accounts below.")
+            }
         }
     }
 }

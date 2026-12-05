@@ -15,17 +15,17 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if model.profile.isChild {
-                    ChildProfileSection()
-                } else {
+                if model.profile.isMain {
                     ProfilesSection()
+                } else {
+                    ProfileSection()
                 }
                 PlexSettingsSection()
                 SubsonicSettingsSection()
                 JellyfinSettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
-                if !model.profile.isChild { CloudSyncSection() }
+                if model.profile.isMain { CloudSyncSection() }
                 AppearanceSection()
                 Section {
                     Picker("Skip Back", selection: $skipBack) {

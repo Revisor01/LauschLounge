@@ -81,12 +81,17 @@ final class ProfileSession {
     }
 
     @discardableResult
-    func addChild(named name: String) -> ListenerProfile {
-        let child = registry.addChild(named: name)
+    func add(named name: String, isChild: Bool) -> ListenerProfile {
+        let profile = registry.add(named: name, isChild: isChild)
         save()
-        // A child's profile starts without the welcome; the parents add its sources in the settings.
-        ProfileScope.defaultsSuite(for: child.id).flatMap(UserDefaults.init(suiteName:))?.set(true, forKey: "setup.done")
-        return child
+        // A new profile starts without the welcome; its sources are added in the settings.
+        ProfileScope.defaultsSuite(for: profile.id).flatMap(UserDefaults.init(suiteName:))?.set(true, forKey: "setup.done")
+        return profile
+    }
+
+    func setChild(_ id: String, _ isChild: Bool) {
+        registry.setChild(id, isChild)
+        save()
     }
 
     func rename(_ id: String, to name: String) {
@@ -96,7 +101,7 @@ final class ProfileSession {
 
     /// Takes away the profile with its accounts, settings and files; only from the owner's profile.
     func remove(_ id: String) {
-        guard !registry.active.isChild, registry.remove(id) else { return }
+        guard registry.active.isMain, registry.remove(id) else { return }
         save()
         for service in Self.keychainServices {
             KeychainItem(service: ProfileScope.service(service, for: id)).save("")

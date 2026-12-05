@@ -8,12 +8,12 @@ struct ListenerProfilesTests {
         let registry = ProfileRegistry()
         #expect(registry.profiles.map(\.id) == ["main"])
         #expect(registry.active.isMain)
-        #expect(registry.children.isEmpty)
+        #expect(registry.others.isEmpty)
     }
 
     @Test func childIsAddedAndActivated() {
         var registry = ProfileRegistry()
-        let child = registry.addChild(named: "  Kinder ", id: "k1")
+        let child = registry.add(named: "  Kinder ", isChild: true, id: "k1")
         #expect(child.name == "Kinder")
         #expect(child.isChild)
         registry.activate("k1")
@@ -23,10 +23,20 @@ struct ListenerProfilesTests {
         #expect(registry.active.id == "k1")
     }
 
+    @Test func anotherPersonIsNotLocked() {
+        var registry = ProfileRegistry()
+        let person = registry.add(named: "Anna", isChild: false, id: "p1")
+        #expect(person.isChild == false)
+        #expect(registry.others.map(\.id) == ["p1"])
+        registry.activate("p1")
+        // Aus dem Profil einer anderen Person geht es ohne Entsperren zurück.
+        #expect(registry.needsUnlock(toActivate: "main") == false)
+    }
+
     @Test func leavingAChildNeedsTheOwner() {
         var registry = ProfileRegistry()
-        registry.addChild(named: "Kinder", id: "k1")
-        registry.addChild(named: "Ole", id: "k2")
+        registry.add(named: "Kinder", isChild: true, id: "k1")
+        registry.add(named: "Ole", isChild: true, id: "k2")
         // Vom eigenen Profil ins Kinderprofil geht es ohne Entsperren.
         #expect(registry.needsUnlock(toActivate: "k1") == false)
         registry.activate("k1")
@@ -45,7 +55,7 @@ struct ListenerProfilesTests {
 
     @Test func ownerStaysAndRemovingTheActiveGoesHome() {
         var registry = ProfileRegistry()
-        registry.addChild(named: "Kinder", id: "k1")
+        registry.add(named: "Kinder", isChild: true, id: "k1")
         #expect(registry.remove("main") == false)
         registry.activate("k1")
         #expect(registry.remove("k1") == true)
@@ -53,16 +63,25 @@ struct ListenerProfilesTests {
         #expect(registry.remove("k1") == false)
     }
 
+    @Test func kindCanChangeButNotForTheOwner() {
+        var registry = ProfileRegistry()
+        registry.add(named: "Anna", isChild: false, id: "p1")
+        registry.setChild("p1", true)
+        #expect(registry.profile("p1")?.isChild == true)
+        registry.setChild("main", true)
+        #expect(registry.profile("main")?.isChild == false)
+    }
+
     @Test func renameTrims() {
         var registry = ProfileRegistry()
-        registry.addChild(named: "Kinder", id: "k1")
+        registry.add(named: "Kinder", isChild: true, id: "k1")
         registry.rename("k1", to: " Mia ")
         #expect(registry.profile("k1")?.name == "Mia")
     }
 
     @Test func survivesSaving() throws {
         var registry = ProfileRegistry(ownerName: "Simon")
-        registry.addChild(named: "Kinder", id: "k1")
+        registry.add(named: "Kinder", isChild: true, id: "k1")
         registry.activate("k1")
         let copy = try JSONDecoder().decode(ProfileRegistry.self, from: JSONEncoder().encode(registry))
         #expect(copy == registry)

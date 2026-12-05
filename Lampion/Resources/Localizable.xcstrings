@@ -194,6 +194,16 @@
         }
       }
     },
+    "A Child": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Kind"
+          }
+        }
+      }
+    },
     "A book heard to the end, or marked as finished, leaves the iPhone on its own when this is on.": {
       "localizations": {
         "de": {
@@ -214,12 +224,12 @@
         }
       }
     },
-    "A children's profile plays only what you choose for it and has accounts of its own. Leaving it asks for Face ID or the device code.": {
+    "A child's profile is locked and plays only what you choose for it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Kinderprofil spielt nur, was du dafür auswählst, und hat eigene Konten. Wer es verlassen will, braucht Face ID oder den Gerätecode."
+            "value": "Ein Kinderprofil ist gesperrt und spielt nur, was du dafür auswählst."
           }
         }
       }
@@ -254,22 +264,22 @@
         }
       }
     },
-    "Add Children's Profile": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kinderprofil hinzufügen"
-          }
-        }
-      }
-    },
     "Add Podcast": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Podcast hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil hinzufügen"
           }
         }
       }
@@ -400,6 +410,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Folge von vorn beginnt nach dem Intro und endet vor dem Outro, dann kommt die nächste. Die eigene Geschwindigkeit gilt nur für diesen Podcast; für alles andere bleibt die des Players."
+          }
+        }
+      }
+    },
+    "Another Person": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere Person"
           }
         }
       }
@@ -720,6 +740,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Folgen werden gesucht …"
+          }
+        }
+      }
+    },
+    "Child's Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderprofil"
           }
         }
       }
@@ -1074,6 +1104,16 @@
         }
       }
     },
+    "Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks for Face ID or the device code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Profil hat eigene Konten, Podcasts, Sender und einen eigenen Verlauf. Ein Kinderprofil ist gesperrt: Wer es verlassen oder seine Einstellungen öffnen will, braucht Face ID oder den Gerätecode."
+          }
+        }
+      }
+    },
     "Earlier": {
       "localizations": {
         "de": {
@@ -1310,6 +1350,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abonniert"
+          }
+        }
+      }
+    },
+    "For": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für"
           }
         }
       }
@@ -1684,12 +1734,12 @@
         }
       }
     },
-    "Leave Children's Profile": {
+    "Leave Profile": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinderprofil verlassen"
+            "value": "Profil verlassen"
           }
         }
       }
@@ -1994,6 +2044,16 @@
         }
       }
     },
+    "Music and audiobooks come from the accounts below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik und Hörbücher kommen über die Konten unten."
+          }
+        }
+      }
+    },
     "Music and audiobooks come from the accounts below: give this profile an account on your server that sees only the children's libraries.": {
       "localizations": {
         "de": {
@@ -2084,16 +2144,6 @@
         }
       }
     },
-    "New Children's Profile": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neues Kinderprofil"
-          }
-        }
-      }
-    },
     "New Episode Notifications": {
       "localizations": {
         "de": {
@@ -2120,6 +2170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Podcasts"
+          }
+        }
+      }
+    },
+    "New Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Profil"
           }
         }
       }
@@ -4014,12 +4074,12 @@
         }
       }
     },
-    "Then open the lock at the top right to add the profile's servers, podcasts and stations.": {
+    "Then add the profile's servers, podcasts and stations in its settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe dann oben rechts auf das Schloss, um Server, Podcasts und Sender für das Profil einzurichten."
+            "value": "Richte danach in seinen Einstellungen Server, Podcasts und Sender für das Profil ein."
           }
         }
       }

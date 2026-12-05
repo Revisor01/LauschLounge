@@ -96,8 +96,8 @@ final class AppModel {
 
     init(profile: ListenerProfile) {
         self.profile = profile
-        // Children's profiles stay on this device; iCloud carries the owner's podcasts.
-        cloud = CloudSync(allowed: !profile.isChild)
+        // Other profiles stay on this device; the Apple account and so iCloud belong to the owner.
+        cloud = CloudSync(allowed: profile.isMain)
         let defaults = ActiveProfile.defaults
         showsPodcasts = defaults.object(forKey: "tabs.podcasts") as? Bool ?? true
         showsRadio = defaults.object(forKey: "tabs.radio") as? Bool ?? true

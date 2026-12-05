@@ -1,6 +1,6 @@
 import Foundation
 
-/// Someone who listens on this device: the owner, or a child with a locked profile of its own.
+/// Someone who listens on this device: the owner, another person, or a child whose profile is locked.
 public struct ListenerProfile: Codable, Sendable, Hashable, Identifiable {
     public static let mainId = "main"
 
@@ -28,20 +28,27 @@ public struct ProfileRegistry: Codable, Sendable, Equatable {
     }
 
     public var active: ListenerProfile { profiles.first { $0.id == activeId } ?? profiles[0] }
-    public var children: [ListenerProfile] { profiles.filter(\.isChild) }
+    /// Everyone besides the owner.
+    public var others: [ListenerProfile] { profiles.filter { !$0.isMain } }
 
     public func profile(_ id: String) -> ListenerProfile? { profiles.first { $0.id == id } }
 
     @discardableResult
-    public mutating func addChild(named name: String, id: String = UUID().uuidString) -> ListenerProfile {
-        let child = ListenerProfile(id: id, name: name.trimmingCharacters(in: .whitespacesAndNewlines), isChild: true)
-        profiles.append(child)
-        return child
+    public mutating func add(named name: String, isChild: Bool, id: String = UUID().uuidString) -> ListenerProfile {
+        let profile = ListenerProfile(id: id, name: name.trimmingCharacters(in: .whitespacesAndNewlines), isChild: isChild)
+        profiles.append(profile)
+        return profile
     }
 
     public mutating func rename(_ id: String, to name: String) {
         guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
         profiles[index].name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The owner's profile is never a child's.
+    public mutating func setChild(_ id: String, _ isChild: Bool) {
+        guard id != ListenerProfile.mainId, let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+        profiles[index].isChild = isChild
     }
 
     /// The owner's profile stays; removing the one listening now goes back to the owner.
