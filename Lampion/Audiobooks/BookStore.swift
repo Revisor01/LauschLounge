@@ -99,6 +99,49 @@ final class BookStore {
     private var activeShelves: [ServerShelf] { servers.filter(\.isOn).compactMap { serverShelves[$0.provider] } }
     var books: [MediaItem] { absBooks + activeShelves.flatMap(\.books) }
     var series: [AudiobookSeries] { absSeries + activeShelves.flatMap(\.series) }
+    // MARK: Shown server
+
+    /// A server the audiobook tab can show on its own.
+    struct Source: Hashable, Identifiable {
+        /// Nil stands for every server together.
+        let provider: String?
+        let name: String
+        var id: String { provider ?? "all" }
+
+        static let all = Source(provider: nil, name: String(localized: "All Sources"))
+    }
+
+    /// The server picked at the top of the tab; nil or one no longer connected shows them all.
+    var chosen: String? = ActiveProfile.defaults.string(forKey: "books.shown") {
+        didSet { ActiveProfile.defaults.set(chosen, forKey: "books.shown") }
+    }
+
+    /// Every server with books, then all of them together in front when there are several.
+    var sources: [Source] {
+        let names = ["jellyfin": "Jellyfin", "plex": "Plex"]
+        let real = (link.isConnected ? [Source(provider: AudiobookshelfClient.provider, name: "Audiobookshelf")] : [])
+            + servers.filter(\.isOn).map { Source(provider: $0.provider, name: names[$0.provider] ?? $0.provider) }
+        return real.count > 1 ? [.all] + real : real
+    }
+
+    var source: Source? {
+        let all = sources
+        return all.first { $0.provider != nil && $0.provider == chosen } ?? all.first
+    }
+
+    private func shown(_ items: [MediaItem]) -> [MediaItem] {
+        guard let provider = source?.provider else { return items }
+        return items.filter { $0.provider == provider }
+    }
+
+    var shownBooks: [MediaItem] { shown(books) }
+    var shownSeries: [AudiobookSeries] {
+        guard let provider = source?.provider else { return series }
+        return series.filter { $0.books.first?.provider == provider }
+    }
+    var shownContinue: [MediaItem] { shown(continueListening) }
+    var shownMostHeard: [MediaItem] { shown(mostHeard) }
+
     /// Audiobookshelf's own list, then the media servers' books in progress, the newest heard first.
     var continueListening: [MediaItem] {
         let shelves = activeShelves

@@ -1,6 +1,35 @@
 import SwiftUI
 import LampionKit
 
+/// Switches between all servers with books together and a single one when there is more than one.
+struct BookSourceMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let books = model.books
+        if books.sources.count > 1 {
+            Menu {
+                ForEach(books.sources) { source in
+                    Button {
+                        books.chosen = source.provider
+                    } label: {
+                        if books.source == source { Label(source.name, systemImage: "checkmark") } else { Text(source.name) }
+                    }
+                }
+            } label: {
+                if let provider = books.source?.provider {
+                    SourceBadge(source: MediaSource(domain: provider), size: 24, filled: true)
+                } else {
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 24, height: 24)
+                }
+            }
+            .accessibilityLabel(Text("Source: \(books.source?.name ?? "")"))
+        }
+    }
+}
+
 /// The audiobook tab: an overview, the series and the whole shelf.
 struct AudiobookShelfView: View {
     enum Section: String, CaseIterable {
@@ -20,17 +49,20 @@ struct AudiobookShelfView: View {
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .recent }
 
     private var shown: [MediaItem] {
-        ListeningShelf.arrange(model.books.books, sort: sort, filter: filter, search: search, states: model.bookStates)
+        ListeningShelf.arrange(model.books.shownBooks, sort: sort, filter: filter, search: search, states: model.bookStates)
     }
 
     var body: some View {
         ScrollView {
-            Picker("Show", selection: $sectionRaw) {
-                Text("Overview").tag(Section.home.rawValue)
-                Text("Series").tag(Section.series.rawValue)
-                Text("All Books").tag(Section.all.rawValue)
+            HStack(spacing: 10) {
+                Picker("Show", selection: $sectionRaw) {
+                    Text("Overview").tag(Section.home.rawValue)
+                    Text("Series").tag(Section.series.rawValue)
+                    Text("All Books").tag(Section.all.rawValue)
+                }
+                .pickerStyle(.segmented)
+                BookSourceMenu()
             }
-            .pickerStyle(.segmented)
             .padding(.horizontal)
             .padding(.vertical, 8)
             if !search.isEmpty, section != .series {
@@ -63,12 +95,12 @@ struct AudiobookShelfView: View {
     // MARK: Overview
 
     private var overview: some View {
-        let recent = Array(model.books.books.prefix(20))
-        let nextInSeries = SeriesShelf.continuing(model.books.series, states: model.bookStates, hidden: model.books.hiddenSeries)
+        let recent = Array(model.books.shownBooks.prefix(20))
+        let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries)
         return VStack(alignment: .leading, spacing: 20) {
-            if !model.books.continueListening.isEmpty {
+            if !model.books.shownContinue.isEmpty {
                 shelf("Continue Listening") {
-                    ForEach(model.books.continueListening) { ContinueCard(item: $0) }
+                    ForEach(model.books.shownContinue) { ContinueCard(item: $0) }
                 }
             }
             let downloaded = model.downloads.index.records.filter { $0.item.mediaType == .audiobook }.map(\.item)
@@ -82,7 +114,7 @@ struct AudiobookShelfView: View {
                     ForEach(recent) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
                 }
             }
-            let mostHeard = model.books.mostHeard
+            let mostHeard = model.books.shownMostHeard
             if !mostHeard.isEmpty {
                 shelf("Most Heard") {
                     ForEach(mostHeard) { AudiobookCell(item: $0).frame(width: Appearance.shared.cover(150)) }
@@ -118,7 +150,7 @@ struct AudiobookShelfView: View {
 
     private var seriesGrid: some View {
         let query = SearchQuery(search)
-        let shown = query.words.isEmpty ? model.books.series : model.books.series.filter { query.coversAll([$0.name]) }
+        let shown = query.words.isEmpty ? model.books.shownSeries : model.books.shownSeries.filter { query.coversAll([$0.name]) }
         return LazyVGrid(columns: columns, spacing: 20) {
             ForEach(shown) { SeriesCell(series: $0) }
         }
@@ -131,7 +163,7 @@ struct AudiobookShelfView: View {
     private var allBooks: some View {
         let shown = shown
         return VStack(spacing: 0) {
-            if !model.books.books.isEmpty {
+            if !model.books.shownBooks.isEmpty {
                 shelfHeader(count: shown.count)
             }
             if asGrid {
@@ -153,7 +185,7 @@ struct AudiobookShelfView: View {
                 }
                 .padding(.bottom)
             }
-            if model.books.books.isEmpty == false, shown.isEmpty {
+            if model.books.shownBooks.isEmpty == false, shown.isEmpty {
                 if search.isEmpty {
                     ContentUnavailableView("Nothing in this filter", systemImage: "line.3.horizontal.decrease.circle")
                 } else {
@@ -213,7 +245,7 @@ struct AudiobookShelfView: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        if section == .series, search.isEmpty, model.books.series.isEmpty {
+        if section == .series, search.isEmpty, model.books.shownSeries.isEmpty {
             if let failed = model.books.error {
                 ContentUnavailableView {
                     Label("Could not load", systemImage: "exclamationmark.triangle")
@@ -227,7 +259,7 @@ struct AudiobookShelfView: View {
             } else {
                 ContentUnavailableView("No series", systemImage: "books.vertical")
             }
-        } else if section != .series, model.books.books.isEmpty, model.books.continueListening.isEmpty {
+        } else if section != .series, model.books.shownBooks.isEmpty, model.books.shownContinue.isEmpty {
             if let failed = model.books.error {
                 ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
             } else if !model.books.loaded {

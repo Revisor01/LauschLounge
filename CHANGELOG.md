@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Der Hörbuch-Tab zeigt oben neben der Ansicht eine Auswahl der Server, wenn Hörbücher von mehreren kommen: alle zusammen oder nur Audiobookshelf, Jellyfin oder Plex, wie im Musik-Tab.
 - Die Suche lässt sich auf eine Medienart beschränken: Alles, Musik, Hörbücher oder Podcasts. Sender sucht man im Radio-Tab.
 - Der Musik-Tab hat eine eigene Suche nach Künstlern, Alben und Titeln, wie die Tabs Hörbücher, Podcasts und Radio.
 - Jedes Profil verwaltet seine Podcasts und Sender in seinen eigenen Einstellungen: suchen, per Link hinzufügen, aus dem eigenen Profil übernehmen oder entfernen; ein Kinderprofil bekommt dort Kindersender vorgeschlagen.
