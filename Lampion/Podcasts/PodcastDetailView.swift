@@ -5,7 +5,7 @@ import LampionKit
 struct PodcastDetailView: View {
     @Environment(AppModel.self) private var model
     let podcast: MediaItem
-    @AppStorage("podcasts.unplayedOnly") private var unplayedOnly = false
+    @AppStorage("podcasts.unplayedOnly", store: ActiveProfile.defaults) private var unplayedOnly = false
     @State private var full: MediaItem?
     @State private var episodes: [MediaItem] = []
     @State private var loaded = false
@@ -78,9 +78,11 @@ struct PodcastDetailView: View {
                         }
                         .disabled(records.isEmpty)
                         Button("Podcast Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
-                        Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
-                            model.feeds.unsubscribe(podcast)
-                            dismiss()
+                        if !model.isLocked {
+                            Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
+                                model.feeds.unsubscribe(podcast)
+                                dismiss()
+                            }
                         }
                     }
                 }

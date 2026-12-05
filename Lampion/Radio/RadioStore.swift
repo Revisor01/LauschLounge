@@ -10,6 +10,8 @@ final class RadioStore {
     private(set) var recent: [MediaItem] = []
     private(set) var top: [MediaItem] = []
     private(set) var topError: String?
+    /// Stations the directory tags for children, offered in a child's profile.
+    private(set) var children: [MediaItem] = []
 
     @ObservationIgnored private let directory = RadioBrowserClient()
     @ObservationIgnored private let folder: URL
@@ -19,7 +21,7 @@ final class RadioStore {
     private static let recentLimit = 20
 
     init() {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let base = ActiveProfile.support
         folder = base.appending(path: "Radio", directoryHint: .isDirectory)
         favorites = Self.read(folder.appending(path: "favorites.json"))
         recent = Self.read(folder.appending(path: "recent.json"))
@@ -71,6 +73,24 @@ final class RadioStore {
         } catch {
             topError = error.localizedDescription
         }
+    }
+
+    func loadChildren() async {
+        guard children.isEmpty else { return }
+        var found: [MediaItem] = []
+        for tag in Self.childrenTags {
+            for station in (try? await directory.stations(tag: tag, limit: 40)) ?? [] where !found.contains(where: { $0.uri == station.uri }) {
+                found.append(station)
+            }
+        }
+        children = found
+    }
+
+    private static let childrenTags = ["kinder", "kids", "children"]
+
+    /// The owner's favorites, for taking over into a child's profile.
+    static func ownerFavorites() -> [MediaItem] {
+        read(ProfileScope.folder(.applicationSupportDirectory, for: ListenerProfile.mainId).appending(path: "Radio/favorites.json"))
     }
 
     func search(_ name: String) async throws -> [MediaItem] {

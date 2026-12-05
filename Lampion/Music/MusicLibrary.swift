@@ -64,7 +64,7 @@ final class MusicLibrary {
 
     /// The id of the source picked at the top.
     var chosen: String? {
-        didSet { UserDefaults.standard.set(chosen, forKey: "music.shown") }
+        didSet { ActiveProfile.defaults.set(chosen, forKey: "music.shown") }
     }
 
     @ObservationIgnored var pagers: [String: LibraryPager] = [:]
@@ -84,8 +84,8 @@ final class MusicLibrary {
         self.plex = plex
         self.subsonic = subsonic
         self.jellyfin = jellyfin
-        chosen = UserDefaults.standard.string(forKey: "music.shown")
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        chosen = ActiveProfile.defaults.string(forKey: "music.shown")
+        let base = ActiveProfile.caches
         cache = DiskCache(directory: base.appending(path: "Lampion/Music", directoryHint: .isDirectory))
         homes = cache.load([String: MusicHome].self, key: "homes") ?? [:]
     }

@@ -48,6 +48,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Lampion asks for Face ID before a children's profile is left or its settings are opened.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Lampion reaches your Plex and Audiobookshelf servers on this network.</string>
 	<key>UIApplicationSceneManifest</key>

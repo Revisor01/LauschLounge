@@ -7,20 +7,25 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var showSupport = false
-    @AppStorage(SkipSetting.backKey) private var skipBack = 15
-    @AppStorage(FinishSetting.audiobookKey) private var finishAudiobook = 100
-    @AppStorage(FinishSetting.episodeKey) private var finishEpisode = 100
-    @AppStorage(SkipSetting.forwardKey) private var skipForward = 30
+    @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var skipBack = 15
+    @AppStorage(FinishSetting.audiobookKey, store: ActiveProfile.defaults) private var finishAudiobook = 100
+    @AppStorage(FinishSetting.episodeKey, store: ActiveProfile.defaults) private var finishEpisode = 100
+    @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var skipForward = 30
 
     var body: some View {
         NavigationStack {
             List {
+                if model.profile.isChild {
+                    ChildProfileSection()
+                } else {
+                    ProfilesSection()
+                }
                 PlexSettingsSection()
                 SubsonicSettingsSection()
                 JellyfinSettingsSection()
                 AudiobookshelfSettingsSection()
                 TabSettingsSection()
-                CloudSyncSection()
+                if !model.profile.isChild { CloudSyncSection() }
                 AppearanceSection()
                 Section {
                     Picker("Skip Back", selection: $skipBack) {

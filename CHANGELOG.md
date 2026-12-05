@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Kinderprofile: Ein Kinderprofil hat eigene Server-Konten, Folgenstände, Downloads und einen eigenen Verlauf und spielt nur die Podcasts und Sender, die die Eltern dafür auswählen; neue Podcasts suchen, Abos kündigen und die Einstellungen öffnen geht dort nur mit Face ID oder dem Gerätecode, ebenso das Verlassen des Profils.
 - Die Einstellungen zeigen bei Plex, Audiobookshelf, Jellyfin und Navidrome, mit welchem Konto die App angemeldet ist.
 - Hörbücher unter „Weiterhören“ lassen sich lange gedrückt aus der Reihe nehmen, auf den Anfang zurücksetzen oder als beendet markieren; das gilt auch in Audiobookshelf.
 - Abgleich über iCloud: Abonnierte Podcasts, der Stand jeder Folge und die Lieblingssender sind auf iPhone und iPad gleich (Einstellungen, an).

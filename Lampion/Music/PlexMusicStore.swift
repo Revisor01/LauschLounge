@@ -21,9 +21,9 @@ final class PlexMusicStore {
 
     init(link: PlexLink) {
         self.link = link
-        libraries = UserDefaults.standard.data(forKey: Self.librariesKey)
+        libraries = ActiveProfile.defaults.data(forKey: Self.librariesKey)
             .flatMap { try? JSONDecoder().decode([Plex.Section].self, from: $0) } ?? []
-        hidden = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenKey) ?? [])
+        hidden = Set(ActiveProfile.defaults.stringArray(forKey: Self.hiddenKey) ?? [])
     }
 
     /// The libraries shown in the music tab, in the server's order.
@@ -33,7 +33,7 @@ final class PlexMusicStore {
 
     func setEnabled(_ library: Plex.Section, _ on: Bool) {
         if on { hidden.remove(library.key) } else { hidden.insert(library.key) }
-        UserDefaults.standard.set(hidden.sorted(), forKey: Self.hiddenKey)
+        ActiveProfile.defaults.set(hidden.sorted(), forKey: Self.hiddenKey)
     }
 
     func loadLibraries() async {
@@ -42,7 +42,7 @@ final class PlexMusicStore {
             let found = try await link.musicClient().sections()
             libraries = found
             librariesError = found.isEmpty ? String(localized: "This Plex server has no music library.") : nil
-            UserDefaults.standard.set(try? JSONEncoder().encode(found), forKey: Self.librariesKey)
+            ActiveProfile.defaults.set(try? JSONEncoder().encode(found), forKey: Self.librariesKey)
         } catch {
             librariesError = error.localizedDescription
         }
@@ -181,6 +181,6 @@ final class PlexMusicStore {
         artistLibrary = [:]
         devices = nil
         librariesError = nil
-        UserDefaults.standard.removeObject(forKey: Self.librariesKey)
+        ActiveProfile.defaults.removeObject(forKey: Self.librariesKey)
     }
 }

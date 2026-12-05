@@ -10,8 +10,14 @@ final class AppModel {
     var errorMessage: String?
     var showsNowPlaying = false
 
-    /// One model for the phone and the car, so both play from the same queue.
-    static let shared = AppModel()
+    /// One model for the phone and the car, so both play from the same queue; a new one comes with each profile.
+    static var shared: AppModel { ProfileSession.shared.model }
+
+    /// Who listens; a child's profile is locked until the device owner opens it.
+    let profile: ListenerProfile
+    /// In a child's profile: whether the owner opened it for settings, until the app goes to the background.
+    var parentUnlocked = false
+    var isLocked: Bool { profile.isChild && !parentUnlocked }
 
     // MARK: Sources
 
@@ -20,7 +26,7 @@ final class AppModel {
     let subsonic = SubsonicLink()
     let jellyfin = JellyfinLink()
     let listeningServices = ListeningServicesStore()
-    let cloud = CloudSync()
+    let cloud: CloudSync
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
@@ -32,26 +38,26 @@ final class AppModel {
 
     /// Podcasts and radio need no account, so the person decides whether their tabs show.
     var showsPodcasts: Bool {
-        didSet { UserDefaults.standard.set(showsPodcasts, forKey: "tabs.podcasts") }
+        didSet { ActiveProfile.defaults.set(showsPodcasts, forKey: "tabs.podcasts") }
     }
     var showsRadio: Bool {
-        didSet { UserDefaults.standard.set(showsRadio, forKey: "tabs.radio") }
+        didSet { ActiveProfile.defaults.set(showsRadio, forKey: "tabs.radio") }
     }
     /// How many of the newest episodes of each podcast are kept on the iPhone; 0 is off.
     var autoDownloadCount: Int {
         didSet {
-            UserDefaults.standard.set(autoDownloadCount, forKey: "podcasts.autoDownload")
+            ActiveProfile.defaults.set(autoDownloadCount, forKey: "podcasts.autoDownload")
             downloadNewEpisodes()
             scheduleRefresh()
         }
     }
     var autoDownloadWiFiOnly: Bool {
-        didSet { UserDefaults.standard.set(autoDownloadWiFiOnly, forKey: "podcasts.autoDownload.wifi") }
+        didSet { ActiveProfile.defaults.set(autoDownloadWiFiOnly, forKey: "podcasts.autoDownload.wifi") }
     }
     /// When downloaded episodes go once heard; a podcast may have its own.
     var episodeRemoval: RemovalPolicy {
         didSet {
-            UserDefaults.standard.set(try? JSONEncoder().encode(episodeRemoval), forKey: "downloads.removal.episodes")
+            ActiveProfile.defaults.set(try? JSONEncoder().encode(episodeRemoval), forKey: "downloads.removal.episodes")
             removeHeardDownloads()
         }
     }
@@ -61,7 +67,7 @@ final class AppModel {
     @ObservationIgnored private var heardSeen: [String: Date]
     var removesFinishedBooks: Bool {
         didSet {
-            UserDefaults.standard.set(removesFinishedBooks, forKey: "downloads.removeHeard.books")
+            ActiveProfile.defaults.set(removesFinishedBooks, forKey: "downloads.removeHeard.books")
             removeHeardDownloads()
         }
     }
@@ -74,22 +80,25 @@ final class AppModel {
     @ObservationIgnored private var forgotten: [String: Date]
     @ObservationIgnored private var forgottenAll: Date?
     @ObservationIgnored private var lastHeardURI: String?
-    private static let historyFile = URL.applicationSupportDirectory.appending(path: "history.json")
+    @ObservationIgnored private let historyFile = ActiveProfile.support.appending(path: "history.json")
     /// How long this iPhone played, by day and kind.
     private(set) var listeningLog: ListeningLog
     @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind)?
     @ObservationIgnored private var listeningClock: Task<Void, Never>?
-    private static let logFile = URL.applicationSupportDirectory.appending(path: "listening-log.json")
+    @ObservationIgnored private let logFile = ActiveProfile.support.appending(path: "listening-log.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
     var isSetUp: Bool {
-        didSet { UserDefaults.standard.set(isSetUp, forKey: "setup.done") }
+        didSet { ActiveProfile.defaults.set(isSetUp, forKey: "setup.done") }
     }
 
     var showsMusic: Bool { plex.isSignedIn || subsonic.isConnected || jellyfin.isConnected }
     var showsAudiobooks: Bool { audiobookshelf.isConnected }
 
-    init() {
-        let defaults = UserDefaults.standard
+    init(profile: ListenerProfile) {
+        self.profile = profile
+        // Children's profiles stay on this device; iCloud carries the owner's podcasts.
+        cloud = CloudSync(allowed: !profile.isChild)
+        let defaults = ActiveProfile.defaults
         showsPodcasts = defaults.object(forKey: "tabs.podcasts") as? Bool ?? true
         showsRadio = defaults.object(forKey: "tabs.radio") as? Bool ?? true
         autoDownloadCount = defaults.integer(forKey: "podcasts.autoDownload")
@@ -99,10 +108,10 @@ final class AppModel {
         podcastSettings = defaults.data(forKey: "podcasts.settings").flatMap { try? JSONDecoder().decode([String: PodcastSettings].self, from: $0) } ?? [:]
         heardSeen = defaults.dictionary(forKey: "downloads.heardSeen") as? [String: Date] ?? [:]
         removesFinishedBooks = defaults.bool(forKey: "downloads.removeHeard.books")
-        let own = (try? Data(contentsOf: Self.historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
+        let own = (try? Data(contentsOf: historyFile)).flatMap { try? JSONDecoder().decode(ListeningHistory.self, from: $0) } ?? ListeningHistory()
         ownHistory = own
         history = own
-        listeningLog = (try? Data(contentsOf: Self.logFile)).flatMap { try? JSONDecoder().decode(ListeningLog.self, from: $0) } ?? ListeningLog()
+        listeningLog = (try? Data(contentsOf: logFile)).flatMap { try? JSONDecoder().decode(ListeningLog.self, from: $0) } ?? ListeningLog()
         forgotten = defaults.dictionary(forKey: "history.forgotten") as? [String: Date] ?? [:]
         forgottenAll = defaults.object(forKey: "history.forgottenAll") as? Date
         isSetUp = defaults.bool(forKey: "setup.done")
@@ -476,7 +485,7 @@ final class AppModel {
     }
 
     private func saveLog() {
-        let log = listeningLog, file = Self.logFile
+        let log = listeningLog, file = logFile
         Task.detached(priority: .utility) {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? JSONEncoder().encode(log).write(to: file, options: .atomic)
@@ -495,7 +504,7 @@ final class AppModel {
     func removeFromHistory(_ uri: String) {
         ownHistory.remove(uri)
         forgotten[uri] = .now
-        UserDefaults.standard.set(forgotten, forKey: "history.forgotten")
+        ActiveProfile.defaults.set(forgotten, forKey: "history.forgotten")
         saveHistory()
     }
 
@@ -503,8 +512,8 @@ final class AppModel {
         ownHistory.clear()
         forgotten = [:]
         forgottenAll = .now
-        UserDefaults.standard.removeObject(forKey: "history.forgotten")
-        UserDefaults.standard.set(forgottenAll, forKey: "history.forgottenAll")
+        ActiveProfile.defaults.removeObject(forKey: "history.forgotten")
+        ActiveProfile.defaults.set(forgottenAll, forKey: "history.forgottenAll")
         saveHistory()
     }
 
@@ -515,7 +524,7 @@ final class AppModel {
 
     private func saveHistory() {
         updateHistory()
-        let history = ownHistory, file = Self.historyFile
+        let history = ownHistory, file = historyFile
         Task.detached(priority: .utility) {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? JSONEncoder().encode(history).write(to: file, options: .atomic)
@@ -528,7 +537,7 @@ final class AppModel {
 
     func setSettings(_ settings: PodcastSettings, of podcast: MediaItem) {
         podcastSettings[podcast.uri] = settings.isDefault ? nil : settings
-        UserDefaults.standard.set(try? JSONEncoder().encode(podcastSettings), forKey: "podcasts.settings")
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(podcastSettings), forKey: "podcasts.settings")
         removeHeardDownloads()
         downloadNewEpisodes()
         scheduleRefresh()
@@ -559,7 +568,7 @@ final class AppModel {
         }
         guard seen != heardSeen else { return }
         heardSeen = seen
-        UserDefaults.standard.set(seen, forKey: "downloads.heardSeen")
+        ActiveProfile.defaults.set(seen, forKey: "downloads.heardSeen")
     }
 
     // MARK: Chapters and sleep timer
@@ -646,7 +655,7 @@ final class AppModel {
         }
     }
 
-    @ObservationIgnored private var downloadQueue = DownloadQueue.load(from: UserDefaults.standard.data(forKey: "downloads.queue"))
+    @ObservationIgnored private var downloadQueue = DownloadQueue.load(from: ActiveProfile.defaults.data(forKey: "downloads.queue"))
 
     /// Waits for its turn; it shows as loading from now on.
     func download(_ item: MediaItem, collection: MediaItem?) {
@@ -658,7 +667,7 @@ final class AppModel {
 
     private func startQueuedDownloads() {
         for job in downloadQueue.startable() { start(job.item, collection: job.collection) }
-        UserDefaults.standard.set(try? JSONEncoder().encode(downloadQueue), forKey: "downloads.queue")
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(downloadQueue), forKey: "downloads.queue")
     }
 
     private func downloadSettled(_ uri: String, _ outcome: DownloadOutcome) {
@@ -769,12 +778,12 @@ final class AppModel {
     }
 
     /// Track counts of albums and playlists once seen, because lists from the server often leave them out.
-    private(set) var trackCounts: [String: Int] = UserDefaults.standard.dictionary(forKey: "music.trackCounts") as? [String: Int] ?? [:]
+    private(set) var trackCounts: [String: Int] = ActiveProfile.defaults.dictionary(forKey: "music.trackCounts") as? [String: Int] ?? [:]
 
     func noteTracks(_ tracks: [MediaItem], of collection: MediaItem) {
         guard !tracks.isEmpty, trackCounts[collection.uri] != tracks.count else { return }
         trackCounts[collection.uri] = tracks.count
-        UserDefaults.standard.set(trackCounts, forKey: "music.trackCounts")
+        ActiveProfile.defaults.set(trackCounts, forKey: "music.trackCounts")
     }
 
     /// Loads a whole album or playlist; the files come in the background.
@@ -996,6 +1005,7 @@ final class AppModel {
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase != .inactive { PlaybackRecorder.shared.note(.app, phase == .active ? "in front" : "in the background") }
         if phase == .background {
+            parentUnlocked = false
             cloud.flush()
             scheduleRefresh()
             noteTime()
@@ -1004,6 +1014,27 @@ final class AppModel {
         guard phase == .active else { return }
         removeHeardDownloads()
         Task { await books.deliverProgress() }
+    }
+
+    /// Opens a child's profile for the owner, with Face ID or the device code.
+    func unlockForParents() async -> Bool {
+        guard isLocked else { return true }
+        parentUnlocked = await ProfileSession.ownerConfirms(String(localized: "Open the settings of the children's profile"))
+        return parentUnlocked
+    }
+
+    /// Ends everything of this profile before another one takes over: playback, time, iCloud, downloads, lock screen.
+    func shutDown() {
+        player.stop()
+        noteTime()
+        saveLog()
+        listeningClock?.cancel()
+        sleepTask?.cancel()
+        cloud.flush()
+        cloud.stop()
+        downloads.shutDown()
+        lockScreen.update(nil, token: { _ in nil })
+        lockScreen.unregister()
     }
 
     /// Drops the lists and covers kept on this device; the next visit loads them again.

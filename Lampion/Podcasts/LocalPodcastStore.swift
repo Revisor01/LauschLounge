@@ -36,11 +36,17 @@ final class LocalPodcastStore {
     private var subscriptionsFile: URL { folder.appending(path: "subscriptions.json") }
     private var statesFile: URL { folder.appending(path: "states.json") }
 
-    init(folder: URL = URL.applicationSupportDirectory.appending(path: "Podcasts")) {
+    init(folder: URL = ActiveProfile.support.appending(path: "Podcasts")) {
         self.folder = folder
     }
 
     var isEmpty: Bool { subscriptions.isEmpty }
+
+    /// The owner's shows, for taking over into a child's profile.
+    nonisolated static func ownerSubscriptions() -> [PodcastSubscription] {
+        let file = ProfileScope.folder(.applicationSupportDirectory, for: ListenerProfile.mainId).appending(path: "Podcasts/subscriptions.json")
+        return (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([PodcastSubscription].self, from: $0) } ?? []
+    }
 
     /// Reads what was stored, off the main thread: a few dozen shows with their episodes are megabytes.
     func load() async {

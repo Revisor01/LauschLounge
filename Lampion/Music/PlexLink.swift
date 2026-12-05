@@ -19,8 +19,8 @@ final class PlexLink {
     private(set) var accountName: String?
     private(set) var isSignedIn: Bool
 
-    @ObservationIgnored private let accountKey = KeychainItem(service: "de.godsapp.lampion.plex")
-    @ObservationIgnored private let serverKey = KeychainItem(service: "de.godsapp.lampion.plex.server")
+    @ObservationIgnored private let accountKey = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex"))
+    @ObservationIgnored private let serverKey = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex.server"))
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     /// The address that answered last; tried first next time.
     @ObservationIgnored private var reachedAddress: URL?
@@ -35,7 +35,7 @@ final class PlexLink {
     let clientId: String
 
     init() {
-        let defaults = UserDefaults.standard
+        let defaults = ActiveProfile.defaults
         if let known = defaults.string(forKey: Self.clientIdKey) {
             clientId = known
         } else {
@@ -44,7 +44,7 @@ final class PlexLink {
         }
         serverName = defaults.string(forKey: Self.serverNameKey)
         accountName = defaults.string(forKey: Self.accountNameKey)
-        isSignedIn = KeychainItem(service: "de.godsapp.lampion.plex.server").value?.isEmpty == false
+        isSignedIn = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex.server")).value?.isEmpty == false
     }
 
     /// Opens the sign-in: a code at plex.tv that the person confirms, then the server is chosen.
@@ -81,7 +81,7 @@ final class PlexLink {
         cancelSignIn()
         accountKey.save("")
         serverKey.save("")
-        for key in [Self.serverIdKey, Self.serverNameKey, Self.addressesKey, Self.accountNameKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [Self.serverIdKey, Self.serverNameKey, Self.addressesKey, Self.accountNameKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         serverName = nil
         accountName = nil
         reachedAddress = nil
@@ -96,7 +96,7 @@ final class PlexLink {
         }
         accountKey.save(token)
         serverKey.save(server.accessToken ?? token)
-        let defaults = UserDefaults.standard
+        let defaults = ActiveProfile.defaults
         defaults.set(server.clientIdentifier, forKey: Self.serverIdKey)
         defaults.set(server.name, forKey: Self.serverNameKey)
         defaults.set(server.addressesToTry.map(\.absoluteString), forKey: Self.addressesKey)
@@ -116,13 +116,13 @@ final class PlexLink {
     private func keepAccountName(_ name: String?) {
         guard let name else { return }
         accountName = name
-        UserDefaults.standard.set(name, forKey: Self.accountNameKey)
+        ActiveProfile.defaults.set(name, forKey: Self.accountNameKey)
     }
 
     /// The music library at the address that answered last; covers need an address right away.
     var musicClientNow: PlexMusicClient? {
         guard let token = serverKey.value, !token.isEmpty else { return nil }
-        let stored = (UserDefaults.standard.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
+        let stored = (ActiveProfile.defaults.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
         guard let address = reachedAddress ?? stored.first else { return nil }
         return PlexMusicClient(base: address, token: token, clientId: clientId)
     }
@@ -136,7 +136,7 @@ final class PlexLink {
     /// The server at the first address that answers: at home the local one, on the go the remote or relay.
     func client() async throws -> PlexServerClient {
         guard let token = serverKey.value, !token.isEmpty else { throw MAError.authenticationFailed }
-        let stored = (UserDefaults.standard.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
+        let stored = (ActiveProfile.defaults.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
         let addresses = (reachedAddress.map { [$0] } ?? []) + stored.filter { $0 != reachedAddress }
         for address in addresses {
             let candidate = PlexServerClient(base: address, token: token, clientId: clientId)

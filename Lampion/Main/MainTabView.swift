@@ -38,7 +38,7 @@ struct MainTabView: View {
         .sheet(isPresented: $model.showsNowPlaying) {
             NowPlayingView()
         }
-        .sheet(isPresented: $showsSettings) {
+        .sheet(isPresented: $showsSettings, onDismiss: { model.parentUnlocked = false }) {
             SettingsView()
         }
         .sheet(isPresented: $showsHistory) {
@@ -71,6 +71,9 @@ struct MainTabView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         BackgroundActivityButton()
                     }
+                    ToolbarItem(placement: .topBarLeading) {
+                        ProfileButton()
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         AirPlayButton(usesTint: true)
                             .accessibilityLabel("Speaker")
@@ -79,7 +82,13 @@ struct MainTabView: View {
                         Button("History", systemImage: "clock.arrow.circlepath") { showsHistory = true }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                        if model.isLocked {
+                            Button("For Parents", systemImage: "lock") {
+                                Task { if await model.unlockForParents() { showsSettings = true } }
+                            }
+                        } else {
+                            Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                        }
                     }
                 }
                 .navigationDestination(for: MediaItem.self) { CollectionView(item: $0) }

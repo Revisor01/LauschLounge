@@ -9,8 +9,8 @@ final class ListeningServicesStore {
     private(set) var listenBrainzUser: String?
     private(set) var lastFMUser: String?
 
-    @ObservationIgnored private let listenBrainzToken = KeychainItem(service: "de.godsapp.lampion.listenbrainz")
-    @ObservationIgnored private let lastFMSession = KeychainItem(service: "de.godsapp.lampion.lastfm")
+    @ObservationIgnored private let listenBrainzToken = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.listenbrainz"))
+    @ObservationIgnored private let lastFMSession = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.lastfm"))
     private static let listenBrainzKey = "listenbrainz.user"
     private static let lastFMKey = "lastfm.user"
 
@@ -23,8 +23,8 @@ final class ListeningServicesStore {
     }()
 
     init() {
-        listenBrainzUser = UserDefaults.standard.string(forKey: Self.listenBrainzKey)
-        lastFMUser = UserDefaults.standard.string(forKey: Self.lastFMKey)
+        listenBrainzUser = ActiveProfile.defaults.string(forKey: Self.listenBrainzKey)
+        lastFMUser = ActiveProfile.defaults.string(forKey: Self.lastFMKey)
     }
 
     var offersLastFM: Bool { lastFMApp != nil }
@@ -38,7 +38,7 @@ final class ListeningServicesStore {
             let (data, _) = try await URLSession.shared.data(for: ListenBrainz.validateRequest(token: clean))
             let name = try ListenBrainz.userName(from: data)
             listenBrainzToken.save(clean)
-            UserDefaults.standard.set(name, forKey: Self.listenBrainzKey)
+            ActiveProfile.defaults.set(name, forKey: Self.listenBrainzKey)
             listenBrainzUser = name
             return nil
         } catch MAError.invalidCredentials {
@@ -50,7 +50,7 @@ final class ListeningServicesStore {
 
     func disconnectListenBrainz() {
         listenBrainzToken.save("")
-        UserDefaults.standard.removeObject(forKey: Self.listenBrainzKey)
+        ActiveProfile.defaults.removeObject(forKey: Self.listenBrainzKey)
         listenBrainzUser = nil
     }
 
@@ -62,7 +62,7 @@ final class ListeningServicesStore {
             let (data, _) = try await URLSession.shared.data(for: request)
             let session = try LastFM.session(from: data)
             lastFMSession.save(session.key)
-            UserDefaults.standard.set(session.name, forKey: Self.lastFMKey)
+            ActiveProfile.defaults.set(session.name, forKey: Self.lastFMKey)
             lastFMUser = session.name
             return nil
         } catch MAError.invalidCredentials {
@@ -74,7 +74,7 @@ final class ListeningServicesStore {
 
     func disconnectLastFM() {
         lastFMSession.save("")
-        UserDefaults.standard.removeObject(forKey: Self.lastFMKey)
+        ActiveProfile.defaults.removeObject(forKey: Self.lastFMKey)
         lastFMUser = nil
     }
 

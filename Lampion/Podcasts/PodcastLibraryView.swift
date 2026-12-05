@@ -8,8 +8,8 @@ struct PodcastLibraryView: View {
     }
 
     @Environment(AppModel.self) private var model
-    @AppStorage("podcasts.section") private var sectionRaw = Section.new.rawValue
-    @AppStorage("podcasts.feedUnplayedOnly") private var unplayedOnly = false
+    @AppStorage("podcasts.section", store: ActiveProfile.defaults) private var sectionRaw = Section.new.rawValue
+    @AppStorage("podcasts.feedUnplayedOnly", store: ActiveProfile.defaults) private var unplayedOnly = false
     @State private var search = ""
     @State private var adding = false
     @State private var exportFile: URL?
@@ -70,16 +70,18 @@ struct PodcastLibraryView: View {
                 Label("Downloaded", systemImage: "arrow.down.circle")
             }
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu("Podcasts", systemImage: "plus") {
-                Button("Add Podcast", systemImage: "magnifyingglass") { adding = true }
-                if !feeds.isEmpty, let exportFile {
-                    ShareLink(item: exportFile) {
-                        Label("Export as OPML", systemImage: "square.and.arrow.up")
+        if !model.isLocked {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("Podcasts", systemImage: "plus") {
+                    Button("Add Podcast", systemImage: "magnifyingglass") { adding = true }
+                    if !feeds.isEmpty, let exportFile {
+                        ShareLink(item: exportFile) {
+                            Label("Export as OPML", systemImage: "square.and.arrow.up")
+                        }
                     }
                 }
+                .task(id: feeds.subscriptions.count) { exportFile = writeExport() }
             }
-            .task(id: feeds.subscriptions.count) { exportFile = writeExport() }
         }
     }
 
@@ -213,10 +215,16 @@ struct PodcastLibraryView: View {
                 ContentUnavailableView {
                     Label("No podcasts yet", systemImage: "mic")
                 } description: {
-                    Text("Find a podcast by name, paste its feed address, or import the list from another podcast app.")
+                    if model.isLocked {
+                        Text("Parents choose the podcasts for this profile in the settings.")
+                    } else {
+                        Text("Find a podcast by name, paste its feed address, or import the list from another podcast app.")
+                    }
                 } actions: {
-                    Button("Add Podcast") { adding = true }
-                        .buttonStyle(.borderedProminent)
+                    if !model.isLocked {
+                        Button("Add Podcast") { adding = true }
+                            .buttonStyle(.borderedProminent)
+                    }
                 }
             }
         } else if !search.isEmpty, section == .shows, podcasts.allSatisfy({ !matches($0) }) {

@@ -4,7 +4,7 @@ import LampionKit
 /// The current item in one line, with play and pause.
 struct MiniPlayer: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(SkipSetting.forwardKey) private var storedForward = 30
+    @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var storedForward = 30
 
     private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
 

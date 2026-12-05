@@ -9,7 +9,7 @@ final class CloudSync {
     /// On unless switched off; without an iCloud account the store simply stays local.
     var isEnabled: Bool {
         didSet {
-            UserDefaults.standard.set(isEnabled, forKey: Self.enabledKey)
+            ActiveProfile.defaults.set(isEnabled, forKey: Self.enabledKey)
             if isEnabled { start() }
         }
     }
@@ -30,8 +30,19 @@ final class CloudSync {
     private static let episodesKey = "episodes.v1"
     private static let stationsKey = "stations.v1"
 
-    init() {
-        isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
+    /// Whether this profile may use iCloud at all.
+    let allowed: Bool
+
+    init(allowed: Bool = true) {
+        self.allowed = allowed
+        isEnabled = allowed && (ActiveProfile.defaults.object(forKey: Self.enabledKey) as? Bool ?? true)
+    }
+
+    /// Stops listening, so a model that was replaced takes no more changes.
+    func stop() {
+        flushTask?.cancel()
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
     }
 
     /// Listens for changes from other devices and merges what this device has into iCloud once.

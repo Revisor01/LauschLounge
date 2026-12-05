@@ -8,9 +8,9 @@ struct AudiobookShelfView: View {
     }
 
     @Environment(AppModel.self) private var model
-    @AppStorage("audiobooks.section") private var sectionRaw = Section.home.rawValue
-    @AppStorage("audiobooks.sort") private var sortRaw = ShelfSort.recent.rawValue
-    @AppStorage("audiobooks.grid") private var asGrid = false
+    @AppStorage("audiobooks.section", store: ActiveProfile.defaults) private var sectionRaw = Section.home.rawValue
+    @AppStorage("audiobooks.sort", store: ActiveProfile.defaults) private var sortRaw = ShelfSort.recent.rawValue
+    @AppStorage("audiobooks.grid", store: ActiveProfile.defaults) private var asGrid = false
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 

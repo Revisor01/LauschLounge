@@ -1,0 +1,75 @@
+import Foundation
+import Testing
+@testable import LampionKit
+
+@Suite("Profile")
+struct ListenerProfilesTests {
+    @Test func startsWithTheOwnerOnly() {
+        let registry = ProfileRegistry()
+        #expect(registry.profiles.map(\.id) == ["main"])
+        #expect(registry.active.isMain)
+        #expect(registry.children.isEmpty)
+    }
+
+    @Test func childIsAddedAndActivated() {
+        var registry = ProfileRegistry()
+        let child = registry.addChild(named: "  Kinder ", id: "k1")
+        #expect(child.name == "Kinder")
+        #expect(child.isChild)
+        registry.activate("k1")
+        #expect(registry.active.id == "k1")
+        // Unbekannte Profile ändern nichts.
+        registry.activate("gibt-es-nicht")
+        #expect(registry.active.id == "k1")
+    }
+
+    @Test func leavingAChildNeedsTheOwner() {
+        var registry = ProfileRegistry()
+        registry.addChild(named: "Kinder", id: "k1")
+        registry.addChild(named: "Ole", id: "k2")
+        // Vom eigenen Profil ins Kinderprofil geht es ohne Entsperren.
+        #expect(registry.needsUnlock(toActivate: "k1") == false)
+        registry.activate("k1")
+        #expect(registry.needsUnlock(toActivate: "main") == true)
+        #expect(registry.needsUnlock(toActivate: "k2") == true)
+        #expect(registry.needsUnlock(toActivate: "k1") == false)
+    }
+
+    @Test func ownerStaysAndRemovingTheActiveGoesHome() {
+        var registry = ProfileRegistry()
+        registry.addChild(named: "Kinder", id: "k1")
+        #expect(registry.remove("main") == false)
+        registry.activate("k1")
+        #expect(registry.remove("k1") == true)
+        #expect(registry.active.isMain)
+        #expect(registry.remove("k1") == false)
+    }
+
+    @Test func renameTrims() {
+        var registry = ProfileRegistry()
+        registry.addChild(named: "Kinder", id: "k1")
+        registry.rename("k1", to: " Mia ")
+        #expect(registry.profile("k1")?.name == "Mia")
+    }
+
+    @Test func survivesSaving() throws {
+        var registry = ProfileRegistry(ownerName: "Simon")
+        registry.addChild(named: "Kinder", id: "k1")
+        registry.activate("k1")
+        let copy = try JSONDecoder().decode(ProfileRegistry.self, from: JSONEncoder().encode(registry))
+        #expect(copy == registry)
+    }
+
+    @Test func ownerKeepsTheOldPlaces() {
+        let base = URL(filePath: "/daten/Podcasts")
+        #expect(ProfileScope.defaultsSuite(for: "main") == nil)
+        #expect(ProfileScope.service("de.godsapp.lampion.plex", for: "main") == "de.godsapp.lampion.plex")
+        #expect(ProfileScope.folder(base, for: "main") == base)
+    }
+
+    @Test func childGetsPlacesOfItsOwn() {
+        #expect(ProfileScope.defaultsSuite(for: "k1") == "de.godsapp.lampion.profile.k1")
+        #expect(ProfileScope.service("de.godsapp.lampion.plex", for: "k1") == "de.godsapp.lampion.plex.profile.k1")
+        #expect(ProfileScope.folder(URL(filePath: "/daten"), for: "k1").path() == "/daten/Profiles/k1/")
+    }
+}

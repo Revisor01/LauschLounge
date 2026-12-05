@@ -5,7 +5,7 @@ import LampionKit
 /// Entry point of Lampion.
 @main
 struct LampionApp: App {
-    @State private var model = AppModel.shared
+    @State private var session = ProfileSession.shared
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -16,17 +16,20 @@ struct LampionApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(model)
+                // A new profile starts with fresh screens, so nothing of the one before stays open.
+                .id(session.active.id)
+                .environment(session.model)
+                .environment(session)
                 .onOpenURL { url in
-                    if url.host() == "now-playing", model.isSetUp { model.showsNowPlaying = true }
+                    if url.host() == "now-playing", session.model.isSetUp { session.model.showsNowPlaying = true }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
-            model.scenePhaseChanged(phase)
+            session.model.scenePhaseChanged(phase)
         }
         // The model's download session takes the finished files; the system only needs the app awake.
         .backgroundTask(.urlSession(DownloadManager.sessionIdentifier)) {}
-        .backgroundTask(.appRefresh(AppModel.refreshTask)) { [model] in await model.backgroundRefresh() }
+        .backgroundTask(.appRefresh(AppModel.refreshTask)) { await AppModel.shared.backgroundRefresh() }
     }
 }
 

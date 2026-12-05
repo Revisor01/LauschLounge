@@ -11,15 +11,15 @@ final class AudiobookshelfLink {
     /// The account the key belongs to.
     private(set) var userName: String?
 
-    @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.audiobookshelf")
+    @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf"))
     private static let serverKey = "audiobookshelf.server"
     private static let userKey = "audiobookshelf.user"
 
     init() {
-        let stored = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
+        let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
-        userName = UserDefaults.standard.string(forKey: Self.userKey)
-        isConnected = stored != nil && KeychainItem(service: "de.godsapp.lampion.audiobookshelf").value?.isEmpty == false
+        userName = ActiveProfile.defaults.string(forKey: Self.userKey)
+        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf")).value?.isEmpty == false
     }
 
     var key: String? { keychain.value.flatMap { $0.isEmpty ? nil : $0 } }
@@ -55,7 +55,7 @@ final class AudiobookshelfLink {
         } catch {
             return error.localizedDescription
         }
-        UserDefaults.standard.set(url.absoluteString, forKey: Self.serverKey)
+        ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
         keychain.save(cleanKey)
         server = url
         isConnected = true
@@ -71,13 +71,13 @@ final class AudiobookshelfLink {
 
     private func keepUserName(_ name: String) {
         userName = name
-        UserDefaults.standard.set(name, forKey: Self.userKey)
+        ActiveProfile.defaults.set(name, forKey: Self.userKey)
     }
 
     func remove() {
         keychain.save("")
-        UserDefaults.standard.removeObject(forKey: Self.serverKey)
-        UserDefaults.standard.removeObject(forKey: Self.userKey)
+        ActiveProfile.defaults.removeObject(forKey: Self.serverKey)
+        ActiveProfile.defaults.removeObject(forKey: Self.userKey)
         server = nil
         userName = nil
         isConnected = false
@@ -137,9 +137,9 @@ final class BookStore {
 
     init(link: AudiobookshelfLink) {
         self.link = link
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let base = ActiveProfile.caches
         cache = DiskCache(directory: base.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let support = ActiveProfile.support
         shelf = DiskCache(directory: support.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
         books = cache.load([MediaItem].self, key: "books") ?? []
         series = cache.load([AudiobookSeries].self, key: "series") ?? []
@@ -452,12 +452,12 @@ final class BookStore {
     private static let pendingKey = "audiobookshelf.pending"
 
     private static func loadPending() -> [String: PendingProgress] {
-        guard let data = UserDefaults.standard.data(forKey: pendingKey) else { return [:] }
+        guard let data = ActiveProfile.defaults.data(forKey: pendingKey) else { return [:] }
         return (try? JSONDecoder().decode([String: PendingProgress].self, from: data)) ?? [:]
     }
 
     private func savePending() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
     }
 
     static func uri(of itemId: String) -> String { "abs://audiobook/\(itemId)" }

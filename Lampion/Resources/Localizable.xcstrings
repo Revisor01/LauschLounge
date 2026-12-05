@@ -214,6 +214,16 @@
         }
       }
     },
+    "A children's profile plays only what you choose for it and has accounts of its own. Leaving it asks for Face ID or the device code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Kinderprofil spielt nur, was du dafür auswählst, und hat eigene Konten. Wer es verlassen will, braucht Face ID oder den Gerätecode."
+          }
+        }
+      }
+    },
     "A short note when a new episode appears. The iPhone decides how often Lampion may look in the background.": {
       "localizations": {
         "de": {
@@ -230,6 +240,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Children's Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderprofil hinzufügen"
           }
         }
       }
@@ -604,6 +634,16 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
     "Cancel Download": {
       "localizations": {
         "de": {
@@ -660,6 +700,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Folgen werden gesucht …"
+          }
+        }
+      }
+    },
+    "Children's Stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kindersender"
           }
         }
       }
@@ -1234,6 +1284,16 @@
         }
       }
     },
+    "For Parents": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Eltern"
+          }
+        }
+      }
+    },
     "Forward %lld seconds": {
       "localizations": {
         "de": {
@@ -1484,6 +1544,16 @@
         }
       }
     },
+    "Its accounts, downloads and listening history on this iPhone go with it. The servers keep their accounts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine Konten, Downloads und sein Hörverlauf auf diesem iPhone werden mit entfernt. Die Konten auf den Servern bleiben."
+          }
+        }
+      }
+    },
     "Jellyfin": {
       "localizations": {
         "de": {
@@ -1580,6 +1650,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktuell"
+          }
+        }
+      }
+    },
+    "Leave Children's Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderprofil verlassen"
+          }
+        }
+      }
+    },
+    "Leave the children's profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderprofil verlassen"
           }
         }
       }
@@ -1794,6 +1884,16 @@
         }
       }
     },
+    "Me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich"
+          }
+        }
+      }
+    },
     "Medium": {
       "localizations": {
         "de": {
@@ -1864,6 +1964,16 @@
         }
       }
     },
+    "Music and audiobooks come from the accounts below: give this profile an account on your server that sees only the children's libraries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik und Hörbücher kommen über die Konten unten: Lege für dieses Profil auf deinem Server ein Konto an, das nur die Kinderbibliotheken sieht."
+          }
+        }
+      }
+    },
     "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. The password stays in this iPhone's keychain and never travels to the server itself.": {
       "localizations": {
         "de": {
@@ -1890,6 +2000,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Musik erscheint mit Plex, Jellyfin oder einem Subsonic-Server, Hörbücher mit Audiobookshelf."
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
           }
         }
       }
@@ -1930,6 +2050,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neu"
+          }
+        }
+      }
+    },
+    "New Children's Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Kinderprofil"
           }
         }
       }
@@ -2044,6 +2174,16 @@
         }
       }
     },
+    "No favorite stations in your profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Lieblingssender in deinem Profil"
+          }
+        }
+      }
+    },
     "No music downloaded": {
       "localizations": {
         "de": {
@@ -2074,6 +2214,16 @@
         }
       }
     },
+    "No podcasts in your profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Podcasts in deinem Profil"
+          }
+        }
+      }
+    },
     "No podcasts yet": {
       "localizations": {
         "de": {
@@ -2090,6 +2240,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Reihen"
+          }
+        }
+      }
+    },
+    "No stations yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Sender"
           }
         }
       }
@@ -2344,6 +2504,16 @@
         }
       }
     },
+    "Open the settings of the children's profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen des Kinderprofils öffnen"
+          }
+        }
+      }
+    },
     "Order": {
       "localizations": {
         "de": {
@@ -2400,6 +2570,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eigene Farbe"
+          }
+        }
+      }
+    },
+    "Parents choose the podcasts for this profile in the settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Eltern wählen die Podcasts für dieses Profil in den Einstellungen aus."
+          }
+        }
+      }
+    },
+    "Parents choose the stations for this profile in the settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Eltern wählen die Sender für dieses Profil in den Einstellungen aus."
           }
         }
       }
@@ -2674,6 +2864,16 @@
         }
       }
     },
+    "Podcasts from My Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasts aus meinem Profil"
+          }
+        }
+      }
+    },
     "Popular": {
       "localizations": {
         "de": {
@@ -2720,6 +2920,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorheriger Titel"
+          }
+        }
+      }
+    },
+    "Profiles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
           }
         }
       }
@@ -2964,6 +3174,16 @@
         }
       }
     },
+    "Remove Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil entfernen"
+          }
+        }
+      }
+    },
     "Remove Rating": {
       "localizations": {
         "de": {
@@ -3000,6 +3220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Downloads entfernen?"
+          }
+        }
+      }
+    },
+    "Remove this profile?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Profil entfernen?"
           }
         }
       }
@@ -3514,6 +3744,26 @@
         }
       }
     },
+    "Stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender"
+          }
+        }
+      }
+    },
+    "Stations from My Favorites": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender aus meinen Favoriten"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "de": {
@@ -3540,6 +3790,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wisch auf einer Folge nach rechts oder öffne sie zum Laden. Downloads spielen ohne Verbindung, auch unterwegs."
+          }
+        }
+      }
+    },
+    "Switch to This Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu diesem Profil wechseln"
           }
         }
       }
@@ -3640,6 +3900,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server nimmt diesen Namen und dieses Passwort nicht an."
+          }
+        }
+      }
+    },
+    "Then open the lock at the top right to add the profile's servers, podcasts and stations.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe dann oben rechts auf das Schloss, um Server, Podcasts und Sender für das Profil einzurichten."
           }
         }
       }

@@ -13,7 +13,7 @@ enum SkipSetting {
 
     /// The symbols exist only for these steps, so anything else falls back to the default.
     private static func stored(_ key: String, choices: [Int], fallback: Int) -> Int {
-        let value = UserDefaults.standard.integer(forKey: key)
+        let value = ActiveProfile.defaults.integer(forKey: key)
         return choices.contains(value) ? value : fallback
     }
 }
@@ -26,7 +26,7 @@ enum FinishSetting {
 
     static func percent(for type: MediaType) -> Int {
         let key = type == .audiobook ? audiobookKey : episodeKey
-        let value = UserDefaults.standard.integer(forKey: key)
+        let value = ActiveProfile.defaults.integer(forKey: key)
         return FinishRule.choices.contains(value) ? value : 100
     }
 }

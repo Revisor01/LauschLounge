@@ -4,8 +4,8 @@ import LampionKit
 /// Large artwork, position, transport and volume of what plays.
 struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(SkipSetting.forwardKey) private var storedForward = 30
-    @AppStorage(SkipSetting.backKey) private var storedBack = 15
+    @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var storedForward = 30
+    @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var storedBack = 15
     @Environment(\.dismiss) private var dismiss
     @State private var glow = Theme.glow
     @State private var scrubbing: Double?

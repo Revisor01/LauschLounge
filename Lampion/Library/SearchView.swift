@@ -111,8 +111,10 @@ struct SearchView: View {
 
         async let foundMusic = model.showsMusic ? model.music.search(needle) : MusicLibrary.Found()
         async let foundBooks = model.showsAudiobooks ? await model.books.search(needle)?.books ?? [] : []
-        async let foundStations = model.showsRadio ? (try? await model.radio.search(needle)) ?? [] : []
-        async let foundDirectory = model.showsPodcasts ? (try? await PodcastSearch.search(needle)) ?? [] : []
+        // A locked child's profile finds only what it holds; servers answer for the child's own account.
+        let open = !model.isLocked
+        async let foundStations = model.showsRadio && open ? (try? await model.radio.search(needle)) ?? [] : []
+        async let foundDirectory = model.showsPodcasts && open ? (try? await PodcastSearch.search(needle)) ?? [] : []
         let results = await (foundMusic, foundBooks, foundStations, foundDirectory)
         guard !Task.isCancelled else { return }
         music = results.0

@@ -10,18 +10,18 @@ enum MusicSetting {
     static let transcodedBytesPerSecond = 22_000.0
 
     /// On unless switched off, as in Plexamp.
-    static var autoplay: Bool { UserDefaults.standard.object(forKey: autoplayKey) as? Bool ?? true }
-    static var smallerDownloads: Bool { UserDefaults.standard.bool(forKey: smallerDownloadsKey) }
+    static var autoplay: Bool { ActiveProfile.defaults.object(forKey: autoplayKey) as? Bool ?? true }
+    static var smallerDownloads: Bool { ActiveProfile.defaults.bool(forKey: smallerDownloadsKey) }
 
     /// On unless switched off, as in Plexamp.
-    static var evensLoudness: Bool { UserDefaults.standard.object(forKey: loudnessKey) as? Bool ?? true }
+    static var evensLoudness: Bool { ActiveProfile.defaults.object(forKey: loudnessKey) as? Bool ?? true }
 }
 
 struct MusicSettingsView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(MusicSetting.loudnessKey) private var evensLoudness = true
-    @AppStorage(MusicSetting.smallerDownloadsKey) private var smallerDownloads = false
-    @AppStorage(MusicSetting.autoplayKey) private var autoplay = true
+    @AppStorage(MusicSetting.loudnessKey, store: ActiveProfile.defaults) private var evensLoudness = true
+    @AppStorage(MusicSetting.smallerDownloadsKey, store: ActiveProfile.defaults) private var smallerDownloads = false
+    @AppStorage(MusicSetting.autoplayKey, store: ActiveProfile.defaults) private var autoplay = true
 
     var body: some View {
         Form {

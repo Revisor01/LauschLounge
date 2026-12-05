@@ -24,6 +24,7 @@ final class NowPlayingCenter {
 
     var handler: ((Command) -> Void)?
     private var registered = false
+    private var targets: [(MPRemoteCommand, Any)] = []
     private var state: State?
     private var artwork: (url: URL, item: MPMediaItemArtwork)?
     private var artworkTask: Task<Void, Never>?
@@ -115,10 +116,18 @@ final class NowPlayingCenter {
     }
 
     private func add(_ command: MPRemoteCommand, _ make: @escaping @Sendable (MPRemoteCommandEvent) -> Command?) {
-        command.addTarget { [weak self] event in
+        let target = command.addTarget { [weak self] event in
             guard let value = make(event) else { return .commandFailed }
             Task { @MainActor in self?.handler?(value) }
             return .success
         }
+        targets.append((command, target))
+    }
+
+    /// Hands the buttons back, for when another profile's player takes over.
+    func unregister() {
+        for (command, target) in targets { command.removeTarget(target) }
+        targets = []
+        registered = false
     }
 }

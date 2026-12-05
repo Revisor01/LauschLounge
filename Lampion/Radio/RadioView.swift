@@ -12,8 +12,36 @@ struct RadioView: View {
     private var radio: RadioStore { model.radio }
 
     var body: some View {
+        if model.isLocked {
+            lockedList
+        } else {
+            openList
+        }
+    }
+
+    /// A locked child's profile plays only the stations its parents kept.
+    private var lockedList: some View {
+        List {
+            ForEach(radio.favorites) { StationRow(station: $0) }
+        }
+        .listStyle(.insetGrouped)
+        .overlay {
+            if radio.favorites.isEmpty {
+                ContentUnavailableView("No stations yet", systemImage: "dot.radiowaves.left.and.right",
+                                       description: Text("Parents choose the stations for this profile in the settings."))
+            }
+        }
+        .navigationTitle("Radio")
+    }
+
+    private var openList: some View {
         List {
             if query.isEmpty {
+                if model.profile.isChild, !radio.children.isEmpty {
+                    Section("Children's Stations") {
+                        ForEach(radio.children.filter { !radio.isFavorite($0) }) { StationRow(station: $0) }
+                    }
+                }
                 if !radio.favorites.isEmpty {
                     Section("Favorites") {
                         ForEach(radio.favorites) { StationRow(station: $0) }
@@ -52,6 +80,7 @@ struct RadioView: View {
         .navigationTitle("Radio")
         .searchable(text: $query, prompt: Text("Find a station"))
         .task { await radio.loadTop() }
+        .task { if model.profile.isChild { await radio.loadChildren() } }
         .task(id: query) { await search() }
     }
 
@@ -102,14 +131,16 @@ struct StationRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Button {
-                model.radio.toggleFavorite(station)
-            } label: {
-                Image(systemName: model.radio.isFavorite(station) ? "heart.fill" : "heart")
-                    .foregroundStyle(model.radio.isFavorite(station) ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
+            if !model.isLocked {
+                Button {
+                    model.radio.toggleFavorite(station)
+                } label: {
+                    Image(systemName: model.radio.isFavorite(station) ? "heart.fill" : "heart")
+                        .foregroundStyle(model.radio.isFavorite(station) ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(model.radio.isFavorite(station) ? Text("Remove from Favorites") : Text("Add to Favorites"))
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(model.radio.isFavorite(station) ? Text("Remove from Favorites") : Text("Add to Favorites"))
         }
     }
 }

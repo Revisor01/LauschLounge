@@ -7,7 +7,7 @@ struct AudiobookDetailView: View {
     let item: MediaItem
     @State private var full: MediaItem?
     @State private var glow = Theme.glow
-    @AppStorage("audiobooks.chapters.open") private var chaptersOpen = false
+    @AppStorage("audiobooks.chapters.open", store: ActiveProfile.defaults) private var chaptersOpen = false
 
     private var book: MediaItem { full ?? item }
 

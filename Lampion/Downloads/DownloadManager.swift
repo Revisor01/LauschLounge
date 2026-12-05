@@ -53,7 +53,7 @@ final class DownloadManager {
     func isPending(_ item: MediaItem) -> Bool { pending.keys.contains { Self.owner(of: $0) == item.uri } }
 
     init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let support = ActiveProfile.support
         var folder = support.appending(path: "Lampion/Downloads", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
@@ -77,6 +77,12 @@ final class DownloadManager {
     }
 
     func record(for item: MediaItem) -> DownloadRecord? { index.record(for: item) }
+
+    /// Lets go of the background session before another profile opens its own under the same name; its downloads start again with it.
+    func shutDown() {
+        relay.owner = nil
+        session.invalidateAndCancel()
+    }
 
     func isDownloading(_ item: MediaItem) -> Bool { progress[item.uri] != nil }
 

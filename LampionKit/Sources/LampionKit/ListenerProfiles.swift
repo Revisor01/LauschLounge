@@ -1,0 +1,80 @@
+import Foundation
+
+/// Someone who listens on this device: the owner, or a child with a locked profile of its own.
+public struct ListenerProfile: Codable, Sendable, Hashable, Identifiable {
+    public static let mainId = "main"
+
+    public let id: String
+    public var name: String
+    public var isChild: Bool
+
+    public init(id: String, name: String, isChild: Bool) {
+        self.id = id
+        self.name = name
+        self.isChild = isChild
+    }
+
+    public var isMain: Bool { id == Self.mainId }
+}
+
+/// The profiles of this device and which one is listening now.
+public struct ProfileRegistry: Codable, Sendable, Equatable {
+    public private(set) var profiles: [ListenerProfile]
+    public private(set) var activeId: String
+
+    public init(ownerName: String = "") {
+        profiles = [ListenerProfile(id: ListenerProfile.mainId, name: ownerName, isChild: false)]
+        activeId = ListenerProfile.mainId
+    }
+
+    public var active: ListenerProfile { profiles.first { $0.id == activeId } ?? profiles[0] }
+    public var children: [ListenerProfile] { profiles.filter(\.isChild) }
+
+    public func profile(_ id: String) -> ListenerProfile? { profiles.first { $0.id == id } }
+
+    @discardableResult
+    public mutating func addChild(named name: String, id: String = UUID().uuidString) -> ListenerProfile {
+        let child = ListenerProfile(id: id, name: name.trimmingCharacters(in: .whitespacesAndNewlines), isChild: true)
+        profiles.append(child)
+        return child
+    }
+
+    public mutating func rename(_ id: String, to name: String) {
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+        profiles[index].name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The owner's profile stays; removing the one listening now goes back to the owner.
+    @discardableResult
+    public mutating func remove(_ id: String) -> Bool {
+        guard id != ListenerProfile.mainId, profiles.contains(where: { $0.id == id }) else { return false }
+        profiles.removeAll { $0.id == id }
+        if activeId == id { activeId = ListenerProfile.mainId }
+        return true
+    }
+
+    public mutating func activate(_ id: String) {
+        guard profiles.contains(where: { $0.id == id }) else { return }
+        activeId = id
+    }
+
+    /// A child's profile is only left after the device owner proves who they are.
+    public func needsUnlock(toActivate id: String) -> Bool {
+        active.isChild && id != activeId
+    }
+}
+
+/// Where a profile keeps its settings, accounts and files; the owner's stay where they always were.
+public enum ProfileScope {
+    public static func defaultsSuite(for id: String) -> String? {
+        id == ListenerProfile.mainId ? nil : "de.godsapp.lampion.profile.\(id)"
+    }
+
+    public static func service(_ base: String, for id: String) -> String {
+        id == ListenerProfile.mainId ? base : "\(base).profile.\(id)"
+    }
+
+    public static func folder(_ base: URL, for id: String) -> URL {
+        id == ListenerProfile.mainId ? base : base.appending(path: "Profiles/\(id)", directoryHint: .isDirectory)
+    }
+}

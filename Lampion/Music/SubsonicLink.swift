@@ -12,17 +12,17 @@ final class SubsonicLink {
     private(set) var serverName: String?
     private(set) var isConnected: Bool
 
-    @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.subsonic")
+    @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic"))
     private static let serverKey = "subsonic.server"
     private static let userKey = "subsonic.user"
     private static let nameKey = "subsonic.name"
 
     init() {
-        let stored = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
+        let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
-        user = UserDefaults.standard.string(forKey: Self.userKey)
-        serverName = UserDefaults.standard.string(forKey: Self.nameKey)
-        isConnected = stored != nil && KeychainItem(service: "de.godsapp.lampion.subsonic").value?.isEmpty == false
+        user = ActiveProfile.defaults.string(forKey: Self.userKey)
+        serverName = ActiveProfile.defaults.string(forKey: Self.nameKey)
+        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic")).value?.isEmpty == false
     }
 
     var client: SubsonicClient? {
@@ -60,9 +60,9 @@ final class SubsonicLink {
         } catch {
             return error.localizedDescription
         }
-        UserDefaults.standard.set(url.absoluteString, forKey: Self.serverKey)
-        UserDefaults.standard.set(cleanUser, forKey: Self.userKey)
-        UserDefaults.standard.set(type, forKey: Self.nameKey)
+        ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
+        ActiveProfile.defaults.set(cleanUser, forKey: Self.userKey)
+        ActiveProfile.defaults.set(type, forKey: Self.nameKey)
         keychain.save(password)
         server = url
         user = cleanUser
@@ -73,7 +73,7 @@ final class SubsonicLink {
 
     func remove() {
         keychain.save("")
-        for key in [Self.serverKey, Self.userKey, Self.nameKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [Self.serverKey, Self.userKey, Self.nameKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         server = nil
         user = nil
         serverName = nil

@@ -10,29 +10,29 @@ final class JellyfinLink {
     private(set) var user: String?
     private(set) var isConnected: Bool
 
-    @ObservationIgnored private let keychain = KeychainItem(service: "de.godsapp.lampion.jellyfin")
+    @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin"))
     private static let serverKey = "jellyfin.server"
     private static let userKey = "jellyfin.user"
     private static let userIdKey = "jellyfin.userId"
     private static let deviceKey = "jellyfin.device"
 
     init() {
-        let stored = UserDefaults.standard.string(forKey: Self.serverKey).flatMap(URL.init(string:))
+        let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
-        user = UserDefaults.standard.string(forKey: Self.userKey)
-        isConnected = stored != nil && KeychainItem(service: "de.godsapp.lampion.jellyfin").value?.isEmpty == false
+        user = ActiveProfile.defaults.string(forKey: Self.userKey)
+        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin")).value?.isEmpty == false
     }
 
     /// Jellyfin tells its sessions apart by this id, so it stays the same for this installation.
     private var deviceId: String {
-        if let id = UserDefaults.standard.string(forKey: Self.deviceKey) { return id }
+        if let id = ActiveProfile.defaults.string(forKey: Self.deviceKey) { return id }
         let id = UUID().uuidString
-        UserDefaults.standard.set(id, forKey: Self.deviceKey)
+        ActiveProfile.defaults.set(id, forKey: Self.deviceKey)
         return id
     }
 
     var client: JellyfinClient? {
-        guard let server, let userId = UserDefaults.standard.string(forKey: Self.userIdKey), let token = keychain.value, !token.isEmpty else { return nil }
+        guard let server, let userId = ActiveProfile.defaults.string(forKey: Self.userIdKey), let token = keychain.value, !token.isEmpty else { return nil }
         return JellyfinClient(base: server, userId: userId, token: token, deviceId: deviceId)
     }
 
@@ -62,9 +62,9 @@ final class JellyfinLink {
         } catch {
             return error.localizedDescription
         }
-        UserDefaults.standard.set(url.absoluteString, forKey: Self.serverKey)
-        UserDefaults.standard.set(cleanUser, forKey: Self.userKey)
-        UserDefaults.standard.set(session.userId, forKey: Self.userIdKey)
+        ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
+        ActiveProfile.defaults.set(cleanUser, forKey: Self.userKey)
+        ActiveProfile.defaults.set(session.userId, forKey: Self.userIdKey)
         keychain.save(session.token)
         server = url
         user = cleanUser
@@ -74,7 +74,7 @@ final class JellyfinLink {
 
     func remove() {
         keychain.save("")
-        for key in [Self.serverKey, Self.userKey, Self.userIdKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [Self.serverKey, Self.userKey, Self.userIdKey] { ActiveProfile.defaults.removeObject(forKey: key) }
         server = nil
         user = nil
         isConnected = false
