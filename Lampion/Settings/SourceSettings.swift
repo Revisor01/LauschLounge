@@ -216,6 +216,13 @@ struct PlexSettingsSection: View {
                 if case .failed(let reason) = plex.signIn {
                     Text(reason).font(.footnote).foregroundStyle(.red)
                 }
+                if model.profile.isChild, PlexLink.ownerIsSignedIn {
+                    NavigationLink {
+                        PlexHomeUserPicker()
+                    } label: {
+                        Label("Choose a Plex Home User", systemImage: "person.2")
+                    }
+                }
             }
         } header: {
             Text("Plex")
@@ -303,5 +310,69 @@ struct AccountRow: View {
                 Text(verbatim: server)
             }
         }
+    }
+}
+
+/// The members of the owner's Plex Home; a managed account for children has no sign-in of its own.
+struct PlexHomeUserPicker: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var users: [Plex.HomeUser] = []
+    @State private var message: String?
+    @State private var asking: Plex.HomeUser?
+    @State private var pin = ""
+    @State private var working = false
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(users) { user in
+                    Button {
+                        if user.protected {
+                            pin = ""
+                            asking = user
+                        } else {
+                            Task { await choose(user, pin: nil) }
+                        }
+                    } label: {
+                        LabeledContent {
+                            if user.restricted { Text("Restricted") }
+                        } label: {
+                            Label { Text(verbatim: user.name) } icon: { Image(systemName: user.protected ? "lock" : "person") }
+                        }
+                    }
+                    .disabled(working)
+                }
+            } footer: {
+                Text("Restricted members are the managed accounts of your Plex Home. In Plex, choose which libraries each one sees.")
+            }
+            if let message {
+                Text(message).font(.footnote).foregroundStyle(.red)
+            }
+        }
+        .overlay { if users.isEmpty, message == nil { ProgressView() } }
+        .navigationTitle("Plex Home")
+        .task {
+            do {
+                users = try await model.plex.ownerHomeUsers()
+            } catch {
+                message = error.localizedDescription
+            }
+        }
+        .alert("PIN", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { user in
+            SecureField("PIN", text: $pin)
+                .keyboardType(.numberPad)
+            Button("Sign In") { Task { await choose(user, pin: pin) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { user in
+            Text("The PIN of \(user.name) in Plex.")
+        }
+    }
+
+    private func choose(_ user: Plex.HomeUser, pin: String?) async {
+        working = true
+        defer { working = false }
+        message = await model.plex.signIn(asHomeUser: user, pin: pin)
+        if message == nil { dismiss() }
     }
 }

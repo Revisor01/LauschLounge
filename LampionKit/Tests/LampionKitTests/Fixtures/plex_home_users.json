@@ -1,0 +1,5 @@
+{"id":5001,"name":"Beispiel Home","guestUserID":null,"guestUserUUID":null,"guestEnabled":false,"subscription":true,"users":[
+{"id":1001,"uuid":"a1b2c3d4e5f60718","title":"Anna","username":"anna.beispiel","email":"anna@example.org","friendlyName":null,"thumb":"https://plex.tv/users/a1b2c3d4e5f60718/avatar","hasPassword":true,"restricted":false,"updatedAt":1700000000,"restrictionProfile":null,"admin":true,"guest":false,"protected":true,"pin":"0000000000000000000000000000000000000000000000000000000000000000"},
+{"id":1002,"uuid":"b2c3d4e5f6071829","title":"Ben","username":"ben.beispiel","email":"ben@example.org","friendlyName":null,"thumb":"https://plex.tv/users/b2c3d4e5f6071829/avatar","hasPassword":true,"restricted":false,"updatedAt":1700000001,"restrictionProfile":null,"admin":false,"guest":false,"protected":false},
+{"id":1003,"uuid":"c3d4e5f607182930","title":"Kinder","username":null,"email":null,"friendlyName":"Kinderzimmer","thumb":"https://plex.tv/users/c3d4e5f607182930/avatar","hasPassword":false,"restricted":true,"updatedAt":1700000002,"restrictionProfile":"little_kid","admin":false,"guest":false,"protected":false}
+]}

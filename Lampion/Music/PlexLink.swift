@@ -107,6 +107,36 @@ final class PlexLink {
         keepAccountName(try? await account.user(token: token).name)
     }
 
+    /// The owner's plex.tv sign-in, which lists the members of the Plex Home.
+    private static var ownerToken: String? {
+        KeychainItem(service: ProfileScope.service("de.godsapp.lampion.plex", for: ListenerProfile.mainId)).value.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static var ownerIsSignedIn: Bool { ownerToken != nil }
+
+    func ownerHomeUsers() async throws -> [Plex.HomeUser] {
+        guard let owner = Self.ownerToken else { throw MAError.notConnected }
+        return try await PlexAccount(clientId: clientId).homeUsers(token: owner)
+    }
+
+    /// Signs this profile in as a member of the owner's Plex Home, on the owner's server; returns a message when it fails.
+    func signIn(asHomeUser user: Plex.HomeUser, pin: String?) async -> String? {
+        guard let owner = Self.ownerToken else { return String(localized: "Sign in with Plex in your own profile first.") }
+        let account = PlexAccount(clientId: clientId)
+        // The owner's profile keeps its settings in the standard defaults.
+        let ownerServer = UserDefaults.standard.string(forKey: Self.serverIdKey)
+        do {
+            let token = try await account.switchUser(uuid: user.uuid, pin: pin, token: owner)
+            try await finish(token: token, account: account, preferredServer: ownerServer)
+            if case .failed(let reason) = signIn { return reason }
+            return nil
+        } catch MAError.invalidCredentials {
+            return String(localized: "Plex does not accept this PIN.")
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// Sign-ins from before the name was kept learn it once.
     func loadAccountName() async {
         guard isSignedIn, accountName == nil, let token = accountKey.value, !token.isEmpty else { return }

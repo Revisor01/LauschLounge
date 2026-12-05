@@ -44,6 +44,33 @@ struct PlexTests {
         #expect(user.restricted == true)
     }
 
+    // Aufbau am 05.12.2026 von plex.tv/api/v2/home/users abgelesen, Werte erfunden.
+    @Test func homeUsersWithRestrictedFirst() throws {
+        let users = try Plex.homeUsers(from: fixture("plex_home_users"))
+        #expect(users.map(\.name) == ["Kinderzimmer", "Anna", "Ben"])
+        #expect(users[0].restricted == true)
+        #expect(users[0].protected == false)
+        #expect(users[1].protected == true)
+        #expect(users[1].admin == true)
+    }
+
+    @Test func switchingCarriesPinAndOwnerToken() throws {
+        let account = PlexAccount(clientId: "cid-1")
+        let request = account.switchRequest(uuid: "c3d4e5f607182930", pin: "1234", token: "tok-owner")
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == "/api/v2/home/users/c3d4e5f607182930/switch")
+        #expect(URLComponents(url: try #require(request.url), resolvingAgainstBaseURL: false)?.queryItems == [URLQueryItem(name: "pin", value: "1234")])
+        #expect(request.value(forHTTPHeaderField: "X-Plex-Token") == "tok-owner")
+        #expect(request.value(forHTTPHeaderField: "X-Plex-Client-Identifier") == "cid-1")
+        let open = account.switchRequest(uuid: "c3d4e5f607182930", pin: nil, token: "tok-owner")
+        #expect(open.url?.query() == nil)
+    }
+
+    @Test func switchAnswerHoldsTheUsersToken() throws {
+        #expect(try Plex.switchedToken(from: Data(#"{"id":1003,"uuid":"c3d4e5f607182930","title":"Kinder","authToken":"tok-kind"}"#.utf8)) == "tok-kind")
+        #expect(throws: MAError.unexpectedResponse) { try Plex.switchedToken(from: Data(#"{"id":1003,"authToken":""}"#.utf8)) }
+    }
+
     @Test func signInPageCarriesCodeAndClient() {
         let url = Plex.signInURL(code: "abc", clientId: "client-1").absoluteString
         #expect(url.hasPrefix("https://app.plex.tv/auth#?"))

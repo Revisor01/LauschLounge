@@ -714,6 +714,16 @@
         }
       }
     },
+    "Choose a Plex Home User": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzer aus Plex Home wählen"
+          }
+        }
+      }
+    },
     "Choose something in the library.": {
       "localizations": {
         "de": {
@@ -2574,6 +2584,16 @@
         }
       }
     },
+    "PIN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN"
+          }
+        }
+      }
+    },
     "Parents choose the podcasts for this profile in the settings.": {
       "localizations": {
         "de": {
@@ -2830,6 +2850,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plex"
+          }
+        }
+      }
+    },
+    "Plex Home": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plex Home"
+          }
+        }
+      }
+    },
+    "Plex does not accept this PIN.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plex nimmt diese PIN nicht an."
           }
         }
       }
@@ -3274,6 +3314,26 @@
         }
       }
     },
+    "Restricted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeschränkt"
+          }
+        }
+      }
+    },
+    "Restricted members are the managed accounts of your Plex Home. In Plex, choose which libraries each one sees.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeschränkte Nutzer sind die verwalteten Konten deines Plex Home. In Plex legst du fest, welche Bibliotheken jedes davon sieht."
+          }
+        }
+      }
+    },
     "Results": {
       "localizations": {
         "de": {
@@ -3530,6 +3590,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von Plex abmelden"
+          }
+        }
+      }
+    },
+    "Sign in with Plex in your own profile first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich zuerst in deinem eigenen Profil bei Plex an."
           }
         }
       }
@@ -3830,6 +3900,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Türkis"
+          }
+        }
+      }
+    },
+    "The PIN of %@ in Plex.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die PIN von %@ in Plex."
           }
         }
       }

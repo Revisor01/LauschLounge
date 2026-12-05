@@ -52,6 +52,35 @@ public enum Plex {
         try JSONDecoder().decode(User.self, from: data)
     }
 
+    /// A member of the owner's Plex Home; restricted ones are the managed accounts, such as for children.
+    public struct HomeUser: Decodable, Sendable, Equatable, Identifiable {
+        public let id: Int
+        public let uuid: String
+        public let title: String
+        public let friendlyName: String?
+        public let restricted: Bool
+        /// Switching to it needs its PIN.
+        public let protected: Bool
+        public let admin: Bool
+
+        public var name: String { friendlyName.flatMap { $0.isEmpty ? nil : $0 } ?? title }
+    }
+
+    /// Restricted members first, the rest by name.
+    public static func homeUsers(from data: Data) throws -> [HomeUser] {
+        struct Home: Decodable { let users: [HomeUser] }
+        return try JSONDecoder().decode(Home.self, from: data).users.sorted {
+            $0.restricted != $1.restricted ? $0.restricted : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
+    }
+
+    /// The token of the member switched to.
+    public static func switchedToken(from data: Data) throws -> String {
+        struct Answer: Decodable { let authToken: String? }
+        guard let token = try JSONDecoder().decode(Answer.self, from: data).authToken, !token.isEmpty else { throw MAError.unexpectedResponse }
+        return token
+    }
+
     /// A media server of the account with the ways to reach it.
     public struct Server: Decodable, Sendable, Equatable, Identifiable {
         public struct Connection: Decodable, Sendable, Equatable {
@@ -156,6 +185,27 @@ public struct PlexAccount: Sendable {
         var request = URLRequest(url: URL(string: "https://clients.plex.tv/api/v2/resources?includeHttps=1&includeRelay=1")!, timeoutInterval: 20)
         Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
         return try Plex.servers(from: try await load(request))
+    }
+
+    public func homeUsers(token: String) async throws -> [Plex.HomeUser] {
+        var request = URLRequest(url: URL(string: "https://plex.tv/api/v2/home/users")!, timeoutInterval: 15)
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return try Plex.homeUsers(from: try await load(request))
+    }
+
+    /// Signs in as a member of the owner's Plex Home; a managed account has no password of its own.
+    public func switchRequest(uuid: String, pin: String?, token: String) -> URLRequest {
+        var parts = URLComponents(string: "https://plex.tv/api/v2/home/users/\(uuid)/switch")!
+        if let pin, !pin.isEmpty { parts.queryItems = [URLQueryItem(name: "pin", value: pin)] }
+        var request = URLRequest(url: parts.url!, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return request
+    }
+
+    /// The member's own token; a wrong PIN is the credentials error.
+    public func switchUser(uuid: String, pin: String?, token: String) async throws -> String {
+        try Plex.switchedToken(from: try await load(switchRequest(uuid: uuid, pin: pin, token: token)))
     }
 
     /// The account a token belongs to.
