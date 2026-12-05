@@ -53,5 +53,16 @@ public struct NowPlayingSnapshot: Codable, Sendable, Equatable {
         guard let other else { return true }
         return playerId != other.playerId || title != other.title || subtitle != other.subtitle
             || state != other.state || playerName != other.playerName || (artwork == nil) != (other.artwork == nil)
+            || duration != other.duration || abs(position(at: updatedAt) - other.position(at: updatedAt)) > 3
     }
+
+    /// Where playback stands at a moment, running on while it plays.
+    public func position(at date: Date) -> Double {
+        guard state == .playing else { return elapsed }
+        let position = elapsed + date.timeIntervalSince(updatedAt)
+        return duration.map { min(position, $0) } ?? position
+    }
+
+    /// When the item would have begun, for a bar that runs on by itself.
+    public var startedAt: Date { updatedAt.addingTimeInterval(-elapsed) }
 }
