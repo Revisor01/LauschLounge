@@ -76,6 +76,34 @@ public enum ChapterMerge {
     }
 }
 
+/// Which audio an episode's chapters were read from: servers that insert ads hand out other files over time, and only the one that plays counts.
+public struct ChapterReads: Sendable {
+    private var tried: Set<String> = []
+    private var latest: [String: String] = [:]
+
+    public init() {}
+
+    /// True when this file of the episode has not been read yet; it is then the one whose result counts.
+    public mutating func begin(_ uri: String, audio: URL?) -> Bool {
+        let key = Self.key(uri, audio)
+        guard tried.insert(key).inserted else { return false }
+        latest[uri] = key
+        return true
+    }
+
+    public func accepts(_ uri: String, audio: URL?) -> Bool {
+        latest[uri] == Self.key(uri, audio)
+    }
+
+    public mutating func failed(_ uri: String, audio: URL?) {
+        tried.remove(Self.key(uri, audio))
+    }
+
+    private static func key(_ uri: String, _ audio: URL?) -> String {
+        uri + "\u{1F}" + (audio?.absoluteString ?? "")
+    }
+}
+
 /// Show notes that keep a part for each chapter under a heading named like it.
 public enum ChapterNotes {
     /// For each chapter the notes under its heading, up to the next heading; nil where there are none.

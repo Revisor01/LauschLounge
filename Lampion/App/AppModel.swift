@@ -359,8 +359,26 @@ final class AppModel {
             return PlaybackSource(url: url)
         default:
             guard let url = item.downloadURL else { throw MediaError.unavailable }
-            return PlaybackSource(url: url)
+            guard item.mediaType == .podcastEpisode else { return PlaybackSource(url: url) }
+            let played = await Self.finalAddress(of: url)
+            streamed[item.uri] = played
+            Task { await loadChapters(of: item) }
+            return PlaybackSource(url: played)
         }
+    }
+
+    /// The file an episode's stream ends up at; servers that insert ads hand out another one each time, so the player and the chapters must share it.
+    @ObservationIgnored private var streamed: [String: URL] = [:]
+
+    private nonisolated static func finalAddress(of url: URL) async -> URL {
+        guard url.scheme == "https" || url.scheme == "http" else { return url }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request) else { return url }
+        bytes.task.cancel()
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status / 100 == 2, let final = response.url else { return url }
+        return final
     }
 
     // MARK: Listening state
@@ -605,7 +623,7 @@ final class AppModel {
     /// Looks for an episode's chapters once; the downloaded file is read where there is one.
     func loadChapters(of item: MediaItem) async {
         let item = fresh(item)
-        let audio = downloads.record(for: item).map(downloads.fileURL(of:)) ?? item.downloadURL
+        let audio = downloads.record(for: item).map(downloads.fileURL(of:)) ?? streamed[item.uri] ?? item.downloadURL
         await episodeChapters.load(item, audio: audio)
     }
 

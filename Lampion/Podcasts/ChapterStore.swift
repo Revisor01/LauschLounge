@@ -9,7 +9,7 @@ import LampionKit
 @Observable
 final class ChapterStore {
     private(set) var chapters: [String: [Chapter]] = [:]
-    @ObservationIgnored private var tried: Set<String> = []
+    @ObservationIgnored private var reads = ChapterReads()
 
     /// Pictures from inside audio files, written out so covers can load them like any other.
     private let pictures = URL.cachesDirectory.appending(path: "ChapterPictures")
@@ -18,16 +18,16 @@ final class ChapterStore {
         chapters[item.uri] ?? item.details.chapters
     }
 
-    /// Looks once per item and session, again only after the audio could not be read; the audio is the downloaded file where there is one.
+    /// Looks once per file of an item and session, again after the audio could not be read; the latest file asked for wins.
     func load(_ item: MediaItem, audio: URL?) async {
-        guard item.mediaType == .podcastEpisode, tried.insert(item.uri).inserted else { return }
+        guard item.mediaType == .podcastEpisode, reads.begin(item.uri, audio: audio) else { return }
         var found = item.details.chapters
         var source = "feed \(found.count)"
         if let url = item.chaptersURL, let listed = try? await fromFile(url), !listed.isEmpty {
             found = listed
             source = "chapters file \(listed.count)"
         }
-        if found != item.details.chapters { chapters[item.uri] = found }
+        keep(found, of: item, audio: audio, final: false)
         // Many feeds list titles only and keep the pictures inside the audio.
         guard let audio, !found.contains(where: { $0.image != nil }) else {
             note(item, "\(source), \(audio == nil ? "no audio address" : "pictures listed")")
@@ -35,14 +35,20 @@ final class ChapterStore {
         }
         let read = await Self.id3(in: audio, pictures: pictures)
         guard var embedded = read.chapters else {
-            tried.remove(item.uri)
+            reads.failed(item.uri, audio: audio)
             note(item, "\(source), audio \(audio.isFileURL ? "file" : "stream") unreadable: \(read.detail)")
             return
         }
         if embedded.isEmpty { embedded = await Self.embedded(in: audio, pictures: pictures) }
         found = ChapterMerge.merged(listed: found, embedded: embedded)
-        if found != item.details.chapters { chapters[item.uri] = found }
+        keep(found, of: item, audio: audio, final: true)
         note(item, "\(source), audio \(audio.isFileURL ? "file" : "stream") \(read.detail), \(embedded.count) inside with \(embedded.filter { $0.image != nil }.count) pictures, \(found.filter { $0.image != nil }.count) of \(found.count) shown with picture")
+    }
+
+    /// Before the audio is read, the feed's own chapters do not replace what another file of the episode gave.
+    private func keep(_ found: [Chapter], of item: MediaItem, audio: URL?, final: Bool) {
+        guard reads.accepts(item.uri, audio: audio) else { return }
+        if found != item.details.chapters { chapters[item.uri] = found } else if final { chapters[item.uri] = nil }
     }
 
     private func note(_ item: MediaItem, _ detail: String) {
