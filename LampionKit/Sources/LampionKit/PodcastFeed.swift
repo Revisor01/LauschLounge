@@ -246,6 +246,8 @@ private final class FeedReader: NSObject, XMLParserDelegate {
         guard let audio = item.audio else { return }
         let title = item.title.isEmpty ? item.itunesTitle : item.title
         let summary = [item.description, item.itunesSummary, item.content].first { !$0.isEmpty } ?? ""
+        let content = item.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        let notes = content.isEmpty || content == item.description.trimmingCharacters(in: .whitespacesAndNewlines) ? nil : content
         let starts = item.chapters.sorted { $0.start < $1.start }
         let chapters = starts.enumerated().map { index, chapter in
             Chapter(position: index + 1, name: chapter.title, start: chapter.start,
@@ -266,7 +268,7 @@ private final class FeedReader: NSObject, XMLParserDelegate {
             chaptersURL: item.chaptersURL,
             season: item.season,
             number: item.number,
-            notes: item.content.contains(/<h[1-6]/.ignoresCase()) ? item.content.trimmingCharacters(in: .whitespacesAndNewlines) : nil
+            notes: notes
         ))
     }
 

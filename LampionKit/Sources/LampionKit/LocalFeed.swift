@@ -7,8 +7,10 @@ public enum LocalFeed {
     public static let provider = "feed"
     /// A feed keeps this many of its newest episodes, so a show with thousands stays small on disk.
     public static let episodeLimit = 300
-    /// Raised when episodes keep something new from the feed; 2 keeps the show notes with their markup.
-    public static let format = 2
+    /// Raised when episodes keep something new from the feed; 2 keeps the show notes with their markup, 3 also those without chapter headings.
+    public static let format = 3
+    /// Full show notes are large; only the newest episodes of a feed keep them.
+    public static let notesKept = 30
 
     /// Feeds stored in an older format, set to be read again in full; nil when they are current.
     public static func readAgainIfOlder(_ subscriptions: [PodcastSubscription], storedFormat: Int) -> [PodcastSubscription]? {
@@ -69,8 +71,7 @@ public struct PodcastSubscription: Codable, Sendable, Hashable, Identifiable {
         var seen = Set<String>()
         let unique = fresh.episodes.filter { seen.insert($0.id).inserted }
         episodes = Array(unique.sorted { ($0.published ?? .distantPast) > ($1.published ?? .distantPast) }.prefix(LocalFeed.episodeLimit))
-        // Marked-up notes are large; only the episodes the lists show keep them.
-        for index in episodes.indices.dropFirst(EpisodeFeed.keptPerPodcast) { episodes[index].notes = nil }
+        for index in episodes.indices.dropFirst(LocalFeed.notesKept) { episodes[index].notes = nil }
         self.validators = validators
         refreshed = date
     }

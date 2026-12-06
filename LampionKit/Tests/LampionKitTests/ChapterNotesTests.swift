@@ -126,23 +126,35 @@ struct FeedNotesLimitTests {
                     audio: URL(string: "https://example.org/f\(number).mp3")!, notes: notes)
     }
 
-    // Gemessen am 06.12.2026: 300 Folgen mit Shownotes sind 3,8 MB, die neuesten 100 nur 1 MB.
+    // Gemessen am 06.12.2026 über 31 Feeds: alle Shownotes der neuesten 100 Folgen je Podcast sind 11,3 MB, der neuesten 30 nur 3,8 MB.
     @Test func onlyTheNewestEpisodesKeepTheirMarkup() {
         let episodes = (1...150).map { episode($0, notes: "<h5>Kapitel</h5><p>Text</p>") }
         var subscription = PodcastSubscription(feed: URL(string: "https://example.org/feed.xml")!)
         subscription.apply(PodcastFeed(title: "Beispiel", episodes: episodes), validators: nil)
+        #expect(LocalFeed.notesKept == 30)
         #expect(subscription.episodes.count == 150)
-        #expect(subscription.episodes.prefix(EpisodeFeed.keptPerPodcast).allSatisfy { $0.notes != nil })
-        #expect(subscription.episodes.dropFirst(EpisodeFeed.keptPerPodcast).allSatisfy { $0.notes == nil })
+        #expect(subscription.episodes.prefix(30).allSatisfy { $0.notes != nil })
+        #expect(subscription.episodes.dropFirst(30).allSatisfy { $0.notes == nil })
         #expect(subscription.episodes[0].title == "Folge 150")
     }
 
-    // Ohne Überschriften gibt es keine Kapitelabschnitte; dann bleibt nur die Beschreibung.
-    @Test func notesWithoutHeadingsAreNotKept() throws {
+    // Auch Shownotes ohne Überschriften bleiben, damit die Folgenseite sie mit allen Links zeigt.
+    @Test func notesWithoutHeadingsAreKept() throws {
         let xml = """
         <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>B</title>
-        <item><title>F</title><guid>f</guid><enclosure url="https://example.org/f.mp3" type="audio/mpeg"/>
+        <item><title>F</title><guid>f</guid><description>Kurz.</description><enclosure url="https://example.org/f.mp3" type="audio/mpeg"/>
         <content:encoded><![CDATA[<p>Nur ein Absatz mit <a href="https://example.org">Link</a>.</p>]]></content:encoded></item>
+        </channel></rss>
+        """
+        #expect(try PodcastFeed.parse(Data(xml.utf8)).episodes[0].notes == #"<p>Nur ein Absatz mit <a href="https://example.org">Link</a>.</p>"#)
+    }
+
+    // Wiederholen die Shownotes nur die Beschreibung, wird nichts doppelt gespeichert.
+    @Test func notesThatRepeatTheDescriptionAreNotKept() throws {
+        let xml = """
+        <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>B</title>
+        <item><title>F</title><guid>f</guid><description><![CDATA[<p>Gleich.</p>]]></description><enclosure url="https://example.org/f.mp3" type="audio/mpeg"/>
+        <content:encoded><![CDATA[ <p>Gleich.</p> ]]></content:encoded></item>
         </channel></rss>
         """
         #expect(try PodcastFeed.parse(Data(xml.utf8)).episodes[0].notes == nil)

@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Seite einer Podcastfolge zeigt die vollständigen Shownotes mit Überschriften, Listen und allen Links statt nur der kurzen Beschreibung, bei den neuesten 30 Folgen jedes Podcasts.
 - Im Player liegen die Shownotes des laufenden Kapitels einen Wisch nach links neben dem Cover und wechseln mit dem Kapitel mit.
 - Kapitel von Podcasts zeigen ihre eigenen Shownotes, auch bei einer Folge, die vor dem Aktualisieren des Feeds gestartet wurde, wenn die Folge sie unter dem Kapiteltitel führt, etwa die Quellen bei der Lage der Nation: In der Kapitelliste im Player und bei der Folge öffnet das Notizsymbol neben dem Kapitel dessen Notizen mit allen Links.
 - Nach einem Profilwechsel und zurück steht die zuletzt gespielte Wiedergabe wieder pausiert im Player, mit Warteschlange und Stelle; ebenso nach einem Neustart der App.

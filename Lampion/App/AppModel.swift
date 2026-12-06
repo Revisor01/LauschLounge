@@ -639,6 +639,12 @@ final class AppModel {
         return (chapters[index], html)
     }
 
+    /// The full show notes with their links where the feed keeps them, else the short description.
+    func showNotes(of item: MediaItem) -> String? {
+        let item = fresh(item)
+        return item.details.notes ?? item.details.description
+    }
+
     /// An episode as the feed knows it now; the player and screens hold the copy from when they got it, perhaps before a refresh.
     private func fresh(_ item: MediaItem) -> MediaItem {
         item.provider == LocalFeed.provider ? feeds.episode(uri: item.uri) ?? item : item

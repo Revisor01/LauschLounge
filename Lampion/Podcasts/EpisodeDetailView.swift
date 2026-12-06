@@ -88,8 +88,8 @@ struct EpisodeDetailView: View {
             }
         }
         .task(id: item.uri) { await model.loadChapters(of: item) }
-        .task(id: item.details.description) {
-            notes = item.details.description.map(ShowNotes.attributed)
+        .task(id: model.showNotes(of: item)) {
+            notes = model.showNotes(of: item).map(ShowNotes.attributed)
         }
     }
 
