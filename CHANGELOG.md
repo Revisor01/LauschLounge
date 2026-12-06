@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Im Player führt ein kleiner runder Knopf neben dem Titel zum Album, zum Podcast oder zum Hörbuch des Laufenden; die Seite öffnet sich über dem Player und führt mit „Fertig“ zu ihm zurück.
+- In der unteren Leiste des Players führt ein Knopf zum Album, zum Podcast oder zum Hörbuch des Laufenden: Der Player schließt sich, und die Seite öffnet sich im passenden Tab.
 - Die Seite einer Podcastfolge zeigt die vollständigen Shownotes mit Überschriften, Listen und allen Links statt nur der kurzen Beschreibung, bei den neuesten 30 Folgen jedes Podcasts.
 - Im Player liegen die Shownotes des laufenden Kapitels einen Wisch nach links neben dem Cover und wechseln mit dem Kapitel mit.
 - Kapitel von Podcasts zeigen ihre eigenen Shownotes, auch bei einer Folge, die vor dem Aktualisieren des Feeds gestartet wurde, wenn die Folge sie unter dem Kapiteltitel führt, etwa die Quellen bei der Lage der Nation: In der Kapitelliste im Player und bei der Folge öffnet das Notizsymbol neben dem Kapitel dessen Notizen mit allen Links.

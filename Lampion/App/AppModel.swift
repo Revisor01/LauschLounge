@@ -9,6 +9,8 @@ import LampionKit
 final class AppModel {
     var errorMessage: String?
     var showsNowPlaying = false
+    /// A page the player asked to open in its tab; the tab view takes it and clears it.
+    var openingPage: MediaItem?
 
     /// One model for the phone and the car, so both play from the same queue; a new one comes with each profile.
     static var shared: AppModel { ProfileSession.shared.model }
@@ -637,6 +639,18 @@ final class AppModel {
         let notes = chapterNotes(of: item, chapters: chapters)
         guard notes.indices.contains(index), let html = notes[index] else { return nil }
         return (chapters[index], html)
+    }
+
+    /// Closes the player and shows the album, show or book of what plays.
+    func open(_ origin: PlayingOrigin) {
+        switch origin {
+        case .album(let album): openingPage = album
+        case .book(let book): openingPage = book
+        case .podcast:
+            guard let episode = player.entry?.item else { return }
+            openingPage = feeds.podcast(of: episode)
+        }
+        showsNowPlaying = false
     }
 
     /// The full show notes with their links where the feed keeps them, else the short description.

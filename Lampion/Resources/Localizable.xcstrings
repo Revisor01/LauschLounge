@@ -354,6 +354,16 @@
         }
       }
     },
+    "Album": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        }
+      }
+    },
     "Albums": {
       "localizations": {
         "de": {
@@ -530,6 +540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Am Ende"
+          }
+        }
+      }
+    },
+    "Audiobook": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörbuch"
           }
         }
       }
@@ -1430,36 +1450,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genres"
-          }
-        }
-      }
-    },
-    "Go to Album": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Album"
-          }
-        }
-      }
-    },
-    "Go to Audiobook": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Hörbuch"
-          }
-        }
-      }
-    },
-    "Go to Podcast": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Podcast"
           }
         }
       }
@@ -2990,6 +2980,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plex nimmt diese PIN nicht an."
+          }
+        }
+      }
+    },
+    "Podcast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcast"
           }
         }
       }

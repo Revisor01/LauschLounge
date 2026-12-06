@@ -11,6 +11,7 @@ struct CollectionView: View {
         case .artist: ArtistDetailView(item: item)
         case .playlist: PlaylistDetailView(item: item)
         case .podcast: PodcastDetailView(podcast: item)
+        case .audiobook: AudiobookDetailView(item: item)
         default: ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle")
         }
     }

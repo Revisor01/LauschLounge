@@ -6,35 +6,44 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @State private var showsSettings = false
     @State private var showsHistory = false
+    @State private var selected = "music"
+    @State private var paths: [String: NavigationPath] = [:]
 
     var body: some View {
         @Bindable var model = model
-        TabView {
+        TabView(selection: $selected) {
             if model.showsMusic {
-                Tab("Music", systemImage: "music.note") {
-                    tabRoot { MusicView() }
+                Tab("Music", systemImage: "music.note", value: "music") {
+                    tabRoot("music") { MusicView() }
                 }
             }
             if model.showsAudiobooks {
-                Tab("Audiobooks", systemImage: "book.closed") {
-                    tabRoot { AudiobookShelfView() }
+                Tab("Audiobooks", systemImage: "book.closed", value: "audiobooks") {
+                    tabRoot("audiobooks") { AudiobookShelfView() }
                 }
             }
             if model.showsPodcasts {
-                Tab("Podcasts", systemImage: "mic") {
-                    tabRoot { PodcastLibraryView() }
+                Tab("Podcasts", systemImage: "mic", value: "podcasts") {
+                    tabRoot("podcasts") { PodcastLibraryView() }
                 }
             }
             if model.showsRadio {
-                Tab("Radio", systemImage: "dot.radiowaves.left.and.right") {
-                    tabRoot { RadioView() }
+                Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: "radio") {
+                    tabRoot("radio") { RadioView() }
                 }
             }
-            Tab(role: .search) {
-                tabRoot { SearchView() }
+            Tab(value: "search", role: .search) {
+                tabRoot("search") { SearchView() }
             }
         }
         .modifier(MiniPlayerPlacement())
+        .onAppear { keepSelectionShown() }
+        .onChange(of: shownTabs) { keepSelectionShown() }
+        .onChange(of: model.openingPage) { _, page in
+            guard let page else { return }
+            model.openingPage = nil
+            show(page)
+        }
         .sheet(isPresented: $model.showsNowPlaying) {
             NowPlayingView()
         }
@@ -64,8 +73,34 @@ struct MainTabView: View {
         }
     }
 
-    private func tabRoot<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        NavigationStack {
+    private var shownTabs: [String] {
+        [model.showsMusic ? "music" : nil, model.showsAudiobooks ? "audiobooks" : nil,
+         model.showsPodcasts ? "podcasts" : nil, model.showsRadio ? "radio" : nil].compactMap { $0 } + ["search"]
+    }
+
+    private func keepSelectionShown() {
+        if !shownTabs.contains(selected) { selected = shownTabs[0] }
+    }
+
+    /// Opens a page the player asked for in the tab it belongs to, or in the one shown when that tab is off.
+    private func show(_ page: MediaItem) {
+        let home: String? = switch page.mediaType {
+        case .album, .artist, .playlist: model.showsMusic ? "music" : nil
+        case .podcast: model.showsPodcasts ? "podcasts" : nil
+        case .audiobook: model.showsAudiobooks ? "audiobooks" : nil
+        default: nil
+        }
+        let tab = home ?? selected
+        selected = tab
+        paths[tab, default: NavigationPath()].append(page)
+    }
+
+    private func path(_ tab: String) -> Binding<NavigationPath> {
+        Binding { paths[tab] ?? NavigationPath() } set: { paths[tab] = $0 }
+    }
+
+    private func tabRoot<Content: View>(_ tab: String, @ViewBuilder _ content: () -> Content) -> some View {
+        NavigationStack(path: path(tab)) {
             content()
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
