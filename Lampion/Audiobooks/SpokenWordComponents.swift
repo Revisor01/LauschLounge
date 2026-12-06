@@ -109,6 +109,34 @@ struct ChapterRows: View {
     }
 }
 
+/// A chapter's own show notes as a card the size of the cover, in the player.
+struct ChapterNotesCard: View {
+    let chapter: Chapter
+    let html: String
+    @State private var text: AttributedString?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: chapter.name)
+                    .font(.headline)
+                if let text {
+                    Text(text)
+                        .font(.callout)
+                        .tint(Theme.accent)
+                        .textSelection(.enabled)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+        }
+        .id(chapter.position)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        // Read once per chapter; the player redraws every second.
+        .task(id: html) { text = ShowNotes.attributed(html) }
+    }
+}
+
 /// Opens a chapter's own show notes with their links.
 struct ChapterNotesButton: View {
     let title: String

@@ -13,6 +13,8 @@ struct NowPlayingView: View {
     @State private var showsQueue = false
     @State private var showsChapters = false
     @State private var waveform: [Float] = []
+    /// Cover or, swiped to the left, the notes of the chapter playing.
+    @State private var artworkPage = 0
 
     private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
     private var skipBack: Int { SkipSetting.backChoices.contains(storedBack) ? storedBack : 15 }
@@ -41,11 +43,7 @@ struct NowPlayingView: View {
     private func content(_ now: NowPlaying) -> some View {
         VStack(spacing: 24) {
             Spacer(minLength: 12)
-            ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 14) { glow = $0 }
-                .shadow(color: .black.opacity(0.25), radius: 24, y: 12)
-                .scaleEffect(model.isPlaying ? 1 : 0.9)
-                .animation(.spring(duration: 0.45, bounce: 0.2), value: model.isPlaying)
-                .padding(.horizontal, 8)
+            artwork(now)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(now.title)
@@ -66,6 +64,39 @@ struct NowPlayingView: View {
         }
         .padding(.horizontal, 28)
         .padding(.bottom, 12)
+    }
+
+    /// The cover; where the chapter playing has notes of its own, they lie one swipe to the left and follow the chapters.
+    @ViewBuilder
+    private func artwork(_ now: NowPlaying) -> some View {
+        let cover = ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 14) { glow = $0 }
+            .shadow(color: .black.opacity(0.25), radius: 24, y: 12)
+            .scaleEffect(model.isPlaying ? 1 : 0.9)
+            .animation(.spring(duration: 0.45, bounce: 0.2), value: model.isPlaying)
+        if now.isSpokenWord, let notes = model.currentChapterNotes {
+            // The square keeps the cover's size; the pager reaches past it, so the shadow is not cut off and the dots sit below.
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .padding(.horizontal, 8)
+                .overlay {
+                    TabView(selection: $artworkPage) {
+                        cover
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 28)
+                            .tag(0)
+                        ChapterNotesCard(chapter: notes.chapter, html: notes.html)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 28)
+                            .tag(1)
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .always))
+                    .indexViewStyle(.page(backgroundDisplayMode: .always))
+                    .padding(.horizontal, -8)
+                    .padding(.vertical, -28)
+                }
+        } else {
+            cover.padding(.horizontal, 8)
+        }
     }
 
     /// The current chapter; opens the chapter list.

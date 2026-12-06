@@ -597,24 +597,41 @@ final class AppModel {
         switch item.provider {
         case "abs": (books.detailed(item) ?? item).details.chapters
         case _ where books.serves(item): (books.detailed(item) ?? item).details.chapters
-        case LocalFeed.provider: episodeChapters.chapters(of: item)
+        case LocalFeed.provider: episodeChapters.chapters(of: fresh(item))
         default: item.details.chapters
         }
     }
 
     /// Looks for an episode's chapters once; the downloaded file is read where there is one.
     func loadChapters(of item: MediaItem) async {
+        let item = fresh(item)
         let audio = downloads.record(for: item).map(downloads.fileURL(of:)) ?? item.downloadURL
         await episodeChapters.load(item, audio: audio)
     }
 
     func currentChapter() -> Chapter? { currentChapters.current(at: position) }
 
+    /// The notes of the chapter playing now, where the episode keeps some for it.
+    var currentChapterNotes: (chapter: Chapter, html: String)? {
+        guard let item = player.item, item.mediaType == .podcastEpisode else { return nil }
+        let chapters = currentChapters
+        guard let index = chapters.index(at: position) else { return nil }
+        let notes = chapterNotes(of: item, chapters: chapters)
+        guard notes.indices.contains(index), let html = notes[index] else { return nil }
+        return (chapters[index], html)
+    }
+
+    /// An episode as the feed knows it now; the player and screens hold the copy from when they got it, perhaps before a refresh.
+    private func fresh(_ item: MediaItem) -> MediaItem {
+        item.provider == LocalFeed.provider ? feeds.episode(uri: item.uri) ?? item : item
+    }
+
     /// Read once per episode and chapter list; the player's sheet asks again with every tick.
     @ObservationIgnored private var chapterNotesCache: [String: [String?]] = [:]
 
     /// Each chapter's part of the episode's show notes, where they keep one under its title.
     func chapterNotes(of item: MediaItem, chapters: [Chapter]) -> [String?] {
+        let item = fresh(item)
         guard let html = item.details.notes, !chapters.isEmpty else { return [] }
         let key = ([item.uri] + chapters.map(\.name)).joined(separator: "\u{1F}")
         if let known = chapterNotesCache[key] { return known }
