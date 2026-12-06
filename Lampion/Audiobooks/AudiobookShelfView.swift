@@ -284,13 +284,7 @@ struct SeriesCell: View {
                 if let cover = series.cover {
                     ItemArtwork(item: cover, size: 400, cornerRadius: 10, showsSource: false)
                 }
-                Text(series.name)
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-                Text("\(series.books.count) books")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                CellCaption(title: Text(verbatim: series.name), subtitle: Text("\(series.books.count) books"))
             }
         }
         .buttonStyle(.plain)
@@ -442,14 +436,7 @@ struct AudiobookCell: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: false)
-                Text(item.name)
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-                Text(item.authors.joined(separator: ", "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1, reservesSpace: true)
+                CellCaption(title: Text(verbatim: item.name), subtitle: Text(verbatim: item.authors.joined(separator: ", ")))
             }
         }
         .buttonStyle(.plain)

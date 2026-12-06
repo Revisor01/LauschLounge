@@ -242,15 +242,10 @@ struct CoverCell: View {
     private var label: some View {
         VStack(alignment: item.mediaType == .artist ? .center : .leading, spacing: 6) {
             ItemArtwork(item: item, size: 400, cornerRadius: 10, showsSource: showsSource)
-            // Two lines kept for every title, so one-line names do not leave their cover a different size.
-            Text(item.name)
-                .font(.subheadline.weight(.medium))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(item.mediaType == .artist ? .center : .leading)
-            Text(verbatim: caption ?? item.subtitle)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1, reservesSpace: true)
+            CellCaption(
+                title: Text(verbatim: item.name), subtitle: Text(verbatim: caption ?? item.subtitle),
+                alignment: item.mediaType == .artist ? .center : .leading
+            )
         }
         .contentShape(Rectangle())
     }
