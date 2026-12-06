@@ -4,7 +4,7 @@ import Foundation
 import Observation
 import LampionKit
 
-/// Chapters of episodes beyond those the feed lists: the feed's chapters file first, else those inside the audio file, with their pictures.
+/// Chapters of episodes beyond those the feed lists: the feed's chapters file, joined with the pictures inside the audio file.
 @MainActor
 @Observable
 final class ChapterStore {
@@ -21,18 +21,17 @@ final class ChapterStore {
     /// Looks once per item and session; the audio is the downloaded file where there is one.
     func load(_ item: MediaItem, audio: URL?) async {
         guard item.mediaType == .podcastEpisode, tried.insert(item.uri).inserted else { return }
-        if let url = item.chaptersURL, let found = try? await fromFile(url), !found.isEmpty {
-            chapters[item.uri] = found
-            return
+        var found = item.details.chapters
+        if let url = item.chaptersURL, let listed = try? await fromFile(url), !listed.isEmpty {
+            found = listed
         }
-        guard let audio else { return }
-        var embedded = await Self.id3(in: audio, pictures: pictures)
-        if embedded.isEmpty { embedded = await Self.embedded(in: audio, pictures: pictures) }
-        // Embedded chapters win only when they add something: more of them, or pictures.
-        let listed = item.details.chapters
-        if !embedded.isEmpty, embedded.count >= listed.count || embedded.contains(where: { $0.image != nil }) {
-            chapters[item.uri] = embedded
+        // Many feeds list titles only and keep the pictures inside the audio.
+        if let audio, !found.contains(where: { $0.image != nil }) {
+            var embedded = await Self.id3(in: audio, pictures: pictures)
+            if embedded.isEmpty { embedded = await Self.embedded(in: audio, pictures: pictures) }
+            found = ChapterMerge.merged(listed: found, embedded: embedded)
         }
+        if found != item.details.chapters { chapters[item.uri] = found }
     }
 
     private func fromFile(_ url: URL) async throws -> [Chapter] {

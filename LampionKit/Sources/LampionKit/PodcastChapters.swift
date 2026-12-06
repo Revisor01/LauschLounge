@@ -38,3 +38,25 @@ public extension MediaItem {
         details.links.first { $0.type == ItemLink.chapters }.flatMap { URL(string: $0.url) }
     }
 }
+
+/// Joins chapters listed in the feed with those inside the audio file, which often alone carry the pictures.
+public enum ChapterMerge {
+    /// Chapter marks and chapters files round their times differently.
+    static let tolerance = 1.0
+
+    /// The listed chapters keep their titles and gain the audio's pictures and links; with nothing to gain, the longer list wins.
+    public static func merged(listed: [Chapter], embedded: [Chapter]) -> [Chapter] {
+        guard !embedded.isEmpty else { return listed }
+        guard !listed.isEmpty else { return embedded }
+        var gained = false
+        let joined = listed.map { chapter -> Chapter in
+            guard let match = embedded.min(by: { abs($0.start - chapter.start) < abs($1.start - chapter.start) }),
+                  abs(match.start - chapter.start) <= tolerance else { return chapter }
+            var chapter = chapter
+            if chapter.image == nil, let image = match.image { chapter.image = image; gained = true }
+            if chapter.url == nil, let url = match.url { chapter.url = url; gained = true }
+            return chapter
+        }
+        return !gained && embedded.count > listed.count ? embedded : joined
+    }
+}
