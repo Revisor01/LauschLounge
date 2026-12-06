@@ -9,6 +9,12 @@ import LampionKit
 final class AppModel {
     var errorMessage: String?
     var showsNowPlaying = false
+    /// The rating or tip request that is due now; the tab view shows it and reports back.
+    var pendingAsk: FeedbackAsks.Ask?
+    @ObservationIgnored private var feedback: FeedbackAsks = {
+        UserDefaults.standard.data(forKey: "feedbackAsks").flatMap { try? JSONDecoder().decode(FeedbackAsks.self, from: $0) } ?? FeedbackAsks()
+    }()
+
     /// A page the player asked to open in its tab; the tab view takes it and clears it.
     var openingPage: MediaItem?
 
@@ -456,6 +462,9 @@ final class AppModel {
     }
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {
+        feedback.listened(at: .now)
+        if finished, item.mediaType == .podcastEpisode || item.mediaType == .audiobook { feedback.finished() }
+        saveFeedback()
         if finished {
             ownHistory.finished(item)
             saveHistory()
@@ -640,6 +649,31 @@ final class AppModel {
         guard notes.indices.contains(index), let html = notes[index] else { return nil }
         return (chapters[index], html)
     }
+
+    /// Looks whether a rating or tip request is due; not at launch, only when the player closes, a calm moment.
+    func checkFeedback(asking: Bool = true) {
+        feedback.started(at: .now)
+        saveFeedback()
+        guard asking, pendingAsk == nil, !showsNowPlaying else { return }
+        pendingAsk = feedback.due(at: .now, version: Self.version, child: profile.isChild)
+    }
+
+    func asked(_ ask: FeedbackAsks.Ask) {
+        feedback.asked(ask, at: .now, version: Self.version)
+        saveFeedback()
+        pendingAsk = nil
+    }
+
+    func answerSupport(_ answer: FeedbackAsks.Answer) {
+        feedback.answered(answer)
+        saveFeedback()
+    }
+
+    private func saveFeedback() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(feedback), forKey: "feedbackAsks")
+    }
+
+    private static var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
     /// Closes the player and shows the album, show or book of what plays.
     func open(_ origin: PlayingOrigin) {

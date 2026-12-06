@@ -1,5 +1,6 @@
 import SwiftUI
 import LampionKit
+import StoreKit
 
 /// One tab per connected source, search and the mini player.
 struct MainTabView: View {
@@ -7,6 +8,8 @@ struct MainTabView: View {
     @State private var showsSettings = false
     @State private var showsHistory = false
     @State private var selected = "music"
+    @State private var asksSupport = false
+    @Environment(\.requestReview) private var requestReview
     @State private var paths: [String: NavigationPath] = [:]
 
     var body: some View {
@@ -37,7 +40,17 @@ struct MainTabView: View {
             }
         }
         .modifier(MiniPlayerPlacement())
-        .onAppear { keepSelectionShown() }
+        .onAppear { keepSelectionShown(); model.checkFeedback(asking: false) }
+        .onChange(of: model.showsNowPlaying) { _, shown in if !shown { model.checkFeedback() } }
+        .onChange(of: model.pendingAsk) { _, ask in
+            guard let ask else { return }
+            model.asked(ask)
+            switch ask {
+            case .review: requestReview()
+            case .support: asksSupport = true
+            }
+        }
+        .sheet(isPresented: $asksSupport) { SupportView(asking: true) }
         .onChange(of: shownTabs) { keepSelectionShown() }
         .onChange(of: model.openingPage) { _, page in
             guard let page else { return }

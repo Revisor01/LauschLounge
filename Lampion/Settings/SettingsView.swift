@@ -128,6 +128,9 @@ struct SettingsView: View {
 /// The voluntary tip jar, identical across the author's apps.
 struct SupportView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
+    /// Shown by itself after a while of use, with a way to say later or no.
+    var asking = false
     @State private var products: [Product] = []
     @State private var loading = true
     @State private var thanked = false
@@ -143,10 +146,14 @@ struct SupportView: View {
                         Image(systemName: "heart.fill")
                             .font(.system(size: 50))
                             .foregroundStyle(.pink)
-                        Text("support.header")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                        Text("support.message")
+                        Group {
+                            if asking { Text("support.ask.header") } else { Text("support.header") }
+                        }
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        Group {
+                            if asking { Text("support.ask.message") } else { Text("support.message") }
+                        }
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -171,6 +178,14 @@ struct SupportView: View {
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .padding(.top)
+                    if asking {
+                        HStack(spacing: 24) {
+                            Button("support.ask.later") { model.answerSupport(.later); dismiss() }
+                            Button("support.ask.never") { model.answerSupport(.never); dismiss() }
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    }
                 }
                 .padding()
             }
@@ -203,6 +218,7 @@ struct SupportView: View {
             switch try await product.purchase() {
             case .success(.verified(let transaction)):
                 await transaction.finish()
+                model.answerSupport(.supported)
                 thanked = true
             case .success(.unverified):
                 failure = String(localized: "support.error.unverified")

@@ -4571,6 +4571,74 @@
         }
       }
     },
+    "support.ask.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefällt dir Lausch Lounge?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enjoying Listening Lounge?"
+          }
+        }
+      }
+    },
+    "support.ask.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
+    "support.ask.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge ist kostenlos, ohne Werbung und ohne Abo, und das bleibt so. Wenn sie dir Freude macht, hilft ein kleines Trinkgeld, dass es weitergeht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening Lounge is free, without ads and without a subscription, and it stays that way. If it brings you joy, a small tip helps keep it going."
+          }
+        }
+      }
+    },
+    "support.ask.never": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, danke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, thanks"
+          }
+        }
+      }
+    },
     "support.error": {
       "extractionState": "manual",
       "localizations": {
@@ -4651,7 +4719,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support Lausch Lounge"
+            "value": "Support Listening Lounge"
           }
         }
       }
