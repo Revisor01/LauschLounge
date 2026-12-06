@@ -1434,6 +1434,36 @@
         }
       }
     },
+    "Go to Album": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Album"
+          }
+        }
+      }
+    },
+    "Go to Audiobook": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Hörbuch"
+          }
+        }
+      }
+    },
+    "Go to Podcast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Podcast"
+          }
+        }
+      }
+    },
     "Goes back in Lausch Lounge.": {
       "localizations": {
         "de": {

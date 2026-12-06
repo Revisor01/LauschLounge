@@ -12,6 +12,7 @@ struct NowPlayingView: View {
     @State private var volume: Double?
     @State private var showsQueue = false
     @State private var showsChapters = false
+    @State private var origin: PlayingOrigin?
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
@@ -30,6 +31,9 @@ struct NowPlayingView: View {
         }
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
+        .sheet(isPresented: Binding { origin != nil } set: { if !$0 { origin = nil } }) {
+            if let origin { OriginSheet(origin: origin) }
+        }
         .sheet(isPresented: $showsChapters) {
             ChaptersSheet().presentationDetents([.medium, .large])
         }
@@ -45,17 +49,20 @@ struct NowPlayingView: View {
             Spacer(minLength: 12)
             artwork(now)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(now.title)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
-                Text(now.subtitle)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if now.isSpokenWord { chapterLine }
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(now.title)
+                        .font(.title3.weight(.semibold))
+                        .lineLimit(2)
+                    Text(now.subtitle)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    if now.isSpokenWord { chapterLine }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                originButton
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
             if now.isLive { liveBadge } else { progress(now) }
             transport(now)
@@ -318,6 +325,22 @@ struct NowPlayingView: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
     }
 
+    /// A small round button to the album, show or book of what plays.
+    @ViewBuilder
+    private var originButton: some View {
+        if let entry = model.player.entry, let target = PlayingOrigin.of(entry.item, collection: entry.collection) {
+            Button { origin = target } label: {
+                Image(systemName: target.symbol)
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 32, height: 32)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
+            .accessibilityLabel(target.title)
+        }
+    }
+
     private func toolbarButton(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 3) {
@@ -392,5 +415,52 @@ struct NowPlayingView: View {
         }
         .accessibilityLabel("Sleep Timer")
         .accessibilityValue(end == nil ? Text("Off") : Text("On"))
+    }
+}
+
+private extension PlayingOrigin {
+    var symbol: String {
+        switch self {
+        case .album: "square.stack"
+        case .podcast: "mic"
+        case .book: "book.closed"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .album: "Go to Album"
+        case .podcast: "Go to Podcast"
+        case .book: "Go to Audiobook"
+        }
+    }
+}
+
+/// The page of what plays, over the player, so closing it leads back to the player.
+private struct OriginSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let origin: PlayingOrigin
+
+    var body: some View {
+        NavigationStack {
+            page
+                .navigationDestination(for: MediaItem.self) { CollectionView(item: $0) }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch origin {
+        case .album(let album): AlbumDetailView(item: album)
+        case .book(let book): AudiobookDetailView(item: book)
+        case .podcast:
+            if let episode = model.player.entry?.item {
+                PodcastDetailView(podcast: model.feeds.podcast(of: episode))
+            }
+        }
     }
 }

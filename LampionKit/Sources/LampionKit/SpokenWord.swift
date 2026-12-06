@@ -492,3 +492,21 @@ enum ReleaseDate {
         return (try? plain.parse(raw)) ?? (try? fractional.parse(raw)) ?? (try? local.parse(raw)) ?? (try? day.parse(String(raw.prefix(10))))
     }
 }
+
+/// The page the player leads to for what plays: a track's album, an episode's show, a book's own page.
+public enum PlayingOrigin: Hashable, Sendable {
+    case album(MediaItem)
+    case podcast
+    case book(MediaItem)
+
+    public static func of(_ item: MediaItem, collection: MediaItem?) -> PlayingOrigin? {
+        switch item.mediaType {
+        case .track:
+            if let album = item.album { return .album(MediaItem(reference: album, as: .album)) }
+            return collection?.mediaType == .album ? collection.map { .album($0) } : nil
+        case .podcastEpisode: return .podcast
+        case .audiobook: return .book(item)
+        default: return nil
+        }
+    }
+}
