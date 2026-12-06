@@ -154,6 +154,15 @@ final class AppModel {
             await feeds.load()
             cloud.start()
         }
+        if let snapshot = queueStore.load(QueueSnapshot.self, key: Self.queueKey) { player.restore(snapshot) }
+    }
+
+    /// The row left in this profile, waiting in the mini player on return.
+    @ObservationIgnored private let queueStore = DiskCache(directory: ActiveProfile.support.appending(path: "Player", directoryHint: .isDirectory))
+    private static let queueKey = "queue"
+
+    private func saveQueue() {
+        queueStore.save(player.snapshot, key: Self.queueKey)
     }
 
     // MARK: iCloud
@@ -1021,6 +1030,7 @@ final class AppModel {
             scheduleRefresh()
             noteTime()
             saveLog()
+            saveQueue()
         }
         guard phase == .active else { return }
         removeHeardDownloads()
@@ -1036,6 +1046,7 @@ final class AppModel {
 
     /// Ends everything of this profile before another one takes over: playback, time, iCloud, downloads, lock screen.
     func shutDown() {
+        saveQueue()
         player.stop()
         noteTime()
         saveLog()

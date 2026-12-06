@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Nach einem Profilwechsel und zurück steht die zuletzt gespielte Wiedergabe wieder pausiert im Player, mit Warteschlange und Stelle; ebenso nach einem Neustart der App.
 - Langes Drücken auf eine Podcastfolge unter „Weiterhören“ öffnet dasselbe Menü wie in der Folgenliste: abspielen, als Nächstes, in die Warteschlange, als gehört markieren und laden.
 - Der Podcast-Tab hat neben „Neue Folgen“ eine zweite Playlist „Alle ungehörten“: alle noch nicht zu Ende gehörten Folgen aller Podcasts, die neuesten zuerst, mit einem Tipp abspielbar.
 - Navidrome und Jellyfin lassen sich wahlweise mit Name und Passwort oder mit einem API-Schlüssel verbinden. Bei Jellyfin gehört zum Schlüssel der Name des Benutzers, dessen Bibliothek erscheinen soll; die Einstellungen zeigen, wenn ein Konto per Schlüssel angemeldet ist.

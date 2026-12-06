@@ -484,6 +484,29 @@ final class PhonePlayer {
         onChange?()
     }
 
+    /// The row as it stands, to be put back later.
+    var snapshot: QueueSnapshot? {
+        guard entry != nil, !queue.isEmpty else { return nil }
+        return QueueSnapshot(items: queue.map(\.item), collections: queue.map(\.collection), index: index, position: position)
+    }
+
+    /// Puts a row back, paused; the audio loads on the first play.
+    func restore(_ snapshot: QueueSnapshot) {
+        guard entry == nil, let restored = snapshot.restorable else { return }
+        let entries = zip(restored.items, restored.collections).map { Entry($0, collection: $1) }
+        queue = entries
+        unshuffled = entries
+        index = restored.index
+        entry = entries[restored.index]
+        position = restored.position
+        duration = entries[restored.index].item.duration
+        speed = speedOf?(entries[restored.index].item) ?? generalSpeed
+        isPlaying = false
+        isBuffering = false
+        failure = nil
+        onChange?()
+    }
+
     /// Ends playback, keeping where it stopped.
     func stop() {
         guard entry != nil else { return }
