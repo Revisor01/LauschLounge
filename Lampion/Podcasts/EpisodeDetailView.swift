@@ -26,7 +26,8 @@ struct EpisodeDetailView: View {
                     ChapterRows(
                         chapters: chapters,
                         currentIndex: model.isCurrent(item) ? chapters.index(at: model.position) : nil,
-                        duration: item.duration
+                        duration: item.duration,
+                        notes: model.chapterNotes(of: item, chapters: chapters)
                     ) { model.playChapter($0, of: item) }
                 }
             }

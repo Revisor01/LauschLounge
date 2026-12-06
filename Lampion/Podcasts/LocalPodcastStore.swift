@@ -62,9 +62,18 @@ final class LocalPodcastStore {
         subscriptions = stored.0
         states = stored.1
         loaded = true
-        rebuild()
+        let defaults = ActiveProfile.defaults
+        if let again = LocalFeed.readAgainIfOlder(subscriptions, storedFormat: defaults.integer(forKey: Self.formatKey)) {
+            subscriptions = again
+            changed()
+        } else {
+            rebuild()
+        }
+        defaults.set(LocalFeed.format, forKey: Self.formatKey)
         onEpisodes?()
     }
+
+    private static let formatKey = "podcasts.feedFormat"
 
     // MARK: Lookup
 

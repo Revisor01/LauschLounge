@@ -41,11 +41,13 @@ public struct FeedEpisode: Codable, Sendable, Hashable, Identifiable {
     public var chaptersURL: URL?
     public var season: Int?
     public var number: Int?
+    /// The show notes with their markup, which may keep a part for each chapter.
+    public var notes: String?
 
     public init(
         id: String, title: String, summary: String = "", published: Date? = nil, audio: URL, mimeType: String? = nil,
         bytes: Int64? = nil, duration: Double? = nil, image: URL? = nil, link: URL? = nil, chapters: [Chapter] = [],
-        chaptersURL: URL? = nil, season: Int? = nil, number: Int? = nil
+        chaptersURL: URL? = nil, season: Int? = nil, number: Int? = nil, notes: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -61,6 +63,7 @@ public struct FeedEpisode: Codable, Sendable, Hashable, Identifiable {
         self.chaptersURL = chaptersURL
         self.season = season
         self.number = number
+        self.notes = notes
     }
 }
 
@@ -262,7 +265,8 @@ private final class FeedReader: NSObject, XMLParserDelegate {
             chapters: chapters,
             chaptersURL: item.chaptersURL,
             season: item.season,
-            number: item.number
+            number: item.number,
+            notes: item.content.contains(/<h[1-6]/.ignoresCase()) ? item.content.trimmingCharacters(in: .whitespacesAndNewlines) : nil
         ))
     }
 

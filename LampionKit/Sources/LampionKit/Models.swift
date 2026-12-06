@@ -695,16 +695,18 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     public var rating: Double?
     /// How many listeners elsewhere know the track, as Plex takes it from Last.fm.
     public var popularity: Int?
+    /// Show notes with their markup, where the plain description loses headings and links.
+    public var notes: String?
 
     enum CodingKeys: String, CodingKey {
         case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", tracks
-        case gain, albumGain = "album_gain", rating, popularity
+        case gain, albumGain = "album_gain", rating, popularity, notes
     }
 
     public init(
         description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
         bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil,
-        gain: Double? = nil, albumGain: Double? = nil, rating: Double? = nil, popularity: Int? = nil
+        gain: Double? = nil, albumGain: Double? = nil, rating: Double? = nil, popularity: Int? = nil, notes: String? = nil
     ) {
         self.description = description
         self.genres = genres
@@ -720,6 +722,7 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         self.albumGain = albumGain
         self.rating = rating
         self.popularity = popularity
+        self.notes = notes
     }
 
     public init(from decoder: Decoder) throws {
@@ -738,5 +741,6 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         albumGain = (try? c.decodeIfPresent(Double.self, forKey: .albumGain)) ?? nil
         rating = (try? c.decodeIfPresent(Double.self, forKey: .rating)) ?? nil
         popularity = (try? c.decodeIfPresent(Int.self, forKey: .popularity)) ?? nil
+        notes = (try? c.decodeIfPresent(String.self, forKey: .notes)) ?? nil
     }
 }

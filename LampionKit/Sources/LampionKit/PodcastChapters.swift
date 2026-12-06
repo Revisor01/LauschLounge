@@ -60,3 +60,33 @@ public enum ChapterMerge {
         return !gained && embedded.count > listed.count ? embedded : joined
     }
 }
+
+/// Show notes that keep a part for each chapter under a heading named like it.
+public enum ChapterNotes {
+    /// For each chapter the notes under its heading, up to the next heading; nil where there are none.
+    public static func split(_ html: String, chapters: [Chapter]) -> [String?] {
+        let headings = html.matches(of: /<h([1-6])[^>]*>(.*?)<\/h\1\s*>/.dotMatchesNewlines().ignoresCase())
+        var sections: [String: String] = [:]
+        for (offset, heading) in headings.enumerated() {
+            let end = offset + 1 < headings.count ? headings[offset + 1].range.lowerBound : html.endIndex
+            let body = String(html[heading.range.upperBound..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = key(String(heading.output.2))
+            guard !key.isEmpty, sections[key] == nil, hasText(body) else { continue }
+            sections[key] = body
+        }
+        return chapters.map { chapter in
+            let key = key(chapter.name)
+            return key.isEmpty ? nil : sections[key]
+        }
+    }
+
+    private static func key(_ html: String) -> String {
+        let text = ShowNotes.decodeEntities(html.replacing(/<[^>]*>/, with: " "))
+        return SearchQuery.fold(text.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+    }
+
+    /// Markup alone, such as an empty list, is no note.
+    private static func hasText(_ html: String) -> Bool {
+        !ShowNotes.decodeEntities(html.replacing(/<[^>]*>/, with: "")).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}

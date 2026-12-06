@@ -50,6 +50,8 @@ struct ChapterRows: View {
     let duration: Double?
     /// Extra height per row where the rows stand outside a list, such as in a card.
     var rowPadding: CGFloat = 0
+    /// Show notes for each chapter, where the episode's notes keep a part under its title.
+    var notes: [String?] = []
     let onSelect: (Chapter) -> Void
 
     var body: some View {
@@ -76,6 +78,9 @@ struct ChapterRows: View {
                         .foregroundStyle(index == currentIndex ? Theme.accent : .primary)
                         .lineLimit(2)
                     Spacer(minLength: 8)
+                    if notes.indices.contains(index), let html = notes[index] {
+                        ChapterNotesButton(title: chapter.name, html: html)
+                    }
                     if let link = chapter.url.flatMap(URL.init(string:)) {
                         Link(destination: link) {
                             Image(systemName: "link")
@@ -104,6 +109,44 @@ struct ChapterRows: View {
     }
 }
 
+/// Opens a chapter's own show notes with their links.
+struct ChapterNotesButton: View {
+    let title: String
+    let html: String
+    @State private var showing = false
+
+    var body: some View {
+        Button {
+            showing = true
+        } label: {
+            Image(systemName: "doc.text")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 28, height: 28)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text("Show Notes"))
+        .sheet(isPresented: $showing) {
+            NavigationStack {
+                ScrollView {
+                    Text(ShowNotes.attributed(html))
+                        .font(.callout)
+                        .tint(Theme.accent)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                }
+                .navigationTitle(Text(verbatim: title))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { showing = false } }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+}
+
 /// The chapters of what plays now, as a sheet from the player.
 struct ChaptersSheet: View {
     @Environment(AppModel.self) private var model
@@ -116,7 +159,8 @@ struct ChaptersSheet: View {
                     ChapterRows(
                         chapters: model.currentChapters,
                         currentIndex: model.currentChapters.index(at: model.position),
-                        duration: model.nowPlaying?.duration
+                        duration: model.nowPlaying?.duration,
+                        notes: model.player.item.map { model.chapterNotes(of: $0, chapters: model.currentChapters) } ?? []
                     ) { chapter in
                         model.seek(to: chapter.start)
                         dismiss()

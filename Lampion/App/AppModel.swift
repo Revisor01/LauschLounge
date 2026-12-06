@@ -610,6 +610,19 @@ final class AppModel {
 
     func currentChapter() -> Chapter? { currentChapters.current(at: position) }
 
+    /// Read once per episode and chapter list; the player's sheet asks again with every tick.
+    @ObservationIgnored private var chapterNotesCache: [String: [String?]] = [:]
+
+    /// Each chapter's part of the episode's show notes, where they keep one under its title.
+    func chapterNotes(of item: MediaItem, chapters: [Chapter]) -> [String?] {
+        guard let html = item.details.notes, !chapters.isEmpty else { return [] }
+        let key = ([item.uri] + chapters.map(\.name)).joined(separator: "\u{1F}")
+        if let known = chapterNotesCache[key] { return known }
+        let found = ChapterNotes.split(html, chapters: chapters)
+        chapterNotesCache[key] = found
+        return found
+    }
+
     /// Jumps to a chapter; an item that is not playing yet starts there.
     func playChapter(_ chapter: Chapter, of item: MediaItem) {
         if isCurrent(item) {
