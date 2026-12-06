@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Lausch Lounge läuft jetzt auch in CarPlay, mit Musik, Hörbüchern, Podcasts und Radio.
 - Nach einer Weile mit der App bittet sie einmal um eine Bewertung im App Store und später, ebenfalls selten, um ein freiwilliges Trinkgeld; „Später“ fragt nach 60 Tagen wieder, „Nein, danke“ oder ein Trinkgeld beenden die Bitte. In Kinderprofilen fragt sie nie.
 - Die App gibt es auf Englisch als „Listen Lounge“, auf dem Homescreen „Listen“; auf Deutsch bleibt sie „Lausch Lounge“ und „Lausch“.
 - In der unteren Leiste des Players führt ein Knopf zum Album, zum Podcast oder zum Hörbuch des Laufenden: Der Player schließt sich, und die Seite öffnet sich im passenden Tab.
