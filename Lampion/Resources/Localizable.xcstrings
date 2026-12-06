@@ -414,6 +414,16 @@
         }
       }
     },
+    "All Unplayed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle ungehörten"
+          }
+        }
+      }
+    },
     "An episode played from the top starts after the intro and ends before the outro, then the next one plays. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
       "localizations": {
         "de": {
@@ -2900,16 +2910,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Läuft"
-          }
-        }
-      }
-    },
-    "Playlist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playlist"
           }
         }
       }

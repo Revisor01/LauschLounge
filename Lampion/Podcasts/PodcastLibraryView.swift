@@ -123,13 +123,22 @@ struct PodcastLibraryView: View {
         // Finished episodes leave the list; the Episodes section still has them.
         let latest = EpisodeFeed.playlist(latestEpisodes, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
-        if !latest.isEmpty {
-            SectionHeading(title: "Playlist")
+        let unplayed = EpisodeFeed.playlist(allEpisodes, states: model.episodeStates)
+            .filter { matches($0, podcast: podcast(of: $0)) }
+        if !unplayed.isEmpty {
+            SectionHeading(title: "Playlists")
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 4, trailing: 16))
                 .listRowSeparator(.hidden)
-            NewEpisodesHeader(episodes: latest)
+            if !latest.isEmpty {
+                PlaylistHeader(title: "New Episodes", symbol: "sparkles", episodes: latest)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
+                    .listRowSeparator(.hidden)
+            }
+            PlaylistHeader(title: "All Unplayed", symbol: "tray.full", episodes: unplayed)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
                 .listRowSeparator(.hidden)
+        }
+        if !latest.isEmpty {
             SectionHeading(title: "Latest")
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 4, trailing: 16))
                 .listRowSeparator(.hidden)
@@ -233,7 +242,6 @@ struct PodcastLibraryView: View {
     }
 }
 
-/// The newest unheard episodes as one playlist, with a cover of its own like a streaming service's.
 /// A section title on a tab's start page, alike on every tab.
 struct SectionHeading: View {
     let title: LocalizedStringKey
@@ -245,17 +253,20 @@ struct SectionHeading: View {
     }
 }
 
-private struct NewEpisodesHeader: View {
+/// A playlist of unheard episodes with a drawn cover, its length and a play button.
+private struct PlaylistHeader: View {
     @Environment(AppModel.self) private var model
+    let title: LocalizedStringKey
+    let symbol: String
     let episodes: [MediaItem]
 
     var body: some View {
         let total = episodes.compactMap(\.duration).reduce(0, +)
         HStack(alignment: .center, spacing: 16) {
-            PlaylistCover(title: "New Episodes", symbol: "sparkles")
+            PlaylistCover(title: title, symbol: symbol)
                 .frame(width: Appearance.shared.cover(120), height: Appearance.shared.cover(120))
             VStack(alignment: .leading, spacing: 4) {
-                Text("New Episodes")
+                Text(title)
                     .font(.title2.weight(.bold))
                 Text("\(episodes.count) unplayed · \(formatSpan(total))")
                     .font(.subheadline)

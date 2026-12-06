@@ -104,6 +104,16 @@ struct ShelvesTests {
         #expect(EpisodeFeed.playlist(real, states: states).map(\.name) == [real[0].name, real[2].name])
     }
 
+    @Test func allUnplayedKeepsEveryUnheardEpisodeOfEveryShow() throws {
+        let real = try JSONDecoder().decode([MediaItem].self, from: fixture("podcast_episodes_page"))
+        let other = MediaItem(itemId: "x", provider: "library", name: "Neu", uri: "library://podcast_episode/x", mediaType: .podcastEpisode)
+        let feed = ["1": [real[2], real[0], real[1]], "2": [other]]
+        // Die neueste Folge der ersten Sendung ist gehört; die älteren bleiben, anders als bei den neuen Folgen.
+        let states = [real[0].uri: PlayState(resumePositionMs: 0, fullyPlayed: true)]
+        #expect(EpisodeFeed.playlist(EpisodeFeed.latest(feed), states: states).map(\.name) == ["Neu"])
+        #expect(EpisodeFeed.playlist(EpisodeFeed.all(feed), states: states).map(\.name) == [real[1].name, real[2].name, "Neu"])
+    }
+
     @Test func folderSizeCountsNestedFiles() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-size-\(UUID().uuidString)")
         #expect(FolderSize.bytes(at: folder) == 0)
