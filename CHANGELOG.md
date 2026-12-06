@@ -133,6 +133,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Im Player schneidet der Blätterbereich den Schatten des Covers nicht mehr ab; die Seitenpunkte stehen klein unter dem Cover.
 - Kapitelbilder aus der Audiodatei laden schneller und werden erneut versucht, wenn der erste Versuch am Netz scheitert.
 - In den Kachelansichten steht der Autor bei einzeiligen Titeln direkt unter dem Titel statt mit einer Leerzeile Abstand; die Cover einer Reihe bleiben gleich groß.
 - Kapitelbilder von Podcasts erscheinen jetzt auch, wenn der Feed die Kapitel nur mit Titeln nennt und die Bilder in der Audiodatei stecken, etwa bei der Lage der Nation: Im Player ersetzt das Bild des Kapitels das Cover, in der Kapitelliste steht es neben dem Titel.
@@ -167,4 +168,5 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Sonstiges
 
+- Das Wiedergabe-Protokoll vermerkt bei Podcastfolgen, woher die Kapitel kamen und wie viele Bilder gefunden wurden.
 - CarPlay: Musik, Hörbücher, Podcasts und Radio wie auf dem iPhone, mit zuletzt Gespieltem, Neuem, Playlists, Weiterhören, nächster Folge einer Serie und den eigenen Podcasts. Alben, Playlists und Podcasts lassen sich öffnen, Hörbücher und Folgen zeigen, wie weit sie gehört sind. Die Listen folgen dem iPhone, und „Jetzt läuft“ hat einen Knopf fürs Tempo.

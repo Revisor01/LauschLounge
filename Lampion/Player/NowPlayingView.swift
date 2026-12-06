@@ -74,25 +74,35 @@ struct NowPlayingView: View {
             .scaleEffect(model.isPlaying ? 1 : 0.9)
             .animation(.spring(duration: 0.45, bounce: 0.2), value: model.isPlaying)
         if now.isSpokenWord, let notes = model.currentChapterNotes {
-            // The square keeps the cover's size; the pager reaches past it, so the shadow is not cut off and the dots sit below.
+            // The square keeps the cover's size; the pager reaches to the screen's edges, so the shadow is not cut off.
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
                 .padding(.horizontal, 8)
                 .overlay {
                     TabView(selection: $artworkPage) {
                         cover
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 28)
+                            .padding(.horizontal, 36)
+                            .padding(.vertical, 48)
                             .tag(0)
                         ChapterNotesCard(chapter: notes.chapter, html: notes.html)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 28)
+                            .padding(.horizontal, 36)
+                            .padding(.vertical, 48)
                             .tag(1)
                     }
-                    .tabViewStyle(.page(indexDisplayMode: .always))
-                    .indexViewStyle(.page(backgroundDisplayMode: .always))
-                    .padding(.horizontal, -8)
-                    .padding(.vertical, -28)
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .padding(.horizontal, -36)
+                    .padding(.vertical, -48)
+                }
+                .overlay(alignment: .bottom) {
+                    HStack(spacing: 7) {
+                        ForEach(0..<2, id: \.self) { page in
+                            Circle()
+                                .fill(page == artworkPage ? Theme.accent : Color.secondary.opacity(0.35))
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+                    .offset(y: 17)
+                    .accessibilityHidden(true)
                 }
         } else {
             cover.padding(.horizontal, 8)

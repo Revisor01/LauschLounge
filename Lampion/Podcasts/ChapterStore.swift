@@ -22,19 +22,31 @@ final class ChapterStore {
     func load(_ item: MediaItem, audio: URL?) async {
         guard item.mediaType == .podcastEpisode, tried.insert(item.uri).inserted else { return }
         var found = item.details.chapters
+        var source = "feed \(found.count)"
         if let url = item.chaptersURL, let listed = try? await fromFile(url), !listed.isEmpty {
             found = listed
+            source = "chapters file \(listed.count)"
         }
         if found != item.details.chapters { chapters[item.uri] = found }
         // Many feeds list titles only and keep the pictures inside the audio.
-        guard let audio, !found.contains(where: { $0.image != nil }) else { return }
-        guard var embedded = await Self.id3(in: audio, pictures: pictures) else {
+        guard let audio, !found.contains(where: { $0.image != nil }) else {
+            note(item, "\(source), \(audio == nil ? "no audio address" : "pictures listed")")
+            return
+        }
+        let read = await Self.id3(in: audio, pictures: pictures)
+        guard var embedded = read.chapters else {
             tried.remove(item.uri)
+            note(item, "\(source), audio \(audio.isFileURL ? "file" : "stream") unreadable: \(read.detail)")
             return
         }
         if embedded.isEmpty { embedded = await Self.embedded(in: audio, pictures: pictures) }
         found = ChapterMerge.merged(listed: found, embedded: embedded)
         if found != item.details.chapters { chapters[item.uri] = found }
+        note(item, "\(source), audio \(audio.isFileURL ? "file" : "stream") \(read.detail), \(embedded.count) inside with \(embedded.filter { $0.image != nil }.count) pictures, \(found.filter { $0.image != nil }.count) of \(found.count) shown with picture")
+    }
+
+    private func note(_ item: MediaItem, _ detail: String) {
+        PlaybackRecorder.shared.note(.app, "chapters of \(item.name.prefix(24)): \(detail)")
     }
 
     private func fromFile(_ url: URL) async throws -> [Chapter] {
@@ -45,58 +57,73 @@ final class ChapterStore {
         return try PodcastChapters.parse(data)
     }
 
-    /// Only the ID3 tag at the start of the file; nil when the audio could not be reached, so it is tried again later.
-    private nonisolated static func id3(in audio: URL, pictures: URL) async -> [Chapter]? {
+    /// Only the ID3 tag at the start of the file; no chapters when the audio could not be reached, so it is tried again later.
+    private nonisolated static func id3(in audio: URL, pictures: URL) async -> (chapters: [Chapter]?, detail: String) {
         let limit = 8 << 20
         var tag = Data()
         if audio.isFileURL {
-            guard let handle = try? FileHandle(forReadingFrom: audio) else { return [] }
+            guard let handle = try? FileHandle(forReadingFrom: audio) else { return ([], "cannot open") }
             defer { try? handle.close() }
-            guard let header = try? handle.read(upToCount: 10), let length = ID3Chapters.tagLength(header: header), length <= limit else { return [] }
+            guard let header = try? handle.read(upToCount: 10) else { return ([], "empty") }
+            guard let length = ID3Chapters.tagLength(header: header), length <= limit else { return ([], "no tag") }
             tag = header + ((try? handle.read(upToCount: length - 10)) ?? Data())
         } else {
-            guard let remote = await remoteTag(audio, limit: limit) else { return nil }
-            tag = remote
+            let remote = await remoteTag(audio, limit: limit)
+            guard let data = remote.tag else { return (nil, remote.detail) }
+            guard !data.isEmpty else { return ([], remote.detail) }
+            tag = data
         }
-        guard !tag.isEmpty else { return [] }
+        let detail = "tag \(tag.count) bytes"
         try? FileManager.default.createDirectory(at: pictures, withIntermediateDirectories: true)
-        return ID3Chapters.parse(tag).enumerated().map { index, found in
+        let chapters = ID3Chapters.parse(tag).enumerated().map { index, found in
             Chapter(
                 position: index + 1, name: found.title, start: found.start, end: found.end,
                 image: found.picture.map { store($0, in: pictures) }, url: found.url
             )
         }
+        return (chapters, detail)
     }
 
     /// The first ten bytes give the tag's length, the rest comes in one piece; byte by byte took seconds on a phone.
-    private nonisolated static func remoteTag(_ audio: URL, limit: Int) async -> Data? {
+    private nonisolated static func remoteTag(_ audio: URL, limit: Int) async -> (tag: Data?, detail: String) {
         var request = URLRequest(url: audio, timeoutInterval: 20)
         request.setValue("bytes=0-\(limit - 1)", forHTTPHeaderField: "Range")
-        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request) else { return nil }
+        let bytes: URLSession.AsyncBytes, response: URLResponse
+        do {
+            (bytes, response) = try await URLSession.shared.bytes(for: request)
+        } catch {
+            return (nil, "request: \(error.localizedDescription)")
+        }
         defer { bytes.task.cancel() }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         var iterator = bytes.makeAsyncIterator()
         var head = Data()
         do {
             while head.count < 10, let byte = try await iterator.next() { head.append(byte) }
         } catch {
-            return nil
+            return (nil, "HTTP \(status), head: \(error.localizedDescription)")
         }
-        guard let length = ID3Chapters.tagLength(header: head), length <= limit else { return Data() }
-        if (response as? HTTPURLResponse)?.statusCode == 206 {
+        guard let length = ID3Chapters.tagLength(header: head), length <= limit else { return (Data(), "HTTP \(status), no tag") }
+        if status == 206 {
             var rest = URLRequest(url: response.url ?? audio, timeoutInterval: 30)
             rest.setValue("bytes=10-\(length - 1)", forHTTPHeaderField: "Range")
-            guard let (body, answer) = try? await URLSession.shared.data(for: rest),
-                  (answer as? HTTPURLResponse)?.statusCode == 206 else { return nil }
-            return head + body.prefix(length - 10)
+            do {
+                let (body, answer) = try await URLSession.shared.data(for: rest)
+                let second = (answer as? HTTPURLResponse)?.statusCode ?? 0
+                guard second == 206 else { return (nil, "rest HTTP \(second)") }
+                return (head + body.prefix(length - 10), "HTTP 206")
+            } catch {
+                return (nil, "rest: \(error.localizedDescription)")
+            }
         }
         // A server that ignores the range sends the whole file; it is cut off once the tag is read.
         var tag = head
         do {
             while tag.count < length, let byte = try await iterator.next() { tag.append(byte) }
         } catch {
-            return nil
+            return (nil, "HTTP \(status), tag: \(error.localizedDescription)")
         }
-        return tag
+        return (tag, "HTTP \(status)")
     }
 
     private nonisolated static func store(_ picture: Data, in folder: URL) -> String {
