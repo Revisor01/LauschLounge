@@ -150,7 +150,7 @@ final class LocalPodcastStore {
 
     /// The shows as an OPML file, for another podcast app.
     func opml() -> Data {
-        OPML.document(title: "Lausch Lounge", entries: subscriptions.map { OPML.Entry(title: $0.title, feed: $0.feed) })
+        OPML.document(title: String(localized: "Listening Lounge"), entries: subscriptions.map { OPML.Entry(title: $0.title, feed: $0.feed) })
     }
 
     // MARK: Refresh

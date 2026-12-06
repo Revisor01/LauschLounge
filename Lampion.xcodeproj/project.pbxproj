@@ -238,6 +238,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
 			);
 			mainGroup = E4E0B0D1740580D938119327;

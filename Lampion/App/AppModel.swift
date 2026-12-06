@@ -1009,7 +1009,7 @@ final class AppModel {
     private func publishSnapshot() {
         let now = nowPlaying
         var snapshot = NowPlayingSnapshot(
-            playerId: "phone", queueId: "phone", playerName: "Lausch Lounge",
+            playerId: "phone", queueId: "phone", playerName: String(localized: "Listening Lounge"),
             title: now?.title, subtitle: now?.subtitle, state: isPlaying ? .playing : .paused,
             elapsed: position, duration: now?.duration
         )

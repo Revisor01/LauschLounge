@@ -7,12 +7,22 @@
     "Claude Debussy": {
       "shouldTranslate": false
     },
-    "Goes back in Lausch Lounge.": {
+    "Goes back in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Geht in Lausch Lounge zurück."
+          }
+        }
+      }
+    },
+    "Listening Lounge": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge"
           }
         }
       }
@@ -57,7 +67,7 @@
         }
       }
     },
-    "Open Lausch Lounge and play something first.": {
+    "Open Listening Lounge and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -97,7 +107,7 @@
         }
       }
     },
-    "Play something in Lausch Lounge.": {
+    "Play something in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -117,7 +127,7 @@
         }
       }
     },
-    "Plays or pauses the speaker last chosen in Lausch Lounge.": {
+    "Plays or pauses the speaker last chosen in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -127,7 +137,7 @@
         }
       }
     },
-    "Plays or pauses what Lausch Lounge plays.": {
+    "Plays or pauses what Listening Lounge plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -167,7 +177,7 @@
         }
       }
     },
-    "Shows what plays in Lausch Lounge and lets you pause or skip.": {
+    "Shows what plays in Listening Lounge and lets you pause or skip.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -177,7 +187,7 @@
         }
       }
     },
-    "Skips to the next item in Lausch Lounge.": {
+    "Skips to the next item in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {

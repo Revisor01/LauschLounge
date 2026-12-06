@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die App gibt es auf Englisch als „Listening Lounge“, auf dem Homescreen „Listen“; auf Deutsch bleibt sie „Lausch Lounge“ und „Lausch“.
 - In der unteren Leiste des Players führt ein Knopf zum Album, zum Podcast oder zum Hörbuch des Laufenden: Der Player schließt sich, und die Seite öffnet sich im passenden Tab.
 - Die Seite einer Podcastfolge zeigt die vollständigen Shownotes mit Überschriften, Listen und allen Links statt nur der kurzen Beschreibung, bei den neuesten 30 Folgen jedes Podcasts.
 - Im Player liegen die Shownotes des laufenden Kapitels einen Wisch nach links neben dem Cover und wechseln mit dem Kapitel mit.
@@ -135,6 +136,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Die Abfragen für Face ID und das lokale Netzwerk erscheinen auf Deutsch und nennen alle Server, nicht nur Plex und Audiobookshelf.
 - Kapitelbilder erscheinen auch bei Podcasts mit eingefügter Werbung, etwa der Lage der Nation, und die Kapitel springen dort an die richtige Stelle statt bis zu vier Minuten zu früh, gestreamt wie heruntergeladen, auch wenn der Podcast jedes Mal andere Werbung einfügt.
 - Im Player schneidet der Blätterbereich den Schatten des Covers nicht mehr ab; die Seitenpunkte stehen klein unter dem Cover.
 - Kapitelbilder aus der Audiodatei laden schneller und werden erneut versucht, wenn der erste Versuch am Netz scheitert.

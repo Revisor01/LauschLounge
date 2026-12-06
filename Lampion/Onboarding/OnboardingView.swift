@@ -13,7 +13,7 @@ struct OnboardingView: View {
                         Image(systemName: "light.cylindrical.ceiling")
                             .font(.system(size: 44, weight: .light))
                             .foregroundStyle(Theme.accent)
-                        Text("Lausch Lounge")
+                        Text("Listening Lounge")
                             .font(.largeTitle.bold())
                         Text("Your music, audiobooks, podcasts and radio in one app, on this iPhone and over AirPlay.")
                             .foregroundStyle(.secondary)

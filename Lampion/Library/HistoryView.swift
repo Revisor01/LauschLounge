@@ -30,7 +30,7 @@ struct HistoryView: View {
             }
             .overlay {
                 if model.history.entries.isEmpty && summary.total == 0 {
-                    ContentUnavailableView("Nothing heard yet", systemImage: "clock.arrow.circlepath", description: Text("What you listen to in Lausch Lounge shows up here."))
+                    ContentUnavailableView("Nothing heard yet", systemImage: "clock.arrow.circlepath", description: Text("What you listen to in Listening Lounge shows up here."))
                 }
             }
             .navigationTitle("History")

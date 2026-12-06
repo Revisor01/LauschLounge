@@ -244,7 +244,7 @@
         }
       }
     },
-    "A short note when a new episode appears. The iPhone decides how often Lausch Lounge may look in the background.": {
+    "A short note when a new episode appears. The iPhone decides how often Listening Lounge may look in the background.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1254,7 +1254,7 @@
         }
       }
     },
-    "Every track heard is scrobbled to Last.fm. Lausch Lounge keeps only the session, not the password.": {
+    "Every track heard is scrobbled to Last.fm. Listening Lounge keeps only the session, not the password.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1454,7 +1454,7 @@
         }
       }
     },
-    "Goes back in Lausch Lounge.": {
+    "Goes back in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1754,16 +1754,6 @@
         }
       }
     },
-    "Lausch Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
-          }
-        }
-      }
-    },
     "Leave Profile": {
       "localizations": {
         "de": {
@@ -1830,6 +1820,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ gehört"
+          }
+        }
+      }
+    },
+    "Listening Lounge": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge"
+          }
+        }
+      }
+    },
+    "Listening Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
           }
         }
       }
@@ -2094,7 +2104,7 @@
         }
       }
     },
-    "Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Lausch Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
+    "Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Listening Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2444,7 +2454,7 @@
         }
       }
     },
-    "Notifications for Lausch Lounge are off in the iPhone's Settings.": {
+    "Notifications for Listening Lounge are off in the iPhone's Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2584,7 +2594,7 @@
         }
       }
     },
-    "Open Lausch Lounge and play something first.": {
+    "Open Listening Lounge and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2944,7 +2954,7 @@
         }
       }
     },
-    "Plays or pauses what Lausch Lounge plays.": {
+    "Plays or pauses what Listening Lounge plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3804,7 +3814,7 @@
         }
       }
     },
-    "Skips to the next item in Lausch Lounge.": {
+    "Skips to the next item in Listening Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4394,7 +4404,7 @@
         }
       }
     },
-    "What you listen to in Lausch Lounge shows up here.": {
+    "What you listen to in Listening Lounge shows up here.": {
       "localizations": {
         "de": {
           "stringUnit": {
