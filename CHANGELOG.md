@@ -133,6 +133,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Kapitelbilder erscheinen auch bei Podcasts mit eingefügter Werbung, etwa der Lage der Nation, und die Kapitel springen dort an die richtige Stelle statt bis zu vier Minuten zu früh.
 - Im Player schneidet der Blätterbereich den Schatten des Covers nicht mehr ab; die Seitenpunkte stehen klein unter dem Cover.
 - Kapitelbilder aus der Audiodatei laden schneller und werden erneut versucht, wenn der erste Versuch am Netz scheitert.
 - In den Kachelansichten steht der Autor bei einzeiligen Titeln direkt unter dem Titel statt mit einer Leerzeile Abstand; die Cover einer Reihe bleiben gleich groß.

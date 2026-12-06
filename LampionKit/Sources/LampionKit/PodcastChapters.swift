@@ -44,20 +44,35 @@ public enum ChapterMerge {
     /// Chapter marks and chapters files round their times differently.
     static let tolerance = 1.0
 
-    /// The listed chapters keep their titles and gain the audio's pictures and links; with nothing to gain, the longer list wins.
+    /// The listed chapters keep their titles and gain the audio's pictures, links and times; with nothing to gain, the longer list wins.
     public static func merged(listed: [Chapter], embedded: [Chapter]) -> [Chapter] {
         guard !embedded.isEmpty else { return listed }
         guard !listed.isEmpty else { return embedded }
+        let titles = Dictionary(embedded.map { (SearchQuery.fold($0.name), $0) }, uniquingKeysWith: { first, _ in first })
         var gained = false
-        let joined = listed.map { chapter -> Chapter in
-            guard let match = embedded.min(by: { abs($0.start - chapter.start) < abs($1.start - chapter.start) }),
-                  abs(match.start - chapter.start) <= tolerance else { return chapter }
-            var chapter = chapter
-            if chapter.image == nil, let image = match.image { chapter.image = image; gained = true }
-            if chapter.url == nil, let url = match.url { chapter.url = url; gained = true }
-            return chapter
+        var offset = 0.0
+        var shifted: [(chapter: Chapter, start: Double, end: Double?)] = []
+        for chapter in listed {
+            let match = titles[SearchQuery.fold(chapter.name)] ?? embedded
+                .min(by: { abs($0.start - chapter.start) < abs($1.start - chapter.start) })
+                .flatMap { abs($0.start - chapter.start) <= tolerance ? $0 : nil }
+            var joined = chapter
+            // Inserted ads move the chapters in the file; the audio's own times describe what plays.
+            if let match {
+                if abs(match.start - chapter.start) > tolerance { gained = true }
+                offset = match.start - chapter.start
+                if joined.image == nil, let image = match.image { joined.image = image; gained = true }
+                if joined.url == nil, let url = match.url { joined.url = url; gained = true }
+            }
+            shifted.append((joined, chapter.start + offset, chapter.end.map { $0 + offset }))
         }
-        return !gained && embedded.count > listed.count ? embedded : joined
+        guard gained || embedded.count <= listed.count else { return embedded }
+        let ordered = shifted.sorted { $0.start < $1.start }
+        return ordered.enumerated().map { index, entry in
+            let end = index + 1 < ordered.count ? ordered[index + 1].start : entry.end
+            return Chapter(position: index + 1, name: entry.chapter.name, start: entry.start, end: end,
+                           image: entry.chapter.image, url: entry.chapter.url)
+        }
     }
 }
 
