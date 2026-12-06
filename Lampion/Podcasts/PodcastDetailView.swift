@@ -176,13 +176,22 @@ struct EpisodeRow: View {
             }
             .labelStyle(.iconOnly)
         }
-        .contextMenu {
-            Button("Play", systemImage: "play") { model.play(episode) }
-            Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
-            Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
-            PlayedToggle(item: episode)
-            DownloadActions(item: episode, podcast: podcast)
-        }
+        .contextMenu { EpisodeMenu(episode: episode, podcast: podcast) }
+    }
+}
+
+/// The long press on an episode, alike in lists and on the continue-listening cards.
+struct EpisodeMenu: View {
+    @Environment(AppModel.self) private var model
+    let episode: MediaItem
+    let podcast: MediaItem
+
+    var body: some View {
+        Button("Play", systemImage: "play") { model.play(episode) }
+        Button("Play Next", systemImage: "text.insert") { model.play(episode, option: .next) }
+        Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
+        PlayedToggle(item: episode)
+        DownloadActions(item: episode, podcast: podcast)
     }
 }
 

@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Langes Drücken auf eine Podcastfolge unter „Weiterhören“ öffnet dasselbe Menü wie in der Folgenliste: abspielen, als Nächstes, in die Warteschlange, als gehört markieren und laden.
 - Der Podcast-Tab hat neben „Neue Folgen“ eine zweite Playlist „Alle ungehörten“: alle noch nicht zu Ende gehörten Folgen aller Podcasts, die neuesten zuerst, mit einem Tipp abspielbar.
 - Navidrome und Jellyfin lassen sich wahlweise mit Name und Passwort oder mit einem API-Schlüssel verbinden. Bei Jellyfin gehört zum Schlüssel der Name des Benutzers, dessen Bibliothek erscheinen soll; die Einstellungen zeigen, wenn ein Konto per Schlüssel angemeldet ist.
 - Musik von mehreren Servern wird zusammengefasst: In der Suche, auf der Startseite und in den Listen unter „Alle Quellen“ erscheinen Künstler, Alben und Titel, die auf mehreren Servern liegen, nur einmal, mit dem Zeichen jedes Servers, der sie hat. Gespielt wird vom zuerst genannten.
