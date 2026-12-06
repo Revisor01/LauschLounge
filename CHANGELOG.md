@@ -107,7 +107,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
-- Neues Icon: der Bordeaux-Sessel trägt goldene Kopfhörer und füllt das Feld besser aus.
+- Neues Icon: ein goldenes Sofa mit Kopfhörern auf Bordeaux.
 - Die App heißt jetzt Lausch Lounge, im Store, in Widgets, Kurzbefehlen und Texten; unter dem Symbol auf dem Homescreen steht kurz „Lausch“, damit nichts abgeschnitten wird.
 - Neues App-Icon: ein heller Sessel auf Bordeaux.
 - Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für die Suche und für die Filter in den Tabs Hörbücher und Podcasts.
