@@ -71,6 +71,13 @@ struct SettingsView: View {
                     Text("When playback stopped and why, to find the cause of interruptions.")
                 }
                 Section {
+                    NavigationLink {
+                        CreditsView()
+                    } label: {
+                        Label("Credits and Licences", systemImage: "doc.text")
+                    }
+                }
+                Section {
                     Button {
                         showSupport = true
                     } label: {

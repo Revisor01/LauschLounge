@@ -454,6 +454,16 @@
         }
       }
     },
+    "App icon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Icon"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "de": {
@@ -754,6 +764,16 @@
         }
       }
     },
+    "Chapters and other details follow the open Podcasting 2.0 namespace.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitel und weitere Angaben folgen dem offenen Podcasting-2.0-Namensraum."
+          }
+        }
+      }
+    },
     "Check and Save": {
       "localizations": {
         "de": {
@@ -884,6 +904,16 @@
         }
       }
     },
+    "Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        }
+      }
+    },
     "Collapsed": {
       "localizations": {
         "de": {
@@ -980,6 +1010,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cover"
+          }
+        }
+      }
+    },
+    "Covers, chapter pictures, show notes and streams belong to their publishers and appear as they deliver them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover, Kapitelbilder, Shownotes und Streams gehören ihren Anbietern und erscheinen so, wie diese sie liefern."
+          }
+        }
+      }
+    },
+    "Credits and Licences": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachweise und Lizenzen"
           }
         }
       }
@@ -1810,6 +1860,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
+          }
+        }
+      }
+    },
+    "Listen Lounge uses only Apple's own frameworks and no third-party libraries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge verwendet nur Apples eigene Frameworks und keine Bibliotheken Dritter."
           }
         }
       }
@@ -2784,6 +2844,16 @@
         }
       }
     },
+    "Pictures": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder"
+          }
+        }
+      }
+    },
     "Pin to Top": {
       "localizations": {
         "de": {
@@ -2994,6 +3064,16 @@
         }
       }
     },
+    "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz and Apple Podcasts are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz und Apple Podcasts sind Namen ihrer jeweiligen Inhaber. Lausch Lounge ist ein unabhängiges Projekt und mit ihnen nicht verbunden."
+          }
+        }
+      }
+    },
     "Podcast": {
       "localizations": {
         "de": {
@@ -3010,6 +3090,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podcast-Einstellungen"
+          }
+        }
+      }
+    },
+    "Podcast search through Apple's search service.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcast-Suche über Apples Suchdienst."
           }
         }
       }
@@ -3494,6 +3584,26 @@
         }
       }
     },
+    "Scrobbling by the MetaBrainz Foundation, if switched on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbeln über die MetaBrainz Foundation, wenn eingeschaltet."
+          }
+        }
+      }
+    },
+    "Scrobbling, if switched on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbeln, wenn eingeschaltet."
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "de": {
@@ -3540,6 +3650,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reihen"
+          }
+        }
+      }
+    },
+    "Services": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienste"
           }
         }
       }
@@ -3964,6 +4084,16 @@
         }
       }
     },
+    "Station directory, run by its community.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senderverzeichnis, betrieben von seiner Gemeinschaft."
+          }
+        }
+      }
+    },
     "Stations": {
       "localizations": {
         "de": {
@@ -4320,6 +4450,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titel"
+          }
+        }
+      }
+    },
+    "Trademarks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marken"
           }
         }
       }
@@ -4873,6 +5013,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Support options could not be loaded"
+          }
+        }
+      }
+    },
+    "© 2026 Simon Luthe. All rights reserved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 Simon Luthe. Alle Rechte vorbehalten."
           }
         }
       }
