@@ -85,7 +85,7 @@ struct ListeningServicesSection: View {
             } header: {
                 Text(verbatim: "Last.fm")
             } footer: {
-                Text("Every track heard is scrobbled to Last.fm. Listening Lounge keeps only the session, not the password.")
+                Text("Every track heard is scrobbled to Last.fm. Listen Lounge keeps only the session, not the password.")
             }
         }
     }

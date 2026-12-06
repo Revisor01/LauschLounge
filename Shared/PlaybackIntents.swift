@@ -44,7 +44,7 @@ enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notRunning: "Open Listening Lounge and play something first."
+        case .notRunning: "Open Listen Lounge and play something first."
         }
     }
 }
@@ -52,7 +52,7 @@ enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
 /// Plays or pauses.
 struct PlayPauseIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or Pause"
-    static let description = IntentDescription("Plays or pauses what Listening Lounge plays.")
+    static let description = IntentDescription("Plays or pauses what Listen Lounge plays.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.playPause)
@@ -63,7 +63,7 @@ struct PlayPauseIntent: AudioPlaybackIntent {
 /// Skips to the next item.
 struct NextTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Track"
-    static let description = IntentDescription("Skips to the next item in Listening Lounge.")
+    static let description = IntentDescription("Skips to the next item in Listen Lounge.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.next)
@@ -74,7 +74,7 @@ struct NextTrackIntent: AudioPlaybackIntent {
 /// Goes back to the previous item.
 struct PreviousTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Previous Track"
-    static let description = IntentDescription("Goes back in Listening Lounge.")
+    static let description = IntentDescription("Goes back in Listen Lounge.")
 
     func perform() async throws -> some IntentResult {
         try await PlaybackIntentRunner.run(.previous)

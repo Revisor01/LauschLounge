@@ -30,7 +30,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listening Lounge asks for Face ID before a children's profile is left or its settings are opened."
+            "value": "Listen Lounge asks for Face ID before a children's profile is left or its settings are opened."
           }
         }
       }
@@ -47,7 +47,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listening Lounge reaches your music and audiobook servers on this network."
+            "value": "Listen Lounge reaches your music and audiobook servers on this network."
           }
         }
       }

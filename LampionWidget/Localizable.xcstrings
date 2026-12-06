@@ -7,7 +7,7 @@
     "Claude Debussy": {
       "shouldTranslate": false
     },
-    "Goes back in Listening Lounge.": {
+    "Goes back in Listen Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -17,7 +17,7 @@
         }
       }
     },
-    "Listening Lounge": {
+    "Listen Lounge": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -67,7 +67,7 @@
         }
       }
     },
-    "Open Listening Lounge and play something first.": {
+    "Open Listen Lounge and play something first.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -107,7 +107,7 @@
         }
       }
     },
-    "Play something in Listening Lounge.": {
+    "Play something in Listen Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -127,7 +127,7 @@
         }
       }
     },
-    "Plays or pauses the speaker last chosen in Listening Lounge.": {
+    "Plays or pauses the speaker last chosen in Listen Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -137,7 +137,7 @@
         }
       }
     },
-    "Plays or pauses what Listening Lounge plays.": {
+    "Plays or pauses what Listen Lounge plays.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -177,7 +177,7 @@
         }
       }
     },
-    "Shows what plays in Listening Lounge and lets you pause or skip.": {
+    "Shows what plays in Listen Lounge and lets you pause or skip.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -187,7 +187,7 @@
         }
       }
     },
-    "Skips to the next item in Listening Lounge.": {
+    "Skips to the next item in Listen Lounge.": {
       "localizations": {
         "de": {
           "stringUnit": {

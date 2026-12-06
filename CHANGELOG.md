@@ -10,7 +10,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 ### Hinzugefügt
 
 - Nach einer Weile mit der App bittet sie einmal um eine Bewertung im App Store und später, ebenfalls selten, um ein freiwilliges Trinkgeld; „Später“ fragt nach 60 Tagen wieder, „Nein, danke“ oder ein Trinkgeld beenden die Bitte. In Kinderprofilen fragt sie nie.
-- Die App gibt es auf Englisch als „Listening Lounge“, auf dem Homescreen „Listen“; auf Deutsch bleibt sie „Lausch Lounge“ und „Lausch“.
+- Die App gibt es auf Englisch als „Listen Lounge“, auf dem Homescreen „Listen“; auf Deutsch bleibt sie „Lausch Lounge“ und „Lausch“.
 - In der unteren Leiste des Players führt ein Knopf zum Album, zum Podcast oder zum Hörbuch des Laufenden: Der Player schließt sich, und die Seite öffnet sich im passenden Tab.
 - Die Seite einer Podcastfolge zeigt die vollständigen Shownotes mit Überschriften, Listen und allen Links statt nur der kurzen Beschreibung, bei den neuesten 30 Folgen jedes Podcasts.
 - Im Player liegen die Shownotes des laufenden Kapitels einen Wisch nach links neben dem Cover und wechseln mit dem Kapitel mit.
@@ -107,6 +107,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Neues Icon: der Bordeaux-Sessel trägt goldene Kopfhörer und füllt das Feld besser aus.
 - Die App heißt jetzt Lausch Lounge, im Store, in Widgets, Kurzbefehlen und Texten; unter dem Symbol auf dem Homescreen steht kurz „Lausch“, damit nichts abgeschnitten wird.
 - Neues App-Icon: ein heller Sessel auf Bordeaux.
 - Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für die Suche und für die Filter in den Tabs Hörbücher und Podcasts.

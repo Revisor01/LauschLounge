@@ -49,9 +49,9 @@
 		<true/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Listening Lounge asks for Face ID before a children's profile is left or its settings are opened.</string>
+	<string>Listen Lounge asks for Face ID before a children's profile is left or its settings are opened.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Listening Lounge reaches your music and audiobook servers on this network.</string>
+	<string>Listen Lounge reaches your music and audiobook servers on this network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
