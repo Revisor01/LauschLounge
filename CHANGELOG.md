@@ -112,9 +112,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
-- Neues Icon: ein goldenes Sofa mit Kopfhörern auf Bordeaux.
+- Neues App-Icon: ein geschwungenes L in Bordeaux auf hellem Grund.
 - Die App heißt jetzt Lausch Lounge, im Store, in Widgets, Kurzbefehlen und Texten; unter dem Symbol auf dem Homescreen steht kurz „Lausch“, damit nichts abgeschnitten wird.
-- Neues App-Icon: ein heller Sessel auf Bordeaux.
 - Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für die Suche und für die Filter in den Tabs Hörbücher und Podcasts.
 - Die Warteschlange öffnet sich nur noch aus der Wiedergabe-Ansicht; der eigene Knopf bei Musik ist weg, denn sie gilt für Musik, Podcasts und Hörbücher gemeinsam.
 - Hörbücher zeigen beim Öffnen keinen Ladebalken mehr; die gespeicherte Liste steht sofort da, neue Bücher kommen still dazu.
