@@ -143,6 +143,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Unter iOS 17 sprang die Wiedergabe mitten im Abspielen vom HomePod zurück aufs iPad; die App stellt die Tonausgabe beim nächsten Titel nicht mehr unnötig neu ein.
 - Unter iOS 17 fehlte das AirPlay-Symbol oben und im Player; es ist wieder da.
 - Die Abfragen für Face ID und das lokale Netzwerk erscheinen auf Deutsch und nennen alle Server, nicht nur Plex und Audiobookshelf.
 - Kapitelbilder erscheinen auch bei Podcasts mit eingefügter Werbung, etwa der Lage der Nation, und die Kapitel springen dort an die richtige Stelle statt bis zu vier Minuten zu früh, gestreamt wie heruntergeladen, auch wenn der Podcast jedes Mal andere Werbung einfügt.
