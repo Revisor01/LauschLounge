@@ -435,11 +435,13 @@ final class PhonePlayer {
         recorder.note(.resumed, "at \(Int(position)) s, to \(PlaybackRecorder.route)")
         let session = AVAudioSession.sharedInstance()
         let mode: AVAudioSession.Mode = isSpokenWord ? .spokenAudio : .default
+        // Long-form routing lets AirPlay 2 speakers take the audio as a whole; iOS 17 interrupts it seconds after a HomePod takes over.
+        let policy: AVAudioSession.RouteSharingPolicy
+        if #available(iOS 18, *) { policy = .longFormAudio } else { policy = .default }
         // Set again only when it differs, so a new title does not reroute a running AirPlay stream.
-        if session.category != .playback || session.mode != mode || session.routeSharingPolicy != .longFormAudio {
-            recorder.note(.route, "session set to \(mode == .spokenAudio ? "spoken audio" : "default"), to \(PlaybackRecorder.route)")
-            // Long-form routing lets AirPlay 2 speakers take the audio as a whole, like the Music and Podcasts apps.
-            try? session.setCategory(.playback, mode: mode, policy: .longFormAudio)
+        if session.category != .playback || session.mode != mode || session.routeSharingPolicy != policy {
+            recorder.note(.route, "session set to \(mode == .spokenAudio ? "spoken audio" : "default")\(policy == .longFormAudio ? ", long-form" : ""), to \(PlaybackRecorder.route)")
+            try? session.setCategory(.playback, mode: mode, policy: policy)
         }
         try? session.setActive(true)
         player.playImmediately(atRate: Float(isLive ? 1 : speed))
