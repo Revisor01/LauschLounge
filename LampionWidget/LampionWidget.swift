@@ -9,7 +9,9 @@ import LampionKit
 struct LampionWidgetBundle: WidgetBundle {
     var body: some Widget {
         NowPlayingWidget()
-        PlayPauseControl()
+        if #available(iOS 18, *) {
+            PlayPauseControl()
+        }
     }
 }
 
@@ -221,9 +223,7 @@ private struct Artwork: View {
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .widgetAccentedRenderingMode(.fullColor)
+                coverImage(image)
                     .scaledToFill()
             } else {
                 Rectangle().fill(.white.opacity(0.15))
@@ -233,6 +233,16 @@ private struct Artwork: View {
         .aspectRatio(1, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
+    }
+
+    /// Keeps the cover in colour on an accented Home Screen, where iOS 18 offers that.
+    @ViewBuilder
+    private func coverImage(_ image: UIImage) -> some View {
+        if #available(iOS 18, *) {
+            Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
+        } else {
+            Image(uiImage: image).resizable()
+        }
     }
 }
 
@@ -258,11 +268,17 @@ private struct WidgetBackground: View {
 
     var body: some View {
         let base = tint ?? Color("AccentColor")
-        LinearGradient(colors: [base, base.mix(with: .black, by: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        if #available(iOS 18, *) {
+            LinearGradient(colors: [base, base.mix(with: .black, by: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        } else {
+            LinearGradient(colors: [base, base], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .overlay(LinearGradient(colors: [.clear, .black.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
     }
 }
 
 /// Play and pause from Control Center and the Lock Screen.
+@available(iOS 18, *)
 struct PlayPauseControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKinds.playPauseControl, provider: PlayPauseValueProvider()) { isPlaying in
@@ -275,6 +291,7 @@ struct PlayPauseControl: ControlWidget {
     }
 }
 
+@available(iOS 18, *)
 struct PlayPauseValueProvider: ControlValueProvider {
     var previewValue: Bool { false }
 

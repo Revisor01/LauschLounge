@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die App läuft jetzt schon ab iOS und iPadOS 17, also auch auf älteren iPads wie dem iPad der 6. Generation; dort fehlt nur der Schalter im Kontrollzentrum.
 - Bei den Hörbüchern lassen sich die Reihen und die Bücher einer Reihe wie „Alle Bücher“ als Liste oder als Kacheln zeigen; die Liste nennt bei jeder Reihe, wie viele Bücher schon gehört sind.
 - In den Einstellungen gibt es „Nachweise und Lizenzen“: Copyright, genutzte Dienste und Verzeichnisse, Herkunft der Bilder und Markenhinweise, auch ohne Netz lesbar.
 - Lausch Lounge läuft jetzt auch in CarPlay, mit Musik, Hörbüchern, Podcasts und Radio.

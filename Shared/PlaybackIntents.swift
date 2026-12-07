@@ -34,7 +34,9 @@ enum PlaybackIntentRunner {
         snapshot.updatedAt = .now
         snapshot.save()
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetKinds.nowPlaying)
-        ControlCenter.shared.reloadControls(ofKind: WidgetKinds.playPauseControl)
+        if #available(iOS 18, *) {
+            ControlCenter.shared.reloadControls(ofKind: WidgetKinds.playPauseControl)
+        }
     }
 }
 

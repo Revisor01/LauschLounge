@@ -73,7 +73,7 @@ Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 | Gegenstück | Nötig | Zuletzt geprüft gegen |
 |------------|-------|-----------------------|
 | Audiobookshelf | API-Schlüssel | 2.38 |
-| iOS | ab 18.0 | – |
+| iOS | ab 17.0 | – |
 
 ## Versionen
 

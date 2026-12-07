@@ -14,31 +14,7 @@ struct MainTabView: View {
 
     var body: some View {
         @Bindable var model = model
-        TabView(selection: $selected) {
-            if model.showsMusic {
-                Tab("Music", systemImage: "music.note", value: "music") {
-                    tabRoot("music") { MusicView() }
-                }
-            }
-            if model.showsAudiobooks {
-                Tab("Audiobooks", systemImage: "book.closed", value: "audiobooks") {
-                    tabRoot("audiobooks") { AudiobookShelfView() }
-                }
-            }
-            if model.showsPodcasts {
-                Tab("Podcasts", systemImage: "mic", value: "podcasts") {
-                    tabRoot("podcasts") { PodcastLibraryView() }
-                }
-            }
-            if model.showsRadio {
-                Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: "radio") {
-                    tabRoot("radio") { RadioView() }
-                }
-            }
-            Tab(value: "search", role: .search) {
-                tabRoot("search") { SearchView() }
-            }
-        }
+        tabs
         .modifier(MiniPlayerPlacement())
         .onAppear { keepSelectionShown(); model.checkFeedback(asking: false) }
         .onChange(of: model.showsNowPlaying) { _, shown in if !shown { model.checkFeedback() } }
@@ -76,6 +52,68 @@ struct MainTabView: View {
     }
 
     private var notifications: EpisodeNotifications { .shared }
+
+    @ViewBuilder
+    private var tabs: some View {
+        if #available(iOS 18, *) {
+            currentTabs
+        } else {
+            classicTabs
+        }
+    }
+
+    @available(iOS 18, *)
+    private var currentTabs: some View {
+        TabView(selection: $selected) {
+            if model.showsMusic {
+                Tab("Music", systemImage: "music.note", value: "music") {
+                    tabRoot("music") { MusicView() }
+                }
+            }
+            if model.showsAudiobooks {
+                Tab("Audiobooks", systemImage: "book.closed", value: "audiobooks") {
+                    tabRoot("audiobooks") { AudiobookShelfView() }
+                }
+            }
+            if model.showsPodcasts {
+                Tab("Podcasts", systemImage: "mic", value: "podcasts") {
+                    tabRoot("podcasts") { PodcastLibraryView() }
+                }
+            }
+            if model.showsRadio {
+                Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: "radio") {
+                    tabRoot("radio") { RadioView() }
+                }
+            }
+            Tab(value: "search", role: .search) {
+                tabRoot("search") { SearchView() }
+            }
+        }
+    }
+
+    /// The tab bar before iOS 18, without the search role.
+    private var classicTabs: some View {
+        TabView(selection: $selected) {
+            if model.showsMusic {
+                tabRoot("music") { MusicView() }
+                    .tabItem { Label("Music", systemImage: "music.note") }.tag("music")
+            }
+            if model.showsAudiobooks {
+                tabRoot("audiobooks") { AudiobookShelfView() }
+                    .tabItem { Label("Audiobooks", systemImage: "book.closed") }.tag("audiobooks")
+            }
+            if model.showsPodcasts {
+                tabRoot("podcasts") { PodcastLibraryView() }
+                    .tabItem { Label("Podcasts", systemImage: "mic") }.tag("podcasts")
+            }
+            if model.showsRadio {
+                tabRoot("radio") { RadioView() }
+                    .tabItem { Label("Radio", systemImage: "dot.radiowaves.left.and.right") }.tag("radio")
+            }
+            tabRoot("search") { SearchView() }
+                .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag("search")
+        }
+    }
 
     /// Shows the episode a tapped notification points to, once its podcast is known here.
     private var openingEpisode: Binding<Bool> {

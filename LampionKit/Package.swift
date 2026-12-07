@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "LampionKit",
     defaultLocalization: "en",
-    platforms: [.iOS(.v18), .macOS(.v15), .watchOS(.v11)],
+    platforms: [.iOS(.v17), .macOS(.v15), .watchOS(.v11)],
     products: [
         .library(name: "LampionKit", targets: ["LampionKit"])
     ],

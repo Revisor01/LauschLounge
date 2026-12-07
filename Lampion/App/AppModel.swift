@@ -1071,7 +1071,9 @@ final class AppModel {
 
     private func reloadWidgets() {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetKinds.nowPlaying)
-        ControlCenter.shared.reloadControls(ofKind: WidgetKinds.playPauseControl)
+        if #available(iOS 18, *) {
+            ControlCenter.shared.reloadControls(ofKind: WidgetKinds.playPauseControl)
+        }
     }
 
     // MARK: Automatic downloads
