@@ -15,7 +15,8 @@ struct AirPlayButton: View {
             picker.present()
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: "airplay.audio")
+                // The older name, since the newer one only exists from iOS 18.
+                Image(systemName: "airplayaudio")
                     .foregroundStyle(elsewhere ? AnyShapeStyle(Theme.accent) : usesTint ? AnyShapeStyle(.tint) : AnyShapeStyle(.foreground))
                     .frame(height: title == nil ? nil : 26)
                 if let title { Text(title).font(.caption2) }

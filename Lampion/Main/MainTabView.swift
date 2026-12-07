@@ -183,12 +183,14 @@ struct MainTabView: View {
     }
 }
 
-/// On iOS 26 the mini player sits in the tab bar accessory.
+/// On iOS 26 the mini player sits in the tab bar accessory, except for children, who keep it in sight.
 private struct MiniPlayerPlacement: ViewModifier {
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) {
+        if model.profile.isChild {
+            content
+        } else if #available(iOS 26.1, *) {
             // Switched off rather than left out, so the tabs keep their state when playing starts.
             content.tabViewBottomAccessory(isEnabled: model.nowPlaying != nil) {
                 MiniPlayer()
@@ -203,12 +205,12 @@ private struct MiniPlayerPlacement: ViewModifier {
     }
 }
 
-/// Before iOS 26 the mini player floats above the tab bar.
+/// Before iOS 26, and always for children, the mini player floats above the tab bar.
 private struct LegacyMiniPlayerInset: ViewModifier {
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 26, *), !model.profile.isChild {
             content
         } else {
             content.safeAreaInset(edge: .bottom) {

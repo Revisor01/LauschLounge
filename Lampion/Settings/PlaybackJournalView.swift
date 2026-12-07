@@ -55,7 +55,7 @@ struct PlaybackJournalView: View {
         case .stalled: "hourglass"
         case .failed: "exclamationmark.triangle"
         case .interrupted: "phone.arrow.down.left"
-        case .route: "airplay.audio"
+        case .route: "airplayaudio"
         case .app: "iphone"
         }
     }
