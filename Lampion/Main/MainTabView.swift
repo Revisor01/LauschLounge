@@ -178,8 +178,9 @@ struct MainTabView: View {
                     }
                 }
                 .navigationDestination(for: MediaItem.self) { CollectionView(item: $0) }
-                .modifier(LegacyMiniPlayerInset())
         }
+        // On the stack, not its first page, so the player stays on every page pushed onto it.
+        .modifier(LegacyMiniPlayerInset())
     }
 }
 

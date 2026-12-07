@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Im Kinderprofil steht der kleine Player immer fest über der Tab-Leiste und klappt nicht mehr ein, damit Kinder ihn jederzeit finden.
+- Im Kinderprofil und unter iOS 17 steht der kleine Player immer fest über der Tab-Leiste, auch auf Seiten tiefer im Reiter wie einer Reihe oder einem Hörbuch, damit Kinder ihn jederzeit finden.
 - Die App läuft jetzt schon ab iOS und iPadOS 17, also auch auf älteren iPads wie dem iPad der 6. Generation; dort fehlt nur der Schalter im Kontrollzentrum.
 - Bei den Hörbüchern lassen sich die Reihen und die Bücher einer Reihe wie „Alle Bücher“ als Liste oder als Kacheln zeigen; die Liste nennt bei jeder Reihe, wie viele Bücher schon gehört sind.
 - In den Einstellungen gibt es „Nachweise und Lizenzen“: Copyright, genutzte Dienste und Verzeichnisse, Herkunft der Bilder und Markenhinweise, auch ohne Netz lesbar.
