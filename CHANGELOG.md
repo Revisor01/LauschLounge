@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Im Kinderprofil steht der kleine Player immer fest über der Tab-Leiste und klappt nicht mehr ein, damit Kinder ihn jederzeit finden.
 - Die App läuft jetzt schon ab iOS und iPadOS 17, also auch auf älteren iPads wie dem iPad der 6. Generation; dort fehlt nur der Schalter im Kontrollzentrum.
 - Bei den Hörbüchern lassen sich die Reihen und die Bücher einer Reihe wie „Alle Bücher“ als Liste oder als Kacheln zeigen; die Liste nennt bei jeder Reihe, wie viele Bücher schon gehört sind.
 - In den Einstellungen gibt es „Nachweise und Lizenzen“: Copyright, genutzte Dienste und Verzeichnisse, Herkunft der Bilder und Markenhinweise, auch ohne Netz lesbar.
@@ -142,6 +143,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Unter iOS 17 fehlte das AirPlay-Symbol oben und im Player; es ist wieder da.
 - Die Abfragen für Face ID und das lokale Netzwerk erscheinen auf Deutsch und nennen alle Server, nicht nur Plex und Audiobookshelf.
 - Kapitelbilder erscheinen auch bei Podcasts mit eingefügter Werbung, etwa der Lage der Nation, und die Kapitel springen dort an die richtige Stelle statt bis zu vier Minuten zu früh, gestreamt wie heruntergeladen, auch wenn der Podcast jedes Mal andere Werbung einfügt.
 - Im Player schneidet der Blätterbereich den Schatten des Covers nicht mehr ab; die Seitenpunkte stehen klein unter dem Cover.
