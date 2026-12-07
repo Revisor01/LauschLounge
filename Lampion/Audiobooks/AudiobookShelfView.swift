@@ -40,6 +40,7 @@ struct AudiobookShelfView: View {
     @AppStorage("audiobooks.section", store: ActiveProfile.defaults) private var sectionRaw = Section.home.rawValue
     @AppStorage("audiobooks.sort", store: ActiveProfile.defaults) private var sortRaw = ShelfSort.recent.rawValue
     @AppStorage("audiobooks.grid", store: ActiveProfile.defaults) private var asGrid = false
+    @AppStorage("audiobooks.series.grid", store: ActiveProfile.defaults) private var seriesAsGrid = true
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 
@@ -151,11 +152,39 @@ struct AudiobookShelfView: View {
     private var seriesGrid: some View {
         let query = SearchQuery(search)
         let shown = query.words.isEmpty ? model.books.shownSeries : model.books.shownSeries.filter { query.coversAll([$0.name]) }
-        return LazyVGrid(columns: columns, spacing: 20) {
-            ForEach(shown) { SeriesCell(series: $0) }
+        return VStack(spacing: 0) {
+            if !model.books.shownSeries.isEmpty {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Series")
+                        .font(.title3.weight(.semibold))
+                    Text(verbatim: "\(shown.count)")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    LayoutToggle(asGrid: $seriesAsGrid)
+                }
+                .padding(.horizontal)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
+            }
+            if seriesAsGrid {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(shown) { SeriesCell(series: $0) }
+                }
+                .padding(.horizontal)
+                .padding(.bottom)
+            } else {
+                LazyVStack(spacing: 0) {
+                    ForEach(shown) { series in
+                        SeriesRow(series: series)
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                        Divider().padding(.leading, 80)
+                    }
+                }
+                .padding(.bottom)
+            }
         }
-        .padding(.horizontal)
-        .padding(.bottom)
     }
 
     // MARK: All books
@@ -221,13 +250,7 @@ struct AudiobookShelfView: View {
                     .font(.title3)
             }
             .accessibilityLabel("Sort and Filter")
-            Button {
-                asGrid.toggle()
-            } label: {
-                Image(systemName: asGrid ? "list.bullet" : "square.grid.2x2")
-                    .font(.title3)
-            }
-            .accessibilityLabel(asGrid ? Text("Show as List") : Text("Show as Grid"))
+            LayoutToggle(asGrid: $asGrid)
         }
         .padding(.horizontal)
         .padding(.top, 4)
@@ -292,6 +315,63 @@ struct SeriesCell: View {
     }
 }
 
+/// A series in the list: the first cover, the name, how many books it has and how many are heard.
+struct SeriesRow: View {
+    @Environment(AppModel.self) private var model
+    let series: AudiobookSeries
+
+    var body: some View {
+        let heard = SeriesShelf.heard(series, states: model.bookStates)
+        NavigationLink {
+            SeriesDetailView(series: series)
+        } label: {
+            HStack(spacing: 12) {
+                if let cover = series.cover {
+                    ItemArtwork(item: cover, size: 200, cornerRadius: 6, showsSource: false)
+                        .frame(width: 56, height: 56)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: series.name)
+                        .font(.body.weight(.medium))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    if heard > 0 {
+                        Text("\(heard) of \(series.books.count) heard")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("\(series.books.count) books")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { SeriesHideButton(series: series) }
+    }
+}
+
+/// Switches a shelf between list and grid.
+struct LayoutToggle: View {
+    @Binding var asGrid: Bool
+
+    var body: some View {
+        Button {
+            asGrid.toggle()
+        } label: {
+            Image(systemName: asGrid ? "list.bullet" : "square.grid.2x2")
+                .font(.title3)
+        }
+        .accessibilityLabel(asGrid ? Text("Show as List") : Text("Show as Grid"))
+    }
+}
+
 /// Takes a series out of "Continue Series", or brings it back.
 struct SeriesHideButton: View {
     @Environment(AppModel.self) private var model
@@ -313,10 +393,56 @@ struct SeriesHideButton: View {
 /// The books of a series in order, each with its state and a play button.
 struct SeriesDetailView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("audiobooks.seriesBooks.grid", store: ActiveProfile.defaults) private var asGrid = false
     let series: AudiobookSeries
+
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: Appearance.shared.cover(150)), spacing: 16, alignment: .top)] }
 
     var body: some View {
         let next = SeriesShelf.continuing([series], states: model.bookStates).first
+        Group {
+            if asGrid {
+                ScrollView {
+                    if let next {
+                        Button {
+                            model.play(next)
+                        } label: {
+                            Label("Continue with \(next.bookTitle)", systemImage: "play.fill")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.horizontal)
+                        .padding(.vertical, 12)
+                    }
+                    LazyVGrid(columns: columns, spacing: 20) {
+                        ForEach(series.books) { AudiobookCell(item: $0) }
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom)
+                }
+            } else {
+                list(next: next)
+            }
+        }
+        .navigationTitle(series.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                LayoutToggle(asGrid: $asGrid)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Toggle("Show in Continue Series", systemImage: "rectangle.stack", isOn: Binding {
+                        !model.books.hiddenSeries.contains(series.id)
+                    } set: { shown in
+                        Task { await model.books.setHidden(series, !shown) }
+                    })
+                }
+            }
+        }
+    }
+
+    private func list(next: MediaItem?) -> some View {
         List {
             if let next {
                 Section {
@@ -357,19 +483,6 @@ struct SeriesDetailView: View {
                         Button("Add to Queue", systemImage: "text.append") { model.play(book, option: .add) }
                         PlayedToggle(item: book, finishedWording: true)
                     }
-                }
-            }
-        }
-        .navigationTitle(series.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu("More", systemImage: "ellipsis.circle") {
-                    Toggle("Show in Continue Series", systemImage: "rectangle.stack", isOn: Binding {
-                        !model.books.hiddenSeries.contains(series.id)
-                    } set: { shown in
-                        Task { await model.books.setHidden(series, !shown) }
-                    })
                 }
             }
         }

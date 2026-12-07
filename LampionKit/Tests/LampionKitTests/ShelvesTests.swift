@@ -70,6 +70,16 @@ struct ShelvesTests {
         #expect(SeriesShelf.continuing([first, second], hidden: []).map(\.itemId) == ["2", "4"])
     }
 
+    @Test func heardCountsFinishedBooksOfASeries() {
+        let series = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2), book(3)])
+        #expect(SeriesShelf.heard(series) == 1)
+        // Ein live gemeldeter Stand zählt mit, ein angefangenes Buch nicht.
+        let states = ["library://audiobook/2": PlayState(resumePositionMs: 0, fullyPlayed: true),
+                      "library://audiobook/3": PlayState(resumePositionMs: 60_000, fullyPlayed: false)]
+        #expect(SeriesShelf.heard(series, states: states) == 2)
+        #expect(SeriesShelf.heard(AudiobookSeries(id: "b", name: "B", books: [])) == 0)
+    }
+
     @Test func storedListStaysWhileTheFirstPageMatches() {
         let stored = (1...5).map { book($0) }
         #expect(StoredList.stillValid(stored, firstPage: Array(stored.prefix(3))))

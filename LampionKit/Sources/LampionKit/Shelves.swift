@@ -169,6 +169,11 @@ public extension MediaItem {
 }
 
 public enum SeriesShelf {
+    /// How many books of a series are finished.
+    public static func heard(_ series: AudiobookSeries, states: [String: PlayState] = [:]) -> Int {
+        series.books.filter { $0.listeningState(states[$0.uri]).isFinished }.count
+    }
+
     /// The next book of each series where a book is finished and none is started.
     public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = []) -> [MediaItem] {
         series.compactMap { series in
