@@ -144,6 +144,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Langes Drücken auf eine Folge unter „Weiterhören“ im Podcast-Tab hebt nur diese eine Folge hervor statt aller Karten der Reihe; das Menü wirkte schon vorher nur auf sie.
 - Unter iOS 17 sprang die Wiedergabe wenige Sekunden nach dem Wechsel auf einen HomePod zurück aufs iPad; dort meldet sich die App jetzt wie gewöhnliche Apps bei AirPlay an.
 - Unter iOS 17 fehlte das AirPlay-Symbol oben und im Player; es ist wieder da.
 - Die Abfragen für Face ID und das lokale Netzwerk erscheinen auf Deutsch und nennen alle Server, nicht nur Plex und Audiobookshelf.

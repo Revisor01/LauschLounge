@@ -45,6 +45,8 @@ struct ContinueCard: View {
             .lineLimit(1)
         }
         .frame(width: Appearance.shared.cover(150))
+        // Inside a list the menu would lift the whole shelf; the preview shows only this card.
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contextMenu {
             if let podcast {
                 EpisodeMenu(episode: item, podcast: podcast)
@@ -58,6 +60,10 @@ struct ContinueCard: View {
                     Task { await model.books.hideFromContinueListening(item) }
                 }
             }
+        } preview: {
+            ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast, showsSource: false)
+                .frame(width: 240, height: 240)
+                .environment(model)
         }
     }
 }
