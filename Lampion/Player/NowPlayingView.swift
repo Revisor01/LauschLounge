@@ -16,6 +16,7 @@ struct NowPlayingView: View {
     @State private var showsInfo = false
     @State private var showsBookmarks = false
     @State private var transcript: TranscriptLink?
+    @State private var showsLyrics = false
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
@@ -36,6 +37,12 @@ struct NowPlayingView: View {
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
         .sheet(item: $transcript) { TranscriptSheet(link: $0).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $showsLyrics) {
+            if let item = model.player.item {
+                TranscriptSheet(title: "Lyrics", isLyrics: true, source: item.uri) { await model.lyrics(of: item) }
+                    .presentationDetents([.medium, .large])
+            }
+        }
         .sheet(isPresented: $showsBookmarks) {
             BookmarksSheet().presentationDetents([.medium, .large])
         }
@@ -62,6 +69,14 @@ struct NowPlayingView: View {
                         .font(.title3.weight(.semibold))
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if model.player.item?.mediaType == .track {
+                        Button { showsLyrics = true } label: {
+                            Image(systemName: "quote.bubble").font(.title3)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Lyrics")
+                    }
                     if let link = model.player.item?.transcriptLink {
                         Button { transcript = link } label: {
                             Image(systemName: "text.quote").font(.title3)

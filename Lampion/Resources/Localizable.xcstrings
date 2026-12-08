@@ -2454,6 +2454,36 @@
         }
       }
     },
+    "Lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songtext"
+          }
+        }
+      }
+    },
+    "Lyrics come from Plex first. Where Plex has none, artist, title, album and length of the song go to the free LRCLIB collection, only when you open the lyrics.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songtexte kommen zuerst von Plex. Hat Plex keinen, gehen Künstler, Titel, Album und Länge des Songs an die freie Sammlung LRCLIB, und zwar nur, wenn du den Songtext öffnest."
+          }
+        }
+      }
+    },
+    "Lyrics from LRCLIB": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songtexte von LRCLIB"
+          }
+        }
+      }
+    },
     "Made with": {
       "localizations": {
         "de": {
@@ -2860,6 +2890,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ohne Grenze"
+          }
+        }
+      }
+    },
+    "No Lyrics Found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Songtext gefunden"
+          }
+        }
+      }
+    },
+    "No Words": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Text"
           }
         }
       }

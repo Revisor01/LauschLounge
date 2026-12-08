@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Songtexte im Player: synchronisiert, wo möglich, mit hervorgehobener Zeile, die mitläuft; ein Tipp springt an die Stelle. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
 - Stimmverstärker und „Pausen kürzen“ für Hörbücher und Podcasts: leise Stimmen werden lauter, Pausen laufen doppelt so schnell.
 - Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin.
 - Lesezeichen mit Notiz für Hörbücher und Folgen: im Player setzen, anspringen, Notiz ändern oder löschen. Bei Hörbüchern aus Audiobookshelf liegen sie auf dem Server und erscheinen auch dort, bei Folgen kommen sie über iCloud auf die anderen Geräte.

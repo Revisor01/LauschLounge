@@ -1,11 +1,15 @@
 import SwiftUI
 import LampionKit
 
-/// The episode's transcript; the passage being spoken stands out and stays in view, a tap jumps there.
+/// An episode's transcript or a song's words; the line being heard stands out and stays in view, a tap jumps there.
 struct TranscriptSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let link: TranscriptLink
+    let title: LocalizedStringKey
+    /// Song words are short lines, read at a glance.
+    var isLyrics = false
+    let source: String
+    let load: () async throws -> Transcript?
     @State private var transcript: Transcript?
     @State private var failed = false
     @State private var follows = true
@@ -15,17 +19,21 @@ struct TranscriptSheet: View {
             Group {
                 if let transcript {
                     if transcript.cues.isEmpty {
-                        ContentUnavailableView("Empty Transcript", systemImage: "text.quote")
+                        ContentUnavailableView(isLyrics ? "No Words" : "Empty Transcript", systemImage: "text.quote")
                     } else {
                         list(transcript)
                     }
                 } else if failed {
-                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle")
+                    if isLyrics {
+                        ContentUnavailableView("No Lyrics Found", systemImage: "music.note")
+                    } else {
+                        ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle")
+                    }
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle("Transcript")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -37,11 +45,11 @@ struct TranscriptSheet: View {
                 }
             }
         }
-        .task(id: link.url) {
+        .task(id: source) {
+            transcript = nil
+            failed = false
             do {
-                let (data, response) = try await URLSession.shared.data(from: link.url)
-                guard ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { throw URLError(.badServerResponse) }
-                transcript = Transcript.parse(data, type: link.type)
+                if let found = try await load() { transcript = found } else { failed = true }
             } catch {
                 failed = true
             }
@@ -62,7 +70,8 @@ struct TranscriptSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                         Text(verbatim: cue.text)
-                            .foregroundStyle(cue == current ? Theme.accent : .primary)
+                            .font(isLyrics ? .title3 : .body)
+                            .foregroundStyle(cue == current ? Theme.accent : (isLyrics && current != nil ? .secondary : .primary))
                             .fontWeight(cue == current ? .semibold : .regular)
                     }
                 }
@@ -78,6 +87,17 @@ struct TranscriptSheet: View {
             .onAppear {
                 if let id = current?.id { proxy.scrollTo(id, anchor: .center) }
             }
+        }
+    }
+}
+
+extension TranscriptSheet {
+    /// An episode's transcript from the address its feed gives.
+    init(link: TranscriptLink) {
+        self.init(title: "Transcript", source: link.url.absoluteString) {
+            let (data, response) = try await URLSession.shared.data(from: link.url)
+            guard ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { throw URLError(.badServerResponse) }
+            return Transcript.parse(data, type: link.type)
         }
     }
 }

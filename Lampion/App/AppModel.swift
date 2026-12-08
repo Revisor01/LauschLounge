@@ -223,6 +223,20 @@ final class AppModel {
         if bookmarks != before { saveBookmarks() }
     }
 
+    // MARK: Lyrics
+
+    static let lrclibKey = "music.lrclib"
+
+    /// A song's words: Plex's own first, then LRCLIB where allowed; nil when neither has them.
+    func lyrics(of item: MediaItem) async -> Transcript? {
+        if let key = item.plexRatingKey, let client = try? await plex.musicClient(), let words = try? await client.lyrics(ratingKey: key) {
+            return words
+        }
+        guard ActiveProfile.defaults.object(forKey: Self.lrclibKey) as? Bool ?? true,
+              let artist = item.artists.first?.name ?? item.album?.name else { return nil }
+        return await LRCLib.lyrics(artist: artist, title: item.name, album: item.album?.name, duration: item.duration)
+    }
+
     // MARK: Bookmarks
 
     @ObservationIgnored private let bookmarkStore = DiskCache(directory: ActiveProfile.support.appending(path: "Bookmarks", directoryHint: .isDirectory))
