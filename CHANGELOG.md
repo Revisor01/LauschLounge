@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Playlists „Neue Folgen“ und „Alle ungehörten“ im Podcast-Tab lassen sich antippen und zeigen ihre Folgen in der Reihenfolge, in der sie spielen; der Abspielknopf startet sie weiter direkt.
 - Im Kinderprofil und unter iOS 17 steht der kleine Player immer fest über der Tab-Leiste, auch auf Seiten tiefer im Reiter wie einer Reihe oder einem Hörbuch, damit Kinder ihn jederzeit finden.
 - Die App läuft jetzt schon ab iOS und iPadOS 17, also auch auf älteren iPads wie dem iPad der 6. Generation; dort fehlt nur der Schalter im Kontrollzentrum.
 - Bei den Hörbüchern lassen sich die Reihen und die Bücher einer Reihe wie „Alle Bücher“ als Liste oder als Kacheln zeigen; die Liste nennt bei jeder Reihe, wie viele Bücher schon gehört sind.
@@ -112,6 +113,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Unter „Aktuell“ im Podcast-Tab bleiben angefangene Folgen stehen, bis sie zu Ende gehört sind, auch ältere, die nicht mehr die neueste Folge ihres Podcasts sind.
 - Neues App-Icon: ein geschwungenes L in Bordeaux auf hellem Grund.
 - Die App heißt jetzt Lausch Lounge, im Store, in Widgets, Kurzbefehlen und Texten; unter dem Symbol auf dem Homescreen steht kurz „Lausch“, damit nichts abgeschnitten wird.
 - Die Suche findet Titel auch, wenn die Wörter dort nicht nebeneinander stehen („Bibi weihnachtsmänner“ findet „Bibi Blocksberg und die Weihnachtsmänner“), und Umlaute dürfen als ä, ae oder a getippt werden; das gilt für die Suche und für die Filter in den Tabs Hörbücher und Podcasts.

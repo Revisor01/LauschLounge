@@ -228,6 +228,13 @@ public enum EpisodeFeed {
         latest.filter { !$0.listeningState(states[$0.uri]).isFinished }
     }
 
+    /// The newest unfinished episode of every podcast and every episode begun and not finished, however old, newest first.
+    public static func current(latest: [MediaItem], all: [MediaItem], states: [String: PlayState] = [:]) -> [MediaItem] {
+        let begun = all.filter { $0.listeningState(states[$0.uri]).isInProgress }
+        var seen = Set<String>()
+        return sortedNewestFirst((playlist(latest, states: states) + begun).filter { seen.insert($0.uri).inserted })
+    }
+
     /// Keeps the newest episodes of one podcast.
     public static func trimmed(_ episodes: [MediaItem]) -> [MediaItem] {
         Array(sortedNewestFirst(episodes).prefix(keptPerPodcast))

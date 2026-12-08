@@ -444,6 +444,16 @@
         }
       }
     },
+    "All heard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles gehört"
+          }
+        }
+      }
+    },
     "An episode played from the top starts after the intro and ends before the outro, then the next one plays. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
       "localizations": {
         "de": {
@@ -2300,6 +2310,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neues Profil"
+          }
+        }
+      }
+    },
+    "New episodes show up here as soon as they come out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Folgen erscheinen hier, sobald sie herauskommen."
           }
         }
       }

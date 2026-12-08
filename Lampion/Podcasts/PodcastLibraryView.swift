@@ -121,20 +121,23 @@ struct PodcastLibraryView: View {
     private var newest: some View {
         continueShelf
         // Finished episodes leave the list; the Episodes section still has them.
-        let latest = EpisodeFeed.playlist(latestEpisodes, states: model.episodeStates)
+        let newEpisodes = PodcastPlaylist.newEpisodes.episodes(feeds, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
-        let unplayed = EpisodeFeed.playlist(allEpisodes, states: model.episodeStates)
+        let unplayed = PodcastPlaylist.allUnplayed.episodes(feeds, states: model.episodeStates)
+            .filter { matches($0, podcast: podcast(of: $0)) }
+        // Begun episodes stay here until heard, also once a newer one of their show came out.
+        let latest = EpisodeFeed.current(latest: latestEpisodes, all: allEpisodes, states: model.episodeStates)
             .filter { matches($0, podcast: podcast(of: $0)) }
         if !unplayed.isEmpty {
             SectionHeading(title: "Playlists")
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 4, trailing: 16))
                 .listRowSeparator(.hidden)
-            if !latest.isEmpty {
-                PlaylistHeader(title: "New Episodes", symbol: "sparkles", episodes: latest)
+            if !newEpisodes.isEmpty {
+                PlaylistHeader(playlist: .newEpisodes, episodes: newEpisodes)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
                     .listRowSeparator(.hidden)
             }
-            PlaylistHeader(title: "All Unplayed", symbol: "tray.full", episodes: unplayed)
+            PlaylistHeader(playlist: .allUnplayed, episodes: unplayed)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
                 .listRowSeparator(.hidden)
         }
@@ -253,20 +256,46 @@ struct SectionHeading: View {
     }
 }
 
-/// A playlist of unheard episodes with a drawn cover, its length and a play button.
+/// The two playlists of the podcast tab, worked out afresh from the feeds wherever they show.
+enum PodcastPlaylist: Hashable {
+    case newEpisodes, allUnplayed
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .newEpisodes: "New Episodes"
+        case .allUnplayed: "All Unplayed"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .newEpisodes: "sparkles"
+        case .allUnplayed: "tray.full"
+        }
+    }
+
+    @MainActor
+    func episodes(_ feeds: LocalPodcastStore, states: [String: PlayState]) -> [MediaItem] {
+        switch self {
+        case .newEpisodes: EpisodeFeed.playlist(feeds.latestEpisodes, states: states)
+        case .allUnplayed: EpisodeFeed.playlist(feeds.allEpisodes, states: states)
+        }
+    }
+}
+
+/// A playlist of unheard episodes with a drawn cover, its length and a play button; the rest of the row opens its episodes.
 private struct PlaylistHeader: View {
     @Environment(AppModel.self) private var model
-    let title: LocalizedStringKey
-    let symbol: String
+    let playlist: PodcastPlaylist
     let episodes: [MediaItem]
 
     var body: some View {
         let total = episodes.compactMap(\.duration).reduce(0, +)
         HStack(alignment: .center, spacing: 16) {
-            PlaylistCover(title: title, symbol: symbol)
+            PlaylistCover(title: playlist.title, symbol: playlist.symbol)
                 .frame(width: Appearance.shared.cover(120), height: Appearance.shared.cover(120))
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(playlist.title)
                     .font(.title2.weight(.bold))
                 Text("\(episodes.count) unplayed · \(formatSpan(total))")
                     .font(.subheadline)
@@ -286,6 +315,61 @@ private struct PlaylistHeader: View {
             }
             Spacer(minLength: 0)
         }
+        // A hidden link behind the row, so the play button keeps its own tap.
+        .background {
+            NavigationLink {
+                PodcastPlaylistView(playlist: playlist)
+            } label: {
+                EmptyView()
+            }
+            .opacity(0)
+        }
+    }
+}
+
+/// The episodes of a playlist in the order they would play.
+struct PodcastPlaylistView: View {
+    @Environment(AppModel.self) private var model
+    let playlist: PodcastPlaylist
+
+    var body: some View {
+        let episodes = playlist.episodes(model.feeds, states: model.episodeStates)
+        let total = episodes.compactMap(\.duration).reduce(0, +)
+        List {
+            HStack(alignment: .center, spacing: 16) {
+                PlaylistCover(title: playlist.title, symbol: playlist.symbol)
+                    .frame(width: Appearance.shared.cover(100), height: Appearance.shared.cover(100))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("\(episodes.count) unplayed · \(formatSpan(total))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Button {
+                        model.play(episodes)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.fill")
+                            Text("Play")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(episodes.isEmpty)
+                }
+                Spacer(minLength: 0)
+            }
+            .listRowSeparator(.hidden)
+            ForEach(episodes) { episode in
+                EpisodeRow(episode: episode, podcast: model.feeds.podcast(of: episode), showsPodcast: true)
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if episodes.isEmpty {
+                ContentUnavailableView("All heard", systemImage: "checkmark.circle", description: Text("New episodes show up here as soon as they come out."))
+            }
+        }
+        .navigationTitle(playlist.title)
     }
 }
 

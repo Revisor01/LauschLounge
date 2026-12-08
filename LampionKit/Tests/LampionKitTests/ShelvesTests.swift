@@ -124,6 +124,25 @@ struct ShelvesTests {
         #expect(EpisodeFeed.playlist(EpisodeFeed.all(feed), states: states).map(\.name) == [real[1].name, real[2].name, "Neu"])
     }
 
+    // Angefangene Folgen bleiben unter „Aktuell“, auch ältere, die nicht mehr die neueste ihrer Sendung sind.
+    @Test func currentKeepsStartedEpisodesOfAnyAge() throws {
+        let real = try JSONDecoder().decode([MediaItem].self, from: fixture("podcast_episodes_page"))
+        let other = MediaItem(itemId: "x", provider: "library", name: "Neu", uri: "library://podcast_episode/x", mediaType: .podcastEpisode)
+        let feed = ["1": [real[2], real[0], real[1]], "2": [other]]
+        let started = [real[2].uri: PlayState(resumePositionMs: 60_000, fullyPlayed: false)]
+        // real[1] ist laut Server angefangen, real[0] gehört.
+        #expect(EpisodeFeed.current(latest: EpisodeFeed.latest(feed), all: EpisodeFeed.all(feed), states: started).map(\.name) == [real[1].name, real[2].name, "Neu"])
+        #expect(EpisodeFeed.current(latest: EpisodeFeed.latest(feed), all: EpisodeFeed.all(feed)).map(\.name) == [real[1].name, "Neu"])
+    }
+
+    // Die neueste Folge, angefangen, steht nur einmal in der Liste.
+    @Test func currentListsAStartedNewestEpisodeOnce() throws {
+        let real = try JSONDecoder().decode([MediaItem].self, from: fixture("podcast_episodes_page"))
+        let feed = ["1": real]
+        let started = [real[0].uri: PlayState(resumePositionMs: 60_000, fullyPlayed: false)]
+        #expect(EpisodeFeed.current(latest: EpisodeFeed.latest(feed), all: EpisodeFeed.all(feed), states: started).map(\.name) == [real[0].name, real[1].name])
+    }
+
     @Test func folderSizeCountsNestedFiles() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "lampion-size-\(UUID().uuidString)")
         #expect(FolderSize.bytes(at: folder) == 0)
