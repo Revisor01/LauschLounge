@@ -100,21 +100,28 @@ struct HistoryCounts: View {
     let entry: ListeningHistory.Entry
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
+            // The time comes first and stays whole; the count gives way if the line is short.
             if heard >= 30 {
-                Label("\(formatSpan(heard)) listened", systemImage: "clock")
+                tight(Text("\(formatSpan(heard)) listened"), icon: Image(systemName: "clock"))
+                    .fixedSize()
+                    .layoutPriority(1)
             }
             if entry.finishes > 0 {
-                Label {
-                    Text("Heard \(String(entry.finishes))×")
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                }
+                tight(Text("Heard \(String(entry.finishes))×"), icon: Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent))
             }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .labelStyle(.titleAndIcon)
+        .lineLimit(1)
+    }
+
+    /// A label's own gap between icon and text is too wide for a caption line.
+    private func tight(_ text: Text, icon: some View) -> some View {
+        HStack(spacing: 3) {
+            icon
+            text
+        }
     }
 
     /// The part heard of a listening still under way counts too.
