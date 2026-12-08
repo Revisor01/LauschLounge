@@ -68,6 +68,12 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
 
     public mutating func clear() { entries = [] }
 
+    /// Books last finished since a date: how many and their whole length.
+    public func finishedBooks(since date: Date) -> (count: Int, seconds: Double) {
+        let books = entries.filter { $0.item.mediaType == .audiobook && ($0.lastFinished.map { $0 >= date } ?? false) }
+        return (books.count, books.reduce(0) { $0 + ($1.item.duration ?? 0) })
+    }
+
     /// A listening recorded elsewhere, such as on another player of the same server.
     public struct Heard: Sendable, Equatable {
         public let item: MediaItem

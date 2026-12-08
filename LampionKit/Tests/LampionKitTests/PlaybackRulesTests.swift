@@ -158,3 +158,34 @@ struct EpisodeShareTests {
         #expect(EpisodeShare.page(of: local) == nil)
     }
 }
+
+@Suite("Bücherfilter")
+struct BookFilterTests {
+    private func book(_ id: String, language: String? = nil, genres: [String] = []) -> MediaItem {
+        MediaItem(itemId: id, provider: "abs", name: id, uri: "abs://\(id)", mediaType: .audiobook, details: ItemDetails(genres: genres, language: language))
+    }
+
+    private var books: [MediaItem] {
+        [book("a", language: "Deutsch", genres: ["Krimi"]), book("b", language: "deutsch", genres: ["Kinder", "Krimi"]),
+         book("c", language: "English", genres: ["Fantasy"]), book("d")]
+    }
+
+    @Test func filtersCombine() {
+        #expect(BookFilter(language: "Deutsch").apply(books, downloaded: []).map(\.itemId) == ["a", "b"])
+        #expect(BookFilter(genre: "krimi").apply(books, downloaded: []).map(\.itemId) == ["a", "b"])
+        #expect(BookFilter(downloadedOnly: true, genre: "Krimi").apply(books, downloaded: ["abs://b", "abs://c"]).map(\.itemId) == ["b"])
+        #expect(BookFilter().apply(books, downloaded: []).count == 4)
+        #expect(BookFilter().isActive == false)
+    }
+
+    @Test func choicesAreRankedAndMerged() {
+        #expect(BookFilter.languages(books) == ["Deutsch", "English"])
+        #expect(BookFilter.genres(books) == ["Krimi", "Fantasy", "Kinder"])
+    }
+
+    @Test func languageSurvivesTheDiskCache() throws {
+        let item = book("x", language: "Deutsch")
+        let back = try JSONDecoder().decode(MediaItem.self, from: JSONEncoder().encode(item))
+        #expect(back.details.language == "Deutsch")
+    }
+}

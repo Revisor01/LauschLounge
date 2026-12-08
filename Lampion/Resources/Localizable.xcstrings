@@ -84,6 +84,16 @@
         }
       }
     },
+    "%lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage"
+          }
+        }
+      }
+    },
     "%lld digits entered": {
       "localizations": {
         "de": {
@@ -460,6 +470,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Bücher"
+          }
+        }
+      }
+    },
+    "All Genres": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Genres"
+          }
+        }
+      }
+    },
+    "All Languages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Sprachen"
           }
         }
       }
@@ -1344,6 +1374,16 @@
         }
       }
     },
+    "Downloaded Only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur heruntergeladene"
+          }
+        }
+      }
+    },
     "Downloaded · %@": {
       "localizations": {
         "de": {
@@ -1664,6 +1704,16 @@
         }
       }
     },
+    "Finished Books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossene Bücher"
+          }
+        }
+      }
+    },
     "First played on this iPhone": {
       "localizations": {
         "de": {
@@ -1770,6 +1820,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ab %@"
+          }
+        }
+      }
+    },
+    "Genre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genre"
           }
         }
       }
@@ -2040,6 +2100,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildschirm beim Laden anlassen"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache"
           }
         }
       }
@@ -4540,6 +4610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quelle: %@"
+          }
+        }
+      }
+    },
+    "Span": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitraum"
           }
         }
       }

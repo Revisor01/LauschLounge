@@ -211,3 +211,50 @@ public enum EpisodeShare {
         return parts.url
     }
 }
+
+/// Narrows all books down to what lies on the device, a language or a genre.
+public struct BookFilter: Equatable, Sendable {
+    public var downloadedOnly = false
+    public var language: String?
+    public var genre: String?
+
+    public init(downloadedOnly: Bool = false, language: String? = nil, genre: String? = nil) {
+        self.downloadedOnly = downloadedOnly
+        self.language = language
+        self.genre = genre
+    }
+
+    public var isActive: Bool { downloadedOnly || language != nil || genre != nil }
+
+    public func apply(_ books: [MediaItem], downloaded: Set<String>) -> [MediaItem] {
+        books.filter { book in
+            (!downloadedOnly || downloaded.contains(book.uri))
+                && (language.map { Self.same(book.details.language, $0) } ?? true)
+                && (genre.map { wanted in book.details.genres.contains { Self.same($0, wanted) } } ?? true)
+        }
+    }
+
+    /// The languages of the books, the most frequent first, each written as the library writes it most.
+    public static func languages(_ books: [MediaItem]) -> [String] {
+        ranked(books.compactMap(\.details.language))
+    }
+
+    public static func genres(_ books: [MediaItem]) -> [String] {
+        ranked(books.flatMap(\.details.genres))
+    }
+
+    private static func ranked(_ values: [String]) -> [String] {
+        var counts: [String: (name: String, count: Int)] = [:]
+        for value in values {
+            let trimmed = value.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else { continue }
+            let key = trimmed.lowercased()
+            counts[key, default: (trimmed, 0)].count += 1
+        }
+        return counts.values.sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }.map(\.name)
+    }
+
+    private static func same(_ value: String?, _ wanted: String) -> Bool {
+        value?.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(wanted) == .orderedSame
+    }
+}

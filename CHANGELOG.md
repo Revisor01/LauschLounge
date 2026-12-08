@@ -9,6 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Hörbuch-Übersicht zeigt oben, wie viele Bücher in den letzten 7, 30 oder 365 Tagen zu Ende gehört wurden und wie lang sie zusammen sind.
+- „Alle Bücher“ lässt sich auf heruntergeladene Bücher, eine Sprache oder ein Genre eingrenzen.
 - Medien-Infos im Player: ob aus dem Netz oder heruntergeladen, Codec, Container, Bitrate, Kanäle, Abtastrate und Dateigröße.
 - Ein Hörbuch kann im Tempo-Menü ein eigenes Tempo bekommen; alle anderen behalten das allgemeine.
 - Der Player kann ganz in der Farbe des Covers erscheinen statt nur mit einem Schein dahinter.

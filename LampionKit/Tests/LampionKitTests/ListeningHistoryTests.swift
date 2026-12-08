@@ -6,6 +6,25 @@ struct ListeningHistoryTests {
     private func item(_ uri: String) -> MediaItem { MediaItem(itemId: uri, provider: "abs", name: uri, uri: uri, mediaType: .audiobook) }
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
+    @Test func finishedBooksCountWithinTheWindow() {
+        var history = ListeningHistory()
+        let long = MediaItem(itemId: "l", provider: "abs", name: "l", uri: "l", mediaType: .audiobook, duration: 3_600)
+        let short = MediaItem(itemId: "s", provider: "abs", name: "s", uri: "s", mediaType: .audiobook, duration: 600)
+        let episode = MediaItem(itemId: "e", provider: "feed", name: "e", uri: "e", mediaType: .podcastEpisode, duration: 900)
+        history.started(long, at: start)
+        history.finished(long, at: start.addingTimeInterval(100))
+        history.started(short, at: start.addingTimeInterval(-40 * 86_400))
+        history.finished(short, at: start.addingTimeInterval(-40 * 86_400 + 100))
+        history.started(episode, at: start)
+        history.finished(episode, at: start.addingTimeInterval(100))
+        let week = history.finishedBooks(since: start.addingTimeInterval(-7 * 86_400))
+        #expect(week.count == 1)
+        #expect(week.seconds == 3_600)
+        let year = history.finishedBooks(since: start.addingTimeInterval(-365 * 86_400))
+        #expect(year.count == 2)
+        #expect(year.seconds == 4_200)
+    }
+
     @Test func aResumeIsNoNewPlay() {
         var history = ListeningHistory()
         history.started(item("a"), at: start)

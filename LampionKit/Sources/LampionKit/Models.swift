@@ -167,7 +167,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
     }
 
     enum MetadataKeys: String, CodingKey {
-        case images, description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played"
+        case images, description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", language
     }
 
     public init(
@@ -255,6 +255,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
         try metadata.encodeIfPresent(details.added, forKey: .added)
         try metadata.encodeIfPresent(details.plays, forKey: .plays)
         try metadata.encodeIfPresent(details.lastPlayed, forKey: .lastPlayed)
+        try metadata.encodeIfPresent(details.language, forKey: .language)
         try c.encode(artists, forKey: .artists)
         try c.encodeIfPresent(album, forKey: .album)
         try c.encodeIfPresent(podcast, forKey: .podcast)
@@ -697,16 +698,19 @@ public struct ItemDetails: Codable, Sendable, Hashable {
     public var popularity: Int?
     /// Show notes with their markup, where the plain description loses headings and links.
     public var notes: String?
+    /// The language as the server names it, such as German or de.
+    public var language: String?
 
     enum CodingKeys: String, CodingKey {
         case description, genres, chapters, links, releaseDate = "release_date", bytes, added, plays, lastPlayed = "last_played", tracks
-        case gain, albumGain = "album_gain", rating, popularity, notes
+        case gain, albumGain = "album_gain", rating, popularity, notes, language
     }
 
     public init(
         description: String? = nil, genres: [String] = [], chapters: [Chapter] = [], links: [ItemLink] = [], releaseDate: String? = nil,
         bytes: Int64? = nil, added: Date? = nil, plays: Int? = nil, lastPlayed: Date? = nil, tracks: Int? = nil,
-        gain: Double? = nil, albumGain: Double? = nil, rating: Double? = nil, popularity: Int? = nil, notes: String? = nil
+        gain: Double? = nil, albumGain: Double? = nil, rating: Double? = nil, popularity: Int? = nil, notes: String? = nil,
+        language: String? = nil
     ) {
         self.description = description
         self.genres = genres
@@ -723,6 +727,7 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         self.rating = rating
         self.popularity = popularity
         self.notes = notes
+        self.language = language
     }
 
     public init(from decoder: Decoder) throws {
@@ -742,5 +747,6 @@ public struct ItemDetails: Codable, Sendable, Hashable {
         rating = (try? c.decodeIfPresent(Double.self, forKey: .rating)) ?? nil
         popularity = (try? c.decodeIfPresent(Int.self, forKey: .popularity)) ?? nil
         notes = (try? c.decodeIfPresent(String.self, forKey: .notes)) ?? nil
+        language = ((try? c.decodeIfPresent(String.self, forKey: .language)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
     }
 }

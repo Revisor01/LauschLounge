@@ -49,8 +49,13 @@ struct AudiobookShelfView: View {
     private var section: Section { Section(rawValue: sectionRaw) ?? .home }
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .recent }
 
+    @State private var bookFilter = BookFilter()
+
     private var shown: [MediaItem] {
-        ListeningShelf.arrange(model.books.shownBooks, sort: sort, filter: filter, search: search, states: model.bookStates)
+        let arranged = ListeningShelf.arrange(model.books.shownBooks, sort: sort, filter: filter, search: search, states: model.bookStates)
+        guard bookFilter.isActive else { return arranged }
+        let downloaded = Set(model.downloads.index.records.map(\.item.uri))
+        return bookFilter.apply(arranged, downloaded: downloaded)
     }
 
     var body: some View {
@@ -99,6 +104,7 @@ struct AudiobookShelfView: View {
         let recent = Array(model.books.shownBooks.prefix(20))
         let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries)
         return VStack(alignment: .leading, spacing: 20) {
+            FinishedBooksCard()
             if !model.books.shownContinue.isEmpty {
                 shelf("Continue Listening") {
                     ForEach(model.books.shownContinue) { ContinueCard(item: $0) }
@@ -245,8 +251,29 @@ struct AudiobookShelfView: View {
                 Picker("Show", selection: $filter) {
                     ForEach(ShelfFilter.allCases, id: \.self) { Text(filterTitle($0)).tag($0) }
                 }
+                Toggle("Downloaded Only", systemImage: "arrow.down.circle", isOn: $bookFilter.downloadedOnly)
+                let languages = BookFilter.languages(model.books.shownBooks)
+                if languages.count > 1 || bookFilter.language != nil {
+                    Picker(selection: $bookFilter.language) {
+                        Text("All Languages").tag(String?.none)
+                        ForEach(languages, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+                    } label: {
+                        Label("Language", systemImage: "globe")
+                    }
+                    .pickerStyle(.menu)
+                }
+                let genres = BookFilter.genres(model.books.shownBooks)
+                if !genres.isEmpty {
+                    Picker(selection: $bookFilter.genre) {
+                        Text("All Genres").tag(String?.none)
+                        ForEach(genres, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+                    } label: {
+                        Label("Genre", systemImage: "tag")
+                    }
+                    .pickerStyle(.menu)
+                }
             } label: {
-                Image(systemName: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                Image(systemName: filter == .all && !bookFilter.isActive ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                     .font(.title3)
             }
             .accessibilityLabel("Sort and Filter")

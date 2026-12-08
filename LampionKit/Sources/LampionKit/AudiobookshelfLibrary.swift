@@ -492,10 +492,11 @@ private struct LibraryItemDTO: Decodable {
         let publishedDate: String?
         let publisher: String?
         let description: String?
+        let language: String?
 
         enum CodingKeys: String, CodingKey {
             case title, authorName, narratorName, authors, narrators, seriesName, series, genres
-            case publishedYear, publishedDate, publisher, description
+            case publishedYear, publishedDate, publisher, description, language
         }
 
         init(from decoder: Decoder) throws {
@@ -512,6 +513,7 @@ private struct LibraryItemDTO: Decodable {
             publishedDate = try? c.decodeIfPresent(String.self, forKey: .publishedDate)
             publisher = try? c.decodeIfPresent(String.self, forKey: .publisher)
             description = try? c.decodeIfPresent(String.self, forKey: .description)
+            language = try? c.decodeIfPresent(String.self, forKey: .language)
         }
     }
 
@@ -556,7 +558,8 @@ private struct LibraryItemDTO: Decodable {
             chapters: chapters,
             releaseDate: m.publishedDate,
             bytes: size,
-            added: addedAt.map { Date(timeIntervalSince1970: $0 / 1000) }
+            added: addedAt.map { Date(timeIntervalSince1970: $0 / 1000) },
+            language: m.language.flatMap { $0.isEmpty ? nil : $0 }
         )
         let provider = AudiobookshelfClient.provider
         return MediaItem(
