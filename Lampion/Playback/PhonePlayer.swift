@@ -78,6 +78,16 @@ final class PhonePlayer {
     @ObservationIgnored private var generalSpeed: Double = 1
     /// Called with what was heard: the item, the second reached and whether it ended.
     @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
+    /// Where to go on from after a pause of some length, or after an interruption; nil stays.
+    @ObservationIgnored var rewindTarget: ((_ position: Double, _ pause: TimeInterval, _ interrupted: Bool) -> Double?)?
+    /// Called each second while the clock runs, for what follows the position closely.
+    @ObservationIgnored var onTick: (() -> Void)?
+    @ObservationIgnored private var pausedAt: Date?
+    @ObservationIgnored private var interrupted = false
+    /// The sleep timer's fade, as a share of the volume.
+    @ObservationIgnored var fade: Float = 1 {
+        didSet { applyVolume() }
+    }
     /// Called when what the lock screen and widget show changes.
     @ObservationIgnored var onChange: (() -> Void)?
 
@@ -135,7 +145,10 @@ final class PhonePlayer {
                 var detail = type == .began ? "began" : "ended"
                 if let reason { detail += ", reason \(reason == .appWasSuspended ? "app suspended" : reason == .routeDisconnected ? "route disconnected" : reason == .builtInMicMuted ? "mic muted" : "default")" }
                 if let resume { detail += resume ? ", may resume" : ", no resume" }
-                MainActor.assumeIsolated { self?.recorder.note(.interrupted, detail) }
+                MainActor.assumeIsolated {
+                    self?.recorder.note(.interrupted, detail)
+                    if type == .began { self?.interrupted = true }
+                }
             },
             center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: .main) { [weak self] note in
                 let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init)
@@ -353,7 +366,7 @@ final class PhonePlayer {
         attach(item, part: index)
         settling = true
         player.removeAllItems()
-        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
+        applyVolume()
         player.replaceCurrentItem(with: item)
         queueNext()
         guard !isLive else { settling = false; return }
@@ -426,12 +439,22 @@ final class PhonePlayer {
 
     /// Takes a changed loudness setting over at once, not only from the next track.
     func applyVolume() {
-        player.volume = entry.map { volumeOf?($0) ?? 1 } ?? 1
+        player.volume = (entry.map { volumeOf?($0) ?? 1 } ?? 1) * fade
     }
 
     func resume() {
         guard entry != nil else { return }
-        if player.currentItem == nil, let entry { return load(entry, from: position) }
+        let pause = pausedAt.map { Date.now.timeIntervalSince($0) }
+        let wasInterrupted = interrupted
+        pausedAt = nil
+        interrupted = false
+        var from = position
+        if isSpokenWord, !isLive, let pause, let target = rewindTarget?(position, pause, wasInterrupted), target < position - 0.5 {
+            recorder.note(.resumed, "stepped back \(Int(position - target)) s after \(Int(pause)) s\(wasInterrupted ? ", interrupted" : "")")
+            from = target
+        }
+        if player.currentItem == nil, let entry { return load(entry, from: from) }
+        if from != position { seek(to: from) }
         recorder.note(.resumed, "at \(Int(position)) s, rate \(isLive ? 1 : speed), volume \(player.volume), external \(player.allowsExternalPlayback), to \(PlaybackRecorder.route)")
         let session = AVAudioSession.sharedInstance()
         let mode: AVAudioSession.Mode = isSpokenWord ? .spokenAudio : .default
@@ -449,6 +472,7 @@ final class PhonePlayer {
 
     func pause() {
         recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
+        pausedAt = .now
         player.pause()
         // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
         if isLive { player.removeAllItems() }
@@ -552,6 +576,7 @@ final class PhonePlayer {
             return ended()
         }
         if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
+        onTick?()
     }
 
     private func statusChanged(_ status: AVPlayer.TimeControlStatus, waiting: AVPlayer.WaitingReason?) {
@@ -563,6 +588,7 @@ final class PhonePlayer {
         // A call or another app pausing us shows here; the person's own pause has set the flag already.
         if isPlaying, status == .paused, player.currentItem != nil {
             recorder.note(.paused, "by the system at \(Int(position)) s, route \(PlaybackRecorder.route)")
+            pausedAt = .now
             isPlaying = false
             report(finished: false)
         }

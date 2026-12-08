@@ -6,6 +6,7 @@ struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var storedForward = 30
     @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var storedBack = 15
+    @AppStorage(PlaybackOption.chapterClockKey, store: ActiveProfile.defaults) private var chapterClock = false
     @Environment(\.dismiss) private var dismiss
     @State private var glow = Theme.glow
     @State private var scrubbing: Double?
@@ -33,6 +34,8 @@ struct NowPlayingView: View {
         .sheet(isPresented: $showsChapters) {
             ChaptersSheet().presentationDetents([.medium, .large])
         }
+        .onAppear { KeepAwake.shared.playerVisible = true }
+        .onDisappear { KeepAwake.shared.playerVisible = false }
         .task(id: model.player.item?.uri) {
             waveform = []
             guard let item = model.player.item, item.mediaType == .track else { return }
@@ -113,12 +116,20 @@ struct NowPlayingView: View {
     @ViewBuilder
     private var chapterLine: some View {
         if let chapter = model.currentChapter() {
+            let chapters = model.currentChapters
             Button {
                 showsChapters = true
             } label: {
-                Label(chapter.name, systemImage: "list.bullet.indent")
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    Label(chapter.name, systemImage: "list.bullet.indent")
+                        .lineLimit(1)
+                    if let number = chapters.index(at: model.position), chapters.count > 1 {
+                        Text("\(number + 1) of \(chapters.count)")
+                            .foregroundStyle(.secondary)
+                            .layoutPriority(1)
+                    }
+                }
+                .font(.subheadline.weight(.medium))
             }
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
@@ -135,7 +146,17 @@ struct NowPlayingView: View {
                 let live = model.livePosition(at: context.date)
                 let position = scrubbing ?? live
                 VStack(spacing: 4) {
-                    if now.isSpokenWord {
+                    if now.isSpokenWord, chapterClock, let clock = ChapterClock.at(live, chapters: model.currentChapters, duration: duration) {
+                        // The bar spans the chapter playing; positions are turned back into the book's.
+                        let start = live - clock.elapsed
+                        ChapterScrubber(
+                            position: clock.elapsed, duration: clock.duration,
+                            loaded: model.loadedPosition.map { $0 - start }, chapters: [],
+                            scrubbing: Binding(get: { scrubbing.map { $0 - start } }, set: { scrubbing = $0.map { $0 + start } })
+                        ) {
+                            model.seek(to: $0 + start)
+                        }
+                    } else if now.isSpokenWord {
                         let chapters = model.currentChapters
                         // Names the chapter under the finger while scrubbing.
                         Text(verbatim: scrubbing.flatMap { chapters.current(at: $0)?.name } ?? " ")
@@ -156,14 +177,22 @@ struct NowPlayingView: View {
                             model.seek(to: $0)
                         }
                     }
+                    let clock = now.isSpokenWord && chapterClock ? ChapterClock.at(position, chapters: model.currentChapters, duration: duration) : nil
+                    let shown = clock.map { ($0.elapsed, $0.duration) } ?? (position, duration)
                     HStack {
-                        Text(formatDuration(position))
+                        Text(formatDuration(shown.0))
                             .foregroundStyle(scrubbing == nil ? Color.secondary : Theme.accent)
                         Spacer()
-                        Text(formatDuration(duration))
-                            .foregroundStyle(.tertiary)
+                        if now.isSpokenWord {
+                            // What is left of the whole item at the speed playing, the time it really takes.
+                            Text("\(formatSpan(max(0, duration - position) / max(model.playbackSpeed, 0.1))) left")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(formatDuration(duration))
+                                .foregroundStyle(.tertiary)
+                        }
                         Spacer()
-                        Text("-" + formatDuration(max(0, duration - position)))
+                        Text("-" + formatDuration(max(0, shown.1 - shown.0)))
                             .foregroundStyle(.secondary)
                     }
                     .font(.caption.monospacedDigit())
@@ -372,8 +401,21 @@ struct NowPlayingView: View {
                         Text("\(minutes) minutes")
                     }
                 }
-                if !model.currentChapters.isEmpty {
+                let chapters = model.currentChapters
+                if !chapters.isEmpty {
                     Button("End of Chapter") { model.setSleepTimer(.endOfChapter) }
+                    if let current = chapters.index(at: model.position), current + 1 < chapters.count {
+                        Button("End of Next Chapter") { model.setSleepTimer(.endOfNextChapter) }
+                        Menu("End of Chosen Chapter") {
+                            ForEach(Array(chapters.indices.dropFirst(current)), id: \.self) { index in
+                                Button {
+                                    model.setSleepTimer(.endOfChapterAt(index))
+                                } label: {
+                                    Text(verbatim: chapters[index].name)
+                                }
+                            }
+                        }
+                    }
                 }
                 switch now.mediaType {
                 case .audiobook: Button("End of Book") { model.setSleepTimer(.endOfItem) }

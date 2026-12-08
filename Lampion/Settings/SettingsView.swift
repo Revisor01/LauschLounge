@@ -49,6 +49,11 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink {
+                        PlaybackOptionsView()
+                    } label: {
+                        Label("Playback Options", systemImage: "slider.horizontal.3")
+                    }
+                    NavigationLink {
                         MusicSettingsView()
                     } label: {
                         Label("Music Playback", systemImage: "music.note")

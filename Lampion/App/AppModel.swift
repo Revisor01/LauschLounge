@@ -143,6 +143,12 @@ final class AppModel {
         }
         player.onProgress = { [weak self] item, seconds, finished in self?.heard(item, seconds: seconds, finished: finished) }
         player.onChange = { [weak self] in self?.playerChanged() }
+        player.onTick = { [weak self] in self?.updateLockScreen() }
+        player.rewindTarget = { [weak self] position, pause, interrupted in
+            let back = interrupted ? Double(PlaybackOption.interruptionRewind) : (PlaybackOption.autoRewind ? AutoRewind.seconds(afterPause: pause) : 0)
+            guard back > 0 else { return nil }
+            return AutoRewind.target(position: position, back: back, chapters: self?.currentChapters ?? [])
+        }
         lockScreen.handler = { [weak self] command in self?.remote(command) }
         PlaybackIntentRunner.handler = { [weak self] command in self?.intent(command) }
         books.onSessions = { [weak self] in self?.updateHistory() }
@@ -323,6 +329,7 @@ final class AppModel {
     }
 
     func transport(_ command: TransportCommand) {
+        if command == .play || (command == .playPause && !isPlaying) { restartSleepTimerIfDue() }
         switch command {
         case .play: player.resume()
         case .pause: player.pause()
@@ -338,8 +345,11 @@ final class AppModel {
     }
 
     func skip(seconds: Int) {
-        player.skip(seconds)
+        let factor = PlaybackOption.skipAcceleration ? skipAcceleration.factor(at: .now) : 1
+        player.skip(seconds * factor)
     }
+
+    @ObservationIgnored private var skipAcceleration = SkipAcceleration()
 
     var playbackSpeed: Double { player.speed }
 
@@ -731,12 +741,25 @@ final class AppModel {
     private(set) var sleepGoal: SleepTimerGoal?
     private(set) var sleepTimerEnd: Date?
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
+    /// The timer that ran out last and when, to start it again on an early resume.
+    @ObservationIgnored private var sleepEnded: (goal: SleepTimerGoal, at: Date)?
+
+    private func restartSleepTimerIfDue() {
+        guard sleepGoal == nil, PlaybackOption.sleepRestart, let ended = sleepEnded,
+              SleepRestart.applies(endedAt: ended.at, resumedAt: .now) else { return }
+        sleepEnded = nil
+        // A chosen chapter lies behind; the next run counts to the end of the chapter playing then.
+        if case .endOfChapterAt = ended.goal { return setSleepTimer(.endOfChapter) }
+        setSleepTimer(ended.goal)
+    }
 
     /// Pauses after a time, at the end of the chapter or of the item; it follows seeking and speed changes.
     func setSleepTimer(_ goal: SleepTimerGoal?) {
         sleepTask?.cancel()
         sleepGoal = goal
         sleepTimerEnd = nil
+        player.fade = 1
+        if goal != nil { sleepEnded = nil }
         guard let goal else { return }
         let started = Date.now
         sleepTask = Task { [weak self] in
@@ -753,13 +776,17 @@ final class AppModel {
                     return
                 }
                 self.sleepTimerEnd = Date.now.addingTimeInterval(Double(seconds))
+                if PlaybackOption.sleepFade, self.isPlaying { self.player.fade = SleepFade.volume(secondsLeft: Double(seconds)) }
                 if seconds <= 0 {
                     self.transport(.pause)
+                    self.player.fade = 1
                     self.sleepGoal = nil
                     self.sleepTimerEnd = nil
+                    self.sleepEnded = (goal, .now)
                     return
                 }
-                try? await Task.sleep(for: .seconds(min(seconds, 5)))
+                let fading = PlaybackOption.sleepFade && Double(seconds) <= SleepFade.length + 5
+                try? await Task.sleep(for: .seconds(fading ? 1 : min(seconds, 5)))
             }
         }
     }
@@ -1015,18 +1042,34 @@ final class AppModel {
         if let item = player.item, item.mediaType == .podcastEpisode {
             Task { await loadChapters(of: item) }
         }
-        if let now = nowPlaying {
-            lockScreen.update(
-                NowPlayingCenter.State(
-                    title: now.title, subtitle: now.subtitle, artwork: now.artwork, duration: now.duration,
-                    elapsed: position, isPlaying: isPlaying, isSpokenWord: now.isSpokenWord
-                ),
-                token: { [weak self] in self?.token(for: $0) }
-            )
-        } else {
-            lockScreen.update(nil, token: { _ in nil })
-        }
+        updateLockScreen()
         publishSnapshot()
+    }
+
+    /// Lock screen and CarPlay: the chapter's clock where chosen, the book's time left in the second line.
+    private func updateLockScreen() {
+        guard let now = nowPlaying else { return lockScreen.update(nil, token: { _ in nil }) }
+        var title = now.title, subtitle = now.subtitle, duration = now.duration, elapsed = position
+        if now.isSpokenWord {
+            if PlaybackOption.chapterClock, let clock = ChapterClock.at(position, chapters: currentChapters, duration: now.duration) {
+                title = clock.name
+                subtitle = now.title
+                duration = clock.duration
+                elapsed = clock.elapsed
+            }
+            if PlaybackOption.lockRemaining, let whole = now.duration, whole > position {
+                let left = formatSpan((whole - position) / max(playbackSpeed, 0.1))
+                subtitle = [subtitle, String(localized: "\(left) left")].filter { !$0.isEmpty }.joined(separator: " · ")
+            }
+        }
+        lockScreen.update(
+            NowPlayingCenter.State(
+                title: title, subtitle: subtitle, artwork: now.artwork, duration: duration,
+                elapsed: elapsed, isPlaying: isPlaying, isSpokenWord: now.isSpokenWord,
+                rate: now.isLive ? 1 : playbackSpeed, scrubbable: !now.isSpokenWord || PlaybackOption.lockScrubber
+            ),
+            token: { [weak self] in self?.token(for: $0) }
+        )
     }
 
     private func remote(_ command: NowPlayingCenter.Command) {
@@ -1038,7 +1081,13 @@ final class AppModel {
         case .next: transport(.next)
         case .previous: transport(.previous)
         case .skip(let seconds): skip(seconds: seconds)
-        case .seek(let position): seek(to: position)
+        case .seek(let target):
+            // With chapter time the lock screen counts within the chapter.
+            if PlaybackOption.chapterClock, nowPlaying?.isSpokenWord == true, let chapter = currentChapter() {
+                seek(to: chapter.start + target)
+            } else {
+                seek(to: target)
+            }
         }
     }
 

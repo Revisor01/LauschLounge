@@ -9,6 +9,14 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Wiedergabe-Optionen für Hörbücher und Podcasts:
+  - Kapitelzeit statt Buchzeit in Player, Sperrbildschirm und CarPlay.
+  - Restzeit des Buchs auf dem Sperrbildschirm; der Regler dort lässt sich abschalten, damit niemand versehentlich springt.
+  - Nach einer Pause springt die Wiedergabe je nach Pausenlänge ein Stück zurück, nach Anrufen oder Navigationsansagen um einstellbare Sekunden; kurz nach einem Kapitelanfang geht es an diesem Anfang weiter.
+  - Mehrmaliges schnelles Tippen auf Vor oder Zurück springt jedes Mal weiter.
+  - Der Bildschirm bleibt auf Wunsch an, solange das Gerät lädt und der Player offen ist.
+- Schlaf-Timer bis zum Ende des nächsten oder eines gewählten Kapitels. Er blendet am Ende aus und startet auf Wunsch neu, wenn man innerhalb von fünf Minuten weiterhört.
+- Der Player zeigt mittig unter dem Balken, wie lange es beim eingestellten Tempo noch dauert, und neben dem Kapitel, das wievielte es ist.
 - Eltern können in den Einstellungen einen eigenen Code mit 4 bis 8 Ziffern für Kinderprofile festlegen. Er öffnet das Kinderprofil zum Verlassen und für die Einstellungen; Face ID, Touch ID oder der Gerätecode gehen weiterhin, lassen sich aber abschalten, wenn die Kinder den Gerätecode kennen. Nach fünf falschen Versuchen wartet die Eingabe eine Minute.
 - Die Statusleiste mit Uhrzeit und Akku lässt sich unter „Darstellung“ ausblenden, etwa für ein iPad im Wandrahmen.
 - Der Verlauf zeigt bei jedem Eintrag vorn, wie lange er insgesamt gehört wurde, statt wie oft er gestartet wurde. Für ältere Einträge zählen zu Ende gehörte Durchgänge mit ihrer vollen Länge und der angefangene Teil; ab jetzt wird jede Minute gezählt, auch Hörzeit von anderen Playern des Hörbuchservers.

@@ -384,6 +384,26 @@
         }
       }
     },
+    "After Interruptions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Unterbrechungen"
+          }
+        }
+      }
+    },
+    "After a pause it goes back a little, the longer the pause the further, up to half a minute. Paused close to a chapter's start, it goes on from that start. After a call, Siri or directions it goes back the seconds set here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einer Pause geht es ein Stück zurück, je länger die Pause, desto weiter, höchstens eine halbe Minute. Wurde kurz nach einem Kapitelanfang pausiert, geht es an diesem Anfang weiter. Nach einem Anruf, Siri oder einer Navigationsansage geht es um die hier eingestellten Sekunden zurück."
+          }
+        }
+      }
+    },
     "Album": {
       "localizations": {
         "de": {
@@ -810,6 +830,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapitel %lld"
+          }
+        }
+      }
+    },
+    "Chapter time shows the chapter playing in the player, on the lock screen and in CarPlay instead of the whole book. Without the slider on the lock screen, nobody jumps by accident.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Kapitelzeit zeigen Player, Sperrbildschirm und CarPlay das laufende Kapitel statt des ganzen Buchs. Ohne Regler auf dem Sperrbildschirm springt niemand aus Versehen."
           }
         }
       }
@@ -1344,12 +1374,32 @@
         }
       }
     },
+    "End of Chosen Chapter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende eines gewählten Kapitels"
+          }
+        }
+      }
+    },
     "End of Episode": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ende der Folge"
+          }
+        }
+      }
+    },
+    "End of Next Chapter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende des nächsten Kapitels"
           }
         }
       }
@@ -1450,6 +1500,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Als OPML exportieren"
+          }
+        }
+      }
+    },
+    "Fade Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        }
+      }
+    },
+    "Fading out lowers the volume over the last seconds. A sleep timer that ran out starts again when playback goes on within five minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Ausblenden wird es in den letzten Sekunden langsam leiser. Ein abgelaufener Schlaf-Timer startet von selbst neu, wenn innerhalb von fünf Minuten weitergehört wird."
           }
         }
       }
@@ -1860,6 +1930,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jellyfin"
+          }
+        }
+      }
+    },
+    "Keep Screen On While Charging": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm beim Laden anlassen"
           }
         }
       }
@@ -3114,6 +3194,16 @@
         }
       }
     },
+    "Playback Options": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe-Optionen"
+          }
+        }
+      }
+    },
     "Playback Speed": {
       "localizations": {
         "de": {
@@ -3714,6 +3804,16 @@
         }
       }
     },
+    "Restart Sleep Timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer neu starten"
+          }
+        }
+      }
+    },
     "Restricted": {
       "localizations": {
         "de": {
@@ -4104,6 +4204,16 @@
         }
       }
     },
+    "Skip Further on Quick Taps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schneller spulen bei mehrfachem Tippen"
+          }
+        }
+      }
+    },
     "Skip Intro": {
       "localizations": {
         "de": {
@@ -4140,6 +4250,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlaf-Timer"
+          }
+        }
+      }
+    },
+    "Slider on Lock Screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regler auf dem Sperrbildschirm"
           }
         }
       }
@@ -4294,6 +4414,26 @@
         }
       }
     },
+    "Step Back When Resuming": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Fortsetzen zurückspringen"
+          }
+        }
+      }
+    },
+    "Stepping Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückspringen"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "de": {
@@ -4350,6 +4490,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tabs"
+          }
+        }
+      }
+    },
+    "Tapping skip several times in a row reaches further each time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer mehrmals schnell hintereinander auf Vor oder Zurück tippt, springt jedes Mal weiter."
           }
         }
       }
@@ -4594,6 +4744,26 @@
         }
       }
     },
+    "Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit"
+          }
+        }
+      }
+    },
+    "Time Left on Lock Screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restzeit auf dem Sperrbildschirm"
+          }
+        }
+      }
+    },
     "Timer": {
       "localizations": {
         "de": {
@@ -4734,6 +4904,16 @@
         }
       }
     },
+    "Use Chapter Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitelzeit verwenden"
+          }
+        }
+      }
+    },
     "Use Device Code": {
       "localizations": {
         "de": {
@@ -4830,6 +5010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wohin die Zeit ging"
+          }
+        }
+      }
+    },
+    "While the device charges and the player is open, the screen does not lock.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange das Gerät lädt und der Player offen ist, sperrt sich der Bildschirm nicht."
           }
         }
       }

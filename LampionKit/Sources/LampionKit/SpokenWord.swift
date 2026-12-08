@@ -41,6 +41,10 @@ public extension Array where Element == Chapter {
 public enum SleepTimerGoal: Hashable, Sendable {
     case minutes(Int)
     case endOfChapter
+    /// The end of the chapter after the one playing.
+    case endOfNextChapter
+    /// The end of a chapter picked from the list, by its index.
+    case endOfChapterAt(Int)
     case endOfItem
 
     /// The fixed durations on offer, in minutes.
@@ -54,6 +58,10 @@ public enum SleepTimerGoal: Hashable, Sendable {
             return minutes > 0 ? minutes * 60 : nil
         case .endOfChapter:
             target = chapters.index(at: position).flatMap { chapters.end(of: $0, duration: duration) }
+        case .endOfNextChapter:
+            target = chapters.index(at: position).flatMap { chapters.end(of: $0 + 1, duration: duration) }
+        case .endOfChapterAt(let index):
+            target = chapters.end(of: index, duration: duration)
         case .endOfItem:
             target = duration
         }

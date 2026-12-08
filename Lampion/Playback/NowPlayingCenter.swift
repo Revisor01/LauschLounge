@@ -20,6 +20,8 @@ final class NowPlayingCenter {
         var elapsed: Double
         var isPlaying: Bool
         var isSpokenWord: Bool
+        var rate: Double = 1
+        var scrubbable = true
     }
 
     var handler: ((Command) -> Void)?
@@ -42,10 +44,10 @@ final class NowPlayingCenter {
         // The system advances the position itself, so small steps of the clock are not worth a write.
         if let state, state.isPlaying == next.isPlaying, state.title == next.title, state.subtitle == next.subtitle,
            state.artwork == next.artwork, state.duration == next.duration, state.isSpokenWord == next.isSpokenWord,
-           abs(state.elapsed - next.elapsed) < 2 { return }
+           state.rate == next.rate, state.scrubbable == next.scrubbable, abs(state.elapsed - next.elapsed) < 2 { return }
         state = next
         publish()
-        configureCommands(spokenWord: next.isSpokenWord, seekable: (next.duration ?? 0) > 0)
+        configureCommands(spokenWord: next.isSpokenWord, seekable: (next.duration ?? 0) > 0 && next.scrubbable)
         guard let url = next.artwork, artwork?.url != url else { return }
         artworkTask?.cancel()
         let token = token(url)
@@ -70,8 +72,8 @@ final class NowPlayingCenter {
             MPMediaItemPropertyTitle: state.title,
             MPMediaItemPropertyArtist: state.subtitle,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: state.elapsed,
-            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? 1.0 : 0.0,
-            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
+            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? state.rate : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: state.rate,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
         ]
         if let duration = state.duration, duration > 0 {
