@@ -1,5 +1,4 @@
 import Foundation
-import LocalAuthentication
 import Observation
 import LampionKit
 
@@ -118,16 +117,8 @@ final class ProfileSession {
         UserDefaults.standard.set(try? JSONEncoder().encode(registry), forKey: Self.registryKey)
     }
 
-    /// Face ID, Touch ID or the device code; the device owner knows it, the children do not.
+    /// The parents' own code, Face ID, Touch ID or the device code; the parents know them, the children do not.
     static func ownerConfirms(_ reason: String) async -> Bool {
-        let context = LAContext()
-        var failure: NSError?
-        let available = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &failure)
-        let passcodeSet = failure?.code != LAError.Code.passcodeNotSet.rawValue
-        switch ProfileRegistry.ownerCheck(available: available, passcodeSet: passcodeSet) {
-        case .skip: return true
-        case .refuse: return false
-        case .ask: return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
-        }
+        await ParentLock.shared.confirm(reason)
     }
 }

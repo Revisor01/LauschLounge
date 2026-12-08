@@ -84,7 +84,7 @@ struct ProfilesSection: View {
         } header: {
             Text("Profiles")
         } footer: {
-            Text("Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks for Face ID or the device code.")
+            Text("Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks the parents first.")
         }
     }
 }

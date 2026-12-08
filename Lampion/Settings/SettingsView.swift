@@ -5,6 +5,7 @@ import LampionKit
 /// Sources, tabs, playback, downloads, storage, support and the app footer.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(ProfileSession.self) private var session
     @Environment(\.dismiss) private var dismiss
     @State private var showSupport = false
     @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var skipBack = 15
@@ -17,6 +18,7 @@ struct SettingsView: View {
             List {
                 if model.profile.isMain {
                     ProfilesSection()
+                    if session.registry.others.contains(where: \.isChild) { ParentPinSection() }
                 } else {
                     ProfileSection()
                 }
@@ -307,6 +309,7 @@ private struct AppearanceSection: View {
                 ForEach(Appearance.CoverSize.allCases) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented)
+            Toggle("Hide Status Bar", isOn: $look.hidesStatusBar)
         } header: {
             Text("Appearance")
         } footer: {

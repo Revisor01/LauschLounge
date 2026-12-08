@@ -84,6 +84,16 @@
         }
       }
     },
+    "%lld digits entered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Ziffern eingegeben"
+          }
+        }
+      }
+    },
     "%lld downloads for listening without the server. They stay until you remove them.": {
       "localizations": {
         "de": {
@@ -464,6 +474,16 @@
         }
       }
     },
+    "Also with Face ID or Device Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch mit Face ID oder Gerätecode"
+          }
+        }
+      }
+    },
     "An episode played from the top starts after the intro and ends before the outro, then the next one plays. Its own speed applies only to this podcast; the player's speed stays for everything else.": {
       "localizations": {
         "de": {
@@ -774,6 +794,16 @@
         }
       }
     },
+    "Change Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code ändern"
+          }
+        }
+      }
+    },
     "Chapter %lld": {
       "localizations": {
         "de": {
@@ -874,6 +904,16 @@
         }
       }
     },
+    "Choose a code of 4 to 8 digits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code mit 4 bis 8 Ziffern wählen"
+          }
+        }
+      }
+    },
     "Choose something in the library.": {
       "localizations": {
         "de": {
@@ -954,12 +994,32 @@
         }
       }
     },
+    "Code for the Children's Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code für das Kinderprofil"
+          }
+        }
+      }
+    },
     "Collapsed": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Eingeklappt"
+          }
+        }
+      }
+    },
+    "Confirm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigen"
           }
         }
       }
@@ -1090,6 +1150,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tage am Stück"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
           }
         }
       }
@@ -1234,12 +1304,12 @@
         }
       }
     },
-    "Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks for Face ID or the device code.": {
+    "Each profile has its own accounts, podcasts, stations and history. A child's profile is locked: leaving it or opening its settings asks the parents first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedes Profil hat eigene Konten, Podcasts, Sender und einen eigenen Verlauf. Ein Kinderprofil ist gesperrt: Wer es verlassen oder seine Einstellungen öffnen will, braucht Face ID oder den Gerätecode."
+            "value": "Jedes Profil hat eigene Konten, Podcasts, Sender und einen eigenen Verlauf. Ein Kinderprofil ist gesperrt: Wer es verlassen oder seine Einstellungen öffnen will, muss sich erst als Elternteil ausweisen."
           }
         }
       }
@@ -1290,6 +1360,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ende des Titels"
+          }
+        }
+      }
+    },
+    "Enter the code again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code noch einmal eingeben"
           }
         }
       }
@@ -1694,6 +1774,16 @@
         }
       }
     },
+    "Hide Status Bar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statusleiste ausblenden"
+          }
+        }
+      }
+    },
     "Hide from Continue Series": {
       "localizations": {
         "de": {
@@ -1860,6 +1950,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kinderprofil verlassen"
+          }
+        }
+      }
+    },
+    "Leaving a child's profile or opening its settings asks for this code. Switch Face ID and the device code off if the children know the device code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer ein Kinderprofil verlassen oder seine Einstellungen öffnen will, braucht diesen Code. Schalte Face ID und Gerätecode aus, wenn die Kinder den Gerätecode kennen."
           }
         }
       }
@@ -3414,6 +3514,16 @@
         }
       }
     },
+    "Remove Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code entfernen"
+          }
+        }
+      }
+    },
     "Remove Covers": {
       "localizations": {
         "de": {
@@ -3730,6 +3840,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienste"
+          }
+        }
+      }
+    },
+    "Set Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code festlegen"
           }
         }
       }
@@ -4294,6 +4414,16 @@
         }
       }
     },
+    "The codes differ. Start again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Codes stimmen nicht überein. Bitte noch einmal von vorn."
+          }
+        }
+      }
+    },
     "The download failed (%lld).": {
       "localizations": {
         "de": {
@@ -4504,6 +4634,16 @@
         }
       }
     },
+    "Too many tries. Wait %lld s.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele Versuche. Noch %lld s warten."
+          }
+        }
+      }
+    },
     "Top Tracks": {
       "localizations": {
         "de": {
@@ -4594,6 +4734,36 @@
         }
       }
     },
+    "Use Device Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätecode verwenden"
+          }
+        }
+      }
+    },
+    "Use Face ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID verwenden"
+          }
+        }
+      }
+    },
+    "Use Touch ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID verwenden"
+          }
+        }
+      }
+    },
     "User Name": {
       "localizations": {
         "de": {
@@ -4674,12 +4844,32 @@
         }
       }
     },
+    "Without an own code, Face ID, Touch ID or the device code open a child's profile.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne eigenen Code öffnen Face ID, Touch ID oder der Gerätecode ein Kinderprofil."
+          }
+        }
+      }
+    },
     "Without the server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ohne Server"
+          }
+        }
+      }
+    },
+    "Wrong code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falscher Code"
           }
         }
       }

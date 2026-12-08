@@ -75,12 +75,17 @@ final class Appearance {
     var coverSize: CoverSize {
         didSet { UserDefaults.standard.set(coverSize.rawValue, forKey: "ui.coverSize") }
     }
+    /// Time and battery at the top stay away, for an iPad in a frame on the wall.
+    var hidesStatusBar: Bool {
+        didSet { UserDefaults.standard.set(hidesStatusBar, forKey: "ui.hidesStatusBar") }
+    }
 
     private init() {
         accent = UserDefaults.standard.string(forKey: "ui.accent").flatMap(Accent.init) ?? .lantern
         let rgba = UserDefaults.standard.array(forKey: "ui.accent.custom") as? [Double] ?? []
         customColor = rgba.count == 4 ? Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: rgba[3]) : Color("AccentColor")
         coverSize = UserDefaults.standard.string(forKey: "ui.coverSize").flatMap(CoverSize.init) ?? .medium
+        hidesStatusBar = UserDefaults.standard.bool(forKey: "ui.hidesStatusBar")
     }
 
     var accentColor: Color { accent.color }
