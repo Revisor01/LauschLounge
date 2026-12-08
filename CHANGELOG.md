@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Der Verlauf zeigt bei jedem Eintrag, wie lange er insgesamt gehört wurde, ab jetzt gezählt; Hörzeit von anderen Playern des Hörbuchservers zählt mit.
+- Der Verlauf zeigt bei jedem Eintrag vorn, wie lange er insgesamt gehört wurde, statt wie oft er gestartet wurde. Für ältere Einträge zählen zu Ende gehörte Durchgänge mit ihrer vollen Länge und der angefangene Teil; ab jetzt wird jede Minute gezählt, auch Hörzeit von anderen Playern des Hörbuchservers.
 - Die Playlists „Neue Folgen“ und „Alle ungehörten“ im Podcast-Tab lassen sich antippen und zeigen ihre Folgen in der Reihenfolge, in der sie spielen; der Abspielknopf startet sie weiter direkt.
 - Im Kinderprofil und unter iOS 17 steht der kleine Player immer fest über der Tab-Leiste, auch auf Seiten tiefer im Reiter wie einer Reihe oder einem Hörbuch, damit Kinder ihn jederzeit finden.
 - Die App läuft jetzt schon ab iOS und iPadOS 17, also auch auf älteren iPads wie dem iPad der 6. Generation; dort fehlt nur der Schalter im Kontrollzentrum.

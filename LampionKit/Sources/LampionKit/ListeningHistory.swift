@@ -13,6 +13,13 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
         public var listened: Double?
 
         public var id: String { item.uri }
+
+        /// Time heard: the counted seconds, but at least every finished listening in full plus the part heard of the current one,
+        /// so entries from before the counting show a time too.
+        public func heardSeconds(inProgress: Double = 0) -> Double {
+            let fromProgress = Double(finishes) * (item.duration ?? 0) + max(0, inProgress)
+            return max(listened ?? 0, fromProgress)
+        }
     }
 
     /// Newest first.

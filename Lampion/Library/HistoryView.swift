@@ -96,10 +96,14 @@ private struct HistoryRow: View {
 
 /// "Started 3× · heard 2× · 1 h 20 min listened", shortened to what there is.
 struct HistoryCounts: View {
+    @Environment(AppModel.self) private var model
     let entry: ListeningHistory.Entry
 
     var body: some View {
         HStack(spacing: 6) {
+            if heard >= 30 {
+                Label("\(formatSpan(heard)) listened", systemImage: "clock")
+            }
             if entry.finishes > 0 {
                 Label {
                     Text("Heard \(String(entry.finishes))×")
@@ -107,16 +111,17 @@ struct HistoryCounts: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
                 }
             }
-            if entry.plays > 1 || entry.finishes == 0 {
-                Text("Started \(String(entry.plays))×")
-            }
-            if let listened = entry.listened, listened >= 30 {
-                Text(verbatim: "·")
-                Text("\(formatSpan(listened)) listened")
-            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
         .labelStyle(.titleAndIcon)
+    }
+
+    /// The part heard of a listening still under way counts too.
+    private var heard: Double {
+        let duration = entry.item.duration ?? 0
+        let left = model.remainingSeconds(of: entry.item) ?? duration
+        let inProgress = left > 0 && left < duration ? duration - left : 0
+        return entry.heardSeconds(inProgress: inProgress)
     }
 }

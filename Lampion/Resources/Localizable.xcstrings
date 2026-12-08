@@ -4144,16 +4144,6 @@
         }
       }
     },
-    "Started %@×": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@× gestartet"
-          }
-        }
-      }
-    },
     "Station directory, run by its community.": {
       "localizations": {
         "de": {

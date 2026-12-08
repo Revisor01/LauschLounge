@@ -61,6 +61,28 @@ struct ListeningHistoryTests {
         #expect(index.bytes(of: .audiobook) == 100)
     }
 
+    // Einträge aus der Zeit vor der Zählung zeigen wenigstens, was zu Ende und was angefangen gehört wurde.
+    @Test func heardTimeFallsBackToFinishedListeningsAndProgress() {
+        var history = ListeningHistory()
+        let episode = MediaItem(itemId: "e", provider: "feed", name: "Folge", uri: "feed://e", mediaType: .podcastEpisode, duration: 3600)
+        history.started(episode, at: Date(timeIntervalSince1970: 0))
+        history.finished(episode, at: Date(timeIntervalSince1970: 10))
+        history.started(episode, at: Date(timeIntervalSince1970: 15))
+        history.finished(episode, at: Date(timeIntervalSince1970: 20))
+        let entry = history.entries[0]
+        #expect(entry.listened == nil)
+        #expect(entry.heardSeconds() == 7200)
+        #expect(entry.heardSeconds(inProgress: 600) == 7800)
+    }
+
+    @Test func countedTimeWinsWhenItIsMore() {
+        var history = ListeningHistory()
+        let episode = MediaItem(itemId: "e", provider: "feed", name: "Folge", uri: "feed://e", mediaType: .podcastEpisode, duration: 3600)
+        history.started(episode, at: Date(timeIntervalSince1970: 0))
+        history.addListened(5000, to: episode.uri)
+        #expect(history.entries[0].heardSeconds(inProgress: 600) == 5000)
+    }
+
     @Test func listenedTimeAddsUpPerItem() {
         var history = ListeningHistory()
         history.started(item("a"), at: start)
