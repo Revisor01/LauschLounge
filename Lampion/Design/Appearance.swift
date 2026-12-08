@@ -76,6 +76,10 @@ final class Appearance {
         didSet { UserDefaults.standard.set(coverSize.rawValue, forKey: "ui.coverSize") }
     }
     /// Time and battery at the top stay away, for an iPad in a frame on the wall.
+    /// The whole player takes the cover's color, not only the glow behind the artwork.
+    var coverColoredPlayer: Bool {
+        didSet { UserDefaults.standard.set(coverColoredPlayer, forKey: "ui.coverColoredPlayer") }
+    }
     var hidesStatusBar: Bool {
         didSet { UserDefaults.standard.set(hidesStatusBar, forKey: "ui.hidesStatusBar") }
     }
@@ -86,6 +90,7 @@ final class Appearance {
         customColor = rgba.count == 4 ? Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: rgba[3]) : Color("AccentColor")
         coverSize = UserDefaults.standard.string(forKey: "ui.coverSize").flatMap(CoverSize.init) ?? .medium
         hidesStatusBar = UserDefaults.standard.bool(forKey: "ui.hidesStatusBar")
+        coverColoredPlayer = UserDefaults.standard.bool(forKey: "ui.coverColoredPlayer")
     }
 
     var accentColor: Color { accent.color }

@@ -13,6 +13,7 @@ struct NowPlayingView: View {
     @State private var volume: Double?
     @State private var showsQueue = false
     @State private var showsChapters = false
+    @State private var showsInfo = false
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
@@ -22,7 +23,7 @@ struct NowPlayingView: View {
 
     var body: some View {
         ZStack {
-            LanternGlow(color: glow)
+            LanternGlow(color: glow, fills: Appearance.shared.coverColoredPlayer)
             if let now = model.nowPlaying {
                 content(now)
             } else {
@@ -31,6 +32,7 @@ struct NowPlayingView: View {
         }
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
+        .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
         .sheet(isPresented: $showsChapters) {
             ChaptersSheet().presentationDetents([.medium, .large])
         }
@@ -248,11 +250,16 @@ struct NowPlayingView: View {
                 .foregroundStyle(.white)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 76, height: 76)
-                .background(Theme.accent, in: Circle())
-                .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 6)
+                .background(playTint, in: Circle())
+                .shadow(color: playTint.opacity(0.35), radius: 12, y: 6)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
+    }
+
+    /// The cover's color, darkened so the white symbol stays readable, when the player takes it.
+    private var playTint: Color {
+        Appearance.shared.coverColoredPlayer ? glow.darkened(by: 0.35) : Theme.accent
     }
 
     private var shuffleButton: some View {
@@ -342,6 +349,10 @@ struct NowPlayingView: View {
                 .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
+            if !now.isLive {
+                toolbarButton("info.circle", "Info") { showsInfo = true }
+                    .frame(maxWidth: .infinity)
+            }
             if let entry = model.player.entry, let origin = PlayingOrigin.of(entry.item, collection: entry.collection) {
                 toolbarButton(origin.symbol, origin.title) { model.open(origin) }
                     .frame(maxWidth: .infinity)
@@ -368,6 +379,9 @@ struct NowPlayingView: View {
                 ForEach(AppModel.speedChoices, id: \.self) { speed in
                     Text(verbatim: speedLabel(speed)).tag(speed)
                 }
+            }
+            if model.player.item?.mediaType == .audiobook {
+                Toggle("Only This Book", isOn: Binding(get: { model.currentHasOwnSpeed }, set: { _ in model.toggleOwnSpeed() }))
             }
         } label: {
             Text(verbatim: speedLabel(model.playbackSpeed))

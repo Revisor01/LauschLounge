@@ -15,21 +15,36 @@ enum Theme {
 /// The glow of a paper lantern behind content: a soft radial light in the artwork's color.
 struct LanternGlow: View {
     var color: Color
+    /// Fills the whole screen with the color, fading downwards, instead of a glow at the top.
+    var fills = false
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
                 Color(.systemBackground)
-                RadialGradient(
-                    colors: [color.opacity(0.55), color.opacity(0.18), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.28),
-                    startRadius: 0,
-                    endRadius: max(proxy.size.width, proxy.size.height) * 0.75
-                )
+                if fills {
+                    LinearGradient(colors: [color.opacity(0.8), color.opacity(0.45), color.opacity(0.2)], startPoint: .top, endPoint: .bottom)
+                } else {
+                    RadialGradient(
+                        colors: [color.opacity(0.55), color.opacity(0.18), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.28),
+                        startRadius: 0,
+                        endRadius: max(proxy.size.width, proxy.size.height) * 0.75
+                    )
+                }
             }
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.8), value: color)
+    }
+}
+
+extension Color {
+    /// The same hue with less light; mix(with:) needs iOS 18.
+    func darkened(by share: Double) -> Color {
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(self).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        return Color(hue: hue, saturation: saturation, brightness: brightness * (1 - share), opacity: alpha)
     }
 }
 

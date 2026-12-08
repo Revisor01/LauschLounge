@@ -27,6 +27,25 @@ actor ArtworkLoader {
     /// Bytes the covers on disk take up.
     func diskSize() -> Int64 { FolderSize.bytes(at: folder) }
 
+    static let limitKey = "covers.limitMB"
+    static let limitChoices = [100, 200, 500, 1_000, 0]
+    /// Megabytes the covers may take; 0 keeps them all.
+    static var limitMB: Int { UserDefaults.standard.object(forKey: limitKey) as? Int ?? 500 }
+    private var writes = 0
+
+    /// Takes away the covers unused longest once the folder is past its limit.
+    func trim() {
+        let limit = Int64(Self.limitMB) * 1_000_000
+        guard limit > 0 else { return }
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey]
+        let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys)) ?? []
+        let files = urls.compactMap { url -> CacheTrim.File? in
+            guard let values = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return CacheTrim.File(url: url, bytes: Int64(values.fileSize ?? 0), used: values.contentModificationDate ?? .distantPast)
+        }
+        for url in CacheTrim.victims(files, limit: limit) { try? FileManager.default.removeItem(at: url) }
+    }
+
     /// Forgets every stored cover; they load again when shown.
     func clear() {
         cache.removeAllObjects()
@@ -38,7 +57,11 @@ actor ArtworkLoader {
         // Pictures taken from audio files already lie on the device.
         if url.isFileURL { return try? Data(contentsOf: url) }
         let file = file(for: url)
-        if let stored = try? Data(contentsOf: file) { return stored }
+        if let stored = try? Data(contentsOf: file) {
+            // The date of last use decides which covers go first when the folder is full.
+            try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: file.path(percentEncoded: false))
+            return stored
+        }
         if let task = running[url] { return await task.value }
         let task = Task<Data?, Never> {
             var request = URLRequest(url: url, timeoutInterval: 20)
@@ -54,6 +77,8 @@ actor ArtworkLoader {
         if let data {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try? data.write(to: file, options: .atomic)
+            writes += 1
+            if writes % 50 == 0 { trim() }
         }
         return data
     }

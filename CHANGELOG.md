@@ -9,6 +9,12 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Medien-Infos im Player: ob aus dem Netz oder heruntergeladen, Codec, Container, Bitrate, Kanäle, Abtastrate und Dateigröße.
+- Ein Hörbuch kann im Tempo-Menü ein eigenes Tempo bekommen; alle anderen behalten das allgemeine.
+- Der Player kann ganz in der Farbe des Covers erscheinen statt nur mit einem Schein dahinter.
+- Für den Bilder-Speicher lässt sich eine Grenze festlegen; darüber gehen die am längsten nicht gezeigten Cover zuerst.
+- Folgen lassen sich als Link teilen, auf Wunsch ab der Stelle, an der man gerade ist.
+- Auf Wunsch steht die Zahl neuer, ungehörter Folgen am App-Symbol.
 - Wiedergabe-Optionen für Hörbücher und Podcasts:
   - Kapitelzeit statt Buchzeit in Player, Sperrbildschirm und CarPlay.
   - Restzeit des Buchs auf dem Sperrbildschirm; der Regler dort lässt sich abschalten, damit niemand versehentlich springt.
@@ -197,5 +203,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Sonstiges
 
+- Die Speicher-Seite sagt jetzt, dass Downloads nicht ins iCloud-Backup gehen.
 - Das Wiedergabe-Protokoll vermerkt bei Podcastfolgen, woher die Kapitel kamen und wie viele Bilder gefunden wurden.
 - CarPlay: Musik, Hörbücher, Podcasts und Radio wie auf dem iPhone, mit zuletzt Gespieltem, Neuem, Playlists, Weiterhören, nächster Folge einer Serie und den eigenen Podcasts. Alben, Playlists und Podcasts lassen sich öffnen, Hörbücher und Folgen zeigen, wie weit sie gehört sind. Die Listen folgen dem iPhone, und „Jetzt läuft“ hat einen Knopf fürs Tempo.

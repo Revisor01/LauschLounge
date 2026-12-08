@@ -192,6 +192,23 @@ struct EpisodeMenu: View {
         Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
         PlayedToggle(item: episode)
         DownloadActions(item: episode, podcast: podcast)
+        if let link = EpisodeShare.page(of: episode) ?? EpisodeShare.audio(of: episode) {
+            ShareLink(item: link, subject: Text(verbatim: episode.name)) {
+                Label("Share Link", systemImage: "link")
+            }
+        }
+        if let seconds = heardUpTo, seconds > 0, let link = EpisodeShare.audio(of: episode, at: seconds) {
+            ShareLink(item: link, subject: Text(verbatim: episode.name), message: Text("From \(formatDuration(seconds)) on")) {
+                Label("Share Link at Current Time", systemImage: "link.badge.plus")
+            }
+        }
+    }
+
+    /// The point playing now, or where listening stopped.
+    private var heardUpTo: Double? {
+        if model.isCurrent(episode) { return model.position }
+        guard model.listeningState(of: episode).isInProgress, let duration = episode.duration, let left = model.remainingSeconds(of: episode) else { return nil }
+        return duration - left
     }
 }
 

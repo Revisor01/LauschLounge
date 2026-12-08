@@ -1,4 +1,5 @@
 import BackgroundTasks
+import UserNotifications
 import SwiftUI
 import WidgetKit
 import LampionKit
@@ -131,7 +132,9 @@ final class AppModel {
             return try await self.source(of: item)
         }
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
-        player.speedOf = { [weak self] item in self?.ownSettings(of: item)?.speed }
+        player.speedOf = { [weak self] item in
+            item.mediaType == .audiobook ? self?.bookSpeeds.speed(of: item.uri) : self?.ownSettings(of: item)?.speed
+        }
         player.outroOf = { [weak self] item in self?.ownSettings(of: item)?.skipOutro }
         player.finishOf = { [weak self] item in
             self?.ownSettings(of: item)?.finishAt ?? FinishSetting.percent(for: item.mediaType)
@@ -353,7 +356,35 @@ final class AppModel {
 
     var playbackSpeed: Double { player.speed }
 
-    func setPlaybackSpeed(_ speed: Double) { player.setSpeed(speed) }
+    func mediaFacts() async -> MediaFacts? { await player.facts() }
+
+    func setPlaybackSpeed(_ speed: Double) {
+        if let item = player.item, bookSpeeds.speed(of: item.uri) != nil { setOwnSpeed(speed, for: item) }
+        player.setSpeed(speed)
+    }
+
+    /// Speeds of single books, per profile.
+    private(set) var bookSpeeds: OwnSpeeds = ActiveProfile.defaults.data(forKey: "book.speeds")
+        .flatMap { try? JSONDecoder().decode(OwnSpeeds.self, from: $0) } ?? OwnSpeeds()
+
+    /// Gives a book its own speed, or back to the general one with nil.
+    func setOwnSpeed(_ speed: Double?, for item: MediaItem) {
+        bookSpeeds.set(speed, for: item.uri)
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(bookSpeeds), forKey: "book.speeds")
+    }
+
+    var currentHasOwnSpeed: Bool { player.item.map { bookSpeeds.speed(of: $0.uri) != nil } ?? false }
+
+    /// Switches the book playing between its own speed and the general one.
+    func toggleOwnSpeed() {
+        guard let item = player.item, item.mediaType == .audiobook else { return }
+        if currentHasOwnSpeed {
+            setOwnSpeed(nil, for: item)
+            player.setSpeed(player.generalSpeedValue)
+        } else {
+            setOwnSpeed(playbackSpeed, for: item)
+        }
+    }
 
     /// Finds the audio: a download first, then the source's stream.
     private func source(of item: MediaItem) async throws -> PlaybackSource {
@@ -472,6 +503,7 @@ final class AppModel {
     }
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {
+        if finished, item.mediaType == .podcastEpisode { updateBadge() }
         feedback.listened(at: .now)
         if finished, item.mediaType == .podcastEpisode || item.mediaType == .audiobook { feedback.finished() }
         saveFeedback()
@@ -1177,6 +1209,16 @@ final class AppModel {
     func backgroundRefresh() async {
         scheduleRefresh()
         await feeds.refresh()
+        updateBadge()
+    }
+
+    static let badgeKey = "podcasts.badge"
+
+    /// The number of new episodes not yet heard on the app icon, where chosen; otherwise none.
+    func updateBadge() {
+        let count = UserDefaults.standard.bool(forKey: Self.badgeKey)
+            ? EpisodeFeed.playlist(feeds.latestEpisodes, states: episodeStates).count : 0
+        UNUserNotificationCenter.current().setBadgeCount(count)
     }
 
     // MARK: App life
@@ -1184,6 +1226,7 @@ final class AppModel {
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase != .inactive { PlaybackRecorder.shared.note(.app, phase == .active ? "in front" : "in the background") }
         if phase == .background {
+            updateBadge()
             parentUnlocked = false
             cloud.flush()
             scheduleRefresh()

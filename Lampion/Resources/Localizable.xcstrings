@@ -114,6 +114,16 @@
         }
       }
     },
+    "%lld kbit/s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kbit/s"
+          }
+        }
+      }
+    },
     "%lld minutes": {
       "localizations": {
         "de": {
@@ -754,6 +764,16 @@
         }
       }
     },
+    "Bitrate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitrate"
+          }
+        }
+      }
+    },
     "Blue": {
       "localizations": {
         "de": {
@@ -820,6 +840,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Code ändern"
+          }
+        }
+      }
+    },
+    "Channels": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanäle"
           }
         }
       }
@@ -1034,6 +1064,16 @@
         }
       }
     },
+    "Codec": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codec"
+          }
+        }
+      }
+    },
     "Collapsed": {
       "localizations": {
         "de": {
@@ -1070,6 +1110,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbunden mit %@"
+          }
+        }
+      }
+    },
+    "Container": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container"
           }
         }
       }
@@ -1140,6 +1190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cover"
+          }
+        }
+      }
+    },
+    "Covers Up To": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover bis zu"
           }
         }
       }
@@ -1320,6 +1380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloads je Medienart, automatisches Laden sowie Listen und Cover auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Downloads stay out of the iCloud backup of this device: they come again from your servers, and the backup stays small.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads gehören nicht zum iCloud-Backup dieses Geräts: Sie kommen jederzeit wieder von deinen Servern, und das Backup bleibt klein."
           }
         }
       }
@@ -1544,6 +1614,16 @@
         }
       }
     },
+    "File Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateigröße"
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "de": {
@@ -1675,6 +1755,16 @@
       }
     },
     "From %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab %@"
+          }
+        }
+      }
+    },
+    "From %@ on": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1910,6 +2000,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indigo"
+          }
+        }
+      }
+    },
+    "Info": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
           }
         }
       }
@@ -2294,6 +2394,16 @@
         }
       }
     },
+    "Media Info": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medien-Infos"
+          }
+        }
+      }
+    },
     "Medium": {
       "localizations": {
         "de": {
@@ -2454,6 +2564,16 @@
         }
       }
     },
+    "Network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzwerk"
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "de": {
@@ -2490,6 +2610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Folgen"
+          }
+        }
+      }
+    },
+    "New Episodes on App Icon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Folgen am App-Symbol"
           }
         }
       }
@@ -2570,6 +2700,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine ausgeblendeten Reihen"
+          }
+        }
+      }
+    },
+    "No Limit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze"
           }
         }
       }
@@ -2754,6 +2894,16 @@
         }
       }
     },
+    "Nothing to show while nothing plays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade spielt nichts."
+          }
+        }
+      }
+    },
     "Notifications for Listen Lounge are off in the iPhone's Settings.": {
       "localizations": {
         "de": {
@@ -2860,6 +3010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur %@"
+          }
+        }
+      }
+    },
+    "Only This Book": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für dieses Buch"
           }
         }
       }
@@ -3250,6 +3410,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf diesem iPhone gespielt: %@"
+          }
+        }
+      }
+    },
+    "Player in Cover Color": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player in Cover-Farbe"
           }
         }
       }
@@ -3854,6 +4024,16 @@
         }
       }
     },
+    "Sample Rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abtastrate"
+          }
+        }
+      }
+    },
     "Saving book details": {
       "localizations": {
         "de": {
@@ -3980,6 +4160,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teilen"
+          }
+        }
+      }
+    },
+    "Share Link": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link teilen"
+          }
+        }
+      }
+    },
+    "Share Link at Current Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link an dieser Stelle teilen"
           }
         }
       }
@@ -4320,6 +4520,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sortieren und filtern"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle"
           }
         }
       }

@@ -88,3 +88,126 @@ public struct ChapterClock: Equatable, Sendable {
         )
     }
 }
+
+/// Which stored files go when a folder grows past its limit: the longest unused first, down to nine tenths of it.
+public enum CacheTrim {
+    public struct File: Sendable, Equatable {
+        public let url: URL
+        public let bytes: Int64
+        public let used: Date
+
+        public init(url: URL, bytes: Int64, used: Date) {
+            self.url = url
+            self.bytes = bytes
+            self.used = used
+        }
+    }
+
+    public static func victims(_ files: [File], limit: Int64) -> [URL] {
+        var total = files.reduce(0) { $0 + $1.bytes }
+        guard limit > 0, total > limit else { return [] }
+        let goal = limit / 10 * 9
+        var out: [URL] = []
+        for file in files.sorted(by: { $0.used < $1.used }) {
+            guard total > goal else { break }
+            out.append(file.url)
+            total -= file.bytes
+        }
+        return out
+    }
+}
+
+/// What the file playing is made of, for the information sheet in the player.
+public struct MediaFacts: Equatable, Sendable {
+    public var isDownload: Bool
+    public var codec: String?
+    public var container: String?
+    public var bitrate: Int?
+    public var channels: Int?
+    public var sampleRate: Double?
+    public var bytes: Int64?
+
+    public init(isDownload: Bool, codec: String? = nil, container: String? = nil, bitrate: Int? = nil, channels: Int? = nil, sampleRate: Double? = nil, bytes: Int64? = nil) {
+        self.isDownload = isDownload
+        self.codec = codec
+        self.container = container
+        self.bitrate = bitrate
+        self.channels = channels
+        self.sampleRate = sampleRate
+        self.bytes = bytes
+    }
+
+    /// The common name of an audio format code, such as aac for 'aac '.
+    public static func codecName(_ code: UInt32) -> String {
+        switch code {
+        case 0x6161_6320: return "aac" // 'aac '
+        case 0x2E6D_7033: return "mp3" // '.mp3'
+        case 0x2E6D_7032: return "mp2"
+        case 0x6F70_7573: return "opus"
+        case 0x666C_6163: return "flac"
+        case 0x616C_6163: return "alac"
+        case 0x6C70_636D: return "pcm"
+        case 0x6163_2D33: return "ac-3"
+        case 0x6563_2D33: return "e-ac-3"
+        case 0x7661_7262: return "vorbis"
+        default:
+            let bytes = [24, 16, 8, 0].map { UInt8((code >> $0) & 0xFF) }
+            let text = String(bytes: bytes, encoding: .ascii)?.trimmingCharacters(in: .whitespaces) ?? ""
+            return text.isEmpty ? "?" : text.lowercased()
+        }
+    }
+
+    /// The container a server names in its content type.
+    public static func container(mime: String) -> String? {
+        switch mime.split(separator: ";").first?.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "audio/mpeg", "audio/mp3": "mp3"
+        case "audio/mp4", "audio/x-m4a", "audio/m4a": "m4a"
+        case "audio/x-m4b", "audio/m4b": "m4b"
+        case "audio/aac": "aac"
+        case "audio/flac", "audio/x-flac": "flac"
+        case "audio/ogg": "ogg"
+        case "audio/opus": "opus"
+        case "audio/wav", "audio/x-wav": "wav"
+        default: nil
+        }
+    }
+
+    /// The container from the file name, without a query or token behind it.
+    public static func container(of url: URL) -> String? {
+        let ext = url.pathExtension.lowercased()
+        return ext.isEmpty ? nil : ext
+    }
+}
+
+/// Speeds of single books, set in the player apart from the speed for everything else.
+public struct OwnSpeeds: Codable, Equatable, Sendable {
+    public private(set) var speeds: [String: Double] = [:]
+
+    public init() {}
+
+    public func speed(of uri: String) -> Double? { speeds[uri] }
+
+    /// Keeps a speed for the book; nil gives it back to the general speed.
+    public mutating func set(_ speed: Double?, for uri: String) {
+        guard let speed, speed > 0 else { speeds[uri] = nil; return }
+        speeds[uri] = speed
+    }
+}
+
+/// Links to share an episode: its web page, or its audio at a point in time as a media fragment.
+public enum EpisodeShare {
+    public static func page(of episode: MediaItem) -> URL? {
+        episode.details.links.first { $0.type == "website" }.flatMap { URL(string: $0.url) }
+    }
+
+    public static func audio(of episode: MediaItem) -> URL? {
+        episode.providerMappings.lazy.compactMap { $0.url.flatMap(URL.init(string:)) }.first { $0.scheme?.hasPrefix("http") == true }
+    }
+
+    /// The audio from a second on; browsers and many players start there.
+    public static func audio(of episode: MediaItem, at seconds: Double) -> URL? {
+        guard let audio = audio(of: episode), var parts = URLComponents(url: audio, resolvingAgainstBaseURL: false) else { return nil }
+        parts.fragment = "t=\(max(0, Int(seconds)))"
+        return parts.url
+    }
+}

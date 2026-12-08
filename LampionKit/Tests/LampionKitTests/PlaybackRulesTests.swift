@@ -71,3 +71,90 @@ struct PlaybackRulesTests {
         #expect(ChapterClock.at(10, chapters: [], duration: 400) == nil)
     }
 }
+
+@Suite("Bilder-Speicher")
+struct CacheTrimTests {
+    private func file(_ name: String, _ bytes: Int64, _ day: Double) -> CacheTrim.File {
+        CacheTrim.File(url: URL(filePath: "/c/\(name)"), bytes: bytes, used: Date(timeIntervalSince1970: day * 86_400))
+    }
+
+    @Test func underTheLimitNothingGoes() {
+        #expect(CacheTrim.victims([file("a", 40, 1), file("b", 50, 2)], limit: 100).isEmpty)
+    }
+
+    @Test func oldestGoFirstDownToNineTenths() {
+        let files = [file("neu", 50, 9), file("alt", 40, 1), file("mittel", 30, 5)]
+        // 120 über 100: bis 90 löschen, also nur das älteste.
+        #expect(CacheTrim.victims(files, limit: 100).map(\.lastPathComponent) == ["alt"])
+        // Grenze 60: Ziel 54, es gehen alt und mittel.
+        #expect(CacheTrim.victims(files, limit: 60).map(\.lastPathComponent) == ["alt", "mittel"])
+    }
+
+    @Test func noLimitKeepsEverything() {
+        #expect(CacheTrim.victims([file("a", 1_000, 1)], limit: 0).isEmpty)
+    }
+}
+
+@Suite("Medien-Infos")
+struct MediaFactsTests {
+    @Test func knownCodesHaveTheirNames() {
+        #expect(MediaFacts.codecName(0x6161_6320) == "aac")
+        #expect(MediaFacts.codecName(0x2E6D_7033) == "mp3")
+        #expect(MediaFacts.codecName(0x666C_6163) == "flac")
+        // Unbekannte Codes kommen als Text.
+        #expect(MediaFacts.codecName(0x7465_7374) == "test")
+    }
+
+    @Test func containerComesFromThePathNotTheQuery() {
+        #expect(MediaFacts.container(of: URL(string: "https://abs.example/api/items/1/file/2?token=abc")!) == nil)
+        #expect(MediaFacts.container(of: URL(string: "https://abs.example/a/Buch.M4B?token=abc")!) == "m4b")
+        #expect(MediaFacts.container(of: URL(filePath: "/x/folge.mp3")) == "mp3")
+        #expect(MediaFacts.container(mime: "audio/mpeg") == "mp3")
+        #expect(MediaFacts.container(mime: "audio/x-m4b; charset=binary") == "m4b")
+        #expect(MediaFacts.container(mime: "text/html") == nil)
+    }
+}
+
+@Suite("Tempo je Buch")
+struct OwnSpeedsTests {
+    @Test func bookKeepsItsSpeedUntilGivenBack() throws {
+        var speeds = OwnSpeeds()
+        #expect(speeds.speed(of: "abs://1") == nil)
+        speeds.set(1.5, for: "abs://1")
+        #expect(speeds.speed(of: "abs://1") == 1.5)
+        #expect(speeds.speed(of: "abs://2") == nil)
+        let back = try JSONDecoder().decode(OwnSpeeds.self, from: JSONEncoder().encode(speeds))
+        #expect(back == speeds)
+        speeds.set(nil, for: "abs://1")
+        #expect(speeds.speed(of: "abs://1") == nil)
+        speeds.set(0, for: "abs://1")
+        #expect(speeds.speed(of: "abs://1") == nil)
+    }
+}
+
+@Suite("Folge teilen")
+struct EpisodeShareTests {
+    private let episode = MediaItem(
+        itemId: "e1", provider: "feed", name: "Folge", uri: "feed://x/e1", mediaType: .podcastEpisode,
+        providerMappings: [ProviderMapping(itemId: "e1", providerDomain: "feed", providerInstance: "feed", url: "https://cdn.example/folge.mp3?src=rss")],
+        details: ItemDetails(links: [ItemLink(type: ItemLink.chapters, url: "https://example/ch.json"), ItemLink(type: "website", url: "https://example/folge-1")])
+    )
+
+    @Test func pageIsTheWebsiteNotTheChapters() {
+        #expect(EpisodeShare.page(of: episode)?.absoluteString == "https://example/folge-1")
+    }
+
+    @Test func audioAtTimeCarriesAFragment() {
+        #expect(EpisodeShare.audio(of: episode, at: 754.6)?.absoluteString == "https://cdn.example/folge.mp3?src=rss#t=754")
+        #expect(EpisodeShare.audio(of: episode, at: -3)?.absoluteString == "https://cdn.example/folge.mp3?src=rss#t=0")
+    }
+
+    @Test func localFilesAreNotShared() {
+        let local = MediaItem(
+            itemId: "e2", provider: "feed", name: "Lokal", uri: "feed://x/e2", mediaType: .podcastEpisode,
+            providerMappings: [ProviderMapping(itemId: "e2", providerDomain: "feed", providerInstance: "feed", url: "file:///tmp/a.mp3")]
+        )
+        #expect(EpisodeShare.audio(of: local) == nil)
+        #expect(EpisodeShare.page(of: local) == nil)
+    }
+}

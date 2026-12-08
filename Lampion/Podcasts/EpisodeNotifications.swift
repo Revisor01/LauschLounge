@@ -26,7 +26,7 @@ final class EpisodeNotifications: NSObject, UNUserNotificationCenterDelegate {
         switch await center.notificationSettings().authorizationStatus {
         case .authorized, .provisional, .ephemeral: return true
         case .denied: return false
-        default: return (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        default: return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         }
     }
 

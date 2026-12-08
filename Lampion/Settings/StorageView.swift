@@ -8,6 +8,7 @@ struct StorageView: View {
     @State private var coversBytes: Int64?
     @State private var detailsBytes: Int64?
     @State private var confirming: MediaType?
+    @State private var coverLimit = ArtworkLoader.limitMB
 
     var body: some View {
         @Bindable var model = model
@@ -59,6 +60,25 @@ struct StorageView: View {
                     }
                 }
                 .disabled(coversBytes == 0)
+                Picker("Covers Up To", selection: Binding(
+                    get: { coverLimit },
+                    set: { value in
+                        coverLimit = value
+                        UserDefaults.standard.set(value, forKey: ArtworkLoader.limitKey)
+                        Task {
+                            await ArtworkLoader.shared.trim()
+                            await measure()
+                        }
+                    }
+                )) {
+                    ForEach(ArtworkLoader.limitChoices, id: \.self) { megabytes in
+                        if megabytes == 0 {
+                            Text("No Limit").tag(megabytes)
+                        } else {
+                            Text(Self.format(Int64(megabytes) * 1_000_000)).tag(megabytes)
+                        }
+                    }
+                }
                 if model.showsAudiobooks {
                     LabeledContent {
                         if let progress = model.books.detailsProgress {
@@ -86,6 +106,8 @@ struct StorageView: View {
                 LabeledContent("Total") {
                     Text(Self.format((listsBytes ?? 0) + (coversBytes ?? 0) + (detailsBytes ?? 0) + model.downloads.totalBytes))
                 }
+            } footer: {
+                Text("Downloads stay out of the iCloud backup of this device: they come again from your servers, and the backup stays small.")
             }
         }
         .navigationTitle("Storage")

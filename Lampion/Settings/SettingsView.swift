@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(ProfileSession.self) private var session
     @Environment(\.dismiss) private var dismiss
     @State private var showSupport = false
+    @AppStorage(AppModel.badgeKey) private var badge = false
     @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var skipBack = 15
     @AppStorage(FinishSetting.audiobookKey, store: ActiveProfile.defaults) private var finishAudiobook = 100
     @AppStorage(FinishSetting.episodeKey, store: ActiveProfile.defaults) private var finishEpisode = 100
@@ -42,6 +43,13 @@ struct SettingsView: View {
                     Picker("Episode Finished", selection: $finishEpisode) {
                         ForEach(FinishRule.choices, id: \.self) { FinishChoice(percent: $0).tag($0) }
                     }
+                    Toggle("New Episodes on App Icon", isOn: Binding(get: { badge }, set: { on in
+                        badge = on
+                        Task {
+                            if on, await !EpisodeNotifications.shared.allow() { badge = false }
+                            model.updateBadge()
+                        }
+                    }))
                 } header: {
                     Text("Audiobooks and Podcasts")
                 } footer: {
@@ -314,6 +322,7 @@ private struct AppearanceSection: View {
                 ForEach(Appearance.CoverSize.allCases) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented)
+            Toggle("Player in Cover Color", isOn: $look.coverColoredPlayer)
             Toggle("Hide Status Bar", isOn: $look.hidesStatusBar)
         } header: {
             Text("Appearance")

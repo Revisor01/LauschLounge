@@ -76,6 +76,7 @@ final class PhonePlayer {
     @ObservationIgnored private var skippedOutro = false
     /// The speed chosen for everything without one of its own.
     @ObservationIgnored private var generalSpeed: Double = 1
+    var generalSpeedValue: Double { generalSpeed }
     /// Called with what was heard: the item, the second reached and whether it ended.
     @ObservationIgnored var onProgress: ((MediaItem, Int, Bool) -> Void)?
     /// Where to go on from after a pause of some length, or after an interruption; nil stays.
@@ -511,6 +512,40 @@ final class PhonePlayer {
         if entry.map({ speedOf?($0.item) == nil }) ?? true { generalSpeed = value }
         if isPlaying, !isLive { player.rate = Float(value) }
         onChange?()
+    }
+
+    /// Format, size and origin of what plays, read from the file and, for a stream, from the server.
+    func facts() async -> MediaFacts? {
+        guard parts.indices.contains(part), let item = player.currentItem else { return nil }
+        let source = parts[part]
+        var facts = MediaFacts(isDownload: parts.allSatisfy(\.url.isFileURL), container: MediaFacts.container(of: source.url))
+        if let track = try? await item.asset.loadTracks(withMediaType: .audio).first {
+            if let rate = try? await track.load(.estimatedDataRate), rate > 0 { facts.bitrate = Int(rate) }
+            if let format = try? await track.load(.formatDescriptions).first {
+                facts.codec = MediaFacts.codecName(CMFormatDescriptionGetMediaSubType(format))
+                if let basic = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee {
+                    facts.channels = Int(basic.mChannelsPerFrame)
+                    facts.sampleRate = basic.mSampleRate
+                }
+            }
+        }
+        if facts.isDownload {
+            facts.bytes = parts.reduce(Int64(0)) { sum, part in
+                sum + Int64((try? part.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+            }
+        } else {
+            // One byte is enough for the server to name the whole size and the type.
+            var request = URLRequest(url: source.url, timeoutInterval: 10)
+            for (field, value) in source.headers { request.setValue(value, forHTTPHeaderField: field) }
+            request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+            if let (_, response) = try? await URLSession.shared.data(for: request), let http = response as? HTTPURLResponse {
+                if facts.container == nil, let type = http.value(forHTTPHeaderField: "Content-Type") { facts.container = MediaFacts.container(mime: type) }
+                if parts.count == 1, let range = http.value(forHTTPHeaderField: "Content-Range"), let total = range.split(separator: "/").last.flatMap({ Int64($0) }) {
+                    facts.bytes = total
+                }
+            }
+        }
+        return facts
     }
 
     /// The row as it stands, to be put back later.
