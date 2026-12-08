@@ -4354,6 +4354,16 @@
         }
       }
     },
+    "Shorten Pauses": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen kürzen"
+          }
+        }
+      }
+    },
     "Shortest First": {
       "localizations": {
         "de": {
@@ -4690,6 +4700,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sortieren und filtern"
+          }
+        }
+      }
+    },
+    "Sound": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klang"
           }
         }
       }
@@ -5360,6 +5380,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Benutzer-Token"
+          }
+        }
+      }
+    },
+    "Voice Boost": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmverstärker"
+          }
+        }
+      }
+    },
+    "Voice boost makes quiet voices louder and loud ones no louder, good in the car or with noise around. Shortened pauses run at double speed, so nothing is cut out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Stimmverstärker macht leise Stimmen lauter und laute nicht lauter, gut im Auto oder bei Lärm. Gekürzte Pausen laufen doppelt so schnell, es fällt also nichts weg."
           }
         }
       }

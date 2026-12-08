@@ -12,6 +12,8 @@ enum PlaybackOption {
     static let skipAccelerationKey = "playback.skipAcceleration"
     static let sleepFadeKey = "playback.sleepFade"
     static let sleepRestartKey = "playback.sleepRestart"
+    static let voiceBoostKey = "playback.voiceBoost"
+    static let trimSilenceKey = "playback.trimSilence"
 
     static let interruptionChoices = 0...30
 
@@ -24,6 +26,8 @@ enum PlaybackOption {
     static var skipAcceleration: Bool { flag(skipAccelerationKey, true) }
     static var sleepFade: Bool { flag(sleepFadeKey, true) }
     static var sleepRestart: Bool { flag(sleepRestartKey, false) }
+    static var voiceBoost: Bool { flag(voiceBoostKey, false) }
+    static var trimSilence: Bool { flag(trimSilenceKey, false) }
 
     private static func flag(_ key: String, _ fallback: Bool) -> Bool {
         ActiveProfile.defaults.object(forKey: key) as? Bool ?? fallback
@@ -63,6 +67,9 @@ struct PlaybackOptionsView: View {
     @AppStorage(PlaybackOption.skipAccelerationKey, store: ActiveProfile.defaults) private var skipAcceleration = true
     @AppStorage(PlaybackOption.sleepFadeKey, store: ActiveProfile.defaults) private var sleepFade = true
     @AppStorage(PlaybackOption.sleepRestartKey, store: ActiveProfile.defaults) private var sleepRestart = false
+    @AppStorage(PlaybackOption.voiceBoostKey, store: ActiveProfile.defaults) private var voiceBoost = false
+    @AppStorage(PlaybackOption.trimSilenceKey, store: ActiveProfile.defaults) private var trimSilence = false
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Form {
@@ -75,6 +82,16 @@ struct PlaybackOptionsView: View {
             } footer: {
                 Text("Chapter time shows the chapter playing in the player, on the lock screen and in CarPlay instead of the whole book. Without the slider on the lock screen, nobody jumps by accident.")
             }
+            Section {
+                Toggle("Voice Boost", isOn: $voiceBoost)
+                Toggle("Shorten Pauses", isOn: $trimSilence)
+            } header: {
+                Text("Sound")
+            } footer: {
+                Text("Voice boost makes quiet voices louder and loud ones no louder, good in the car or with noise around. Shortened pauses run at double speed, so nothing is cut out.")
+            }
+            .onChange(of: voiceBoost) { model.player.applyVoiceSettings() }
+            .onChange(of: trimSilence) { model.player.applyVoiceSettings() }
             Section {
                 Toggle("Step Back When Resuming", isOn: $autoRewind)
                 Stepper(value: $interruptionRewind, in: PlaybackOption.interruptionChoices) {

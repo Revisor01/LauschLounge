@@ -391,12 +391,51 @@ final class PhonePlayer {
         let item = AVPlayerItem(asset: asset)
         // Spoken word keeps its pitch when sped up.
         item.audioTimePitchAlgorithm = .timeDomain
+        if isSpokenWord, !isLive { tapIfWanted(item) }
         return item
+    }
+
+    // MARK: Voice and pauses
+
+    /// The taps of the items made, so a changed setting reaches the one playing.
+    @ObservationIgnored private let taps = NSMapTable<AVPlayerItem, VoiceTap>.weakToStrongObjects()
+    /// Whether a pause plays faster right now.
+    @ObservationIgnored private var inPause = false
+
+    private var voiceSettings: VoiceTap.Settings {
+        VoiceTap.Settings(boost: PlaybackOption.voiceBoost, trimSilence: PlaybackOption.trimSilence)
+    }
+
+    /// Only items that need it get a tap; without one the audio path stays as the system builds it.
+    private func tapIfWanted(_ item: AVPlayerItem) {
+        let settings = voiceSettings
+        guard settings.boost || settings.trimSilence, taps.object(forKey: item) == nil else { return }
+        let tap = VoiceTap { [weak self] silent in
+            MainActor.assumeIsolated { self?.pauseChanged(silent) }
+        }
+        tap.update(settings)
+        taps.setObject(tap, forKey: item)
+        Task { await tap.attach(to: item) }
+    }
+
+    /// Takes changed voice settings over in the item playing.
+    func applyVoiceSettings() {
+        guard let item = player.currentItem, isSpokenWord, !isLive else { return }
+        if let tap = taps.object(forKey: item) { tap.update(voiceSettings) } else { tapIfWanted(item) }
+        if !PlaybackOption.trimSilence { pauseChanged(false) }
+    }
+
+    private func pauseChanged(_ silent: Bool) {
+        guard silent != inPause else { return }
+        inPause = silent
+        guard isPlaying, !isLive, player.rate > 0 else { return }
+        player.rate = Float(silent ? SilenceDetector.pauseRate(for: speed) : speed)
     }
 
     /// Follows the item that now plays: its end, its buffer and its state.
     private func attach(_ item: AVPlayerItem, part index: Int) {
         part = index
+        inPause = false
         watch(item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
