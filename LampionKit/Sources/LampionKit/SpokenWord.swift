@@ -510,3 +510,14 @@ public enum PlayingOrigin: Hashable, Sendable {
         }
     }
 }
+
+/// The page an item heard earlier opens: a track its album, everything else its own page; nil where there is none.
+public enum ItemPage {
+    public static func of(_ item: MediaItem) -> MediaItem? {
+        switch item.mediaType {
+        case .track: item.album.map { MediaItem(reference: $0, as: .album) }
+        case .album, .artist, .playlist, .podcast, .podcastEpisode, .audiobook, .radio: item
+        default: nil
+        }
+    }
+}

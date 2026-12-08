@@ -1,12 +1,14 @@
 import SwiftUI
 import LampionKit
 
-/// Opens the page that fits an item: album, artist, playlist or podcast.
+/// Opens the page that fits an item: album, artist, playlist, podcast, episode or book.
 struct CollectionView: View {
+    @Environment(AppModel.self) private var model
     let item: MediaItem
 
     var body: some View {
         switch item.mediaType {
+        case .podcastEpisode: EpisodeDetailView(episode: item, podcast: model.feeds.podcast(of: item))
         case .album: AlbumDetailView(item: item)
         case .artist: ArtistDetailView(item: item)
         case .playlist: PlaylistDetailView(item: item)

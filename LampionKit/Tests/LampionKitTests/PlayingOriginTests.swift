@@ -35,4 +35,15 @@ struct PlayingOriginTests {
     @Test func aStationLeadsNowhere() {
         #expect(PlayingOrigin.of(item(.radio), collection: nil) == nil)
     }
+
+    // Aus dem Verlauf öffnet ein Titel sein Album, alles andere die eigene Seite.
+    @Test func historyOpensTheItemsPage() {
+        let reference = ItemReference(itemId: "a", provider: "plex", name: "Album", uri: "plex://album/a", mediaType: .album)
+        #expect(ItemPage.of(item(.track, album: reference)) == MediaItem(reference: reference, as: .album))
+        #expect(ItemPage.of(item(.track)) == nil)
+        #expect(ItemPage.of(item(.podcastEpisode)) == item(.podcastEpisode))
+        #expect(ItemPage.of(item(.audiobook)) == item(.audiobook))
+        #expect(ItemPage.of(item(.radio)) == item(.radio))
+        #expect(ItemPage.of(item(.folder)) == nil)
+    }
 }

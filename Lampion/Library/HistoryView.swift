@@ -56,9 +56,15 @@ private struct HistoryRow: View {
     @Environment(AppModel.self) private var model
     let entry: ListeningHistory.Entry
 
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
+        let page = ItemPage.of(entry.item)
         Button {
-            model.play(entry.item)
+            guard let page else { return }
+            // Opens where the item lives, as the player's album button does, instead of playing it.
+            dismiss()
+            model.openingPage = page
         } label: {
             HStack(spacing: 12) {
                 ItemArtwork(item: entry.item, size: 120, cornerRadius: 6)
@@ -83,11 +89,12 @@ private struct HistoryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(page == nil)
         .contextMenu { MediaActions(item: entry.item) }
     }
 }
 
-/// "Started 3× · heard 2×", shortened to what there is.
+/// "Started 3× · heard 2× · 1 h 20 min listened", shortened to what there is.
 struct HistoryCounts: View {
     let entry: ListeningHistory.Entry
 
@@ -102,6 +109,10 @@ struct HistoryCounts: View {
             }
             if entry.plays > 1 || entry.finishes == 0 {
                 Text("Started \(String(entry.plays))×")
+            }
+            if let listened = entry.listened, listened >= 30 {
+                Text(verbatim: "·")
+                Text("\(formatSpan(listened)) listened")
             }
         }
         .font(.caption)

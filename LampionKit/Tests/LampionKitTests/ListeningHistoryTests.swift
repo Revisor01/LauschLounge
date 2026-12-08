@@ -60,4 +60,34 @@ struct ListeningHistoryTests {
         #expect(index.bytes(of: .track) == 5)
         #expect(index.bytes(of: .audiobook) == 100)
     }
+
+    @Test func listenedTimeAddsUpPerItem() {
+        var history = ListeningHistory()
+        history.started(item("a"), at: start)
+        history.addListened(60, to: "a")
+        history.addListened(90.5, to: "a")
+        history.addListened(30, to: "unbekannt")
+        history.addListened(-5, to: "a")
+        #expect(history.entry(for: "a")?.listened == 150.5)
+        #expect(history.entry(for: "unbekannt") == nil)
+    }
+
+    // Ein Verlauf aus der Zeit vor der Hördauer lässt sich weiter lesen.
+    @Test func olderHistoryWithoutListenedTimeDecodes() throws {
+        let old = #"{"entries":[{"item":{"item_id":"a","provider":"abs","name":"a","uri":"a","media_type":"audiobook"},"firstPlayed":0,"lastPlayed":0,"plays":1,"finishes":0}]}"#
+        let history = try JSONDecoder().decode(ListeningHistory.self, from: Data(old.utf8))
+        #expect(history.entry(for: "a")?.listened == nil)
+        #expect(history.entry(for: "a")?.plays == 1)
+    }
+
+    @Test func listeningsFromElsewhereBringTheirTime() {
+        var history = ListeningHistory()
+        history.started(item("a"), at: start)
+        history.addListened(100, to: "a")
+        let heard = [ListeningHistory.Heard(item: item("a"), started: start.addingTimeInterval(3600), ended: start.addingTimeInterval(3900)),
+                     ListeningHistory.Heard(item: item("b"), started: start, ended: start.addingTimeInterval(120))]
+        let merged = history.merging(heard)
+        #expect(merged.entry(for: "a")?.listened == 400)
+        #expect(merged.entry(for: "b")?.listened == 120)
+    }
 }

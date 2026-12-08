@@ -91,7 +91,7 @@ final class AppModel {
     @ObservationIgnored private let historyFile = ActiveProfile.support.appending(path: "history.json")
     /// How long this iPhone played, by day and kind.
     private(set) var listeningLog: ListeningLog
-    @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind)?
+    @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind, uri: String?)?
     @ObservationIgnored private var listeningClock: Task<Void, Never>?
     @ObservationIgnored private let logFile = ActiveProfile.support.appending(path: "listening-log.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
@@ -508,13 +508,18 @@ final class AppModel {
     private func noteTime(at now: Date = .now) {
         if let since = listeningSince, now > since.date {
             listeningLog.add(from: since.date, to: now, kind: since.kind)
+            if let uri = since.uri {
+                // The same cap as the log: a long silence between two reports was no listening.
+                ownHistory.addListened(now.timeIntervalSince(max(since.date, now.addingTimeInterval(-ListeningLog.longestStep))), to: uri)
+            }
         }
         let kind = playingKind
-        listeningSince = kind.map { (now, $0) }
+        listeningSince = kind.map { (now, $0, player.item?.uri) }
         if kind == nil {
             listeningClock?.cancel()
             listeningClock = nil
             saveLog()
+            saveHistory()
         } else if listeningClock == nil {
             listeningClock = Task { [weak self] in
                 while !Task.isCancelled {
@@ -522,6 +527,7 @@ final class AppModel {
                     guard !Task.isCancelled, let self else { return }
                     self.noteTime()
                     self.saveLog()
+                    self.saveHistory()
                 }
             }
         }

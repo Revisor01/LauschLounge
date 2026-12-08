@@ -133,11 +133,16 @@ struct MainTabView: View {
         if !shownTabs.contains(selected) { selected = shownTabs[0] }
     }
 
-    /// Opens a page the player asked for in the tab it belongs to, or in the one shown when that tab is off.
+    /// Opens a page the player or the history asked for in the tab it belongs to, or in the one shown when that tab is off.
     private func show(_ page: MediaItem) {
+        // A station has no page of its own; its tab is where it lives.
+        if page.mediaType == .radio {
+            if model.showsRadio { selected = "radio" }
+            return
+        }
         let home: String? = switch page.mediaType {
         case .album, .artist, .playlist: model.showsMusic ? "music" : nil
-        case .podcast: model.showsPodcasts ? "podcasts" : nil
+        case .podcast, .podcastEpisode: model.showsPodcasts ? "podcasts" : nil
         case .audiobook: model.showsAudiobooks ? "audiobooks" : nil
         default: nil
         }

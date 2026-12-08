@@ -9,6 +9,8 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
         public var plays: Int
         public var finishes: Int
         public var lastFinished: Date?
+        /// Seconds heard, summed over all listenings; histories from before it was kept have none.
+        public var listened: Double?
 
         public var id: String { item.uri }
     }
@@ -49,6 +51,12 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
         entries[index].lastFinished = date
     }
 
+    /// Adds time heard to an item already in the history.
+    public mutating func addListened(_ seconds: Double, to uri: String) {
+        guard seconds > 0, let index = entries.firstIndex(where: { $0.item.uri == uri }) else { return }
+        entries[index].listened = (entries[index].listened ?? 0) + seconds
+    }
+
     public mutating func remove(_ uri: String) { entries.removeAll { $0.item.uri == uri } }
 
     public mutating func clear() { entries = [] }
@@ -80,13 +88,16 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
                 lastEnd = max(lastEnd ?? listening.ended, listening.ended)
             }
             let first = sorted[0].started, last = lastEnd ?? first
+            let seconds = sorted.reduce(0) { $0 + max(0, $1.ended.timeIntervalSince($1.started)) }
             if var entry = merged[uri] {
                 entry.firstPlayed = min(entry.firstPlayed, first)
                 entry.lastPlayed = max(entry.lastPlayed, last)
                 entry.plays += plays
+                if seconds > 0 { entry.listened = (entry.listened ?? 0) + seconds }
                 merged[uri] = entry
             } else {
-                merged[uri] = Entry(item: sorted[0].item, firstPlayed: first, lastPlayed: last, plays: plays, finishes: 0)
+                merged[uri] = Entry(item: sorted[0].item, firstPlayed: first, lastPlayed: last, plays: plays, finishes: 0,
+                                    listened: seconds > 0 ? seconds : nil)
             }
         }
         return ListeningHistory(entries: Array(merged.values.sorted { $0.lastPlayed > $1.lastPlayed }.prefix(Self.limit)))

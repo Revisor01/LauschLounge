@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ listened": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gehört"
+          }
+        }
+      }
+    },
     "%@ · API key": {
       "localizations": {
         "de": {
