@@ -144,6 +144,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Ein Server, der gerade nicht erreichbar ist, verschwindet nicht mehr aus der App und den Einstellungen. Dort steht bei jedem Server, ob er antwortet; ist er nicht erreichbar, steht das mit dem Grund da, und „Erneut versuchen“ prüft neu und lädt die Bibliothek nach.
 - Langes Drücken auf eine Folge unter „Weiterhören“ im Podcast-Tab hebt nur diese eine Folge hervor statt aller Karten der Reihe; das Menü wirkte schon vorher nur auf sie.
 - Unter iOS 17 sprang die Wiedergabe wenige Sekunden nach dem Wechsel auf einen HomePod zurück aufs iPad; dort meldet sich die App jetzt wie gewöhnliche Apps bei AirPlay an.
 - Unter iOS 17 fehlte das AirPlay-Symbol oben und im Player; es ist wieder da.

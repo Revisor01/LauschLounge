@@ -9,6 +9,7 @@ final class JellyfinLink {
     private(set) var server: URL?
     private(set) var user: String?
     private(set) var isConnected: Bool
+    private(set) var reach = ServerReach.unknown
     /// Signed in with a key from the dashboard instead of a password.
     private(set) var usesKey: Bool
     /// Whether the books of its book libraries show; nil until chosen.
@@ -31,7 +32,24 @@ final class JellyfinLink {
         user = ActiveProfile.defaults.string(forKey: Self.userKey)
         audiobooks = ActiveProfile.defaults.object(forKey: Self.audiobooksKey) as? Bool
         usesKey = ActiveProfile.defaults.string(forKey: Self.authKey) == "apiKey"
-        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.jellyfin")).value?.isEmpty == false
+        // Saved is saved: whether the token can be read just now is the check's business, not the setting's.
+        isConnected = stored != nil
+        keychain.allowWhileLocked()
+    }
+
+    /// Asks the server once, so the settings can say whether it answers.
+    func check() async {
+        guard let client else {
+            reach = .noCredentials
+            return
+        }
+        reach = .checking
+        do {
+            _ = try await client.artists(start: 0, limit: 1)
+            reach = .reachable
+        } catch {
+            reach = .failed(error)
+        }
     }
 
     /// Jellyfin tells its sessions apart by this id, so it stays the same for this installation.
@@ -95,6 +113,7 @@ final class JellyfinLink {
         user = name
         usesKey = viaKey
         isConnected = true
+        reach = .reachable
     }
 
     private static func address(_ text: String) -> URL? {
@@ -116,5 +135,6 @@ final class JellyfinLink {
         usesKey = false
         audiobooks = nil
         isConnected = false
+        reach = .unknown
     }
 }

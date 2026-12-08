@@ -18,6 +18,7 @@ final class PlexLink {
     /// The plex.tv account signed in, as Plex shows it.
     private(set) var accountName: String?
     private(set) var isSignedIn: Bool
+    private(set) var reach = ServerReach.unknown
 
     @ObservationIgnored private let accountKey = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex"))
     @ObservationIgnored private let serverKey = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex.server"))
@@ -44,7 +45,26 @@ final class PlexLink {
         }
         serverName = defaults.string(forKey: Self.serverNameKey)
         accountName = defaults.string(forKey: Self.accountNameKey)
-        isSignedIn = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex.server")).value?.isEmpty == false
+        // The chosen server counts; whether its token can be read just now is the check's business.
+        isSignedIn = defaults.string(forKey: Self.serverIdKey) != nil
+            || KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.plex.server")).value?.isEmpty == false
+        accountKey.allowWhileLocked()
+        serverKey.allowWhileLocked()
+    }
+
+    /// Looks for an address of the server that answers, so the settings can say whether it does.
+    func check() async {
+        guard serverKey.value?.isEmpty == false else {
+            reach = .noCredentials
+            return
+        }
+        reach = .checking
+        do {
+            _ = try await client()
+            reach = .reachable
+        } catch {
+            reach = .failed(error)
+        }
     }
 
     /// Opens the sign-in: a code at plex.tv that the person confirms, then the server is chosen.
@@ -86,6 +106,7 @@ final class PlexLink {
         accountName = nil
         reachedAddress = nil
         isSignedIn = false
+        reach = .unknown
     }
 
     private func finish(token: String, account: PlexAccount, preferredServer: String?) async throws {
@@ -103,6 +124,7 @@ final class PlexLink {
         serverName = server.name
         reachedAddress = nil
         isSignedIn = true
+        reach = .reachable
         signIn = .idle
         keepAccountName(try? await account.user(token: token).name)
     }

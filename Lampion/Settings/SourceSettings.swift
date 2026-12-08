@@ -15,6 +15,10 @@ struct AudiobookshelfSettingsSection: View {
             if link.isConnected {
                 AccountRow(name: link.userName, server: link.server?.host() ?? "Audiobookshelf")
                     .task { await link.loadUserName() }
+                ServerReachRow(reach: link.reach) {
+                    await link.check()
+                    if link.reach == .reachable { await model.books.load(force: true) }
+                }
                 if !model.books.hiddenSeries.isEmpty {
                     NavigationLink {
                         HiddenSeriesView()
@@ -86,6 +90,10 @@ struct SubsonicSettingsSection: View {
         Section {
             if link.isConnected {
                 AccountRow(name: link.user, server: link.server?.host() ?? "", viaKey: link.usesKey)
+                ServerReachRow(reach: link.reach) {
+                    await link.check()
+                    if link.reach == .reachable { await model.music.loadHome(force: true) }
+                }
                 Button("Disconnect", role: .destructive) {
                     link.remove()
                     model.music.clear()
@@ -163,6 +171,10 @@ struct JellyfinSettingsSection: View {
         Section {
             if link.isConnected {
                 AccountRow(name: link.user, server: link.server?.host() ?? "", viaKey: link.usesKey)
+                ServerReachRow(reach: link.reach) {
+                    await link.check()
+                    if link.reach == .reachable { await model.music.loadHome(force: true) }
+                }
                 Toggle("Audiobooks", isOn: Binding(get: { model.books.usesJellyfin }, set: { model.books.setUsesJellyfin($0) }))
                 Button("Disconnect", role: .destructive) {
                     model.books.setUsesJellyfin(false)
@@ -249,6 +261,13 @@ struct PlexSettingsSection: View {
             if plex.isSignedIn {
                 AccountRow(name: plex.accountName, server: plex.serverName ?? "Plex")
                     .task { await plex.loadAccountName() }
+                ServerReachRow(reach: plex.reach) {
+                    await plex.check()
+                    if plex.reach == .reachable {
+                        await model.plexMusic.loadLibraries()
+                        await model.music.loadHome(force: true)
+                    }
+                }
                 PlexLibraryToggles()
                 Button("Sign Out of Plex", role: .destructive) {
                     plex.signOut()
@@ -358,6 +377,51 @@ struct CloudSyncSection: View {
             Toggle("Sync with iCloud", isOn: $cloud.isEnabled)
         } footer: {
             Text("Followed podcasts, how far each episode was heard and favorite stations stay the same on your iPhone and iPad. Server accounts stay on each device.")
+        }
+    }
+}
+
+/// Whether a saved server answers; checked when the settings open, again on request.
+struct ServerReachRow: View {
+    let reach: ServerReach
+    let check: () async -> Void
+    @State private var started = false
+
+    var body: some View {
+        Group {
+            switch reach {
+            case .unknown, .checking:
+                LabeledContent("Checking the connection…") { ProgressView() }
+            case .reachable:
+                Label("Reachable", systemImage: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+            case .noCredentials:
+                problem("The sign-in cannot be read right now. Unlock the device and try again.")
+            case .refused:
+                problem("The server no longer accepts the sign-in. Disconnect and sign in again.")
+            case .unreachable(let reason):
+                problem("Not reachable: \(reason)")
+            }
+        }
+        .task {
+            guard !started else { return }
+            started = true
+            await check()
+        }
+    }
+
+    private func problem(_ text: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text(text)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            }
+            .font(.subheadline)
+            Button("Try Again", systemImage: "arrow.clockwise") {
+                Task { await check() }
+            }
+            .buttonStyle(.borderless)
         }
     }
 }

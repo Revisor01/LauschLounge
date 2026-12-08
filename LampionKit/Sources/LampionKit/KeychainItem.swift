@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// One secret in this device's keychain, readable only while the device is unlocked.
+/// One secret in this device's keychain, readable from the first unlock after a restart on, also while locked.
 public struct KeychainItem: Sendable {
     private let service: String
 
@@ -25,8 +25,14 @@ public struct KeychainItem: Sendable {
         guard !trimmed.isEmpty else { return }
         var item = baseQuery
         item[kSecValueData as String] = Data(trimmed.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(item as CFDictionary, nil)
+    }
+
+    /// Secrets saved before stay readable only while unlocked; a start in the background, as for CarPlay, then found none.
+    public func allowWhileLocked() {
+        let change = [kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        SecItemUpdate(baseQuery as CFDictionary, change as CFDictionary)
     }
 
     private var baseQuery: [String: Any] {

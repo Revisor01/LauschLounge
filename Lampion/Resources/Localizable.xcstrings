@@ -824,6 +824,16 @@
         }
       }
     },
+    "Checking the connection…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung wird geprüft …"
+          }
+        }
+      }
+    },
     "Child's Profile": {
       "localizations": {
         "de": {
@@ -2494,6 +2504,16 @@
         }
       }
     },
+    "Not reachable: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erreichbar: %@"
+          }
+        }
+      }
+    },
     "Nothing heard yet": {
       "localizations": {
         "de": {
@@ -3300,6 +3320,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewerten"
+          }
+        }
+      }
+    },
+    "Reachable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar"
           }
         }
       }
@@ -4320,6 +4350,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server nimmt diesen Namen und dieses Passwort nicht an."
+          }
+        }
+      }
+    },
+    "The server no longer accepts the sign-in. Disconnect and sign in again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server nimmt die Anmeldung nicht mehr an. Trenne die Verbindung und melde dich neu an."
+          }
+        }
+      }
+    },
+    "The sign-in cannot be read right now. Unlock the device and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung lässt sich gerade nicht lesen. Entsperre das Gerät und versuche es erneut."
           }
         }
       }

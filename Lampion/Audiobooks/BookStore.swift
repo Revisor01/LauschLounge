@@ -10,6 +10,7 @@ final class AudiobookshelfLink {
     private(set) var isConnected: Bool
     /// The account the key belongs to.
     private(set) var userName: String?
+    private(set) var reach = ServerReach.unknown
 
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf"))
     private static let serverKey = "audiobookshelf.server"
@@ -19,7 +20,24 @@ final class AudiobookshelfLink {
         let stored = ActiveProfile.defaults.string(forKey: Self.serverKey).flatMap(URL.init(string:))
         server = stored
         userName = ActiveProfile.defaults.string(forKey: Self.userKey)
-        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf")).value?.isEmpty == false
+        // Saved is saved: whether the key can be read just now is the check's business, not the setting's.
+        isConnected = stored != nil
+        keychain.allowWhileLocked()
+    }
+
+    /// Asks the server once, so the settings can say whether it answers.
+    func check() async {
+        guard let client else {
+            reach = .noCredentials
+            return
+        }
+        reach = .checking
+        do {
+            _ = try await client.userName()
+            reach = .reachable
+        } catch {
+            reach = .failed(error)
+        }
     }
 
     var key: String? { keychain.value.flatMap { $0.isEmpty ? nil : $0 } }
@@ -59,6 +77,7 @@ final class AudiobookshelfLink {
         keychain.save(cleanKey)
         server = url
         isConnected = true
+        reach = .reachable
         keepUserName(name)
         return nil
     }
@@ -81,6 +100,7 @@ final class AudiobookshelfLink {
         server = nil
         userName = nil
         isConnected = false
+        reach = .unknown
     }
 }
 

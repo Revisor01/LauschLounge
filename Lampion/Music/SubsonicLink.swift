@@ -13,6 +13,7 @@ final class SubsonicLink {
     private(set) var isConnected: Bool
     /// Signed in with a key made on the server instead of name and password.
     private(set) var usesKey: Bool
+    private(set) var reach = ServerReach.unknown
 
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic"))
     private static let serverKey = "subsonic.server"
@@ -26,7 +27,24 @@ final class SubsonicLink {
         user = ActiveProfile.defaults.string(forKey: Self.userKey)
         serverName = ActiveProfile.defaults.string(forKey: Self.nameKey)
         usesKey = ActiveProfile.defaults.string(forKey: Self.authKey) == "apiKey"
-        isConnected = stored != nil && KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.subsonic")).value?.isEmpty == false
+        // Saved is saved: whether the secret can be read just now is the check's business, not the setting's.
+        isConnected = stored != nil
+        keychain.allowWhileLocked()
+    }
+
+    /// Asks the server once, so the settings can say whether it answers.
+    func check() async {
+        guard let client else {
+            reach = .noCredentials
+            return
+        }
+        reach = .checking
+        do {
+            _ = try await client.ping()
+            reach = .reachable
+        } catch {
+            reach = .failed(error)
+        }
     }
 
     var client: SubsonicClient? {
@@ -82,6 +100,7 @@ final class SubsonicLink {
         serverName = type
         usesKey = name == nil
         isConnected = true
+        reach = .reachable
         return nil
     }
 
@@ -102,5 +121,6 @@ final class SubsonicLink {
         serverName = nil
         usesKey = false
         isConnected = false
+        reach = .unknown
     }
 }
