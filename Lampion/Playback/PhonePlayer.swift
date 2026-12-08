@@ -144,12 +144,23 @@ final class PhonePlayer {
                 MainActor.assumeIsolated {
                     let why = reason.map(PlaybackRecorder.describe) ?? "?"
                     self?.recorder.note(.route, "\(why): \(previous) → \(PlaybackRecorder.route)")
+                    self?.followRoute()
                 }
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.recorder.note(.failed, "media services were reset") }
             },
         ]
+    }
+
+    /// iOS 17 holds playback for a full AirPlay buffer, and a HomePod drops the stream after about nine silent seconds.
+    private func followRoute() {
+        guard #unavailable(iOS 18) else { return }
+        let airPlay = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+        guard player.automaticallyWaitsToMinimizeStalling == airPlay else { return }
+        player.automaticallyWaitsToMinimizeStalling = !airPlay
+        recorder.note(.route, airPlay ? "AirPlay: start without waiting for the buffer" : "wait for the buffer again")
+        if airPlay, isPlaying, player.timeControlStatus != .playing { player.playImmediately(atRate: Float(isLive ? 1 : speed)) }
     }
 
     /// Errors and stalls of the playing file, which otherwise only show as silence.
@@ -444,6 +455,7 @@ final class PhonePlayer {
             try? session.setCategory(.playback, mode: mode, policy: policy)
         }
         try? session.setActive(true)
+        followRoute()
         player.playImmediately(atRate: Float(isLive ? 1 : speed))
         isPlaying = true
         onChange?()
