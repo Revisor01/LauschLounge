@@ -324,6 +324,16 @@
         }
       }
     },
+    "Add Bookmark at %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesezeichen bei %@ setzen"
+          }
+        }
+      }
+    },
     "Add Podcast": {
       "localizations": {
         "de": {
@@ -830,6 +840,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reihe"
+          }
+        }
+      }
+    },
+    "Bookmark not saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesezeichen nicht gesichert"
+          }
+        }
+      }
+    },
+    "Bookmarks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesezeichen"
+          }
+        }
+      }
+    },
+    "Bookmarks of episodes go to your other devices through iCloud.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesezeichen von Folgen kommen über iCloud auf deine anderen Geräte."
+          }
+        }
+      }
+    },
+    "Bookmarks of this book are kept on your Audiobookshelf server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lesezeichen dieses Buchs liegen auf deinem Audiobookshelf-Server."
           }
         }
       }
@@ -1460,6 +1510,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Früher"
+          }
+        }
+      }
+    },
+    "Edit Note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz bearbeiten"
           }
         }
       }
@@ -2914,6 +2974,16 @@
         }
       }
     },
+    "Note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz"
+          }
+        }
+      }
+    },
     "Nothing heard yet": {
       "localizations": {
         "de": {
@@ -4100,6 +4170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abtastrate"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
           }
         }
       }

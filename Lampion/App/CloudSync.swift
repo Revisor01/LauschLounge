@@ -29,6 +29,7 @@ final class CloudSync {
     private static let feedsKey = "feeds.v1"
     private static let episodesKey = "episodes.v1"
     private static let stationsKey = "stations.v1"
+    private static let bookmarksKey = "bookmarks.v1"
 
     /// Whether this profile may use iCloud at all.
     let allowed: Bool
@@ -80,6 +81,10 @@ final class CloudSync {
         record { $0.feeds[feed.absoluteString] = Stamped(nil, updated: .now) }
     }
 
+    func bookmark(_ bookmark: Bookmark?, at time: Int, of uri: String) {
+        record { $0.bookmarks[CloudState.bookmarkKey(uri, time: time)] = Stamped(bookmark, updated: .now) }
+    }
+
     func station(_ station: MediaItem, isFavorite: Bool) {
         record { $0.stations[station.uri] = Stamped(isFavorite ? station : nil, updated: .now) }
     }
@@ -122,6 +127,7 @@ final class CloudSync {
         if let data = store.data(forKey: Self.feedsKey) { state.feeds = (try? decoder.decode([String: Stamped<String>].self, from: data)) ?? [:] }
         if let data = store.data(forKey: Self.episodesKey) { state.episodes = (try? decoder.decode([String: Stamped<PlayState>].self, from: data)) ?? [:] }
         if let data = store.data(forKey: Self.stationsKey) { state.stations = (try? decoder.decode([String: Stamped<MediaItem>].self, from: data)) ?? [:] }
+        if let data = store.data(forKey: Self.bookmarksKey) { state.bookmarks = (try? decoder.decode([String: Stamped<Bookmark>].self, from: data)) ?? [:] }
         return state
     }
 
@@ -133,5 +139,6 @@ final class CloudSync {
         if state.feeds != current.feeds, let data = try? encoder.encode(state.feeds) { store.set(data, forKey: Self.feedsKey) }
         if state.episodes != current.episodes, let data = try? encoder.encode(state.episodes) { store.set(data, forKey: Self.episodesKey) }
         if state.stations != current.stations, let data = try? encoder.encode(state.stations) { store.set(data, forKey: Self.stationsKey) }
+        if state.bookmarks != current.bookmarks, let data = try? encoder.encode(state.bookmarks) { store.set(data, forKey: Self.bookmarksKey) }
     }
 }

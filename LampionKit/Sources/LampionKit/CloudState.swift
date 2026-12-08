@@ -21,6 +21,8 @@ public struct CloudState: Codable, Sendable, Equatable {
     public var episodes: [String: Stamped<PlayState>] = [:]
     /// Station address to the station.
     public var stations: [String: Stamped<MediaItem>] = [:]
+    /// Bookmarks of episodes, by second and episode address.
+    public var bookmarks: [String: Stamped<Bookmark>] = [:]
 
     public init() {}
 
@@ -32,6 +34,7 @@ public struct CloudState: Codable, Sendable, Equatable {
         feeds = Self.merged(feeds, other.feeds)
         episodes = Self.merged(episodes, other.episodes)
         stations = Self.merged(stations, other.stations)
+        bookmarks = Self.merged(bookmarks, other.bookmarks)
         return self != before
     }
 
@@ -45,6 +48,7 @@ public struct CloudState: Codable, Sendable, Equatable {
         feeds = feeds.filter { !$0.value.isRemoved || $0.value.updated > cutoff }
         stations = stations.filter { !$0.value.isRemoved || $0.value.updated > cutoff }
         episodes = episodes.filter { !$0.value.isRemoved || $0.value.updated > cutoff }
+        bookmarks = bookmarks.filter { !$0.value.isRemoved || $0.value.updated > cutoff }
         if episodes.count > limit {
             let kept = episodes.sorted { $0.value.updated > $1.value.updated }.prefix(limit)
             episodes = Dictionary(uniqueKeysWithValues: kept.map { ($0.key, $0.value) })

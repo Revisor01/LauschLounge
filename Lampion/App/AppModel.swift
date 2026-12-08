@@ -172,6 +172,7 @@ final class AppModel {
             cloud.start()
         }
         if let snapshot = queueStore.load(QueueSnapshot.self, key: Self.queueKey) { player.restore(snapshot) }
+        if let saved = bookmarkStore.load(Bookmarks.self, key: "all") { bookmarks = saved }
     }
 
     /// The row left in this profile, waiting in the mini player on return.
@@ -196,6 +197,9 @@ final class AppModel {
         for (index, station) in radio.favorites.enumerated() {
             state.stations[station.uri] = Stamped(station, updated: Date(timeIntervalSince1970: Double(index)))
         }
+        for (uri, marks) in bookmarks.items where Self.sharesBookmarksInCloud(uri) {
+            for mark in marks { state.bookmarks[CloudState.bookmarkKey(uri, time: mark.time)] = Stamped(mark, updated: mark.created) }
+        }
         return state
     }
 
@@ -209,6 +213,74 @@ final class AppModel {
         feeds.applyStates(state.episodes.compactMapValues(\.value))
         let removed = Set(state.stations.filter { $0.value.isRemoved }.map(\.key))
         radio.applyFavorites(state.favoriteStations, removed: removed)
+        let before = bookmarks
+        for (key, entry) in state.bookmarks where entry.isRemoved {
+            if let parts = CloudState.bookmarkParts(key) { bookmarks.remove(at: parts.time, from: parts.uri) }
+        }
+        for (uri, marks) in state.bookmarkLists {
+            for mark in marks { bookmarks.add(mark, to: uri) }
+        }
+        if bookmarks != before { saveBookmarks() }
+    }
+
+    // MARK: Bookmarks
+
+    @ObservationIgnored private let bookmarkStore = DiskCache(directory: ActiveProfile.support.appending(path: "Bookmarks", directoryHint: .isDirectory))
+    private(set) var bookmarks = Bookmarks()
+    /// What went wrong the last time a bookmark was to reach the server.
+    var bookmarkError: String?
+
+    /// Episodes share their bookmarks through iCloud; books from Audiobookshelf keep them there.
+    private static func sharesBookmarksInCloud(_ uri: String) -> Bool { uri.hasPrefix("feed://episode/") }
+
+    private func saveBookmarks() { bookmarkStore.save(bookmarks, key: "all") }
+
+    /// Takes the server's bookmarks of a book from Audiobookshelf as they stand.
+    func refreshBookmarks(of item: MediaItem) async {
+        guard let id = item.audiobookshelfId, let client = audiobookshelf.client, let marks = try? await client.bookmarks(of: id) else { return }
+        bookmarks.replace(item.uri, with: marks)
+        saveBookmarks()
+    }
+
+    /// Marks the point playing now; the note says the chapter until the listener writes one.
+    @discardableResult
+    func addBookmark() async -> Bookmark? {
+        guard let item = player.item, item.mediaType != .radio else { return nil }
+        let seconds = position
+        let mark = Bookmark(time: Int(seconds), note: Bookmarks.suggestedNote(at: seconds, chapters: currentChapters))
+        let isNew = !bookmarks.of(item.uri).contains { $0.time == mark.time }
+        return await save(mark, in: item, isNew: isNew) ? mark : nil
+    }
+
+    /// Stores a bookmark here and where it is shared; false when the server refused it.
+    @discardableResult
+    func save(_ mark: Bookmark, in item: MediaItem, isNew: Bool) async -> Bool {
+        if let id = item.audiobookshelfId, let client = audiobookshelf.client {
+            do {
+                try await client.save(mark, in: id, isNew: isNew)
+            } catch {
+                bookmarkError = error.localizedDescription
+                return false
+            }
+        }
+        bookmarks.add(mark, to: item.uri)
+        saveBookmarks()
+        if Self.sharesBookmarksInCloud(item.uri) { cloud.bookmark(mark, at: mark.time, of: item.uri) }
+        return true
+    }
+
+    func removeBookmark(_ mark: Bookmark, from item: MediaItem) async {
+        if let id = item.audiobookshelfId, let client = audiobookshelf.client {
+            do {
+                try await client.removeBookmark(at: mark.time, in: id)
+            } catch {
+                bookmarkError = error.localizedDescription
+                return
+            }
+        }
+        bookmarks.remove(at: mark.time, from: item.uri)
+        saveBookmarks()
+        if Self.sharesBookmarksInCloud(item.uri) { cloud.bookmark(nil, at: mark.time, of: item.uri) }
     }
 
     // MARK: Covers

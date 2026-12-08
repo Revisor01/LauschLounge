@@ -9,9 +9,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Lesezeichen mit Notiz für Hörbücher und Folgen: im Player setzen, anspringen, Notiz ändern oder löschen. Bei Hörbüchern aus Audiobookshelf liegen sie auf dem Server und erscheinen auch dort, bei Folgen kommen sie über iCloud auf die anderen Geräte.
 - Die Hörbuch-Übersicht zeigt oben, wie viele Bücher in den letzten 7, 30 oder 365 Tagen zu Ende gehört wurden und wie lang sie zusammen sind.
 - „Alle Bücher“ lässt sich auf heruntergeladene Bücher, eine Sprache oder ein Genre eingrenzen.
-- Medien-Infos im Player: ob aus dem Netz oder heruntergeladen, Codec, Container, Bitrate, Kanäle, Abtastrate und Dateigröße.
+- Medien-Infos über das Info-Zeichen neben dem Titel im Player: ob aus dem Netz oder heruntergeladen, Codec, Container, Bitrate, Kanäle, Abtastrate und Dateigröße.
 - Ein Hörbuch kann im Tempo-Menü ein eigenes Tempo bekommen; alle anderen behalten das allgemeine.
 - Der Player kann ganz in der Farbe des Covers erscheinen statt nur mit einem Schein dahinter.
 - Für den Bilder-Speicher lässt sich eine Grenze festlegen; darüber gehen die am längsten nicht gezeigten Cover zuerst.
@@ -132,6 +133,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Die Medien-Infos öffnen sich jetzt über das Info-Zeichen neben dem Titel; in der Leiste darunter stehen bei Hörbüchern und Folgen die Lesezeichen.
 - Ein Tipp auf einen Eintrag im Verlauf spielt ihn nicht mehr ab, sondern öffnet ihn dort, wo er hingehört: die Folge im Podcast-Tab, das Hörbuch, beim Titel das Album, beim Sender den Radio-Tab. Abspielen geht über langes Drücken.
 - Unter „Aktuell“ im Podcast-Tab bleiben angefangene Folgen stehen, bis sie zu Ende gehört sind, auch ältere, die nicht mehr die neueste Folge ihres Podcasts sind.
 - Neues App-Icon: ein geschwungenes L in Bordeaux auf hellem Grund.

@@ -14,6 +14,7 @@ struct NowPlayingView: View {
     @State private var showsQueue = false
     @State private var showsChapters = false
     @State private var showsInfo = false
+    @State private var showsBookmarks = false
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
@@ -33,6 +34,9 @@ struct NowPlayingView: View {
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
+        .sheet(isPresented: $showsBookmarks) {
+            BookmarksSheet().presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showsChapters) {
             ChaptersSheet().presentationDetents([.medium, .large])
         }
@@ -51,9 +55,20 @@ struct NowPlayingView: View {
             artwork(now)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(now.title)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(now.title)
+                        .font(.title3.weight(.semibold))
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if !now.isLive {
+                        Button { showsInfo = true } label: {
+                            Image(systemName: "info.circle").font(.title3)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Media Info")
+                    }
+                }
                 Text(now.subtitle)
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -349,8 +364,8 @@ struct NowPlayingView: View {
                 .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
-            if !now.isLive {
-                toolbarButton("info.circle", "Info") { showsInfo = true }
+            if now.isSpokenWord {
+                toolbarButton(model.bookmarks.of(model.player.item?.uri ?? "").isEmpty ? "bookmark" : "bookmark.fill", "Bookmarks") { showsBookmarks = true }
                     .frame(maxWidth: .infinity)
             }
             if let entry = model.player.entry, let origin = PlayingOrigin.of(entry.item, collection: entry.collection) {
