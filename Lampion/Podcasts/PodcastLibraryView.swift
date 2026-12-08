@@ -104,12 +104,13 @@ struct PodcastLibraryView: View {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeading(title: "Continue Listening")
                     .padding(.horizontal)
-                ScrollView(.horizontal, showsIndicators: false) {
+                OutsideTheList(content: ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(started) { ContinueCard(item: $0, podcast: podcast(of: $0)) }
+                        ForEach(started) { ContinueCard(item: $0, podcast: podcast(of: $0), opensThroughTab: true) }
                     }
                     .padding(.horizontal)
                 }
+                .environment(model))
             }
             // Edge to edge, so the cards scroll out under the screen's border like the audiobooks' shelves.
             .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0))

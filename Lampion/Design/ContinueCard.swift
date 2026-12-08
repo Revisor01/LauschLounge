@@ -7,19 +7,13 @@ struct ContinueCard: View {
     let item: MediaItem
     /// The show of an episode; nil for a book.
     var podcast: MediaItem?
+    /// Hosted apart from the navigation stack, where a link would not push; the tab opens the page instead.
+    var opensThroughTab = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            NavigationLink {
-                if let podcast {
-                    EpisodeDetailView(episode: item, podcast: podcast)
-                } else {
-                    AudiobookDetailView(item: item)
-                }
-            } label: {
-                ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast, showsSource: false)
-            }
-            .buttonStyle(.plain)
+            cover
+                .buttonStyle(.plain)
             .overlay(alignment: .bottomTrailing) {
                 CoverPlayButton(isPlaying: model.isCurrent(item) && model.isPlaying, name: item.name) {
                     if model.isCurrent(item) { model.transport(.playPause) } else { model.play(item) }
@@ -45,7 +39,6 @@ struct ContinueCard: View {
             .lineLimit(1)
         }
         .frame(width: Appearance.shared.cover(150))
-        // Inside a list the menu would lift the whole shelf; the preview shows only this card.
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contextMenu {
             if let podcast {
@@ -65,5 +58,37 @@ struct ContinueCard: View {
                 .frame(width: 240, height: 240)
                 .environment(model)
         }
+    }
+
+    @ViewBuilder
+    private var cover: some View {
+        let artwork = ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast, showsSource: false)
+        if opensThroughTab {
+            Button { model.openingPage = item } label: { artwork }
+        } else {
+            NavigationLink {
+                if let podcast {
+                    EpisodeDetailView(episode: item, podcast: podcast)
+                } else {
+                    AudiobookDetailView(item: item)
+                }
+            } label: { artwork }
+        }
+    }
+}
+
+/// Hosts a shelf apart from the list around it: inside a list row a long press lifts the whole row, not the touched card.
+struct OutsideTheList<Content: View>: UIViewControllerRepresentable {
+    let content: Content
+
+    func makeUIViewController(context: Context) -> UIHostingController<Content> {
+        let host = UIHostingController(rootView: content)
+        host.sizingOptions = .intrinsicContentSize
+        host.view.backgroundColor = .clear
+        return host
+    }
+
+    func updateUIViewController(_ host: UIHostingController<Content>, context: Context) {
+        host.rootView = content
     }
 }
