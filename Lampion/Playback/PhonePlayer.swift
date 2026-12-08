@@ -85,6 +85,7 @@ final class PhonePlayer {
     @ObservationIgnored var onTick: (() -> Void)?
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private var interrupted = false
+    @ObservationIgnored private var resumeRule = InterruptionResume()
     /// The sleep timer's fade, as a share of the volume.
     @ObservationIgnored var fade: Float = 1 {
         didSet { applyVolume() }
@@ -148,7 +149,15 @@ final class PhonePlayer {
                 if let resume { detail += resume ? ", may resume" : ", no resume" }
                 MainActor.assumeIsolated {
                     self?.recorder.note(.interrupted, detail)
-                    if type == .began { self?.interrupted = true }
+                    guard let self else { return }
+                    if type == .began {
+                        self.interrupted = true
+                        self.resumeRule.began()
+                        if self.isPlaying { self.resumeRule.pausedBySystem() }
+                    } else if self.resumeRule.ended(mayResume: resume ?? false), !self.isPlaying, self.entry != nil {
+                        self.recorder.note(.resumed, "after the interruption")
+                        self.resume()
+                    }
                 }
             },
             center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: .main) { [weak self] note in
@@ -484,6 +493,7 @@ final class PhonePlayer {
 
     func resume() {
         guard entry != nil else { return }
+        resumeRule.listenerActed()
         let pause = pausedAt.map { Date.now.timeIntervalSince($0) }
         let wasInterrupted = interrupted
         pausedAt = nil
@@ -511,6 +521,7 @@ final class PhonePlayer {
     }
 
     func pause() {
+        resumeRule.listenerActed()
         recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
         pausedAt = .now
         player.pause()
@@ -662,6 +673,7 @@ final class PhonePlayer {
         // A call or another app pausing us shows here; the person's own pause has set the flag already.
         if isPlaying, status == .paused, player.currentItem != nil {
             recorder.note(.paused, "by the system at \(Int(position)) s, route \(PlaybackRecorder.route)")
+            resumeRule.pausedBySystem()
             pausedAt = .now
             isPlaying = false
             report(finished: false)

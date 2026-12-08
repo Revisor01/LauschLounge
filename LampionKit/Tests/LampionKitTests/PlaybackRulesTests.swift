@@ -189,3 +189,47 @@ struct BookFilterTests {
         #expect(back.details.language == "Deutsch")
     }
 }
+
+@Suite("Weiter nach Unterbrechung")
+struct InterruptionResumeTests {
+    @Test func goesOnWhenTheSystemPausedAndAllowsIt() {
+        var state = InterruptionResume()
+        state.began()
+        state.pausedBySystem()
+        let goesOn = state.ended(mayResume: true)
+        #expect(goesOn)
+    }
+
+    @Test func staysWhenTheSystemSaysNo() {
+        var state = InterruptionResume()
+        state.began()
+        state.pausedBySystem()
+        let goesOn = state.ended(mayResume: false)
+        #expect(goesOn == false)
+    }
+
+    @Test func staysWhenTheListenerPausedThemselves() {
+        var state = InterruptionResume()
+        state.began()
+        state.pausedBySystem()
+        state.listenerActed()
+        let goesOn = state.ended(mayResume: true)
+        #expect(goesOn == false)
+    }
+
+    @Test func staysWhenNothingWasPlaying() {
+        var state = InterruptionResume()
+        state.began()
+        let goesOn = state.ended(mayResume: true)
+        #expect(goesOn == false)
+    }
+
+    @Test func onlyOnceEachInterruption() {
+        var state = InterruptionResume()
+        state.began()
+        state.pausedBySystem()
+        _ = state.ended(mayResume: true)
+        let goesOn = state.ended(mayResume: true)
+        #expect(goesOn == false)
+    }
+}

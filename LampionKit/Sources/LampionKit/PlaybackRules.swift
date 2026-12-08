@@ -258,3 +258,28 @@ public struct BookFilter: Equatable, Sendable {
         value?.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(wanted) == .orderedSame
     }
 }
+
+/// Whether playback goes on by itself after the system paused it, such as for a call or speech on AirPods.
+public struct InterruptionResume: Sendable, Equatable {
+    private var systemPaused = false
+    private var interruption = false
+
+    public init() {}
+
+    public mutating func began() { interruption = true }
+
+    /// Playback stopped without the listener's doing.
+    public mutating func pausedBySystem() { systemPaused = true }
+
+    /// The listener paused or played themselves; whatever comes after the interruption is theirs.
+    public mutating func listenerActed() {
+        systemPaused = false
+        interruption = false
+    }
+
+    /// The interruption is over; true when playback should go on.
+    public mutating func ended(mayResume: Bool) -> Bool {
+        defer { listenerActed() }
+        return interruption && systemPaused && mayResume
+    }
+}

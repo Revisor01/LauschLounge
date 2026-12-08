@@ -168,6 +168,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Hält das System die Wiedergabe an, etwa bei einem Anruf, Siri oder wenn AirPods beim Sprechen pausieren, geht sie danach von selbst weiter, sofern iOS das erlaubt.
 - Ein Server, der gerade nicht erreichbar ist, verschwindet nicht mehr aus der App und den Einstellungen. Dort steht bei jedem Server, ob er antwortet; ist er nicht erreichbar, steht das mit dem Grund da, und „Erneut versuchen“ prüft neu und lädt die Bibliothek nach.
 - Langes Drücken auf eine Folge unter „Weiterhören“ im Podcast-Tab hebt nur diese eine Folge hervor statt aller Karten der Reihe; das Menü wirkte schon vorher nur auf sie.
 - Unter iOS 17 sprang die Wiedergabe wenige Sekunden nach dem Wechsel auf einen HomePod zurück aufs iPad; die App übergibt den Ton dort jetzt so an AirPlay wie gewöhnliche Apps.
