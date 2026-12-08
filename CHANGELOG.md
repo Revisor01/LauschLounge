@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin.
 - Lesezeichen mit Notiz für Hörbücher und Folgen: im Player setzen, anspringen, Notiz ändern oder löschen. Bei Hörbüchern aus Audiobookshelf liegen sie auf dem Server und erscheinen auch dort, bei Folgen kommen sie über iCloud auf die anderen Geräte.
 - Die Hörbuch-Übersicht zeigt oben, wie viele Bücher in den letzten 7, 30 oder 365 Tagen zu Ende gehört wurden und wie lang sie zusammen sind.
 - „Alle Bücher“ lässt sich auf heruntergeladene Bücher, eine Sprache oder ein Genre eingrenzen.

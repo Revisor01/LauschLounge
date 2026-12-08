@@ -671,6 +671,8 @@ public struct ItemLink: Codable, Sendable, Hashable {
 
     /// The type of a link to an episode's chapters file, which is loaded rather than shown.
     public static let chapters = "chapters"
+    /// A transcript link's type: this prefix, then the file's media type.
+    public static let transcriptPrefix = "transcript:"
 }
 
 /// The descriptive part of an item's metadata.

@@ -15,6 +15,7 @@ struct NowPlayingView: View {
     @State private var showsChapters = false
     @State private var showsInfo = false
     @State private var showsBookmarks = false
+    @State private var transcript: TranscriptLink?
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
@@ -34,6 +35,7 @@ struct NowPlayingView: View {
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
+        .sheet(item: $transcript) { TranscriptSheet(link: $0).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showsBookmarks) {
             BookmarksSheet().presentationDetents([.medium, .large])
         }
@@ -60,6 +62,14 @@ struct NowPlayingView: View {
                         .font(.title3.weight(.semibold))
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if let link = model.player.item?.transcriptLink {
+                        Button { transcript = link } label: {
+                            Image(systemName: "text.quote").font(.title3)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Transcript")
+                    }
                     if !now.isLive {
                         Button { showsInfo = true } label: {
                             Image(systemName: "info.circle").font(.title3)
@@ -486,4 +496,8 @@ private extension PlayingOrigin {
         case .book: "Audiobook"
         }
     }
+}
+
+extension TranscriptLink: @retroactive Identifiable {
+    public var id: URL { url }
 }

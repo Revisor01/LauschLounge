@@ -43,11 +43,13 @@ public struct FeedEpisode: Codable, Sendable, Hashable, Identifiable {
     public var number: Int?
     /// The show notes with their markup, which may keep a part for each chapter.
     public var notes: String?
+    /// The best transcript the feed offers, with its media type.
+    public var transcript: TranscriptLink?
 
     public init(
         id: String, title: String, summary: String = "", published: Date? = nil, audio: URL, mimeType: String? = nil,
         bytes: Int64? = nil, duration: Double? = nil, image: URL? = nil, link: URL? = nil, chapters: [Chapter] = [],
-        chaptersURL: URL? = nil, season: Int? = nil, number: Int? = nil, notes: String? = nil
+        chaptersURL: URL? = nil, season: Int? = nil, number: Int? = nil, notes: String? = nil, transcript: TranscriptLink? = nil
     ) {
         self.id = id
         self.title = title
@@ -64,6 +66,7 @@ public struct FeedEpisode: Codable, Sendable, Hashable, Identifiable {
         self.season = season
         self.number = number
         self.notes = notes
+        self.transcript = transcript
     }
 }
 
@@ -131,6 +134,7 @@ private final class FeedReader: NSObject, XMLParserDelegate {
         var link: URL?
         var chapters: [(start: Double, title: String)] = []
         var chaptersURL: URL?
+        var transcript: TranscriptLink?
         var season: Int?
         var number: Int?
     }
@@ -160,6 +164,11 @@ private final class FeedReader: NSObject, XMLParserDelegate {
                 item.image = attributes["href"].flatMap(Self.url) ?? item.image
             case (Namespace.podcast, "chapters"):
                 item.chaptersURL = attributes["url"].flatMap(Self.url)
+            case (Namespace.podcast, "transcript"):
+                if let url = attributes["url"].flatMap(Self.url) {
+                    let offered = TranscriptLink(url: url, type: attributes["type"] ?? "")
+                    if offered.rank > (item.transcript?.rank ?? -1) { item.transcript = offered }
+                }
             case (Namespace.simpleChapters, "chapter"):
                 if let start = attributes["start"].flatMap(FeedValues.seconds) {
                     item.chapters.append((start, attributes["title"] ?? ""))
@@ -268,7 +277,8 @@ private final class FeedReader: NSObject, XMLParserDelegate {
             chaptersURL: item.chaptersURL,
             season: item.season,
             number: item.number,
-            notes: notes
+            notes: notes,
+            transcript: item.transcript
         ))
     }
 

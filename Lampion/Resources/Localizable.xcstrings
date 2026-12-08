@@ -1524,6 +1524,16 @@
         }
       }
     },
+    "Empty Transcript": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leeres Transkript"
+          }
+        }
+      }
+    },
     "End of Book": {
       "localizations": {
         "de": {
@@ -1790,6 +1800,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ abonnieren"
+          }
+        }
+      }
+    },
+    "Follow Playback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitlaufen"
           }
         }
       }
@@ -5220,6 +5240,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marken"
+          }
+        }
+      }
+    },
+    "Transcript": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transkript"
           }
         }
       }
