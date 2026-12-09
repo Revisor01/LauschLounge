@@ -40,18 +40,21 @@ struct ContinueCard: View {
         }
         .frame(width: Appearance.shared.cover(150))
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .contextMenu {
-            if let podcast {
-                EpisodeMenu(episode: item, podcast: podcast)
-            } else if item.provider == AudiobookshelfClient.provider || model.books.serves(item) {
-                Button("Play", systemImage: "play") { model.play(item) }
-                PlayedToggle(item: item, finishedWording: true)
-                Button("Reset Progress", systemImage: "arrow.counterclockwise") {
-                    Task { await model.books.discardProgress(item) }
-                }
-                Button("Remove from Continue Listening", systemImage: "minus.circle") {
-                    Task { await model.books.hideFromContinueListening(item) }
-                }
+        .contextMenu { if !opensThroughTab { cardMenu } }
+    }
+
+    @ViewBuilder
+    private var cardMenu: some View {
+        if let podcast {
+            EpisodeMenu(episode: item, podcast: podcast)
+        } else if item.provider == AudiobookshelfClient.provider || model.books.serves(item) {
+            Button("Play", systemImage: "play") { model.play(item) }
+            PlayedToggle(item: item, finishedWording: true)
+            Button("Reset Progress", systemImage: "arrow.counterclockwise") {
+                Task { await model.books.discardProgress(item) }
+            }
+            Button("Remove from Continue Listening", systemImage: "minus.circle") {
+                Task { await model.books.hideFromContinueListening(item) }
             }
         }
     }
@@ -60,7 +63,15 @@ struct ContinueCard: View {
     private var cover: some View {
         let artwork = ItemArtwork(item: item, size: 400, cornerRadius: 10, fallback: podcast, showsSource: false)
         if opensThroughTab {
-            Button { model.openingPage = item } label: { artwork }
+            // Hosted inside a list row, the card's context menu never opened; a menu button opens on a long press of its own.
+            Menu {
+                cardMenu
+            } label: {
+                artwork
+            } primaryAction: {
+                model.openingPage = item
+            }
+            .menuIndicator(.hidden)
         } else {
             NavigationLink {
                 if let podcast {
