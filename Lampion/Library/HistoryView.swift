@@ -39,13 +39,13 @@ struct HistoryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Clear", role: .destructive) { confirmsClear = true }
                         .disabled(model.history.entries.isEmpty)
+                        .confirmationDialog("Clear the whole history?", isPresented: $confirmsClear, titleVisibility: .visible) {
+                            Button("Clear History", role: .destructive) { model.clearHistory() }
+                        }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
-            }
-            .confirmationDialog("Clear the whole history?", isPresented: $confirmsClear, titleVisibility: .visible) {
-                Button("Clear History", role: .destructive) { model.clearHistory() }
             }
         }
     }

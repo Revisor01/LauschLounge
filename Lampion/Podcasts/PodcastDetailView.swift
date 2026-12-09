@@ -60,9 +60,6 @@ struct PodcastDetailView: View {
         .task { await load() }
         .refreshable { await load() }
         .sheet(isPresented: $showsSettings) { PodcastSettingsView(podcast: podcast) }
-        .confirmationDialog("Mark all episodes as played?", isPresented: $confirmsAllPlayed, titleVisibility: .visible) {
-            Button("Mark All as Played") { model.markAllPlayed(source) }
-        }
         .toolbar {
             if podcast.isFromFeed {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -84,6 +81,10 @@ struct PodcastDetailView: View {
                                 dismiss()
                             }
                         }
+                    }
+                    // On the menu, so the question opens from the button that asked it, not the middle of the list.
+                    .confirmationDialog("Mark all episodes as played?", isPresented: $confirmsAllPlayed, titleVisibility: .visible) {
+                        Button("Mark All as Played") { model.markAllPlayed(source) }
                     }
                 }
             }

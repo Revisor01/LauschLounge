@@ -136,6 +136,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Rückfragen wie „Alle als gehört markieren?“, „Warteschlange leeren?“ und „Verlauf löschen?“ öffnen sich jetzt am Knopf, der sie ausgelöst hat, statt mitten in der Liste.
 - Die Leiste unten im Player zeigt nur noch Symbole, damit nichts mehr umbricht; ein laufender Schlaf-Timer zeigt dort seine Restzeit.
 - Die Medien-Infos öffnen sich jetzt über das Info-Zeichen neben dem Titel; in der Leiste darunter stehen bei Hörbüchern und Folgen die Lesezeichen.
 - Ein Tipp auf einen Eintrag im Verlauf spielt ihn nicht mehr ab, sondern öffnet ihn dort, wo er hingehört: die Folge im Podcast-Tab, das Hörbuch, beim Titel das Album, beim Sender den Radio-Tab. Abspielen geht über langes Drücken.

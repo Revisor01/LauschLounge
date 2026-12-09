@@ -54,12 +54,12 @@ struct QueueEditorView: View {
             ToolbarItem(placement: .bottomBar) {
                 Button("Clear Queue", systemImage: "trash", role: .destructive) { confirmsClear = true }
                     .disabled(!player.isActive)
+                    .confirmationDialog("Clear the queue?", isPresented: $confirmsClear, titleVisibility: .visible) {
+                        Button("Clear Queue", role: .destructive) { player.stop() }
+                    } message: {
+                        Text("Playback stops.")
+                    }
             }
-        }
-        .confirmationDialog("Clear the queue?", isPresented: $confirmsClear, titleVisibility: .visible) {
-            Button("Clear Queue", role: .destructive) { player.stop() }
-        } message: {
-            Text("Playback stops.")
         }
     }
 }
