@@ -170,6 +170,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Automatische Downloads luden ältere Folgen nach, sobald die neueste als gehört markiert war; jetzt kommen nur die neuesten Folgen einer Sendung, gehörte werden nicht durch ältere ersetzt.
 - Im Podcast-Tab blieb „Weiterhören“ leer, obwohl Folgen angefangen waren; die Cover stehen jetzt wieder oben.
 - Hält das System die Wiedergabe an, etwa bei einem Anruf, Siri oder wenn AirPods beim Sprechen pausieren, geht sie danach von selbst weiter, sofern iOS das erlaubt.
 - Ein Server, der gerade nicht erreichbar ist, verschwindet nicht mehr aus der App und den Einstellungen. Dort steht bei jedem Server, ob er antwortet; ist er nicht erreichbar, steht das mit dem Grund da, und „Erneut versuchen“ prüft neu und lädt die Bibliothek nach.

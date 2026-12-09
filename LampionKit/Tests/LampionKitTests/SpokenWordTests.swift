@@ -251,8 +251,20 @@ struct SpokenWordTests {
         let due = AutoDownload.due(episodes, keep: 2, isFinished: { $0.uri == "heard" }, isPresent: { $0.uri == "middle" })
         #expect(due.map(\.uri) == ["newest"])
         let three = AutoDownload.due(episodes, keep: 3, isFinished: { $0.uri == "heard" }, isPresent: { _ in false })
-        #expect(three.map(\.uri) == ["newest", "middle", "old"])
+        #expect(three.map(\.uri) == ["newest", "middle"])
         #expect(AutoDownload.due(episodes, keep: 0, isFinished: { _ in false }, isPresent: { _ in false }).isEmpty)
+    }
+
+    // Als gehört markierte neueste Folgen dürfen keine älteren nachziehen; sonst lädt jede Markierung die nächstältere.
+    @Test func autoDownloadDoesNotReachBackPastHeardEpisodes() {
+        func episode(_ id: String, _ date: String) -> MediaItem {
+            MediaItem(itemId: id, provider: "feed", name: id, uri: id, mediaType: .podcastEpisode, details: ItemDetails(releaseDate: date))
+        }
+        let episodes = [episode("neu", "2026-12-07"), episode("davor", "2026-12-05"), episode("alt", "2026-12-01")]
+        let none = AutoDownload.due(episodes, keep: 1, isFinished: { $0.uri == "neu" }, isPresent: { _ in false })
+        #expect(none.isEmpty)
+        let one = AutoDownload.due(episodes, keep: 2, isFinished: { $0.uri == "neu" }, isPresent: { _ in false })
+        #expect(one.map(\.uri) == ["davor"])
     }
 
     @Test func removalWaitsForTheChosenTime() {

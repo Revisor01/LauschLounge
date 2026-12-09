@@ -410,7 +410,7 @@ public enum AutoDownload {
     /// Choices offered in Settings; 0 switches it off.
     public static let choices = [0, 1, 2, 3, 5, 10]
 
-    /// The newest episodes of one podcast to have on the device: up to `keep` that are not finished, minus those already there.
+    /// Of the `keep` newest episodes of one podcast, those not finished and not yet on the device; a heard one is not replaced by an older one.
     public static func due(_ episodes: [MediaItem], keep: Int, isFinished: (MediaItem) -> Bool, isPresent: (MediaItem) -> Bool) -> [MediaItem] {
         guard keep > 0 else { return [] }
         let newest = episodes.enumerated().map { (offset: $0.offset, date: $0.element.released, item: $0.element) }.sorted { a, b in
@@ -421,7 +421,7 @@ public enum AutoDownload {
             default: a.offset < b.offset
             }
         }.map(\.item)
-        return Array(newest.filter { !isFinished($0) }.prefix(keep)).filter { !isPresent($0) }
+        return newest.prefix(keep).filter { !isFinished($0) && !isPresent($0) }
     }
 }
 
