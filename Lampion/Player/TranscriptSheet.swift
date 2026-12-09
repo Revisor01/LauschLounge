@@ -8,20 +8,24 @@ struct TranscriptSheet: View {
     let title: LocalizedStringKey
     /// Song words are short lines, read at a glance.
     var isLyrics = false
+    /// The cover's color, so the words lie on the same light as the player.
+    var tint: Color = Theme.glow
     let source: String
     let load: () async throws -> Transcript?
     @State private var transcript: Transcript?
     @State private var failed = false
+    /// Scrolling by hand stops the following until the listener asks for it again.
     @State private var follows = true
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            header
             Group {
                 if let transcript {
                     if transcript.cues.isEmpty {
                         ContentUnavailableView(isLyrics ? "No Words" : "Empty Transcript", systemImage: "text.quote")
                     } else {
-                        list(transcript)
+                        lines(transcript)
                     }
                 } else if failed {
                     if isLyrics {
@@ -30,21 +34,17 @@ struct TranscriptSheet: View {
                         ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle")
                     }
                 } else {
-                    ProgressView()
+                    ProgressView().frame(maxHeight: .infinity)
                 }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-                if transcript?.isTimed == true {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Toggle(isOn: $follows) { Label("Follow Playback", systemImage: "text.line.first.and.arrowtriangle.forward") }
-                            .toggleStyle(.button)
-                    }
-                }
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background {
+            LinearGradient(colors: [tint.darkened(by: 0.45), tint.darkened(by: 0.75), .black], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
+        .environment(\.colorScheme, .dark)
+        .presentationDragIndicator(.visible)
         .task(id: source) {
             transcript = nil
             failed = false
@@ -56,45 +56,127 @@ struct TranscriptSheet: View {
         }
     }
 
-    private func list(_ transcript: Transcript) -> some View {
-        let current = transcript.cue(at: model.position)
-        return ScrollViewReader { proxy in
-            List(transcript.cues) { cue in
-                Button {
-                    if let start = cue.start { model.seek(to: start) }
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let speaker = cue.speaker, !speaker.isEmpty {
-                            Text(verbatim: speaker)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
+    /// What plays, small, with the way out beside it.
+    private var header: some View {
+        HStack(spacing: 12) {
+            if let now = model.nowPlaying {
+                ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 6)
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: now.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text(verbatim: now.subtitle)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            } else {
+                Text(title).font(.headline)
+            }
+            Spacer(minLength: 8)
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(.white.opacity(0.12), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Done")
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 22)
+        .padding(.bottom, 8)
+    }
+
+    private func lines(_ transcript: Transcript) -> some View {
+        ScrollViewReader { proxy in
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                let current = transcript.isTimed ? transcript.cue(at: model.livePosition(at: context.date)) : nil
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: isLyrics ? 26 : 18) {
+                        ForEach(transcript.cues) { cue in
+                            line(cue, current: current, timed: transcript.isTimed)
+                                .id(cue.id)
                         }
-                        Text(verbatim: cue.text)
-                            .font(isLyrics ? .title3 : .body)
-                            .foregroundStyle(cue == current ? Theme.accent : (isLyrics && current != nil ? .secondary : .primary))
-                            .fontWeight(cue == current ? .semibold : .regular)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 40)
+                }
+                .scrollIndicators(.hidden)
+                .mask {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.06),
+                                           .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in follows = false })
+                .onChange(of: current?.id) { _, id in
+                    guard follows, let id else { return }
+                    withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.35)) }
+                }
+                .onAppear {
+                    if let id = current?.id { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.35)) }
+                }
+                .overlay(alignment: .bottom) {
+                    if transcript.isTimed, !follows {
+                        Button {
+                            follows = true
+                            if let id = current?.id {
+                                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.35)) }
+                            }
+                        } label: {
+                            Label("Follow Playback", systemImage: "text.line.first.and.arrowtriangle.forward")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, 16)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
-                .buttonStyle(.plain)
-                .disabled(cue.start == nil)
-                .id(cue.id)
-            }
-            .listStyle(.plain)
-            .onChange(of: current?.id) { _, id in
-                guard follows, let id else { return }
-                withAnimation { proxy.scrollTo(id, anchor: .center) }
-            }
-            .onAppear {
-                if let id = current?.id { proxy.scrollTo(id, anchor: .center) }
+                .animation(.easeInOut(duration: 0.25), value: follows)
             }
         }
+    }
+
+    /// The line heard is bright, the others step back; the whole width answers a tap.
+    private func line(_ cue: Transcript.Cue, current: Transcript.Cue?, timed: Bool) -> some View {
+        let isCurrent = cue == current
+        return Button {
+            guard let start = cue.start else { return }
+            model.seek(to: start)
+            follows = true
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                if let speaker = cue.speaker, !speaker.isEmpty {
+                    Text(verbatim: speaker)
+                        .font(.caption.weight(.semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                Text(verbatim: cue.text)
+                    .font(isLyrics ? .system(size: 30, weight: .bold) : .system(.title3, weight: .semibold))
+                    .foregroundStyle(.white.opacity(!timed || isCurrent ? 1 : 0.32))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .scaleEffect(isCurrent ? 1.03 : 1, anchor: .leading)
+            .animation(.spring(duration: 0.4), value: isCurrent)
+        }
+        .buttonStyle(.plain)
+        .disabled(cue.start == nil)
     }
 }
 
 extension TranscriptSheet {
     /// An episode's transcript from the address its feed gives.
-    init(link: TranscriptLink) {
-        self.init(title: "Transcript", source: link.url.absoluteString) {
+    init(link: TranscriptLink, tint: Color = Theme.glow) {
+        self.init(title: "Transcript", tint: tint, source: link.url.absoluteString) {
             let (data, response) = try await URLSession.shared.data(from: link.url)
             guard ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { throw URLError(.badServerResponse) }
             return Transcript.parse(data, type: link.type)

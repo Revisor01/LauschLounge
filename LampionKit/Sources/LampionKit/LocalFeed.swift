@@ -7,8 +7,8 @@ public enum LocalFeed {
     public static let provider = "feed"
     /// A feed keeps this many of its newest episodes, so a show with thousands stays small on disk.
     public static let episodeLimit = 300
-    /// Raised when episodes keep something new from the feed; 2 keeps the show notes with their markup, 3 also those without chapter headings.
-    public static let format = 3
+    /// Raised when episodes keep something new from the feed; 2 keeps the show notes with their markup, 3 also those without chapter headings, 4 the transcript link.
+    public static let format = 4
     /// Full show notes are large; only the newest episodes of a feed keep them.
     public static let notesKept = 30
 

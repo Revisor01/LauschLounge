@@ -218,6 +218,8 @@ final class PhonePlayer {
     var item: MediaItem? { entry?.item }
     var isMusic: Bool { entry?.item.mediaType == .track }
     var isSpokenWord: Bool { entry.map { $0.item.mediaType == .audiobook || $0.item.mediaType == .podcastEpisode } ?? false }
+    /// Voice boost and shortened pauses are made for talk shows, not for read books.
+    var isPodcastEpisode: Bool { entry?.item.mediaType == .podcastEpisode }
     /// A radio stream has no end and no position to jump to.
     var isLive: Bool { entry?.item.mediaType == .radio }
     var hasNext: Bool { index + 1 < queue.count || (repeatMode == .all && !queue.isEmpty) }
@@ -400,7 +402,7 @@ final class PhonePlayer {
         let item = AVPlayerItem(asset: asset)
         // Spoken word keeps its pitch when sped up.
         item.audioTimePitchAlgorithm = .timeDomain
-        if isSpokenWord, !isLive { tapIfWanted(item) }
+        if isPodcastEpisode, !isLive { tapIfWanted(item) }
         return item
     }
 
@@ -429,7 +431,7 @@ final class PhonePlayer {
 
     /// Takes changed voice settings over in the item playing.
     func applyVoiceSettings() {
-        guard let item = player.currentItem, isSpokenWord, !isLive else { return }
+        guard let item = player.currentItem, isPodcastEpisode, !isLive else { return }
         if let tap = taps.object(forKey: item) { tap.update(voiceSettings) } else { tapIfWanted(item) }
         if !PlaybackOption.trimSilence { pauseChanged(false) }
     }

@@ -7,6 +7,8 @@ struct NowPlayingView: View {
     @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var storedForward = 30
     @AppStorage(SkipSetting.backKey, store: ActiveProfile.defaults) private var storedBack = 15
     @AppStorage(PlaybackOption.chapterClockKey, store: ActiveProfile.defaults) private var chapterClock = false
+    @AppStorage(PlaybackOption.voiceBoostKey, store: ActiveProfile.defaults) private var voiceBoost = false
+    @AppStorage(PlaybackOption.trimSilenceKey, store: ActiveProfile.defaults) private var trimSilence = false
     @Environment(\.dismiss) private var dismiss
     @State private var glow = Theme.glow
     @State private var scrubbing: Double?
@@ -36,13 +38,14 @@ struct NowPlayingView: View {
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
-        .sheet(item: $transcript) { TranscriptSheet(link: $0).presentationDetents([.medium, .large]) }
+        .sheet(item: $transcript) { TranscriptSheet(link: $0, tint: glow) }
         .sheet(isPresented: $showsLyrics) {
             if let item = model.player.item {
-                TranscriptSheet(title: "Lyrics", isLyrics: true, source: item.uri) { await model.lyrics(of: item) }
-                    .presentationDetents([.medium, .large])
+                TranscriptSheet(title: "Lyrics", isLyrics: true, tint: glow, source: item.uri) { await model.lyrics(of: item) }
             }
         }
+        .onChange(of: voiceBoost) { model.player.applyVoiceSettings() }
+        .onChange(of: trimSilence) { model.player.applyVoiceSettings() }
         .sheet(isPresented: $showsBookmarks) {
             BookmarksSheet().presentationDetents([.medium, .large])
         }
@@ -77,7 +80,7 @@ struct NowPlayingView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityLabel("Lyrics")
                     }
-                    if let link = model.player.item?.transcriptLink {
+                    if let link = transcriptLink {
                         Button { transcript = link } label: {
                             Image(systemName: "text.quote").font(.title3)
                         }
@@ -109,6 +112,12 @@ struct NowPlayingView: View {
         }
         .padding(.horizontal, 28)
         .padding(.bottom, 12)
+    }
+
+    /// The queue keeps the episode as it was added; the feed may have learned of a transcript since.
+    private var transcriptLink: TranscriptLink? {
+        guard let item = model.player.item else { return nil }
+        return item.transcriptLink ?? model.feeds.episode(uri: item.uri)?.transcriptLink
     }
 
     /// The cover; where the chapter playing has notes of its own, they lie one swipe to the left and follow the chapters.
@@ -382,10 +391,10 @@ struct NowPlayingView: View {
     private func toolbar(_ now: NowPlaying) -> some View {
         HStack(spacing: 0) {
             sleepMenu(now).frame(maxWidth: .infinity)
-            AirPlayButton(title: "Speaker")
+            AirPlayButton()
                 .font(.title3)
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
@@ -398,19 +407,20 @@ struct NowPlayingView: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 4)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func toolbarButton(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 3) {
-                Image(systemName: symbol).font(.title3).frame(height: 26)
-                Text(title).font(.caption2)
-            }
-            .foregroundStyle(.secondary)
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 
     private var speedMenu: some View {
@@ -423,14 +433,33 @@ struct NowPlayingView: View {
             if model.player.item?.mediaType == .audiobook {
                 Toggle("Only This Book", isOn: Binding(get: { model.currentHasOwnSpeed }, set: { _ in model.toggleOwnSpeed() }))
             }
+            if model.player.item?.mediaType == .podcastEpisode {
+                Section {
+                    Toggle("Voice Boost", systemImage: "waveform.badge.plus", isOn: $voiceBoost)
+                    Toggle("Shorten Pauses", systemImage: "forward.frame", isOn: $trimSilence)
+                }
+            }
         } label: {
             Text(verbatim: speedLabel(model.playbackSpeed))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(model.playbackSpeed == 1 ? Color.secondary : Theme.accent)
+                .foregroundStyle(model.playbackSpeed == 1 && !soundShaped ? Color.secondary : Theme.accent)
                 .frame(minWidth: 44, minHeight: 44)
+                .overlay(alignment: .topTrailing) {
+                    if soundShaped {
+                        Image(systemName: "waveform")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(Theme.accent)
+                            .offset(x: 2, y: 6)
+                    }
+                }
         }
         .accessibilityLabel("Playback Speed")
         .accessibilityValue(Text(verbatim: speedLabel(model.playbackSpeed)))
+    }
+
+    /// A podcast plays with boosted voices or shortened pauses.
+    private var soundShaped: Bool {
+        model.player.item?.mediaType == .podcastEpisode && (voiceBoost || trimSilence)
     }
 
     private var nearestSpeed: Double {
@@ -479,16 +508,20 @@ struct NowPlayingView: View {
                 }
             }
         } label: {
-            VStack(spacing: 3) {
-                Image(systemName: end == nil ? "moon.zzz" : "moon.zzz.fill").font(.title3).frame(height: 26)
+            // Running, the timer shows its minutes instead of the moon; the row keeps one height either way.
+            Group {
                 if let end {
                     Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-                        .font(.caption2.monospacedDigit())
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 } else {
-                    Text("Timer").font(.caption2)
+                    Image(systemName: "moon.zzz").font(.title3)
                 }
             }
             .foregroundStyle(end == nil ? Color.secondary : Theme.accent)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("Sleep Timer")
         .accessibilityValue(end == nil ? Text("Off") : Text("On"))

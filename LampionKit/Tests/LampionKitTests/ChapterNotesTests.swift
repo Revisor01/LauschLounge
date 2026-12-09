@@ -118,6 +118,15 @@ struct FeedFormatTests {
         #expect(again?.first?.title == "Beispiel")
         #expect(LocalFeed.readAgainIfOlder([subscription], storedFormat: LocalFeed.format) == nil)
     }
+
+    // Feeds aus dem Stand vor den Transkripten kennen deren Adresse nicht; ohne neues Einlesen bleibt der Knopf im Player weg.
+    @Test func feedsStoredBeforeTranscriptsAreReadAgain() {
+        var subscription = PodcastSubscription(feed: URL(string: "https://example.org/feed.xml")!, title: "Beispiel")
+        subscription.validators = FeedFetcher.Validators(etag: "e1")
+        let again = LocalFeed.readAgainIfOlder([subscription], storedFormat: 3)
+        #expect(again?.count == 1)
+        #expect(again?.first?.validators == nil)
+    }
 }
 
 struct FeedNotesLimitTests {

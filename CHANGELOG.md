@@ -9,9 +9,9 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Songtexte im Player: synchronisiert, wo möglich, mit hervorgehobener Zeile, die mitläuft; ein Tipp springt an die Stelle. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
-- Stimmverstärker und „Pausen kürzen“ für Hörbücher und Podcasts: leise Stimmen werden lauter, Pausen laufen doppelt so schnell.
-- Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin.
+- Songtexte im Player, groß auf der Farbe des Covers: synchronisiert, wo möglich, die gesungene Zeile leuchtet und läuft mit, ein Tipp auf eine Zeile springt an die Stelle. Wer selbst blättert, kommt mit „Mitlesen“ zurück. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
+- Stimmverstärker und „Pausen kürzen“ für Podcasts, direkt im Tempo-Menü des Players: leise Stimmen werden lauter, Pausen laufen doppelt so schnell.
+- Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen, im selben Stil wie die Songtexte; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin. Schon abonnierte Podcasts werden dafür einmal neu eingelesen.
 - Lesezeichen mit Notiz für Hörbücher und Folgen: im Player setzen, anspringen, Notiz ändern oder löschen. Bei Hörbüchern aus Audiobookshelf liegen sie auf dem Server und erscheinen auch dort, bei Folgen kommen sie über iCloud auf die anderen Geräte.
 - Die Hörbuch-Übersicht zeigt oben, wie viele Bücher in den letzten 7, 30 oder 365 Tagen zu Ende gehört wurden und wie lang sie zusammen sind.
 - „Alle Bücher“ lässt sich auf heruntergeladene Bücher, eine Sprache oder ein Genre eingrenzen.
@@ -136,6 +136,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Die Leiste unten im Player zeigt nur noch Symbole, damit nichts mehr umbricht; ein laufender Schlaf-Timer zeigt dort seine Restzeit.
 - Die Medien-Infos öffnen sich jetzt über das Info-Zeichen neben dem Titel; in der Leiste darunter stehen bei Hörbüchern und Folgen die Lesezeichen.
 - Ein Tipp auf einen Eintrag im Verlauf spielt ihn nicht mehr ab, sondern öffnet ihn dort, wo er hingehört: die Folge im Podcast-Tab, das Hörbuch, beim Titel das Album, beim Sender den Radio-Tab. Abspielen geht über langes Drücken.
 - Unter „Aktuell“ im Podcast-Tab bleiben angefangene Folgen stehen, bis sie zu Ende gehört sind, auch ältere, die nicht mehr die neueste Folge ihres Podcasts sind.
