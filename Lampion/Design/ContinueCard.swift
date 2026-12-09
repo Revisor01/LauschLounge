@@ -87,4 +87,11 @@ struct OutsideTheList<Content: View>: UIViewControllerRepresentable {
     func updateUIViewController(_ host: UIHostingController<Content>, context: Context) {
         host.rootView = content
     }
+
+    /// The list row asks for a height; without this answer the hosted shelf got none and stayed empty.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiViewController host: UIHostingController<Content>, context: Context) -> CGSize? {
+        let width = proposal.width ?? UIScreen.main.bounds.width
+        let fitted = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: fitted.height)
+    }
 }

@@ -105,7 +105,8 @@ struct PodcastLibraryView: View {
                 SectionHeading(title: "Continue Listening")
                     .padding(.horizontal)
                 OutsideTheList(content: ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
+                    // At most twenty cards; a lazy stack reports no height before it has drawn them.
+                    HStack(alignment: .top, spacing: 16) {
                         ForEach(started) { ContinueCard(item: $0, podcast: podcast(of: $0), opensThroughTab: true) }
                     }
                     .padding(.horizontal)

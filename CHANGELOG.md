@@ -10,7 +10,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 ### Hinzugefügt
 
 - Songtexte im Player, groß auf der Farbe des Covers: synchronisiert, wo möglich, die gesungene Zeile leuchtet und läuft mit, ein Tipp auf eine Zeile springt an die Stelle. Wer selbst blättert, kommt mit „Mitlesen“ zurück. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
-- Stimmverstärker und „Pausen kürzen“ für Podcasts, direkt im Tempo-Menü des Players: leise Stimmen werden lauter, Pausen laufen doppelt so schnell.
+- Stimmverstärker und „Pausen kürzen“ für Podcasts, direkt im Tempo-Menü des Players: leise Stimmen werden lauter, Pausen laufen doppelt so schnell. Während eine Pause gekürzt wird, zeigt die Tempo-Anzeige live, wie schnell sie gerade läuft.
 - Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen, im selben Stil wie die Songtexte; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin. Schon abonnierte Podcasts werden dafür einmal neu eingelesen.
 - Lesezeichen mit Notiz für Hörbücher und Folgen: im Player setzen, anspringen, Notiz ändern oder löschen. Bei Hörbüchern aus Audiobookshelf liegen sie auf dem Server und erscheinen auch dort, bei Folgen kommen sie über iCloud auf die anderen Geräte.
 - Die Hörbuch-Übersicht zeigt oben, wie viele Bücher in den letzten 7, 30 oder 365 Tagen zu Ende gehört wurden und wie lang sie zusammen sind.
@@ -170,6 +170,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Im Podcast-Tab blieb „Weiterhören“ leer, obwohl Folgen angefangen waren; die Cover stehen jetzt wieder oben.
 - Hält das System die Wiedergabe an, etwa bei einem Anruf, Siri oder wenn AirPods beim Sprechen pausieren, geht sie danach von selbst weiter, sofern iOS das erlaubt.
 - Ein Server, der gerade nicht erreichbar ist, verschwindet nicht mehr aus der App und den Einstellungen. Dort steht bei jedem Server, ob er antwortet; ist er nicht erreichbar, steht das mit dem Grund da, und „Erneut versuchen“ prüft neu und lädt die Bibliothek nach.
 - Langes Drücken auf eine Folge unter „Weiterhören“ im Podcast-Tab hebt nur diese eine Folge hervor statt aller Karten der Reihe; das Menü wirkte schon vorher nur auf sie.
