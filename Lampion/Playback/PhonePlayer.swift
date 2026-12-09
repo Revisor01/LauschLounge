@@ -412,6 +412,8 @@ final class PhonePlayer {
     @ObservationIgnored private let taps = NSMapTable<AVPlayerItem, VoiceTap>.weakToStrongObjects()
     /// Whether a pause plays faster right now.
     @ObservationIgnored private var inPause = false
+    /// The rate a pause runs at right now, for the player to show; nil while voices play.
+    private(set) var pauseRate: Double?
 
     private var voiceSettings: VoiceTap.Settings {
         VoiceTap.Settings(boost: PlaybackOption.voiceBoost, trimSilence: PlaybackOption.trimSilence)
@@ -439,14 +441,20 @@ final class PhonePlayer {
     private func pauseChanged(_ silent: Bool) {
         guard silent != inPause else { return }
         inPause = silent
-        guard isPlaying, !isLive, player.rate > 0 else { return }
-        player.rate = Float(silent ? SilenceDetector.pauseRate(for: speed) : speed)
+        guard isPlaying, !isLive, player.rate > 0 else {
+            pauseRate = nil
+            return
+        }
+        let rate = silent ? SilenceDetector.pauseRate(for: speed) : speed
+        pauseRate = silent ? rate : nil
+        player.rate = Float(rate)
     }
 
     /// Follows the item that now plays: its end, its buffer and its state.
     private func attach(_ item: AVPlayerItem, part index: Int) {
         part = index
         inPause = false
+        pauseRate = nil
         watch(item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in

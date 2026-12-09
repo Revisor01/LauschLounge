@@ -440,13 +440,18 @@ struct NowPlayingView: View {
                 }
             }
         } label: {
-            Text(verbatim: speedLabel(model.playbackSpeed))
+            // While a pause is shortened the label shows the rate it runs at, so the effect can be watched.
+            let rate = model.isPlaying ? model.player.pauseRate : nil
+            Text(verbatim: speedLabel(rate ?? model.playbackSpeed))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(model.playbackSpeed == 1 && !soundShaped ? Color.secondary : Theme.accent)
+                .contentTransition(.numericText())
+                .animation(.easeInOut(duration: 0.2), value: rate)
+                .scaleEffect(rate == nil ? 1 : 1.12)
                 .frame(minWidth: 44, minHeight: 44)
                 .overlay(alignment: .topTrailing) {
                     if soundShaped {
-                        Image(systemName: "waveform")
+                        Image(systemName: rate == nil ? "waveform" : "forward.fill")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(Theme.accent)
                             .offset(x: 2, y: 6)
