@@ -9,6 +9,10 @@ final class LocalPodcastStore {
     private(set) var subscriptions: [PodcastSubscription] = []
     private(set) var states = LocalPlayStates()
     private(set) var loaded = false
+    /// Changes made before the stored states were read.
+    @ObservationIgnored private var early: [String: PlayState] = [:]
+    /// Writes in the order they were asked for, so an older snapshot never lands after a newer one.
+    @ObservationIgnored private let writer = DispatchQueue(label: "podcasts.store.writer", qos: .utility)
     private(set) var refreshing = false
     /// Set while feeds load; how many have answered.
     private(set) var progress: SyncProgress?
@@ -55,13 +59,24 @@ final class LocalPodcastStore {
         let stored = await Task.detached(priority: .userInitiated) {
             let decoder = JSONDecoder()
             let subscriptions = (try? Data(contentsOf: subscriptionsFile)).flatMap { try? decoder.decode([PodcastSubscription].self, from: $0) } ?? []
-            let states = (try? Data(contentsOf: statesFile)).flatMap { try? decoder.decode(LocalPlayStates.self, from: $0) } ?? LocalPlayStates()
-            return (subscriptions, states)
+            let states = LocalPlayStates.read(try? Data(contentsOf: statesFile))
+            if states.unreadable {
+                // Kept aside rather than overwritten by the next save; the marks in it can still be recovered.
+                let aside = statesFile.deletingLastPathComponent().appending(path: "states-unreadable-\(Int(Date.now.timeIntervalSince1970)).json")
+                try? FileManager.default.moveItem(at: statesFile, to: aside)
+            }
+            return (subscriptions, states.states)
         }.value
         guard !loaded else { return }
         subscriptions = stored.0
-        states = stored.1
+        var loadedStates = stored.1
+        loadedStates.merge(early)
+        states = loadedStates
         loaded = true
+        if !early.isEmpty {
+            early = [:]
+            saveStates()
+        }
         let defaults = ActiveProfile.defaults
         if let again = LocalFeed.readAgainIfOlder(subscriptions, storedFormat: defaults.integer(forKey: Self.formatKey)) {
             subscriptions = again
@@ -210,15 +225,13 @@ final class LocalPodcastStore {
     func state(of uri: String) -> PlayState? { states[uri] }
 
     func setState(_ state: PlayState, for uri: String) {
-        states[uri] = state
-        cloud?.episode(uri, state: state)
-        saveStates()
+        setState(state, for: [uri])
     }
 
     /// Many at once, written to disk once.
     func setState(_ state: PlayState, for uris: [String]) {
         for uri in uris {
-            states[uri] = state
+            remember(state, for: uri)
             cloud?.episode(uri, state: state)
         }
         saveStates()
@@ -228,10 +241,16 @@ final class LocalPodcastStore {
     func applyStates(_ incoming: [String: PlayState]) {
         var changedAny = false
         for (uri, state) in incoming where states[uri] != state {
-            states[uri] = state
+            remember(state, for: uri)
             changedAny = true
         }
         if changedAny { saveStates() }
+    }
+
+    /// Before the stored states are read, a change waits beside them; saving then would replace thousands of marks with a few.
+    private func remember(_ state: PlayState, for uri: String) {
+        states[uri] = state
+        if !loaded { early[uri] = state }
     }
 
     // MARK: Storage
@@ -239,18 +258,20 @@ final class LocalPodcastStore {
     private func changed() {
         subscriptions.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         rebuild()
-        let subscriptions = subscriptions, folder = folder, file = subscriptionsFile
-        Task.detached(priority: .utility) {
-            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try? JSONEncoder().encode(subscriptions).write(to: file, options: .atomic)
-        }
+        guard loaded else { return }
+        write(subscriptions, to: subscriptionsFile)
     }
 
     private func saveStates() {
-        let states = states, folder = folder, file = statesFile
-        Task.detached(priority: .utility) {
+        guard loaded else { return }
+        write(states, to: statesFile)
+    }
+
+    private func write(_ value: some Encodable & Sendable, to file: URL) {
+        let folder = folder
+        writer.async {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try? JSONEncoder().encode(states).write(to: file, options: .atomic)
+            try? JSONEncoder().encode(value).write(to: file, options: .atomic)
         }
     }
 

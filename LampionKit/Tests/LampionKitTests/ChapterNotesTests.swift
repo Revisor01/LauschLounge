@@ -169,3 +169,26 @@ struct FeedNotesLimitTests {
         #expect(try PodcastFeed.parse(Data(xml.utf8)).episodes[0].notes == nil)
     }
 }
+
+struct PlayStatesLoadTests {
+    // Ein Stand, der vor dem Einlesen gesetzt wurde, darf die gespeicherten Markierungen nicht ersetzen.
+    @Test func earlyChangesAreLaidOverTheStoredStates() throws {
+        var stored = LocalPlayStates()
+        for index in 0..<4000 { stored["e\(index)"] = PlayState(resumePositionMs: 0, fullyPlayed: true) }
+        let data = try JSONEncoder().encode(stored)
+        var loaded = LocalPlayStates.read(data).states
+        loaded.merge(["e1": PlayState(resumePositionMs: 5000, fullyPlayed: false), "neu": PlayState(resumePositionMs: 1000)])
+        #expect(loaded.states.count == 4001)
+        #expect(loaded["e0"]?.fullyPlayed == true)
+        #expect(loaded["e1"]?.resumePositionMs == 5000)
+        #expect(loaded["neu"]?.resumePositionMs == 1000)
+    }
+
+    @Test func unreadableFileIsReportedNotTakenAsEmpty() {
+        let broken = LocalPlayStates.read(Data("{\"states\": [kaputt".utf8))
+        #expect(broken.unreadable)
+        #expect(broken.states.states.isEmpty)
+        let missing = LocalPlayStates.read(nil)
+        #expect(!missing.unreadable)
+    }
+}

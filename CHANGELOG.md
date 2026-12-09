@@ -171,6 +171,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Gehört-Markierungen von Podcastfolgen konnten beim Start der App verloren gehen, etwa wenn die Wiedergabe schon lief, bevor die gespeicherten Stände gelesen waren. Jetzt werden frühe Änderungen dazugelegt statt die Markierungen zu ersetzen, und eine unlesbare Datei wird aufbewahrt statt überschrieben.
 - Automatische Downloads luden ältere Folgen nach, sobald die neueste als gehört markiert war; jetzt kommen nur die neuesten Folgen einer Sendung, gehörte werden nicht durch ältere ersetzt.
 - Im Podcast-Tab blieb „Weiterhören“ leer, obwohl Folgen angefangen waren; die Cover stehen jetzt wieder oben.
 - Hält das System die Wiedergabe an, etwa bei einem Anruf, Siri oder wenn AirPods beim Sprechen pausieren, geht sie danach von selbst weiter, sofern iOS das erlaubt.

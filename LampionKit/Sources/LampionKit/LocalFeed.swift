@@ -175,6 +175,18 @@ public struct LocalPlayStates: Codable, Sendable, Equatable {
         return count
     }
 
+    /// Lays changes made before the stored states were read over them, so neither side is lost.
+    public mutating func merge(_ early: [String: PlayState]) {
+        for (uri, state) in early { states[uri] = state }
+    }
+
+    /// Reads the stored file; `unreadable` when there was a file that could not be decoded, which must then not be overwritten.
+    public static func read(_ data: Data?) -> (states: LocalPlayStates, unreadable: Bool) {
+        guard let data else { return (LocalPlayStates(), false) }
+        guard let states = try? JSONDecoder().decode(LocalPlayStates.self, from: data) else { return (LocalPlayStates(), true) }
+        return (states, false)
+    }
+
     /// Forgets episodes no feed lists anymore.
     public mutating func keep(only uris: Set<String>) {
         states = states.filter { uris.contains($0.key) }
