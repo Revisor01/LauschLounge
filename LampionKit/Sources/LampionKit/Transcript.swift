@@ -78,16 +78,25 @@ public struct Transcript: Sendable, Equatable {
         return Transcript(cues: merged(cues))
     }
 
-    /// The Podcasting 2.0 JSON: segments with startTime, endTime, body and speaker.
+    /// The Podcasting 2.0 JSON: segments with startTime, endTime, body and speaker; some hosts send a bare list with start, end and text.
     static func json(_ data: Data) -> Transcript? {
-        struct File: Decodable {
-            struct Segment: Decodable { let startTime: Double?; let endTime: Double?; let body: String?; let speaker: String? }
-            let segments: [Segment]
+        struct Segment: Decodable {
+            let start: Double?, end: Double?, body: String?, speaker: String?
+            enum Keys: String, CodingKey { case startTime, endTime, body, speaker, start, end, text }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: Keys.self)
+                start = try c.decodeIfPresent(Double.self, forKey: .startTime) ?? c.decodeIfPresent(Double.self, forKey: .start)
+                end = try c.decodeIfPresent(Double.self, forKey: .endTime) ?? c.decodeIfPresent(Double.self, forKey: .end)
+                body = try c.decodeIfPresent(String.self, forKey: .body) ?? c.decodeIfPresent(String.self, forKey: .text)
+                speaker = try c.decodeIfPresent(String.self, forKey: .speaker)
+            }
         }
-        guard let file = try? JSONDecoder().decode(File.self, from: data) else { return nil }
-        let cues = file.segments.compactMap { segment -> Cue? in
+        struct File: Decodable { let segments: [Segment] }
+        let decoder = JSONDecoder()
+        guard let segments = (try? decoder.decode(File.self, from: data).segments) ?? (try? decoder.decode([Segment].self, from: data)) else { return nil }
+        let cues = segments.compactMap { segment -> Cue? in
             guard let body = segment.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty else { return nil }
-            return Cue(start: segment.startTime, end: segment.endTime, speaker: segment.speaker, text: body)
+            return Cue(start: segment.start, end: segment.end, speaker: segment.speaker, text: body)
         }
         return Transcript(cues: merged(cues))
     }

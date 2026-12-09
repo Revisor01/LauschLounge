@@ -70,4 +70,17 @@ struct TranscriptTests {
         let item = PodcastSubscription(feed: URL(string: "https://x.example/feed")!).mediaItem(for: episode)
         #expect(item.transcriptLink?.type == "text/vtt")
     }
+
+    // Podigee schickt eine bloße Liste mit start, end und text statt segments mit startTime und body; vorher blieb das Transkript leer.
+    @Test func bareListWithStartAndText() {
+        let json = """
+        [{"start": 6.86, "end": 8.735, "text": ""},
+         {"start": 8.99, "end": 12.11, "text": "Die großen Angriffe kommen immer dann."},
+         {"start": 12.99, "end": 13.99, "text": "Es war Freitagmorgen."}]
+        """
+        let transcript = Transcript.parse(Data(json.utf8), type: "application/json")
+        #expect(transcript.isTimed)
+        #expect(transcript.cues.first?.start == 8.99)
+        #expect(transcript.cues.map(\.text).joined(separator: " ") == "Die großen Angriffe kommen immer dann. Es war Freitagmorgen.")
+    }
 }
