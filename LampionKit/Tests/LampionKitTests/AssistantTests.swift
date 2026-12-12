@@ -137,12 +137,14 @@ struct ClaudeModelTests {
 private actor FakeLibrary: AssistantLibrary {
     let song = MediaItem(itemId: "1", provider: "plex", name: "Kein Schwein ruft mich an", uri: "plex://track/1", mediaType: .track)
     let episode = MediaItem(itemId: "2", provider: "feed", name: "Folge 506", uri: "feed://episode/2", mediaType: .podcastEpisode)
+    let album = MediaItem(itemId: "4", provider: "plex", name: "Bel Ami", uri: "plex://album/4", mediaType: .album)
     private(set) var played: [([String], LibraryTools.Mode)] = []
 
-    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] { query == "Raabe" ? [song] : [] }
+    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] { query == "Raabe" ? [song] : query == "Bel Ami" ? [album] : [] }
     func newEpisodes() async -> [MediaItem] { [episode] }
     func musicOfTheDay() async -> [MediaItem] { [song] }
     func listeningState(of item: MediaItem) async -> ListeningState { item == episode ? .inProgress(0.4) : .unplayed }
+    func tracks(of item: MediaItem) async -> [MediaItem] { item == album ? [song, MediaItem(itemId: "3", provider: "plex", name: "Bel Ami", uri: "plex://track/3", mediaType: .track)] : [] }
     func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int {
         played.append((items.map(\.uri), mode))
         return items.count
@@ -167,6 +169,21 @@ struct LibraryToolsTests {
         #expect(played.1 == .next)
     }
 
+    // Für eine Playlist wählt Claude einzelne Titel aus einem Album, statt das ganze Album zu spielen.
+    @Test func listsTracksOfAnAlbumToPickFrom() async {
+        let tools = LibraryTools(library: FakeLibrary())
+        #expect(await tools.run("search_library", input: ["query": "Bel Ami", "kind": "music"]).text == "i1 · album · Bel Ami")
+        #expect(await tools.run("list_tracks", input: ["id": "i1"]).text == "i2 · track · Kein Schwein ruft mich an\ni3 · track · Bel Ami")
+        #expect(await tools.run("list_tracks", input: ["id": "i7"]).isError)
+    }
+
+    // Podcasts gehören nur in eine Playlist, wenn die Person sie verlangt; der feste Systemtext schiebt sie nicht hinein.
+    @Test func systemPromptAddsNothingUnasked() {
+        #expect(!ClaudeAssistant.system.contains("mix the current podcast episodes"))
+        #expect(ClaudeAssistant.system.contains("add nothing unasked: a music playlist holds only music"))
+        #expect(ClaudeAssistant.system.contains("single tracks"))
+    }
+
     @Test func refusesIDsNoToolReturned() async {
         let library = FakeLibrary()
         let tools = LibraryTools(library: library)
@@ -180,7 +197,7 @@ struct LibraryToolsTests {
 
     @Test func everyToolIsStrictAndClosed() {
         let tools = LibraryTools(library: FakeLibrary())
-        #expect(tools.definitions.count == 4)
+        #expect(tools.definitions.count == 5)
         for definition in tools.definitions {
             #expect(definition["strict"] == true)
             #expect(definition["input_schema"]?["additionalProperties"] == false)

@@ -8,6 +8,8 @@ public protocol AssistantLibrary: Sendable {
     /// Music the person has been listening to, as material for today.
     func musicOfTheDay() async -> [MediaItem]
     func listeningState(of item: MediaItem) async -> ListeningState
+    /// The tracks of an album or playlist, or an artist's most played.
+    func tracks(of item: MediaItem) async -> [MediaItem]
     /// Plays the items in this order; albums and playlists play whole. Returns how many started.
     func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int
 }
@@ -18,6 +20,7 @@ public actor LibraryTools: AssistantToolHandler {
     public enum Mode: String, CaseIterable, Sendable { case now, next, last }
 
     static let listed = 25
+    static let listedTracks = 60
 
     private let library: AssistantLibrary
     private var items: [String: MediaItem] = [:]
@@ -34,8 +37,11 @@ public actor LibraryTools: AssistantToolHandler {
                 "kind": ["type": "string", "enum": .array(Kind.allCases.map { .string($0.rawValue) }), "description": "What to search; any searches everything."]
             ]),
             tool("new_episodes", "Lists the newest episodes of the followed podcasts that are not yet heard to the end, newest first.", [:]),
-            tool("music_of_the_day", "Lists music the person has listened to lately and plays often: material for today's music.", [:]),
-            tool("play", "Plays items by the IDs other tools returned, in the order given. Albums and playlists play whole.", [
+            tool("music_of_the_day", "Lists albums, playlists and tracks the person has listened to lately and plays often.", [:]),
+            tool("list_tracks", "Lists the tracks of an album, a playlist or an artist by its ID, to pick single tracks from.", [
+                "id": ["type": "string", "description": "ID of an album, playlist or artist."]
+            ]),
+            tool("play", "Plays items by the IDs other tools returned, in the order given. An album or playlist ID plays it whole.", [
                 "ids": ["type": "array", "items": ["type": "string"], "description": "IDs in playing order."],
                 "mode": ["type": "string", "enum": .array(Mode.allCases.map { .string($0.rawValue) }), "description": "now replaces what plays, next puts them after the current item, last at the end of the queue."]
             ])
@@ -52,6 +58,11 @@ public actor LibraryTools: AssistantToolHandler {
             return await listing(library.newEpisodes(), empty: "No new episodes.")
         case "music_of_the_day":
             return await listing(library.musicOfTheDay(), empty: "No music listened to lately.")
+        case "list_tracks":
+            guard let id = input["id"]?.stringValue, let item = items[id] else {
+                return AssistantToolResult("Unknown ID. Use an ID a tool returned.", isError: true)
+            }
+            return await listing(library.tracks(of: item), empty: "No tracks in \(item.name).", limit: Self.listedTracks)
         case "play":
             guard case .array(let wanted)? = input["ids"] else { return AssistantToolResult("ids is missing.", isError: true) }
             let names = wanted.compactMap(\.stringValue)
@@ -65,10 +76,10 @@ public actor LibraryTools: AssistantToolHandler {
         }
     }
 
-    private func listing(_ found: [MediaItem], empty: String) async -> AssistantToolResult {
+    private func listing(_ found: [MediaItem], empty: String, limit: Int = LibraryTools.listed) async -> AssistantToolResult {
         guard !found.isEmpty else { return AssistantToolResult(empty) }
         var lines: [String] = []
-        for item in found.prefix(Self.listed) {
+        for item in found.prefix(limit) {
             lines.append(Self.line(id: register(item), item: item, state: await library.listeningState(of: item)))
         }
         return AssistantToolResult(lines.joined(separator: "\n"))

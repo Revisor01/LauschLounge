@@ -129,6 +129,11 @@ final class AssistantBridge: AssistantLibrary {
         app?.listeningState(of: item) ?? .unplayed
     }
 
+    func tracks(of item: MediaItem) async -> [MediaItem] {
+        guard let app, [.album, .playlist, .artist].contains(item.mediaType) else { return [] }
+        return (try? await app.music.tracks(of: item)) ?? []
+    }
+
     func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int {
         guard let app else { return 0 }
         var row: [MediaItem] = []

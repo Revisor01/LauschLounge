@@ -178,6 +178,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Claude mischt in eine Musik-Playlist keine Podcasts mehr, wenn sie nicht verlangt sind, und wählt einzelne passende Titel, statt ganze Alben einzureihen.
 - Ein Hörbuch setzte nach einem Neustart der App manchmal mehrere Kapitel zu früh fort, wenn der Server noch nicht geantwortet hatte; die zuletzt gehörte Stelle bleibt jetzt auf dem Gerät gespeichert.
 - Das Fenster zum Ändern des Eltern-Codes schloss sich auf dem iPhone sofort wieder.
 - Transkripte zeigen keine nummerierten Platzhalter wie „Speaker 0“ mehr, weder als Überschrift noch vor dem Text; echte Namen bleiben stehen.
