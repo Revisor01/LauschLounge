@@ -17,6 +17,35 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Button {
+                        showSupport = true
+                    } label: {
+                        HStack(spacing: 16) {
+                            ZStack {
+                                Circle()
+                                    .fill(LinearGradient(colors: [.pink, .orange], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .frame(width: 44, height: 44)
+                                Image(systemName: "heart.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            }
+                            Text("settings.support.title")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Link(destination: URL(string: "https://apps.apple.com/app/id6842652031?action=write-review")!) {
+                        Label("Write a Review", systemImage: "star.bubble")
+                    }
+                }
                 if model.profile.isMain {
                     ProfilesSection()
                     if session.registry.others.contains(where: \.isChild) { ParentPinSection() }
@@ -91,32 +120,6 @@ struct SettingsView: View {
                     } label: {
                         Label("Credits and Licences", systemImage: "doc.text")
                     }
-                }
-                Section {
-                    Button {
-                        showSupport = true
-                    } label: {
-                        HStack(spacing: 16) {
-                            ZStack {
-                                Circle()
-                                    .fill(LinearGradient(colors: [.pink, .orange], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    .frame(width: 44, height: 44)
-                                Image(systemName: "heart.fill")
-                                    .font(.title2)
-                                    .foregroundStyle(.white)
-                            }
-                            Text("settings.support.title")
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
                 } footer: {
                     VStack(spacing: 4) {
                         Text(verbatim: "\(String(localized: "Listen Lounge")) v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
@@ -201,10 +204,7 @@ struct SupportView: View {
                         .foregroundStyle(.tertiary)
                         .padding(.top)
                     if asking {
-                        HStack(spacing: 24) {
-                            Button("support.ask.later") { model.answerSupport(.later); dismiss() }
-                            Button("support.ask.never") { model.answerSupport(.never); dismiss() }
-                        }
+                        Button("support.ask.later") { model.answerSupport(.later); dismiss() }
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     }

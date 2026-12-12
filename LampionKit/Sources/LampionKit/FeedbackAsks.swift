@@ -1,75 +1,47 @@
 import Foundation
 
-/// When to ask for a rating and, later, for a tip: only after the app has proved itself, rarely, and never in a child's profile.
+/// Every fifth opening asks, by turns, for a tip until one was given and for a rating; never in a child's profile.
 public struct FeedbackAsks: Codable, Equatable, Sendable {
-    public enum Ask: Equatable, Sendable { case review, support }
-    public enum Answer: Equatable, Sendable { case later, never, supported }
+    public enum Ask: String, Codable, Equatable, Sendable { case review, support }
+    public enum Answer: Equatable, Sendable { case later, supported }
 
-    static let firstWait = 3.0
-    static let reviewMoments = 5
-    static let reviewAgain = 120.0
-    static let supportWait = 14.0
-    static let supportMoments = 15
-    static let supportAgain = 60.0
-    static let apart = 7.0
+    static let every = 5
 
-    public private(set) var firstUse: Date?
-    /// Days with listening and spoken items heard to the end.
-    public private(set) var moments = 0
-    private var lastDay: String?
-    private var reviewVersion: String?
-    private var reviewAt: Date?
-    private var supportAt: Date?
+    public private(set) var opens = 0
     private var supportDone = false
+    private var lastAsk: Ask?
+    /// The opening that asked last, so one opening asks only once.
+    private var askedAt: Int?
+
+    enum CodingKeys: String, CodingKey { case opens, supportDone, lastAsk, askedAt }
 
     public init() {}
 
-    public mutating func started(at date: Date) {
-        if firstUse == nil { firstUse = date }
+    /// Earlier versions counted listening days; only whether a tip was given carries over.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        opens = try c.decodeIfPresent(Int.self, forKey: .opens) ?? 0
+        supportDone = try c.decodeIfPresent(Bool.self, forKey: .supportDone) ?? false
+        lastAsk = try c.decodeIfPresent(Ask.self, forKey: .lastAsk)
+        askedAt = try c.decodeIfPresent(Int.self, forKey: .askedAt)
     }
 
-    public mutating func listened(at date: Date, calendar: Calendar = .current) {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        let day = "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
-        guard day != lastDay else { return }
-        lastDay = day
-        moments += 1
+    public mutating func opened() {
+        opens += 1
     }
 
-    public mutating func finished() {
-        moments += 1
+    public func due(child: Bool) -> Ask? {
+        guard !child, opens > 0, opens % Self.every == 0, askedAt != opens else { return nil }
+        if supportDone { return .review }
+        return lastAsk == .support ? .review : .support
     }
 
-    public func due(at now: Date, version: String, child: Bool) -> Ask? {
-        guard !child, let firstUse else { return nil }
-        let used = Self.days(from: firstUse, to: now)
-        if used >= Self.firstWait, moments >= Self.reviewMoments, reviewVersion != version,
-           reviewAt.map({ Self.days(from: $0, to: now) >= Self.reviewAgain }) ?? true {
-            return .review
-        }
-        if !supportDone, used >= Self.supportWait, moments >= Self.supportMoments,
-           reviewAt.map({ Self.days(from: $0, to: now) >= Self.apart }) ?? true,
-           supportAt.map({ Self.days(from: $0, to: now) >= Self.supportAgain }) ?? true {
-            return .support
-        }
-        return nil
-    }
-
-    public mutating func asked(_ ask: Ask, at date: Date, version: String) {
-        switch ask {
-        case .review:
-            reviewVersion = version
-            reviewAt = date
-        case .support:
-            supportAt = date
-        }
+    public mutating func asked(_ ask: Ask) {
+        lastAsk = ask
+        askedAt = opens
     }
 
     public mutating func answered(_ answer: Answer) {
-        if answer != .later { supportDone = true }
-    }
-
-    private static func days(from start: Date, to end: Date) -> Double {
-        end.timeIntervalSince(start) / 86_400
+        if answer == .supported { supportDone = true }
     }
 }

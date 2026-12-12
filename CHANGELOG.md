@@ -41,7 +41,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Bei den Hörbüchern lassen sich die Reihen und die Bücher einer Reihe wie „Alle Bücher“ als Liste oder als Kacheln zeigen; die Liste nennt bei jeder Reihe, wie viele Bücher schon gehört sind.
 - In den Einstellungen gibt es „Nachweise und Lizenzen“: Copyright, genutzte Dienste und Verzeichnisse, Herkunft der Bilder und Markenhinweise, auch ohne Netz lesbar.
 - Lausch Lounge läuft jetzt auch in CarPlay, mit Musik, Hörbüchern, Podcasts und Radio.
-- Nach einer Weile mit der App bittet sie einmal um eine Bewertung im App Store und später, ebenfalls selten, um ein freiwilliges Trinkgeld; „Später“ fragt nach 60 Tagen wieder, „Nein, danke“ oder ein Trinkgeld beenden die Bitte. In Kinderprofilen fragt sie nie.
+- Bei jeder fünften Öffnung bittet die App abwechselnd um ein freiwilliges Trinkgeld und um eine Bewertung im App Store; die Bitte um Unterstützung endet mit dem ersten Trinkgeld, wie oft die Bewertung erscheint, begrenzt iOS. In Kinderprofilen und bei offenem Player fragt sie nie. Ganz oben in den Einstellungen stehen „Projekt unterstützen“ und „Rezension schreiben“.
 - Die App gibt es auf Englisch als „Listen Lounge“, auf dem Homescreen „Listen“; auf Deutsch bleibt sie „Lausch Lounge“ und „Lausch“.
 - In der unteren Leiste des Players führt ein Knopf zum Album, zum Podcast oder zum Hörbuch des Laufenden: Der Player schließt sich, und die Seite öffnet sich im passenden Tab.
 - Die Seite einer Podcastfolge zeigt die vollständigen Shownotes mit Überschriften, Listen und allen Links statt nur der kurzen Beschreibung, bei den neuesten 30 Folgen jedes Podcasts.

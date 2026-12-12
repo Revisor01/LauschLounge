@@ -5674,6 +5674,16 @@
         }
       }
     },
+    "Write a Review": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezension schreiben"
+          }
+        }
+      }
+    },
     "Wrong code": {
       "localizations": {
         "de": {
@@ -5848,23 +5858,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listen Lounge is free, without ads and without a subscription, and it stays that way. If it brings you joy, a small tip helps keep it going."
-          }
-        }
-      }
-    },
-    "support.ask.never": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nein, danke"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No, thanks"
           }
         }
       }

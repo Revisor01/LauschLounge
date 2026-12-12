@@ -600,9 +600,6 @@ final class AppModel {
 
     private func heard(_ item: MediaItem, seconds: Int, finished: Bool) {
         if finished, item.mediaType == .podcastEpisode { updateBadge() }
-        feedback.listened(at: .now)
-        if finished, item.mediaType == .podcastEpisode || item.mediaType == .audiobook { feedback.finished() }
-        saveFeedback()
         if finished {
             ownHistory.finished(item)
             saveHistory()
@@ -804,16 +801,30 @@ final class AppModel {
         return (chapters[index], html)
     }
 
-    /// Looks whether a rating or tip request is due; not at launch, only when the player closes, a calm moment.
-    func checkFeedback(asking: Bool = true) {
-        feedback.started(at: .now)
+    /// Counted once per launch, not again when another profile builds its model.
+    private static var launchCounted = false
+    @ObservationIgnored private var wasAway = false
+
+    func appLaunched() {
+        guard !Self.launchCounted else { return }
+        Self.launchCounted = true
+        appOpened()
+    }
+
+    private func appOpened() {
+        feedback.opened()
         saveFeedback()
-        guard asking, pendingAsk == nil, !showsNowPlaying else { return }
-        pendingAsk = feedback.due(at: .now, version: Self.version, child: profile.isChild)
+        askIfDue()
+    }
+
+    /// A due request waits while the player is open and comes when it closes.
+    func askIfDue() {
+        guard pendingAsk == nil, !showsNowPlaying else { return }
+        pendingAsk = feedback.due(child: profile.isChild)
     }
 
     func asked(_ ask: FeedbackAsks.Ask) {
-        feedback.asked(ask, at: .now, version: Self.version)
+        feedback.asked(ask)
         saveFeedback()
         pendingAsk = nil
     }
@@ -826,8 +837,6 @@ final class AppModel {
     private func saveFeedback() {
         UserDefaults.standard.set(try? JSONEncoder().encode(feedback), forKey: "feedbackAsks")
     }
-
-    private static var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
     /// Closes the player and shows the album, show or book of what plays.
     func open(_ origin: PlayingOrigin) {
@@ -1331,7 +1340,12 @@ final class AppModel {
 
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase != .inactive { PlaybackRecorder.shared.note(.app, phase == .active ? "in front" : "in the background") }
+        if phase == .active, wasAway {
+            wasAway = false
+            appOpened()
+        }
         if phase == .background {
+            wasAway = true
             updateBadge()
             parentUnlocked = false
             cloud.flush()

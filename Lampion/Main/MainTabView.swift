@@ -33,8 +33,8 @@ struct MainTabView: View {
         .environment(\.playerPanelShown, showsPanel)
         .animation(.smooth(duration: 0.3), value: showsPanel)
         .onGeometryChange(for: Bool.self) { PlayerPanel.fits(width: $0.size.width, height: $0.size.height) } action: { panelFits = $0 }
-        .onAppear { keepSelectionShown(); model.checkFeedback(asking: false) }
-        .onChange(of: model.showsNowPlaying) { _, shown in if !shown { model.checkFeedback() } }
+        .onAppear { keepSelectionShown(); model.appLaunched() }
+        .onChange(of: model.showsNowPlaying) { _, shown in if !shown { model.askIfDue() } }
         .onChange(of: model.pendingAsk) { _, ask in
             guard let ask else { return }
             model.asked(ask)
