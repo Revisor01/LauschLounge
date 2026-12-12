@@ -7,6 +7,7 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @State private var showsSettings = false
     @State private var showsHistory = false
+    @State private var showsAssistant = false
     @State private var selected = "music"
     @State private var asksSupport = false
     @Environment(\.requestReview) private var requestReview
@@ -59,6 +60,10 @@ struct MainTabView: View {
         }
         .sheet(isPresented: $showsHistory) {
             HistoryView()
+        }
+        .sheet(isPresented: $showsAssistant) {
+            AssistantView()
+                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: openingEpisode) {
             if let uri = notifications.opening, let episode = model.feeds.episode(uri: uri) {
@@ -191,6 +196,11 @@ struct MainTabView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         AirPlayButton(usesTint: true)
                             .accessibilityLabel("Speaker")
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        if !model.profile.isChild {
+                            Button("Claude", systemImage: "sparkles") { showsAssistant = true }
+                        }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("History", systemImage: "clock.arrow.circlepath") { showsHistory = true }

@@ -1,6 +1,66 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Add your Claude API key in Settings first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinterlege zuerst deinen Claude-API-Schlüssel in den Einstellungen."
+          }
+        }
+      }
+    },
+    "Claude declined this request.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat diese Anfrage abgelehnt."
+          }
+        }
+      }
+    },
+    "Claude does not accept this API key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude nimmt diesen API-Schlüssel nicht an."
+          }
+        }
+      }
+    },
+    "Claude is busy right now. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist gerade ausgelastet. Versuch es gleich noch einmal."
+          }
+        }
+      }
+    },
+    "Claude needed too many steps and stopped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude brauchte zu viele Schritte und hat aufgehört."
+          }
+        }
+      }
+    },
+    "Claude sent an answer the app cannot read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat eine Antwort geschickt, die die App nicht lesen kann."
+          }
+        }
+      }
+    },
     "Not connected to the server.": {
       "localizations": {
         "de": {

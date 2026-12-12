@@ -1,0 +1,189 @@
+import Foundation
+import Testing
+@testable import LampionKit
+
+/// Answers each request with the next scripted reply and keeps what was sent.
+private final class ScriptedTransport: ClaudeTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var replies: [(JSONValue, Int)]
+    private(set) var bodies: [JSONValue] = []
+    private(set) var headers: [[String: String]] = []
+
+    init(_ replies: [(JSONValue, Int)]) { self.replies = replies }
+
+    func post(_ body: Data, headers: [String: String]) async throws -> (Data, Int) {
+        let sent = try JSONDecoder().decode(JSONValue.self, from: body)
+        let (reply, status) = lock.withLock {
+            bodies.append(sent)
+            self.headers.append(headers)
+            return replies.removeFirst()
+        }
+        return (try JSONEncoder().encode(reply), status)
+    }
+}
+
+private struct EchoTools: AssistantToolHandler {
+    var definitions: [JSONValue] {
+        [["name": "search_library", "description": "x", "input_schema": ["type": "object", "properties": [:]]],
+         ["name": "play", "description": "y", "input_schema": ["type": "object", "properties": [:]]]]
+    }
+
+    func run(_ name: String, input: JSONValue) async -> AssistantToolResult {
+        AssistantToolResult("\(name): \(input["query"]?.stringValue ?? "")")
+    }
+}
+
+@Suite("Claude als Assistent")
+struct ClaudeAssistantTests {
+    let toolTurn: JSONValue = [
+        "stop_reason": "tool_use",
+        "content": [
+            ["type": "thinking", "thinking": "", "signature": "sig"],
+            ["type": "tool_use", "id": "toolu_1", "name": "search_library", "input": ["query": "Max Raabe"]]
+        ]
+    ]
+    let finalTurn: JSONValue = ["stop_reason": "end_turn", "content": [["type": "text", "text": "Läuft in der Küche."]]]
+
+    @Test func runsToolsAndReturnsAnswer() async throws {
+        let transport = ScriptedTransport([(toolTurn, 200), (finalTurn, 200)])
+        let assistant = ClaudeAssistant(key: "key", tools: EchoTools(), transport: transport)
+        let answer = try await assistant.send("Spiel Max Raabe", situation: "Gewählt: Küche")
+        #expect(answer == "Läuft in der Küche.")
+        #expect(transport.bodies.count == 2)
+        let second = try #require(transport.bodies.last)
+        guard case .array(let messages)? = second["messages"] else { Issue.record("messages"); return }
+        #expect(messages.count == 3)
+        #expect(messages[0]["content"] == "Gewählt: Küche\n\nSpiel Max Raabe")
+        // The answer with its thinking block goes back exactly as it came.
+        #expect(messages[1] == ["role": "assistant", "content": toolTurn["content"]!])
+        #expect(messages[2]["content"] == [["type": "tool_result", "tool_use_id": "toolu_1", "content": "search_library: Max Raabe", "is_error": false]])
+        #expect(await assistant.messages.count == 4)
+    }
+
+    @Test func requestCarriesKeyModelAndCaching() async throws {
+        let transport = ScriptedTransport([(finalTurn, 200)])
+        _ = try await ClaudeAssistant(key: "sk-test", tools: EchoTools(), transport: transport).send("Hallo", situation: "")
+        let headers = try #require(transport.headers.first)
+        #expect(headers["x-api-key"] == "sk-test")
+        #expect(headers["anthropic-version"] == "2026-10-21")
+        #expect(headers["anthropic-beta"] == "server-side-fallback-2026-07-01")
+        let body = try #require(transport.bodies.first)
+        #expect(body["model"] == "claude-opus-5-5")
+        #expect(body["output_config"] == ["effort": "low"])
+        #expect(body["fallbacks"] == "default")
+        #expect(body["thinking"] == nil)
+        guard case .array(let system)? = body["system"], case .array(let tools)? = body["tools"] else { Issue.record("body"); return }
+        #expect(system[0]["cache_control"] == ["type": "ephemeral"])
+        #expect(tools[0]["cache_control"] == nil)
+        #expect(tools[1]["cache_control"] == ["type": "ephemeral"])
+    }
+
+    @Test func rejectedKeyLeavesNoHalfTurn() async throws {
+        let transport = ScriptedTransport([(["error": ["message": "invalid x-api-key"]], 401)])
+        let assistant = ClaudeAssistant(key: "bad", tools: EchoTools(), transport: transport)
+        await #expect(throws: ClaudeError.invalidKey) { try await assistant.send("Hallo", situation: "") }
+        #expect(await assistant.messages.isEmpty)
+    }
+
+    @Test func refusalAndMissingKey() async throws {
+        let refusing = ScriptedTransport([(["stop_reason": "refusal", "content": []], 200)])
+        await #expect(throws: ClaudeError.refused) {
+            try await ClaudeAssistant(key: "k", tools: EchoTools(), transport: refusing).send("x", situation: "")
+        }
+        let unused = ScriptedTransport([])
+        await #expect(throws: ClaudeError.missingKey) {
+            try await ClaudeAssistant(key: "", tools: EchoTools(), transport: unused).send("x", situation: "")
+        }
+        #expect(unused.bodies.isEmpty)
+    }
+
+    @Test func stopsAfterTooManySteps() async throws {
+        let transport = ScriptedTransport(Array(repeating: (toolTurn, 200), count: ClaudeAssistant.maxSteps))
+        await #expect(throws: ClaudeError.tooManySteps) {
+            try await ClaudeAssistant(key: "k", tools: EchoTools(), transport: transport).send("x", situation: "")
+        }
+    }
+}
+
+
+@Suite("Claude-Modelle")
+struct ClaudeModelTests {
+    let finalTurn: JSONValue = ["stop_reason": "end_turn", "content": [["type": "text", "text": "Ok."]]]
+
+    @Test func chosenModelGoesOut() async throws {
+        let transport = ScriptedTransport([(finalTurn, 200)])
+        _ = try await ClaudeAssistant(key: "k", model: .sonnet, tools: EchoTools(), transport: transport).send("x", situation: "")
+        #expect(transport.bodies.first?["model"] == "claude-sonnet-5-5")
+        #expect(transport.bodies.first?["fallbacks"] == "default")
+    }
+
+    // Haiku kennt keinen Rückfall; Feld und Beta-Kopf würden abgelehnt.
+    @Test func haikuGoesWithoutFallback() async throws {
+        let transport = ScriptedTransport([(finalTurn, 200)])
+        _ = try await ClaudeAssistant(key: "k", model: .haiku, tools: EchoTools(), transport: transport).send("x", situation: "")
+        #expect(transport.bodies.first?["model"] == "claude-haiku-5-5")
+        #expect(transport.bodies.first?["fallbacks"] == nil)
+        #expect(transport.headers.first?["anthropic-beta"] == nil)
+    }
+
+    @Test func unknownStoredModelFallsBackToOpus() {
+        #expect(ClaudeModel(stored: nil) == .opus)
+        #expect(ClaudeModel(stored: "claude-gone-1") == .opus)
+        #expect(ClaudeModel(stored: "claude-haiku-5-5") == .haiku)
+    }
+}
+
+/// Holds a few items and records what was played.
+private actor FakeLibrary: AssistantLibrary {
+    let song = MediaItem(itemId: "1", provider: "plex", name: "Kein Schwein ruft mich an", uri: "plex://track/1", mediaType: .track)
+    let episode = MediaItem(itemId: "2", provider: "feed", name: "Folge 506", uri: "feed://episode/2", mediaType: .podcastEpisode)
+    private(set) var played: [([String], LibraryTools.Mode)] = []
+
+    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] { query == "Raabe" ? [song] : [] }
+    func newEpisodes() async -> [MediaItem] { [episode] }
+    func musicOfTheDay() async -> [MediaItem] { [song] }
+    func listeningState(of item: MediaItem) async -> ListeningState { item == episode ? .inProgress(0.4) : .unplayed }
+    func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int {
+        played.append((items.map(\.uri), mode))
+        return items.count
+    }
+}
+
+@Suite("Werkzeuge für Claude")
+struct LibraryToolsTests {
+    @Test func listsItemsWithShortIDsAndPlaysThemInOrder() async throws {
+        let library = FakeLibrary()
+        let tools = LibraryTools(library: library)
+        let found = await tools.run("search_library", input: ["query": "Raabe", "kind": "music"])
+        #expect(found.text == "i1 · track · Kein Schwein ruft mich an")
+        let fresh = await tools.run("new_episodes", input: [:])
+        #expect(fresh.text == "i2 · podcast_episode · Folge 506 · 40% heard")
+        // Dasselbe Stück behält seine Kennung.
+        #expect(await tools.run("music_of_the_day", input: [:]).text.hasPrefix("i1 ·"))
+        let result = await tools.run("play", input: ["ids": ["i2", "i1"], "mode": "next"])
+        #expect(result == AssistantToolResult("Started 2 items."))
+        let played = try #require(await library.played.first)
+        #expect(played.0 == ["feed://episode/2", "plex://track/1"])
+        #expect(played.1 == .next)
+    }
+
+    @Test func refusesIDsNoToolReturned() async {
+        let library = FakeLibrary()
+        let tools = LibraryTools(library: library)
+        let result = await tools.run("play", input: ["ids": ["i9"], "mode": "now"])
+        #expect(result.isError)
+        #expect(result.text == "Unknown IDs: i9. Use IDs a tool returned.")
+        #expect(await library.played.isEmpty)
+        #expect(await tools.run("dance", input: [:]).isError)
+        #expect(await tools.run("search_library", input: ["query": "Bach", "kind": "any"]).text == "Nothing found for Bach.")
+    }
+
+    @Test func everyToolIsStrictAndClosed() {
+        let tools = LibraryTools(library: FakeLibrary())
+        #expect(tools.definitions.count == 4)
+        for definition in tools.definitions {
+            #expect(definition["strict"] == true)
+            #expect(definition["input_schema"]?["additionalProperties"] == false)
+        }
+    }
+}

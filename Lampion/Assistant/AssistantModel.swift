@@ -1,0 +1,155 @@
+import Foundation
+import LampionKit
+
+/// The conversation with Claude, with the person's own key and model.
+@MainActor
+@Observable
+final class AssistantModel {
+    struct Line: Identifiable, Equatable {
+        enum Kind { case person, claude, failure }
+        let id = UUID()
+        let kind: Kind
+        let text: String
+    }
+
+    @ObservationIgnored private let keys = KeychainItem(service: "de.godsapp.lampion.claude")
+    @ObservationIgnored private var assistant: ClaudeAssistant?
+    @ObservationIgnored private weak var app: AppModel?
+    private(set) var lines: [Line] = []
+    private(set) var working = false
+    private(set) var hasKey: Bool
+    var model: ClaudeModel {
+        didSet {
+            UserDefaults.standard.set(model.rawValue, forKey: ClaudeModel.key)
+            assistant = nil
+        }
+    }
+
+    init() {
+        hasKey = keys.value?.isEmpty == false
+        model = ClaudeModel(stored: UserDefaults.standard.string(forKey: ClaudeModel.key))
+    }
+
+    func attach(_ app: AppModel) {
+        self.app = app
+    }
+
+    func saveKey(_ key: String) {
+        keys.save(key)
+        hasKey = keys.value?.isEmpty == false
+        assistant = nil
+    }
+
+    /// Hands a wish to Claude, which searches the library and plays on this device.
+    func ask(_ text: String) async {
+        let wish = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wish.isEmpty, !working, let app else { return }
+        lines.append(Line(kind: .person, text: wish))
+        guard let key = keys.value, !key.isEmpty else {
+            lines.append(Line(kind: .failure, text: ClaudeError.missingKey.localizedDescription))
+            return
+        }
+        let assistant = assistant ?? ClaudeAssistant(key: key, model: model, tools: LibraryTools(library: AssistantBridge(app: app)))
+        self.assistant = assistant
+        working = true
+        defer { working = false }
+        do {
+            let answer = try await assistant.send(wish, situation: situation(app))
+            lines.append(Line(kind: .claude, text: answer.isEmpty ? String(localized: "Done.") : answer))
+        } catch {
+            lines.append(Line(kind: .failure, text: error.localizedDescription))
+        }
+    }
+
+    func askForDailyPlaylist() async {
+        await ask(String(localized: "Put together my playlist for today: the current podcast episodes I have not heard yet, with my music of the day in between."))
+    }
+
+    func reset() {
+        assistant = nil
+        lines = []
+    }
+
+    /// The moment of the wish, so "something else" or "for the evening" make sense.
+    private func situation(_ app: AppModel) -> String {
+        var lines = ["Now: \(Date.now.formatted(.dateTime.weekday(.wide).hour().minute()))"]
+        if let item = app.player.item {
+            lines.append("Playing: \(item.name)\(item.subtitle.isEmpty ? "" : " – \(item.subtitle)") (\(app.isPlaying ? "playing" : "paused"))")
+        }
+        var sources: [String] = []
+        if app.showsMusic { sources.append("music") }
+        if app.showsAudiobooks { sources.append("audiobooks") }
+        if app.showsPodcasts { sources.append("podcasts") }
+        lines.append("Connected: \(sources.isEmpty ? "nothing" : sources.joined(separator: ", "))")
+        return lines.joined(separator: "\n")
+    }
+}
+
+/// The app's library as the assistant's tools see it.
+@MainActor
+final class AssistantBridge: AssistantLibrary {
+    private weak var app: AppModel?
+
+    init(app: AppModel) {
+        self.app = app
+    }
+
+    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] {
+        guard let app else { return [] }
+        var lists: [[MediaItem]] = []
+        if kind == .any || kind == .music, app.showsMusic {
+            let found = await app.music.search(query)
+            lists += [found.tracks, found.albums, found.playlists]
+        }
+        if kind == .any || kind == .audiobook, app.showsAudiobooks {
+            let held = BookSearch.matches(query, in: app.books.books, series: app.books.series)
+            lists.append([held, await app.books.search(query)].sequenced)
+        }
+        if kind == .any || kind == .podcast, app.showsPodcasts {
+            let words = SearchQuery(query)
+            lists.append(app.feeds.podcasts.flatMap { show in
+                app.feeds.episodes(of: show).filter { words.coversAll([$0.name, show.name]) }
+            })
+        }
+        return ShelfMix.alternating(lists, limit: LibraryToolsLimit.search)
+    }
+
+    func newEpisodes() async -> [MediaItem] {
+        guard let app, app.showsPodcasts else { return [] }
+        return EpisodeFeed.current(latest: app.feeds.latestEpisodes, all: app.feeds.allEpisodes, states: app.episodeStates)
+    }
+
+    func musicOfTheDay() async -> [MediaItem] {
+        guard let app, app.showsMusic else { return [] }
+        let homes = app.music.homes.values
+        return ShelfMix.alternating(homes.flatMap { [$0.recentlyPlayed, $0.tracks, $0.mostPlayed, $0.savedAlbums] }, limit: LibraryToolsLimit.search)
+    }
+
+    func listeningState(of item: MediaItem) async -> ListeningState {
+        app?.listeningState(of: item) ?? .unplayed
+    }
+
+    func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int {
+        guard let app else { return 0 }
+        var row: [MediaItem] = []
+        for item in items {
+            switch item.mediaType {
+            case .album, .playlist: row += (try? await app.music.tracks(of: item)) ?? []
+            case .artist: continue
+            default: row.append(item)
+            }
+        }
+        guard !row.isEmpty else { return 0 }
+        let option: QueueOption = switch mode {
+        case .now: .play
+        case .next: .next
+        case .last: .add
+        }
+        app.play(row, option: option)
+        return row.count
+    }
+}
+
+private enum LibraryToolsLimit {
+    static let search = 25
+}

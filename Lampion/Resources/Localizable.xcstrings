@@ -404,6 +404,16 @@
         }
       }
     },
+    "Add your Claude API key in Settings. Requests go from this device straight to Anthropic and are billed to your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinterlege deinen Claude-API-Schlüssel in den Einstellungen. Anfragen gehen von diesem Gerät direkt an Anthropic und werden über dein Konto abgerechnet."
+          }
+        }
+      }
+    },
     "Added": {
       "localizations": {
         "de": {
@@ -1104,6 +1114,26 @@
         }
       }
     },
+    "Claude": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude"
+          }
+        }
+      }
+    },
+    "Claude is on it…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist dran …"
+          }
+        }
+      }
+    },
     "Clear": {
       "localizations": {
         "de": {
@@ -1334,6 +1364,16 @@
         }
       }
     },
+    "Create a key in the Claude Console": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel in der Claude Console anlegen"
+          }
+        }
+      }
+    },
     "Credits and Licences": {
       "localizations": {
         "de": {
@@ -1400,6 +1440,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt."
           }
         }
       }
@@ -1904,6 +1954,16 @@
         }
       }
     },
+    "For example: “Something calm by Max Raabe”, “The newest episode of my news podcast” or “An audiobook for the drive”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel: „Etwas Ruhiges von Max Raabe“, „Die neueste Folge meines Nachrichtenpodcasts“ oder „Ein Hörbuch für die Fahrt“."
+          }
+        }
+      }
+    },
     "Forward %lld seconds": {
       "localizations": {
         "de": {
@@ -2230,6 +2290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildschirm beim Laden anlassen"
+          }
+        }
+      }
+    },
+    "Key saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel gespeichert"
           }
         }
       }
@@ -2654,6 +2724,16 @@
         }
       }
     },
+    "Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "de": {
@@ -2824,6 +2904,16 @@
         }
       }
     },
+    "New Conversation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Gespräch"
+          }
+        }
+      }
+    },
     "New Episode Notifications": {
       "localizations": {
         "de": {
@@ -2940,6 +3030,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nein"
+          }
+        }
+      }
+    },
+    "No API key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein API-Schlüssel"
           }
         }
       }
@@ -3754,6 +3854,16 @@
         }
       }
     },
+    "Playlist for Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist für heute"
+          }
+        }
+      }
+    },
     "Playlists": {
       "localizations": {
         "de": {
@@ -3984,6 +4094,16 @@
         }
       }
     },
+    "Put together my playlist for today: the current podcast episodes I have not heard yet, with my music of the day in between.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stell mir meine Playlist für heute zusammen: die aktuellen Podcastfolgen, die ich noch nicht gehört habe, und dazwischen meine Musik des Tages."
+          }
+        }
+      }
+    },
     "Queue": {
       "localizations": {
         "de": {
@@ -4180,6 +4300,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gehörte entfernen"
+          }
+        }
+      }
+    },
+    "Remove Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel entfernen"
           }
         }
       }
@@ -4450,6 +4580,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereich"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden"
           }
         }
       }
@@ -5124,6 +5264,16 @@
         }
       }
     },
+    "Tell Claude what you want to hear.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sag Claude, was du hören möchtest."
+          }
+        }
+      }
+    },
     "The PIN of %@ in Plex.": {
       "localizations": {
         "de": {
@@ -5614,6 +5764,16 @@
         }
       }
     },
+    "What would you like to hear?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was möchtest du hören?"
+          }
+        }
+      }
+    },
     "What you listen to in Listen Lounge shows up here.": {
       "localizations": {
         "de": {
@@ -5660,6 +5820,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solange das Gerät lädt und der Player offen ist, sperrt sich der Bildschirm nicht."
+          }
+        }
+      }
+    },
+    "With your own API key, Claude finds and plays from your library and puts together a playlist for today: tap the sparkles at the top or in the player. Requests go from this device straight to Anthropic, with your wish, titles from your library and what is playing, and are billed to your account. Opus understands best, Haiku answers fastest and costs least. The key stays in this device's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit deinem eigenen API-Schlüssel sucht und spielt Claude aus deiner Bibliothek und stellt dir eine Playlist für heute zusammen: über die Funken oben oder im Player. Anfragen gehen von diesem Gerät direkt an Anthropic, mit deinem Wunsch, Titeln aus deiner Bibliothek und dem, was gerade läuft, und werden über dein Konto abgerechnet. Opus versteht am besten, Haiku antwortet am schnellsten und kostet am wenigsten. Der Schlüssel bleibt im Schlüsselbund dieses Geräts."
           }
         }
       }

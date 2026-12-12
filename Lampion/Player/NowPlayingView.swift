@@ -14,6 +14,7 @@ struct NowPlayingView: View {
     @State private var scrubbing: Double?
     @State private var volume: Double?
     @State private var showsQueue = false
+    @State private var showsAssistant = false
     @State private var showsChapters = false
     @State private var showsInfo = false
     @State private var showsBookmarks = false
@@ -44,6 +45,10 @@ struct NowPlayingView: View {
         }
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
+        .sheet(isPresented: $showsAssistant) {
+            AssistantView()
+                .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
         .sheet(item: $transcript) { TranscriptSheet(link: $0, episode: model.player.item, tint: glow) }
         .sheet(isPresented: $showsLyrics) {
@@ -498,6 +503,10 @@ struct NowPlayingView: View {
                 .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
+            if !model.profile.isChild {
+                toolbarButton("sparkles", "Claude") { showsAssistant = true }
+                    .frame(maxWidth: .infinity)
+            }
             if now.isSpokenWord {
                 toolbarButton(model.bookmarks.of(model.player.item?.uri ?? "").isEmpty ? "bookmark" : "bookmark.fill", "Bookmarks") { showsBookmarks = true }
                     .frame(maxWidth: .infinity)

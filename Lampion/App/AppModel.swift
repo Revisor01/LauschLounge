@@ -39,6 +39,7 @@ final class AppModel {
     let audiobookshelf = AudiobookshelfLink()
     let books: BookStore
     let feeds = LocalPodcastStore()
+    let assistant = AssistantModel()
     let episodeChapters = ChapterStore()
     let radio = RadioStore()
     let music: MusicLibrary
@@ -132,6 +133,7 @@ final class AppModel {
             return try await self.source(of: item)
         }
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
+        assistant.attach(self)
         player.speedOf = { [weak self] item in
             item.mediaType == .audiobook ? self?.bookSpeeds.speed(of: item.uri) : self?.ownSettings(of: item)?.speed
         }

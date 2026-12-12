@@ -9,6 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Claude als Assistent mit eigenem API-Schlüssel: In den Einstellungen Schlüssel hinterlegen und Modell wählen (Opus, Sonnet oder Haiku), dann über die Funken oben oder im Player Wünsche äußern; Claude sucht in Musik, Hörbüchern und Podcasts und spielt ab.
+- „Playlist für heute“: Claude stellt die aktuellen ungehörten Podcastfolgen zusammen und mischt die Musik des Tages dazwischen.
 - Eine angetippte Podcastfolge zieht die nächsten Folgen ihrer Sendung in der Reihenfolge der Liste nach, ein Hörbuch die nächsten Bücher seiner Reihe; zu Ende gehörte werden übersprungen. Abschaltbar in den Wiedergabe-Optionen unter „Automatisch weiterspielen“.
 - Songtext und Transkript öffnen sich im Player an der Stelle des Covers; ein Knopf öffnet sie groß, ein zweiter bringt das Cover zurück. Neben dem Kapitelnamen springen zwei Knöpfe zum vorigen oder nächsten Kapitel.
 - Die Details einer Folge zeigen, wie viele Kapitel und Kapitelnotizen sie hat und ob es ein Transkript gibt; ein Tipp darauf öffnet das Transkript zum Lesen, auch ohne dass die Folge läuft. Die Details eines Hörbuchs zeigen die Zahl der Kapitel. Die Medien-Infos im Player nennen Kapitel und Transkript, bei Liedern, ob es einen Songtext gibt.
