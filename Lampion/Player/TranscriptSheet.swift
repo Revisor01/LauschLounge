@@ -153,7 +153,7 @@ struct TranscriptSheet: View {
             follows = true
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                if let speaker = cue.speaker, !speaker.isEmpty {
+                if let speaker = cue.shownSpeaker {
                     Text(verbatim: speaker)
                         .font(.caption.weight(.semibold))
                         .textCase(.uppercase)

@@ -31,6 +31,12 @@ public struct Transcript: Sendable, Equatable {
         public var text: String
 
         public var id: String { "\(start ?? -1)|\(text.prefix(24))" }
+
+        /// The speaker as worth showing; numbered placeholders such as "Speaker 0" tell nothing.
+        public var shownSpeaker: String? {
+            guard let speaker, !speaker.isEmpty, !Transcript.isPlaceholder(speaker) else { return nil }
+            return speaker
+        }
     }
 
     public var cues: [Cue]
@@ -65,6 +71,18 @@ public struct Transcript: Sendable, Equatable {
 
     // MARK: Formats
 
+    static func isPlaceholder(_ label: String) -> Bool {
+        label.range(of: #"^((speaker|sprecher(in)?|track|spk|voice|s)[ _-]*\d+|unknown( speaker)?)$"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// Some services write the placeholder before the words instead of naming the speaker.
+    static func leadingPlaceholder(_ text: String) -> (speaker: String, text: String)? {
+        guard let colon = text.firstIndex(of: ":"), text.distance(from: text.startIndex, to: colon) <= 16 else { return nil }
+        let label = String(text[..<colon]).trimmingCharacters(in: .whitespaces)
+        guard isPlaceholder(label) else { return nil }
+        return (label, String(text[text.index(after: colon)...]).trimmingCharacters(in: .whitespaces))
+    }
+
     /// WebVTT and SubRip share the timing line; VTT names speakers as <v Name>.
     static func timed(_ text: String) -> Transcript {
         var cues: [Cue] = []
@@ -82,6 +100,10 @@ public struct Transcript: Sendable, Equatable {
             }
             words = words.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
                 .trimmingCharacters(in: .whitespaces)
+            if let lead = leadingPlaceholder(words) {
+                speaker = speaker ?? lead.speaker
+                words = lead.text
+            }
             guard !words.isEmpty else { continue }
             cues.append(Cue(start: start, end: end, speaker: speaker, text: words))
         }
@@ -105,8 +127,14 @@ public struct Transcript: Sendable, Equatable {
         let decoder = JSONDecoder()
         guard let segments = (try? decoder.decode(File.self, from: data).segments) ?? (try? decoder.decode([Segment].self, from: data)) else { return nil }
         let cues = segments.compactMap { segment -> Cue? in
-            guard let body = segment.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty else { return nil }
-            return Cue(start: segment.start, end: segment.end, speaker: segment.speaker, text: body)
+            guard var body = segment.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty else { return nil }
+            var speaker = segment.speaker
+            if let lead = leadingPlaceholder(body) {
+                speaker = speaker ?? lead.speaker
+                body = lead.text
+            }
+            guard !body.isEmpty else { return nil }
+            return Cue(start: segment.start, end: segment.end, speaker: speaker, text: body)
         }
         return Transcript(cues: merged(cues))
     }
@@ -115,7 +143,10 @@ public struct Transcript: Sendable, Equatable {
         let paragraphs = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n\n")
             .map { $0.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        return Transcript(cues: paragraphs.map { Cue(start: nil, end: nil, speaker: nil, text: $0) })
+        return Transcript(cues: paragraphs.map { paragraph in
+            let lead = leadingPlaceholder(paragraph)
+            return Cue(start: nil, end: nil, speaker: lead?.speaker, text: lead?.text ?? paragraph)
+        })
     }
 
     /// Word-by-word files become readable passages: one speaker's words join until a sentence ends after some length.
