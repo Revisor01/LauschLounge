@@ -74,7 +74,7 @@ struct PlaybackOptionsView: View {
             Section {
                 Toggle("Play On Automatically", isOn: $playOn)
             } footer: {
-                Text("A started episode is followed by the next ones of its show, in the order of its list; a book by the next books of its series. Episodes and books heard to the end are left out.")
+                Text("A started episode is followed by the next ones of its show, in the order of its list. Episodes heard to the end are left out. A book plays on its own; a whole series plays from its page with “Play Series”.")
             }
             Section {
                 Toggle("Use Chapter Time", isOn: $chapterClock)

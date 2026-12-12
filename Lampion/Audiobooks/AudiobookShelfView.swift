@@ -441,6 +441,10 @@ struct SeriesDetailView: View {
                         .padding(.horizontal)
                         .padding(.vertical, 12)
                     }
+                    playSeriesButton
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                        .padding(.bottom, 12)
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(series.books) { AudiobookCell(item: $0) }
                     }
@@ -469,6 +473,13 @@ struct SeriesDetailView: View {
         }
     }
 
+    /// The whole series in a row only when asked for; a single book never pulls the next one along.
+    @ViewBuilder private var playSeriesButton: some View {
+        if !SeriesShelf.playRow(series, states: model.bookStates).isEmpty {
+            Button("Play Series", systemImage: "play.square.stack") { model.playSeries(series) }
+        }
+    }
+
     private func list(next: MediaItem?) -> some View {
         List {
             if let next {
@@ -481,6 +492,7 @@ struct SeriesDetailView: View {
                     }
                 }
             }
+            Section { playSeriesButton }
             Section {
                 ForEach(series.books) { book in
                     let state = model.listeningState(of: book)

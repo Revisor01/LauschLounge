@@ -56,6 +56,14 @@ struct ShelvesTests {
         #expect(next.map(\.itemId) == ["3", "8"])
     }
 
+    // Bewusst „Reihe abspielen“: alle ungehörten Bücher in Reihenfolge, begonnene eingeschlossen.
+    @Test func seriesRowLeavesOutHeardBooks() {
+        let series = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2, resumeMs: 60_000), book(3), book(4, finished: true), book(5)])
+        #expect(SeriesShelf.playRow(series).map(\.itemId) == ["2", "3", "5"])
+        let states = ["library://audiobook/3": PlayState(resumePositionMs: 0, fullyPlayed: true)]
+        #expect(SeriesShelf.playRow(series, states: states).map(\.itemId) == ["2", "5"])
+    }
+
     @Test func continueSeriesFollowsLiveStates() {
         let series = AudiobookSeries(id: "a", name: "A", books: [book(1), book(2)])
         #expect(SeriesShelf.continuing([series]).isEmpty)
