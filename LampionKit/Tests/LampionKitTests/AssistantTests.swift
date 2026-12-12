@@ -139,6 +139,9 @@ private actor FakeLibrary: AssistantLibrary {
     let album = MediaItem(itemId: "4", provider: "plex", name: "Bel Ami", uri: "plex://album/4", mediaType: .album)
     private(set) var played: [([String], LibraryTools.Mode)] = []
     private(set) var askedMoods: [([String], String?)] = []
+    static let who = ItemReference(itemId: "7", provider: "plex", name: "The Who", uri: "plex://artist/7", mediaType: .artist)
+    let whoA = MediaItem(itemId: "8", provider: "plex", name: "Baba O'Riley", uri: "plex://track/8", mediaType: .track, artists: [FakeLibrary.who])
+    let whoB = MediaItem(itemId: "9", provider: "plex", name: "My Generation", uri: "plex://track/9", mediaType: .track, artists: [FakeLibrary.who])
     let rock = MediaItem(itemId: "5", provider: "plex", name: "Satisfaction", uri: "plex://track/5", mediaType: .track, details: ItemDetails(genres: ["Pop/Rock"]))
 
     func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] {
@@ -153,9 +156,10 @@ private actor FakeLibrary: AssistantLibrary {
     func musicOfTheDay() async -> [MediaItem] { [song] }
     func listeningState(of item: MediaItem) async -> ListeningState { item == episode ? .inProgress(0.4) : .unplayed }
     func overview() async -> LibraryTools.Overview { LibraryTools.Overview(genres: ["Pop/Rock", "R&B"], moods: ["Energetic", "Uplifting"]) }
-    func tracks(moods: [String], genre: String?) async -> [MediaItem] {
+    func tracks(moods: [String], genre: String?, limit: Int) async -> [MediaItem] {
         askedMoods.append((moods, genre))
-        return moods.contains("Energetic") ? [rock] : []
+        guard moods.contains("Energetic") else { return [] }
+        return limit > 50 ? [rock, whoA, whoB, rock] : [rock]
     }
     func similar(to item: MediaItem) async -> [MediaItem] { item == rock ? [song] : [] }
     func journey(from start: MediaItem, to end: MediaItem) async -> [MediaItem] { [start, episode, end] }
@@ -238,6 +242,15 @@ struct LibraryToolsTests {
         #expect(result.text == "Max Raabe – Kein Schwein ruft mich an: i1 · track · Kein Schwein ruft mich an\nThe Kinks – Lola: not in the library")
     }
 
+    // Erst die Künstler zur Stimmung, nach Zahl passender Titel; ihre IDs führen zu list_tracks.
+    @Test func namesTheArtistsOfAMood() async {
+        let tools = LibraryTools(library: FakeLibrary())
+        let artists = await tools.run("artists_by_mood", input: ["moods": ["Energetic", "Uplifting"], "genre": ""])
+        // Titel ohne Künstlerangabe zählen nicht.
+        #expect(artists.text == "i1 · artist · The Who · 2 tracks")
+        #expect(await tools.run("artists_by_mood", input: ["moods": ["Sleepy"], "genre": ""]).text == "No tracks with these moods. Use names from library_overview.")
+    }
+
     @Test func refusesIDsNoToolReturned() async {
         let library = FakeLibrary()
         let tools = LibraryTools(library: library)
@@ -251,7 +264,7 @@ struct LibraryToolsTests {
 
     @Test func everyToolIsStrictAndClosed() {
         let tools = LibraryTools(library: FakeLibrary())
-        #expect(tools.definitions.count == 10)
+        #expect(tools.definitions.count == 11)
         for definition in tools.definitions {
             #expect(definition["strict"] == true)
             #expect(definition["input_schema"]?["additionalProperties"] == false)

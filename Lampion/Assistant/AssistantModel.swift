@@ -136,9 +136,9 @@ final class AssistantBridge: AssistantLibrary {
         return await LibraryTools.Overview(genres: genres, moods: moods)
     }
 
-    func tracks(moods: [String], genre: String?) async -> [MediaItem] {
+    func tracks(moods: [String], genre: String?, limit: Int) async -> [MediaItem] {
         guard let app, app.showsMusic else { return [] }
-        return await app.plexMusic.tracks(moods: moods, genre: genre)
+        return await app.plexMusic.tracks(moods: moods, genre: genre, limit: limit)
     }
 
     func similar(to item: MediaItem) async -> [MediaItem] {

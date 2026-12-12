@@ -10,8 +10,8 @@ public protocol AssistantLibrary: Sendable {
     func listeningState(of item: MediaItem) async -> ListeningState
     /// The genres and moods the music carries.
     func overview() async -> LibraryTools.Overview
-    /// Tracks with any of the moods, within the genre if given, shuffled.
-    func tracks(moods: [String], genre: String?) async -> [MediaItem]
+    /// Tracks with any of the moods, within the genre if given, shuffled, up to the limit.
+    func tracks(moods: [String], genre: String?, limit: Int) async -> [MediaItem]
     /// Tracks that sound like this one, nearest first.
     func similar(to item: MediaItem) async -> [MediaItem]
     /// Tracks moving step by step in sound from one track to another, both included.
@@ -40,6 +40,8 @@ public actor LibraryTools: AssistantToolHandler {
     static let listed = 25
     static let listedTracks = 60
     static let wishes = 40
+    /// Enough to count the artists of a mood; 526 tracks for two moods took 1.8 s on a home server.
+    static let moodSample = 600
 
     private let library: AssistantLibrary
     private var items: [String: MediaItem] = [:]
@@ -66,6 +68,10 @@ public actor LibraryTools: AssistantToolHandler {
                 ], "description": "Up to 40 tracks by artist and title."]
             ]),
             tool("library_overview", "Lists the genres and moods the person's music carries, as names for tracks_by_mood.", [:]),
+            tool("artists_by_mood", "Lists the artists in the library with tracks carrying any of the given moods, most such tracks first, optionally within one genre.", [
+                "moods": ["type": "array", "items": ["type": "string"], "description": "Mood names from library_overview."],
+                "genre": ["type": "string", "description": "A genre name from library_overview, or empty for any."]
+            ]),
             tool("tracks_by_mood", "Lists tracks carrying any of the given moods, shuffled, optionally within one genre.", [
                 "moods": ["type": "array", "items": ["type": "string"], "description": "Mood names from library_overview."],
                 "genre": ["type": "string", "description": "A genre name from library_overview, or empty for any."]
@@ -126,10 +132,17 @@ public actor LibraryTools: AssistantToolHandler {
             let overview = await library.overview()
             guard !overview.genres.isEmpty || !overview.moods.isEmpty else { return AssistantToolResult("This library names no genres or moods.") }
             return AssistantToolResult("Genres: \(overview.genres.joined(separator: ", "))\nMoods: \(overview.moods.joined(separator: ", "))")
+        case "artists_by_mood":
+            guard case .array(let names)? = input["moods"] else { return AssistantToolResult("moods is missing.", isError: true) }
+            let genre = input["genre"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+            let counted = Self.artists(of: await library.tracks(moods: names.compactMap(\.stringValue), genre: genre, limit: Self.moodSample))
+            guard !counted.isEmpty else { return AssistantToolResult("No tracks with these moods. Use names from library_overview.") }
+            let lines = counted.prefix(Self.listedTracks).map { "\(register($0.artist)) · artist · \($0.artist.name) · \($0.tracks) tracks" }
+            return AssistantToolResult(lines.joined(separator: "\n"))
         case "tracks_by_mood":
             guard case .array(let names)? = input["moods"] else { return AssistantToolResult("moods is missing.", isError: true) }
             let genre = input["genre"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
-            let found = await library.tracks(moods: names.compactMap(\.stringValue), genre: genre)
+            let found = await library.tracks(moods: names.compactMap(\.stringValue), genre: genre, limit: 50)
             return await listing(found, empty: "No tracks with these moods. Use names from library_overview.", limit: Self.listedTracks)
         case "similar_tracks":
             guard let id = input["id"]?.stringValue, let item = items[id] else {
@@ -175,6 +188,18 @@ public actor LibraryTools: AssistantToolHandler {
         ids[item.uri] = id
         items[id] = item
         return id
+    }
+
+    /// The artists of the tracks with how many distinct tracks each, most first, then by name.
+    static func artists(of tracks: [MediaItem]) -> [(artist: MediaItem, tracks: Int)] {
+        var seen = Set<String>()
+        var counts: [String: (artist: MediaItem, tracks: Int)] = [:]
+        for track in tracks where seen.insert(track.uri).inserted {
+            guard let reference = track.artists.first, let uri = reference.uri else { continue }
+            let artist = counts[uri]?.artist ?? MediaItem(itemId: reference.itemId, provider: reference.provider, name: reference.name, uri: uri, mediaType: .artist)
+            counts[uri] = (artist, (counts[uri]?.tracks ?? 0) + 1)
+        }
+        return counts.values.sorted { $0.tracks != $1.tracks ? $0.tracks > $1.tracks : $0.artist.name < $1.artist.name }
     }
 
     /// A track whose title holds the wanted one, else the first track found.

@@ -117,9 +117,11 @@ public actor ClaudeAssistant {
     Use the tools to find things, and play only IDs a tool returned in this conversation. \
     When a request is unclear, pick the most likely meaning and act; ask only when nothing fits. \
     Do what the person asks and add nothing unasked: a music playlist holds only music. \
-    For music you are the DJ. Plan from what you know as a DJ: tempo, key, energy, era, which songs work together and which follow well. \
-    Then check your picks with find_tracks, since only what the person owns can play, and replace what is missing. \
-    The library's sound analysis adds to your knowledge: library_overview shows its genres and moods, tracks_by_mood finds tracks for a feeling, \
+    For music you are the DJ. Start by learning what the person owns for the wish: library_overview for the moods and genres, \
+    then artists_by_mood for the artists who carry that feeling. From those artists and what you know as a DJ \
+    (tempo, key, energy, era, which songs work together and which follow well) choose a starter and plan the set. \
+    Check your picks with find_tracks or list_tracks of an artist, since only what the person owns can play, and replace what is missing. \
+    The library's sound analysis adds to your knowledge: tracks_by_mood finds tracks for a feeling, \
     similar_tracks finds what sounds alike, and sonic_journey leads in sound from one track to another, often to tracks you would not have thought of. \
     Shape the set like a DJ: open with something that fits the wish, keep each transition smooth, build or ease the energy as the wish asks, \
     and over a longer set change genre now and then, moving there with sonic_journey rather than jumping. \

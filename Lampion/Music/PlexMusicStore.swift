@@ -83,7 +83,7 @@ final class PlexMusicStore {
     }
 
     /// Tracks with any of the moods from every shown library; a library without the genre is left out.
-    func tracks(moods: [String], genre: String?) async -> [MediaItem] {
+    func tracks(moods: [String], genre: String?, limit: Int) async -> [MediaItem] {
         guard let client = try? await link.musicClient() else { return [] }
         let wanted = Set(moods.map { $0.lowercased() })
         var found: [MediaItem] = []
@@ -95,7 +95,7 @@ final class PlexMusicStore {
                 genreKey = await tags(.genre, in: library.key).first { $0.title.lowercased() == genre.lowercased() }?.key
                 if genreKey == nil { continue }
             }
-            found += (try? await client.tracks(section: library.key, moods: keys, genre: genreKey)) ?? []
+            found += (try? await client.tracks(section: library.key, moods: keys, genre: genreKey, size: limit)) ?? []
         }
         return found
     }
