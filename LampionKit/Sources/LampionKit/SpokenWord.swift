@@ -22,6 +22,14 @@ public extension Array where Element == Chapter {
         return duration
     }
 
+    /// Where the chapter buttons lead: the next start, or back to the current start unless that was only just passed.
+    func jump(from position: Double, forward: Bool) -> Double? {
+        guard let current = index(at: position) else { return nil }
+        if forward { return current + 1 < count ? self[current + 1].start : nil }
+        if position - self[current].start > 3 || current == 0 { return self[current].start }
+        return self[current - 1].start
+    }
+
     /// Chapter starts as fractions of the duration, for ticks on a progress bar.
     func markers(duration: Double) -> [Double] {
         guard duration > 0 else { return [] }

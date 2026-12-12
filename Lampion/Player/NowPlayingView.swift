@@ -22,6 +22,13 @@ struct NowPlayingView: View {
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
+    /// Chapters, words or transcript in the cover's place; a button opens them full size.
+    @State private var pane: PlayerPane?
+
+    enum PlayerPane: Equatable {
+        case chapters, lyrics
+        case transcript(TranscriptLink)
+    }
 
     private var skipForward: Int { SkipSetting.forwardChoices.contains(storedForward) ? storedForward : 30 }
     private var skipBack: Int { SkipSetting.backChoices.contains(storedBack) ? storedBack : 15 }
@@ -54,6 +61,7 @@ struct NowPlayingView: View {
         }
         .onAppear { KeepAwake.shared.playerVisible = true }
         .onDisappear { KeepAwake.shared.playerVisible = false }
+        .onChange(of: model.player.item?.uri) { pane = keptPane }
         .task(id: model.player.item?.uri) {
             waveform = []
             guard let item = model.player.item, item.mediaType == .track else { return }
@@ -64,7 +72,7 @@ struct NowPlayingView: View {
     private func content(_ now: NowPlaying) -> some View {
         VStack(spacing: 24) {
             Spacer(minLength: 12)
-            artwork(now)
+            if let pane { paneCard(pane) } else { artwork(now) }
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
@@ -73,19 +81,19 @@ struct NowPlayingView: View {
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if model.player.item?.mediaType == .track {
-                        Button { showsLyrics = true } label: {
+                        Button { toggle(.lyrics) } label: {
                             Image(systemName: "quote.bubble").font(.title3)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(pane == .lyrics ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
                         .accessibilityLabel("Lyrics")
                     }
                     if let link = transcriptLink {
-                        Button { transcript = link } label: {
+                        Button { toggle(.transcript(link)) } label: {
                             Image(systemName: "text.quote").font(.title3)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(pane == .transcript(link) ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
                         .accessibilityLabel("Transcript")
                     }
                     if !now.isLive {
@@ -114,7 +122,6 @@ struct NowPlayingView: View {
         .padding(.bottom, 12)
     }
 
-    /// The queue keeps the episode as it was added; the feed may have learned of a transcript since.
     private var transcriptLink: TranscriptLink? {
         model.player.item.flatMap(model.transcriptLink(of:))
     }
@@ -162,13 +169,14 @@ struct NowPlayingView: View {
         }
     }
 
-    /// The current chapter; opens the chapter list.
+    /// The current chapter, opening the chapter list, with the way to the one before and after.
     @ViewBuilder
     private var chapterLine: some View {
         if let chapter = model.currentChapter() {
             let chapters = model.currentChapters
+            HStack(spacing: 2) {
             Button {
-                showsChapters = true
+                toggle(.chapters)
             } label: {
                 HStack(spacing: 8) {
                     Label(chapter.name, systemImage: "list.bullet.indent")
@@ -183,9 +191,107 @@ struct NowPlayingView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
-            .padding(.top, 4)
             .accessibilityHint("Shows all chapters")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if chapters.count > 1 {
+                chapterJump(chapters, forward: false)
+                chapterJump(chapters, forward: true)
+            }
+            }
+            .padding(.top, 4)
         }
+    }
+
+    private func chapterJump(_ chapters: [Chapter], forward: Bool) -> some View {
+        let target = chapters.jump(from: model.position, forward: forward)
+        return Button {
+            if let target { model.seek(to: target) }
+        } label: {
+            Image(systemName: forward ? "forward.end.fill" : "backward.end.fill")
+                .font(.subheadline)
+                .frame(width: 36, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(target == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.accent))
+        .disabled(target == nil)
+        .accessibilityLabel(forward ? Text("Next Chapter") : Text("Previous Chapter"))
+    }
+
+    private func toggle(_ shown: PlayerPane) {
+        withAnimation(.smooth(duration: 0.3)) { pane = pane == shown ? nil : shown }
+    }
+
+    /// What stays open when the next item plays: its words or chapters, where it has them.
+    private var keptPane: PlayerPane? {
+        guard let item = model.player.item else { return nil }
+        switch pane {
+        case .lyrics: return item.mediaType == .track ? .lyrics : nil
+        case .chapters: return model.currentChapters.isEmpty ? nil : .chapters
+        case .transcript: return transcriptLink.map(PlayerPane.transcript)
+        case nil: return nil
+        }
+    }
+
+    /// The pane in the cover's square, on the cover's color, with buttons to open it full size or close it.
+    private func paneCard(_ pane: PlayerPane) -> some View {
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                VStack(spacing: 0) {
+                    HStack(spacing: 10) {
+                        Group {
+                            switch pane {
+                            case .chapters: Text("Chapters")
+                            case .lyrics: Text("Lyrics")
+                            case .transcript: Text("Transcript")
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        Spacer()
+                        paneButton("arrow.up.left.and.arrow.down.right", "Open Full Size") {
+                            switch pane {
+                            case .chapters: showsChapters = true
+                            case .lyrics: showsLyrics = true
+                            case .transcript(let link): transcript = link
+                            }
+                        }
+                        paneButton("xmark", "Show Cover") { toggle(pane) }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    switch pane {
+                    case .chapters:
+                        ChaptersSheet(inline: true)
+                    case .lyrics:
+                        if let item = model.player.item {
+                            TranscriptSheet(title: "Lyrics", isLyrics: true, tint: glow, source: item.uri, inline: true) { await model.lyrics(of: item) }
+                        }
+                    case .transcript(let link):
+                        TranscriptSheet(link: link, episode: model.player.item, tint: glow, inline: true)
+                    }
+                }
+                .background {
+                    LinearGradient(colors: [glow.darkened(by: 0.45), glow.darkened(by: 0.75)], startPoint: .top, endPoint: .bottom)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .environment(\.colorScheme, .dark)
+            }
+            .padding(.horizontal, 8)
+            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+    }
+
+    private func paneButton(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 30, height: 30)
+                .background(.white.opacity(0.12), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
@@ -341,11 +447,11 @@ struct NowPlayingView: View {
 
     private var chaptersButton: some View {
         Button {
-            showsChapters = true
+            toggle(.chapters)
         } label: {
             Image(systemName: "list.bullet.indent")
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(model.currentChapters.isEmpty ? .tertiary : .secondary)
+                .foregroundStyle(model.currentChapters.isEmpty ? AnyShapeStyle(.tertiary) : pane == .chapters ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)

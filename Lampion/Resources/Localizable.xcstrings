@@ -2894,6 +2894,16 @@
         }
       }
     },
+    "Next Chapter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Kapitel"
+          }
+        }
+      }
+    },
     "Next Track": {
       "localizations": {
         "de": {
@@ -3310,6 +3320,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Link des Kapitels öffnen"
+          }
+        }
+      }
+    },
+    "Open Full Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groß öffnen"
           }
         }
       }
@@ -3850,6 +3870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zurück"
+          }
+        }
+      }
+    },
+    "Previous Chapter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voriges Kapitel"
           }
         }
       }
@@ -4510,6 +4540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle zeigen (%@)"
+          }
+        }
+      }
+    },
+    "Show Cover": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover zeigen"
           }
         }
       }

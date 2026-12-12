@@ -13,6 +13,8 @@ struct TranscriptSheet: View {
     let source: String
     /// The episode, whose inserted ads move the transcript's times.
     var episode: MediaItem?
+    /// Inside the player instead of a sheet: no header, smaller words, the player's own background.
+    var inline = false
     let load: () async throws -> Transcript?
     @State private var transcript: Transcript?
     @State private var failed = false
@@ -21,7 +23,7 @@ struct TranscriptSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            if !inline { header }
             Group {
                 if let transcript {
                     if transcript.cues.isEmpty {
@@ -42,8 +44,10 @@ struct TranscriptSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background {
-            LinearGradient(colors: [tint.darkened(by: 0.45), tint.darkened(by: 0.75), .black], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            if !inline {
+                LinearGradient(colors: [tint.darkened(by: 0.45), tint.darkened(by: 0.75), .black], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+            }
         }
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
@@ -160,7 +164,7 @@ struct TranscriptSheet: View {
                         .foregroundStyle(.white.opacity(0.5))
                 }
                 Text(verbatim: cue.text)
-                    .font(isLyrics ? .system(size: 30, weight: .bold) : .system(.title3, weight: .semibold))
+                    .font(isLyrics ? .system(size: inline ? 22 : 30, weight: .bold) : .system(inline ? .body : .title3, weight: .semibold))
                     .foregroundStyle(.white.opacity(!timed || isCurrent ? 1 : 0.32))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -177,8 +181,8 @@ struct TranscriptSheet: View {
 
 extension TranscriptSheet {
     /// An episode's transcript from the address its feed gives.
-    init(link: TranscriptLink, episode: MediaItem?, tint: Color = Theme.glow) {
-        self.init(title: "Transcript", tint: tint, source: link.url.absoluteString, episode: episode) {
+    init(link: TranscriptLink, episode: MediaItem?, tint: Color = Theme.glow, inline: Bool = false) {
+        self.init(title: "Transcript", tint: tint, source: link.url.absoluteString, episode: episode, inline: inline) {
             let (data, response) = try await URLSession.shared.data(from: link.url)
             guard ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { throw URLError(.badServerResponse) }
             return Transcript.parse(data, type: link.type)
