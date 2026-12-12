@@ -2074,6 +2074,16 @@
         }
       }
     },
+    "Hide Player": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player ausblenden"
+          }
+        }
+      }
+    },
     "Hide Status Bar": {
       "localizations": {
         "de": {
@@ -4480,6 +4490,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shownotes"
+          }
+        }
+      }
+    },
+    "Show Player": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player einblenden"
           }
         }
       }

@@ -11,11 +11,28 @@ struct MainTabView: View {
     @State private var asksSupport = false
     @Environment(\.requestReview) private var requestReview
     @State private var paths: [String: NavigationPath] = [:]
+    @AppStorage(PlayerPanel.wantedKey, store: ActiveProfile.defaults) private var wantsPanel = true
+    @State private var panelFits = false
+
+    private var showsPanel: Bool {
+        PlayerPanel.shows(fits: panelFits, wanted: wantsPanel, playing: model.nowPlaying != nil)
+    }
 
     var body: some View {
         @Bindable var model = model
-        tabs
-        .modifier(MiniPlayerPlacement())
+        HStack(spacing: 0) {
+            tabs
+                .modifier(MiniPlayerPlacement())
+            if showsPanel {
+                NowPlayingView()
+                    .frame(width: PlayerPanel.width)
+                    .overlay(alignment: .leading) { Divider().ignoresSafeArea() }
+                    .transition(.move(edge: .trailing))
+            }
+        }
+        .environment(\.playerPanelShown, showsPanel)
+        .animation(.smooth(duration: 0.3), value: showsPanel)
+        .onGeometryChange(for: Bool.self) { PlayerPanel.fits(width: $0.size.width, height: $0.size.height) } action: { panelFits = $0 }
         .onAppear { keepSelectionShown(); model.checkFeedback(asking: false) }
         .onChange(of: model.showsNowPlaying) { _, shown in if !shown { model.checkFeedback() } }
         .onChange(of: model.pendingAsk) { _, ask in
@@ -33,7 +50,8 @@ struct MainTabView: View {
             model.openingPage = nil
             show(page)
         }
-        .sheet(isPresented: $model.showsNowPlaying) {
+        // Beside the panel the same player would open twice.
+        .sheet(isPresented: Binding { model.showsNowPlaying && !showsPanel } set: { model.showsNowPlaying = $0 }) {
             NowPlayingView()
         }
         .sheet(isPresented: $showsSettings, onDismiss: { model.parentUnlocked = false }) {
@@ -166,6 +184,11 @@ struct MainTabView: View {
                         ProfileButton()
                     }
                     ToolbarItem(placement: .topBarTrailing) {
+                        if panelFits, model.nowPlaying != nil {
+                            Button(wantsPanel ? "Hide Player" : "Show Player", systemImage: "sidebar.right") { wantsPanel.toggle() }
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
                         AirPlayButton(usesTint: true)
                             .accessibilityLabel("Speaker")
                     }
@@ -193,17 +216,19 @@ struct MainTabView: View {
 private struct MiniPlayerPlacement: ViewModifier {
     @Environment(AppModel.self) private var model
 
+    @Environment(\.playerPanelShown) private var panelShown
+
     func body(content: Content) -> some View {
         if model.profile.isChild {
             content
         } else if #available(iOS 26.1, *) {
             // Switched off rather than left out, so the tabs keep their state when playing starts.
-            content.tabViewBottomAccessory(isEnabled: model.nowPlaying != nil) {
+            content.tabViewBottomAccessory(isEnabled: model.nowPlaying != nil && !panelShown) {
                 MiniPlayer()
             }
         } else if #available(iOS 26, *) {
             content.tabViewBottomAccessory {
-                if model.nowPlaying != nil { MiniPlayer() }
+                if model.nowPlaying != nil, !panelShown { MiniPlayer() }
             }
         } else {
             content
@@ -214,13 +239,14 @@ private struct MiniPlayerPlacement: ViewModifier {
 /// Before iOS 26, and always for children, the mini player floats above the tab bar.
 private struct LegacyMiniPlayerInset: ViewModifier {
     @Environment(AppModel.self) private var model
+    @Environment(\.playerPanelShown) private var panelShown
 
     func body(content: Content) -> some View {
         if #available(iOS 26, *), !model.profile.isChild {
             content
         } else {
             content.safeAreaInset(edge: .bottom) {
-                if model.nowPlaying != nil {
+                if model.nowPlaying != nil, !panelShown {
                     MiniPlayer()
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -231,4 +257,9 @@ private struct LegacyMiniPlayerInset: ViewModifier {
             }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The player stands beside the library, so the bar below gives way.
+    @Entry var playerPanelShown = false
 }

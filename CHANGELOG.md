@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Auf dem iPad im Querformat steht der Player als Panel rechts neben der Bibliothek, mit Cover, Steuerung, Kapiteln und Transkript; die Leiste unten entfällt dann. Ein Knopf oben blendet das Panel ein und aus, die Wahl bleibt je Profil erhalten.
 - Songtexte im Player, groß auf der Farbe des Covers: synchronisiert, wo möglich, die gesungene Zeile leuchtet und läuft mit, ein Tipp auf eine Zeile springt an die Stelle. Wer selbst blättert, kommt mit „Mitlesen“ zurück. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
 - Stimmverstärker und „Pausen kürzen“ für Podcasts, direkt im Tempo-Menü des Players: leise Stimmen werden lauter, Pausen laufen doppelt so schnell. Während eine Pause gekürzt wird, zeigt die Tempo-Anzeige live, wie schnell sie gerade läuft.
 - Bietet ein Podcast ein Transkript an, lässt es sich neben dem Titel im Player öffnen, im selben Stil wie die Songtexte; die gerade gesprochene Stelle ist hervorgehoben, läuft mit, und ein Tipp springt dorthin. Schon abonnierte Podcasts werden dafür einmal neu eingelesen.
