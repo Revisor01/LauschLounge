@@ -39,6 +39,7 @@ public actor LibraryTools: AssistantToolHandler {
 
     static let listed = 25
     static let listedTracks = 60
+    static let wishes = 40
 
     private let library: AssistantLibrary
     private var items: [String: MediaItem] = [:]
@@ -56,6 +57,14 @@ public actor LibraryTools: AssistantToolHandler {
             ]),
             tool("new_episodes", "Lists the newest episodes of the followed podcasts that are not yet heard to the end, newest first.", [:]),
             tool("music_of_the_day", "Lists albums, playlists and tracks the person has listened to lately and plays often.", [:]),
+            tool("find_tracks", "Checks tracks you have in mind against the person's library, all at once, and returns an ID for each one found.", [
+                "tracks": ["type": "array", "items": [
+                    "type": "object",
+                    "properties": ["artist": ["type": "string"], "title": ["type": "string"]],
+                    "required": ["artist", "title"],
+                    "additionalProperties": false
+                ], "description": "Up to 40 tracks by artist and title."]
+            ]),
             tool("library_overview", "Lists the genres and moods the person's music carries, as names for tracks_by_mood.", [:]),
             tool("tracks_by_mood", "Lists tracks carrying any of the given moods, shuffled, optionally within one genre.", [
                 "moods": ["type": "array", "items": ["type": "string"], "description": "Mood names from library_overview."],
@@ -88,6 +97,31 @@ public actor LibraryTools: AssistantToolHandler {
             return await listing(library.newEpisodes(), empty: "No new episodes.")
         case "music_of_the_day":
             return await listing(library.musicOfTheDay(), empty: "No music listened to lately.")
+        case "find_tracks":
+            guard case .array(let wanted)? = input["tracks"] else { return AssistantToolResult("tracks is missing.", isError: true) }
+            let pairs = wanted.prefix(Self.wishes).compactMap { wish -> (String, String)? in
+                guard let artist = wish["artist"]?.stringValue, let title = wish["title"]?.stringValue else { return nil }
+                return (artist, title)
+            }
+            let library = library
+            let found = await withTaskGroup(of: (Int, MediaItem?).self) { group in
+                for (index, pair) in pairs.enumerated() {
+                    group.addTask { (index, Self.match(pair.1, in: await library.search("\(pair.0) \(pair.1)", kind: .music))) }
+                }
+                var found = [MediaItem?](repeating: nil, count: pairs.count)
+                for await (index, item) in group { found[index] = item }
+                return found
+            }
+            var lines: [String] = []
+            for (pair, item) in zip(pairs, found) {
+                let label = "\(pair.0) – \(pair.1): "
+                if let item {
+                    lines.append(label + Self.line(id: register(item), item: item, state: await library.listeningState(of: item)))
+                } else {
+                    lines.append(label + "not in the library")
+                }
+            }
+            return AssistantToolResult(lines.joined(separator: "\n"))
         case "library_overview":
             let overview = await library.overview()
             guard !overview.genres.isEmpty || !overview.moods.isEmpty else { return AssistantToolResult("This library names no genres or moods.") }
@@ -141,6 +175,13 @@ public actor LibraryTools: AssistantToolHandler {
         ids[item.uri] = id
         items[id] = item
         return id
+    }
+
+    /// A track whose title holds the wanted one, else the first track found.
+    static func match(_ title: String, in found: [MediaItem]) -> MediaItem? {
+        let tracks = found.filter { $0.mediaType == .track }
+        let wanted = title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return tracks.first { $0.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).contains(wanted) } ?? tracks.first
     }
 
     static func line(id: String, item: MediaItem, state: ListeningState) -> String {

@@ -141,7 +141,14 @@ private actor FakeLibrary: AssistantLibrary {
     private(set) var askedMoods: [([String], String?)] = []
     let rock = MediaItem(itemId: "5", provider: "plex", name: "Satisfaction", uri: "plex://track/5", mediaType: .track, details: ItemDetails(genres: ["Pop/Rock"]))
 
-    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] { query == "Raabe" ? [song] : query == "Bel Ami" ? [album] : [] }
+    func search(_ query: String, kind: LibraryTools.Kind) async -> [MediaItem] {
+        switch query {
+        case "Raabe": [song]
+        case "Bel Ami": [album]
+        case "Max Raabe Kein Schwein ruft mich an": [album, song]
+        default: []
+        }
+    }
     func newEpisodes() async -> [MediaItem] { [episode] }
     func musicOfTheDay() async -> [MediaItem] { [song] }
     func listeningState(of item: MediaItem) async -> ListeningState { item == episode ? .inProgress(0.4) : .unplayed }
@@ -221,6 +228,16 @@ struct LibraryToolsTests {
         #expect(ClaudeModel(stored: nil) == .haiku)
     }
 
+    // Claude plant aus eigenem Musikwissen und prüft die Wunschliste in einem Schritt gegen die Bibliothek.
+    @Test func checksAWishListAgainstTheLibrary() async {
+        let tools = LibraryTools(library: FakeLibrary())
+        let result = await tools.run("find_tracks", input: ["tracks": [
+            ["artist": "Max Raabe", "title": "Kein Schwein ruft mich an"],
+            ["artist": "The Kinks", "title": "Lola"]
+        ]])
+        #expect(result.text == "Max Raabe – Kein Schwein ruft mich an: i1 · track · Kein Schwein ruft mich an\nThe Kinks – Lola: not in the library")
+    }
+
     @Test func refusesIDsNoToolReturned() async {
         let library = FakeLibrary()
         let tools = LibraryTools(library: library)
@@ -234,7 +251,7 @@ struct LibraryToolsTests {
 
     @Test func everyToolIsStrictAndClosed() {
         let tools = LibraryTools(library: FakeLibrary())
-        #expect(tools.definitions.count == 9)
+        #expect(tools.definitions.count == 10)
         for definition in tools.definitions {
             #expect(definition["strict"] == true)
             #expect(definition["input_schema"]?["additionalProperties"] == false)
