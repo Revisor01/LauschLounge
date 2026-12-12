@@ -2,7 +2,7 @@
 
 Projektanweisungen, Übergaben, Planung und Betriebswissen zu diesem Repository
 liegen nicht hier, sondern in der Werkstatt des Autors: im privaten Repository
-`Revisor01/werkstatt`, Ordner `lampion/` (GitHub-Name in Kleinbuchstaben). Vor
+`Revisor01/werkstatt`, Ordner `lauschlounge/` (GitHub-Name in Kleinbuchstaben). Vor
 der Arbeit dort `CLAUDE.md` und `HANDOFF.md` lesen, am Ende `HANDOFF.md`
 fortschreiben. Notizen, Übergaben, Pläne und Audits kommen dorthin, nie in
 dieses Repository.
