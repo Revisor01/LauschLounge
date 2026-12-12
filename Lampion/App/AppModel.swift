@@ -167,8 +167,9 @@ final class AppModel {
         radio.cloud = cloud
         cloud.local = { [weak self] in self?.localCloudState() ?? CloudState() }
         cloud.apply = { [weak self] state in self?.applyCloud(state) }
-        Task { [feeds, cloud] in
+        Task { [weak self, feeds, cloud] in
             await feeds.load()
+            self?.dropHeardFromPlayer()
             cloud.start()
         }
         if let snapshot = queueStore.load(QueueSnapshot.self, key: Self.queueKey) { player.restore(snapshot) }
@@ -211,6 +212,7 @@ final class AppModel {
             Task { await feeds.subscribe(entries, reportsToCloud: false) }
         }
         feeds.applyStates(state.episodes.compactMapValues(\.value))
+        dropHeardFromPlayer()
         let removed = Set(state.stations.filter { $0.value.isRemoved }.map(\.key))
         radio.applyFavorites(state.favoriteStations, removed: removed)
         let before = bookmarks
@@ -553,16 +555,24 @@ final class AppModel {
         return item.remainingSeconds(storedState(of: item))
     }
 
+    /// A row restored at launch or an episode finished on another device may meanwhile be heard to the end.
+    private func dropHeardFromPlayer() {
+        guard let item = player.item, item.listeningState(storedState(of: item)).isFinished else { return }
+        player.markedHeard(item.uri)
+    }
+
     /// Marks every episode of a followed podcast as heard.
     func markAllPlayed(_ episodes: [MediaItem]) {
         let open = episodes.filter { $0.provider == LocalFeed.provider && !listeningState(of: $0).isFinished }
         guard !open.isEmpty else { return }
         feeds.setState(PlayState(resumePositionMs: 0, fullyPlayed: true), for: open.map(\.uri))
+        for episode in open { player.markedHeard(episode.uri) }
         removeHeardDownloads()
     }
 
     func setPlayed(_ played: Bool, for item: MediaItem) {
         defer { if played { removeHeardDownloads() } }
+        if played { player.markedHeard(item.uri) }
         let state = PlayState(resumePositionMs: 0, fullyPlayed: played)
         switch item.provider {
         case LocalFeed.provider: feeds.setState(state, for: item.uri)

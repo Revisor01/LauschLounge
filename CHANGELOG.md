@@ -171,6 +171,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Eine als gehört markierte Folge, die noch pausiert im Player lag, kam beim nächsten Start halb gehört zurück. Jetzt verlässt sie den Player, und auch eine laufende Folge macht die Markierung nicht mehr rückgängig.
 - Die App stürzte manchmal kurz nach dem Wechsel des Profils ab, wenn noch neue Folgen des vorigen Profils geladen werden sollten.
 - Transkripte mancher Podcasts, etwa von Podigee, erschienen leer; sie werden jetzt gelesen und laufen mit.
 - Gehört-Markierungen von Podcastfolgen konnten beim Start der App verloren gehen, etwa wenn die Wiedergabe schon lief, bevor die gespeicherten Stände gelesen waren. Jetzt werden frühe Änderungen dazugelegt statt die Markierungen zu ersetzen, und eine unlesbare Datei wird aufbewahrt statt überschrieben.

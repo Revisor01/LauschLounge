@@ -653,6 +653,17 @@ final class PhonePlayer {
         onChange?()
     }
 
+    /// The item was marked heard elsewhere: its position must not report it unheard again.
+    func markedHeard(_ uri: String) {
+        switch MarkedHeard.action(isCurrent: entry?.item.uri == uri, isPlaying: isPlaying) {
+        case .ignore: return
+        case .keepPlaying: heardAt = heardAt ?? position
+        case .clear:
+            heardAt = heardAt ?? position
+            stop()
+        }
+    }
+
     // MARK: Events
 
     private func rangesChanged(_ ranges: [ClosedRange<Double>], at offset: Double, of item: AVPlayerItem) {

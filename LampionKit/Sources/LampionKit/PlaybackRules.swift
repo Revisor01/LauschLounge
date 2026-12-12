@@ -283,3 +283,15 @@ public struct InterruptionResume: Sendable, Equatable {
         return interruption && systemPaused && mayResume
     }
 }
+
+/// What the player does when its own item is marked heard from outside, so its position does not undo the mark.
+public enum MarkedHeard: Equatable, Sendable {
+    case ignore
+    case keepPlaying
+    case clear
+
+    public static func action(isCurrent: Bool, isPlaying: Bool) -> MarkedHeard {
+        guard isCurrent else { return .ignore }
+        return isPlaying ? .keepPlaying : .clear
+    }
+}
