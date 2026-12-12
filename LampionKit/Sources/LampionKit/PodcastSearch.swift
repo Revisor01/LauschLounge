@@ -32,7 +32,7 @@ public enum PodcastSearch {
         ]
         guard let url = components.url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("Lampion", forHTTPHeaderField: "User-Agent")
+        request.setValue("Lausch Lounge", forHTTPHeaderField: "User-Agent")
         return request
     }
 

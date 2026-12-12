@@ -51,7 +51,7 @@ public enum LRCLib {
         parts.queryItems = query
         guard let url = parts.url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue("Lampion/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("LauschLounge/1.0", forHTTPHeaderField: "User-Agent")
         return request
     }
 

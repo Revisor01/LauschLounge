@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// What Lampion keeps on this iPhone, per kind of media, with its settings and a way to remove each part.
+/// What Lausch Lounge keeps on this iPhone, per kind of media, with its settings and a way to remove each part.
 struct StorageView: View {
     @Environment(AppModel.self) private var model
     @State private var listsBytes: Int64?

@@ -48,7 +48,7 @@ struct ListeningServicesTests {
         let info = try #require(metadata["additional_info"] as? [String: Any])
         #expect(info["duration_ms"] as? Int == 191_600)
         #expect(info["tracknumber"] as? Int == 3)
-        #expect(info["submission_client"] as? String == "Lampion")
+        #expect(info["submission_client"] as? String == "Lausch Lounge")
     }
 
     @Test func listenBrainzPlayingNowHasNoTime() throws {

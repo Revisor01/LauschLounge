@@ -1,6 +1,6 @@
 import Foundation
 
-/// Jellyfin servers; Lampion takes their music.
+/// Jellyfin servers; Lausch Lounge takes their music.
 public enum Jellyfin {
     public static let provider = "jellyfin"
     static let ticksPerSecond = 10_000_000.0
@@ -42,7 +42,7 @@ public enum Jellyfin {
     /// The header Jellyfin reads to know the client and, once signed in, the user.
     static func authorization(deviceId: String, token: String?) -> String {
         var parts = [
-            #"Client="Lampion""#, #"Device="iPhone""#, #"DeviceId="\#(deviceId)""#, #"Version="1""#,
+            #"Client="Lausch Lounge""#, #"Device="iPhone""#, #"DeviceId="\#(deviceId)""#, #"Version="1""#,
         ]
         if let token { parts.append(#"Token="\#(token)""#) }
         return "MediaBrowser " + parts.joined(separator: ", ")

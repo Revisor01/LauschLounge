@@ -2,7 +2,7 @@ import Foundation
 
 /// Signing in with plex.tv and loading tracks straight from a Plex server; the music server only streams them.
 public enum Plex {
-    public static let product = "Lampion"
+    public static let product = "Lausch Lounge"
 
     /// The headers plex.tv expects from every app; the identifier stays the same for this installation.
     public static func headers(clientId: String, token: String? = nil) -> [String: String] {

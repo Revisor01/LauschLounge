@@ -20,7 +20,7 @@ struct SubsonicTests {
         #expect(parts["s"] == "c19b2d")
         #expect(parts["u"] == "anna")
         #expect(parts["v"] == "1.16.1")
-        #expect(parts["c"] == "Lampion")
+        #expect(parts["c"] == "Lausch Lounge")
         #expect(parts["f"] == "json")
         #expect(parts["p"] == nil)
         #expect(url?.absoluteString.contains("geheim") == false)
@@ -43,7 +43,7 @@ struct SubsonicTests {
         #expect(parts["s"] == nil)
         #expect(parts["p"] == nil)
         #expect(parts["v"] == "1.16.1")
-        #expect(parts["c"] == "Lampion")
+        #expect(parts["c"] == "Lausch Lounge")
         #expect(parts["f"] == "json")
     }
 

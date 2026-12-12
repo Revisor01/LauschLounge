@@ -32,7 +32,7 @@ final class PlexLink {
     private static let addressesKey = "plex.addresses"
     private static let accountNameKey = "plex.accountName"
 
-    /// Stays the same for this installation, so plex.tv lists Lampion as one device.
+    /// Stays the same for this installation, so plex.tv lists Lausch Lounge as one device.
     let clientId: String
 
     init() {

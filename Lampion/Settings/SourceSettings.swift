@@ -251,7 +251,7 @@ struct SignInMethodPicker: View {
     }
 }
 
-/// Plex: signed in once at plex.tv, Lampion never sees the password.
+/// Plex: signed in once at plex.tv, Lausch Lounge never sees the password.
 struct PlexSettingsSection: View {
     @Environment(AppModel.self) private var model
 

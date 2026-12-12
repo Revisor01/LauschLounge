@@ -6,7 +6,7 @@ public enum Subsonic {
     public static let provider = "subsonic"
     /// The oldest version that knows token login and the ID3 lists.
     static let apiVersion = "1.16.1"
-    static let clientName = "Lampion"
+    static let clientName = "Lausch Lounge"
 
     /// One page of albums; the server does not count the whole list, so a full page means there may be more.
     public struct Page: Sendable, Equatable {

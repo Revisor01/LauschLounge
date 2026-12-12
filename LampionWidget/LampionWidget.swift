@@ -4,7 +4,7 @@ import CoreImage
 import AppIntents
 import LampionKit
 
-/// Widgets and controls of Lampion.
+/// Widgets and controls of Lausch Lounge.
 @main
 struct LampionWidgetBundle: WidgetBundle {
     var body: some Widget {

@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 import LampionKit
 
-/// Entry point of Lampion.
+/// Entry point of Lausch Lounge.
 @main
 struct LampionApp: App {
     @State private var session = ProfileSession.shared

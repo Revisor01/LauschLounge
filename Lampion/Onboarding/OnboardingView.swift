@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// First run: what Lampion is, then the sources to connect; each can wait for Settings.
+/// First run: what Lausch Lounge is, then the sources to connect; each can wait for Settings.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
 

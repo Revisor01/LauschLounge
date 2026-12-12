@@ -96,7 +96,7 @@ public struct FeedFetcher: Sendable {
         var request = URLRequest(url: feed)
         // Some feeds are many megabytes without compression and take half a minute.
         request.timeoutInterval = 120
-        request.setValue("Lampion", forHTTPHeaderField: "User-Agent")
+        request.setValue("Lausch Lounge", forHTTPHeaderField: "User-Agent")
         request.setValue("application/rss+xml, application/xml;q=0.9, */*;q=0.8", forHTTPHeaderField: "Accept")
         if let etag = validators?.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         if let lastModified = validators?.lastModified { request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since") }

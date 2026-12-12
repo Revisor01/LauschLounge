@@ -169,7 +169,7 @@ struct PlexMusicTests {
     @Test func smallerDownloadAsksTheTranscoderForMP3() throws {
         let track = try Plex.page(from: fixture("plex_album_tracks")).items[1]
         let url = try #require(client.transcodedDownloadURL(for: track, session: "s-1"))
-        #expect(url.absoluteString == "http://192.0.2.10:32400/music/:/transcode/universal/start.mp3?path=%2Flibrary%2Fmetadata%2F115098&mediaIndex=0&partIndex=0&protocol=http&directPlay=0&directStream=0&session=s-1&X-Plex-Client-Identifier=c&X-Plex-Product=Lampion&X-Plex-Platform=iOS&X-Plex-Token=tok-1")
+        #expect(url.absoluteString == "http://192.0.2.10:32400/music/:/transcode/universal/start.mp3?path=%2Flibrary%2Fmetadata%2F115098&mediaIndex=0&partIndex=0&protocol=http&directPlay=0&directStream=0&session=s-1&X-Plex-Client-Identifier=c&X-Plex-Product=Lausch%20Lounge&X-Plex-Platform=iOS&X-Plex-Token=tok-1")
     }
 
     @Test func noTranscodedDownloadForOtherItems() throws {

@@ -4,7 +4,7 @@ import Foundation
 public enum RadioBrowser {
     /// Mirrors tried in order; the directory asks apps to spread load over its servers rather than pin one.
     public static let defaultHosts = ["de1.api.radio-browser.info", "de2.api.radio-browser.info", "all.api.radio-browser.info"]
-    public static let userAgent = "Lampion"
+    public static let userAgent = "Lausch Lounge"
     public static let provider = "radio"
 
     /// How a station list is ranked.

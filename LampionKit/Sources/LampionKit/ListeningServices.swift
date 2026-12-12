@@ -25,7 +25,7 @@ public enum ListenBrainz {
 
     /// A listen once it counts, or the track playing now when no time is given.
     public static func submitRequest(token: String, track: ScrobbleTrack, listenedAt: Date?, base: URL = base) -> URLRequest {
-        var info: [String: Any] = ["submission_client": "Lampion", "media_player": "Lampion"]
+        var info: [String: Any] = ["submission_client": "Lausch Lounge", "media_player": "Lausch Lounge"]
         if let duration = track.duration { info["duration_ms"] = Int(duration * 1000) }
         if let number = track.trackNumber { info["tracknumber"] = number }
         var metadata: [String: Any] = ["artist_name": track.artist, "track_name": track.title, "additional_info": info]

@@ -24,7 +24,7 @@ struct JellyfinTests {
     }
 
     @Test func headerNamesClientAndToken() {
-        #expect(Jellyfin.authorization(deviceId: "dev-1", token: nil) == #"MediaBrowser Client="Lampion", Device="iPhone", DeviceId="dev-1", Version="1""#)
+        #expect(Jellyfin.authorization(deviceId: "dev-1", token: nil) == #"MediaBrowser Client="Lausch Lounge", Device="iPhone", DeviceId="dev-1", Version="1""#)
         #expect(Jellyfin.authorization(deviceId: "dev-1", token: "tok-1").hasSuffix(#", Token="tok-1""#))
     }
 

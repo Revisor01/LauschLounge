@@ -79,7 +79,7 @@ struct RadioBrowserTests {
     @Test func requestsCarryQueryAndUserAgent() {
         let search = RadioBrowser.searchRequest(name: "NDR 2", limit: 20)
         #expect(search.url?.absoluteString == "https://de1.api.radio-browser.info/json/stations/search?name=NDR%202&hidebroken=true&order=votes&reverse=true&limit=20&offset=0")
-        #expect(search.value(forHTTPHeaderField: "User-Agent") == "Lampion")
+        #expect(search.value(forHTTPHeaderField: "User-Agent") == "Lausch Lounge")
 
         let top = RadioBrowser.topRequest(countryCode: "de", by: .clicks, limit: 10, host: "de2.api.radio-browser.info")
         #expect(top.url?.absoluteString == "https://de2.api.radio-browser.info/json/stations/search?countrycode=DE&hidebroken=true&order=clickcount&reverse=true&limit=10")
@@ -93,7 +93,7 @@ struct RadioBrowserTests {
         let click = RadioBrowser.clickRequest(uuid: "9e3b0f8e-95d3-11e9-a605-52543be04c81")
         #expect(click.url?.absoluteString == "https://de1.api.radio-browser.info/json/url/9e3b0f8e-95d3-11e9-a605-52543be04c81")
         #expect(click.httpMethod == "GET")
-        #expect(click.value(forHTTPHeaderField: "User-Agent") == "Lampion")
+        #expect(click.value(forHTTPHeaderField: "User-Agent") == "Lausch Lounge")
     }
 
     @Test func clickAnswerCarriesTheStream() throws {

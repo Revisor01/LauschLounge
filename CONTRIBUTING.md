@@ -11,7 +11,7 @@ Fehlermeldungen, Vorschläge und Pull Requests sind willkommen.
   `[Unreleased]`.
 - Commits nach [Conventional Commits](https://www.conventionalcommits.org/de/),
   auf Deutsch oder Englisch.
-- Beiträge stehen unter derselben Lizenz wie Lampion (AGPL-3.0).
+- Beiträge stehen unter derselben Lizenz wie Lausch Lounge (AGPL-3.0).
 
 ---
 
@@ -25,4 +25,4 @@ Bug reports, suggestions and pull requests are welcome.
   users notice go into `CHANGELOG.md` under `[Unreleased]`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/),
   in English or German.
-- Contributions are licensed under the same license as Lampion (AGPL-3.0).
+- Contributions are licensed under the same license as Lausch Lounge (AGPL-3.0).
