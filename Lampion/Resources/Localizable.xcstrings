@@ -954,6 +954,16 @@
         }
       }
     },
+    "Chapter Notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitelnotizen"
+          }
+        }
+      }
+    },
     "Chapter time shows the chapter playing in the player, on the lock screen and in CarPlay instead of the whole book. Without the slider on the lock screen, nobody jumps by accident.": {
       "localizations": {
         "de": {
@@ -3394,6 +3404,16 @@
         }
       }
     },
+    "Opens the transcript to read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet das Transkript zum Lesen"
+          }
+        }
+      }
+    },
     "Order": {
       "localizations": {
         "de": {
@@ -3990,6 +4010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erreichbar"
+          }
+        }
+      }
+    },
+    "Read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen"
           }
         }
       }

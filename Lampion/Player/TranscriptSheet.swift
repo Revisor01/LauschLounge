@@ -62,10 +62,22 @@ struct TranscriptSheet: View {
         }
     }
 
+    /// Follows the player only for what plays; another episode's transcript is just read.
+    private var playsAlong: Bool { episode.map { model.isCurrent($0) } ?? true }
+
     /// What plays, small, with the way out beside it.
     private var header: some View {
         HStack(spacing: 12) {
-            if let now = model.nowPlaying {
+            if !playsAlong, let episode {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: episode.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                    Text(title)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } else if let now = model.nowPlaying {
                 ArtworkView(url: now.artwork, mediaType: now.mediaType, cornerRadius: 6)
                     .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
@@ -99,11 +111,12 @@ struct TranscriptSheet: View {
     private func lines(_ transcript: Transcript) -> some View {
         ScrollViewReader { proxy in
             TimelineView(.periodic(from: .now, by: 0.25)) { context in
-                let current = transcript.isTimed ? transcript.cue(at: model.livePosition(at: context.date)) : nil
+                let timed = transcript.isTimed && playsAlong
+                let current = timed ? transcript.cue(at: model.livePosition(at: context.date)) : nil
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: isLyrics ? 26 : 18) {
                         ForEach(transcript.cues) { cue in
-                            line(cue, current: current, timed: transcript.isTimed)
+                            line(cue, current: current, timed: timed)
                                 .id(cue.id)
                         }
                     }
@@ -125,7 +138,7 @@ struct TranscriptSheet: View {
                     if let id = current?.id { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.35)) }
                 }
                 .overlay(alignment: .bottom) {
-                    if transcript.isTimed, !follows {
+                    if timed, !follows {
                         Button {
                             follows = true
                             if let id = current?.id {
@@ -175,7 +188,7 @@ struct TranscriptSheet: View {
             .animation(.spring(duration: 0.4), value: isCurrent)
         }
         .buttonStyle(.plain)
-        .disabled(cue.start == nil)
+        .disabled(cue.start == nil || !timed)
     }
 }
 

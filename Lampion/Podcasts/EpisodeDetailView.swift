@@ -8,6 +8,8 @@ struct EpisodeDetailView: View {
     let podcast: MediaItem
     @State private var full: MediaItem?
     @State private var notes: AttributedString?
+    /// A transcript opened to read, whether or not the episode plays.
+    @State private var reading: TranscriptLink?
 
     private var item: MediaItem { full ?? episode }
 
@@ -88,6 +90,7 @@ struct EpisodeDetailView: View {
             }
         }
         .task(id: item.uri) { await model.loadChapters(of: item) }
+        .sheet(item: $reading) { TranscriptSheet(link: $0, episode: item) }
         .task(id: model.showNotes(of: item)) {
             notes = model.showNotes(of: item).map(ShowNotes.attributed)
         }
@@ -117,15 +120,24 @@ struct EpisodeDetailView: View {
             SpokenActionRow(item: item, podcast: podcast, showsTime: true)
             let heard = model.history.entry(for: item.uri)
             let bytes = model.downloads.record(for: item)?.bytes ?? item.details.bytes
-            let chapters = model.chapters(of: item).count
-            let transcript = model.transcriptLink(of: item) != nil
-            if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil || chapters > 0 || transcript {
+            let chapterList = model.chapters(of: item)
+            let chapters = chapterList.count
+            let noted = model.chapterNotes(of: item, chapters: chapterList).compactMap { $0 }.count
+            let transcript = model.transcriptLink(of: item)
+            if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil || chapters > 0 || transcript != nil {
                 FactRow {
                     if let number = item.trackNumber { FactTile(label: "Episode", value: String(number)) }
                     if let season = item.discNumber { FactTile(label: "Season", value: String(season)) }
                     if let bytes, bytes > 0 { FactTile(label: "Size", value: formatBytes(bytes)) }
                     if chapters > 0 { FactTile(label: "Chapters", value: String(chapters)) }
-                    if transcript { FactTile(label: "Transcript", value: String(localized: "Available")) }
+                    if noted > 0 { FactTile(label: "Chapter Notes", value: String(noted)) }
+                    if let transcript {
+                        Button { reading = transcript } label: {
+                            FactTile(label: "Transcript", value: String(localized: "Read"), link: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens the transcript to read")
+                    }
                     if let heard {
                         if heard.finishes > 0 { FactTile(label: "Heard", value: "\(heard.finishes)×") }
                         FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
