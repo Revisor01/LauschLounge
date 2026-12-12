@@ -15,6 +15,7 @@ final class PlexMusicStore {
     @ObservationIgnored private let link: PlexLink
     /// Where an artist was seen, so its albums are asked for in the right library.
     @ObservationIgnored private var artistLibrary: [String: String] = [:]
+    @ObservationIgnored private var tagsSeen: [String: [Plex.Tag]] = [:]
 
     private static let librariesKey = "plex.libraries"
     private static let hiddenKey = "plex.libraries.hidden"
@@ -70,6 +71,41 @@ final class PlexMusicStore {
 
     func similarTracks(to item: MediaItem) async throws -> [MediaItem] {
         try await link.musicClient().similarTracks(to: item)
+    }
+
+    /// The moods or genres across the shown libraries, each name once.
+    func tags(_ kind: Plex.TagKind) async -> [String] {
+        var names: [String] = []
+        for library in enabled {
+            for tag in await tags(kind, in: library.key) where !names.contains(tag.title) { names.append(tag.title) }
+        }
+        return names.sorted()
+    }
+
+    /// Tracks with any of the moods from every shown library; a library without the genre is left out.
+    func tracks(moods: [String], genre: String?) async -> [MediaItem] {
+        guard let client = try? await link.musicClient() else { return [] }
+        let wanted = Set(moods.map { $0.lowercased() })
+        var found: [MediaItem] = []
+        for library in enabled {
+            let keys = await tags(.mood, in: library.key).filter { wanted.contains($0.title.lowercased()) }.map(\.key)
+            guard !keys.isEmpty else { continue }
+            var genreKey: String?
+            if let genre {
+                genreKey = await tags(.genre, in: library.key).first { $0.title.lowercased() == genre.lowercased() }?.key
+                if genreKey == nil { continue }
+            }
+            found += (try? await client.tracks(section: library.key, moods: keys, genre: genreKey)) ?? []
+        }
+        return found
+    }
+
+    private func tags(_ kind: Plex.TagKind, in section: String) async -> [Plex.Tag] {
+        let key = "\(section)|\(kind.rawValue)"
+        if let known = tagsSeen[key] { return known }
+        guard let found = try? await link.musicClient().tags(section: section, kind: kind) else { return [] }
+        tagsSeen[key] = found
+        return found
     }
 
     func rate(_ item: MediaItem, rating: Double?) async throws {

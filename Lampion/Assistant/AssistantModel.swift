@@ -129,6 +129,23 @@ final class AssistantBridge: AssistantLibrary {
         app?.listeningState(of: item) ?? .unplayed
     }
 
+    func overview() async -> LibraryTools.Overview {
+        guard let app, app.showsMusic else { return LibraryTools.Overview(genres: [], moods: []) }
+        async let genres = app.plexMusic.tags(.genre)
+        async let moods = app.plexMusic.tags(.mood)
+        return await LibraryTools.Overview(genres: genres, moods: moods)
+    }
+
+    func tracks(moods: [String], genre: String?) async -> [MediaItem] {
+        guard let app, app.showsMusic else { return [] }
+        return await app.plexMusic.tracks(moods: moods, genre: genre)
+    }
+
+    func similar(to item: MediaItem) async -> [MediaItem] {
+        guard let app, item.mediaType == .track else { return [] }
+        return await app.similarTracks(to: item) ?? []
+    }
+
     func tracks(of item: MediaItem) async -> [MediaItem] {
         guard let app, [.album, .playlist, .artist].contains(item.mediaType) else { return [] }
         return (try? await app.music.tracks(of: item)) ?? []

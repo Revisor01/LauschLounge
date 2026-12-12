@@ -8,6 +8,12 @@ public protocol AssistantLibrary: Sendable {
     /// Music the person has been listening to, as material for today.
     func musicOfTheDay() async -> [MediaItem]
     func listeningState(of item: MediaItem) async -> ListeningState
+    /// The genres and moods the music carries.
+    func overview() async -> LibraryTools.Overview
+    /// Tracks with any of the moods, within the genre if given, shuffled.
+    func tracks(moods: [String], genre: String?) async -> [MediaItem]
+    /// Tracks that sound like this one, nearest first.
+    func similar(to item: MediaItem) async -> [MediaItem]
     /// The tracks of an album or playlist, or an artist's most played.
     func tracks(of item: MediaItem) async -> [MediaItem]
     /// Plays the items in this order; albums and playlists play whole. Returns how many started.
@@ -18,6 +24,16 @@ public protocol AssistantLibrary: Sendable {
 public actor LibraryTools: AssistantToolHandler {
     public enum Kind: String, CaseIterable, Sendable { case any, music, audiobook, podcast }
     public enum Mode: String, CaseIterable, Sendable { case now, next, last }
+
+    public struct Overview: Sendable, Equatable {
+        public let genres: [String]
+        public let moods: [String]
+
+        public init(genres: [String], moods: [String]) {
+            self.genres = genres
+            self.moods = moods
+        }
+    }
 
     static let listed = 25
     static let listedTracks = 60
@@ -38,6 +54,14 @@ public actor LibraryTools: AssistantToolHandler {
             ]),
             tool("new_episodes", "Lists the newest episodes of the followed podcasts that are not yet heard to the end, newest first.", [:]),
             tool("music_of_the_day", "Lists albums, playlists and tracks the person has listened to lately and plays often.", [:]),
+            tool("library_overview", "Lists the genres and moods the person's music carries, as names for tracks_by_mood.", [:]),
+            tool("tracks_by_mood", "Lists tracks carrying any of the given moods, shuffled, optionally within one genre.", [
+                "moods": ["type": "array", "items": ["type": "string"], "description": "Mood names from library_overview."],
+                "genre": ["type": "string", "description": "A genre name from library_overview, or empty for any."]
+            ]),
+            tool("similar_tracks", "Lists tracks that sound like the given track, nearest first, for smooth transitions.", [
+                "id": ["type": "string", "description": "ID of a track."]
+            ]),
             tool("list_tracks", "Lists the tracks of an album, a playlist or an artist by its ID, to pick single tracks from.", [
                 "id": ["type": "string", "description": "ID of an album, playlist or artist."]
             ]),
@@ -58,6 +82,20 @@ public actor LibraryTools: AssistantToolHandler {
             return await listing(library.newEpisodes(), empty: "No new episodes.")
         case "music_of_the_day":
             return await listing(library.musicOfTheDay(), empty: "No music listened to lately.")
+        case "library_overview":
+            let overview = await library.overview()
+            guard !overview.genres.isEmpty || !overview.moods.isEmpty else { return AssistantToolResult("This library names no genres or moods.") }
+            return AssistantToolResult("Genres: \(overview.genres.joined(separator: ", "))\nMoods: \(overview.moods.joined(separator: ", "))")
+        case "tracks_by_mood":
+            guard case .array(let names)? = input["moods"] else { return AssistantToolResult("moods is missing.", isError: true) }
+            let genre = input["genre"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+            let found = await library.tracks(moods: names.compactMap(\.stringValue), genre: genre)
+            return await listing(found, empty: "No tracks with these moods. Use names from library_overview.", limit: Self.listedTracks)
+        case "similar_tracks":
+            guard let id = input["id"]?.stringValue, let item = items[id] else {
+                return AssistantToolResult("Unknown ID. Use an ID a tool returned.", isError: true)
+            }
+            return await listing(library.similar(to: item), empty: "Nothing sounds like \(item.name).")
         case "list_tracks":
             guard let id = input["id"]?.stringValue, let item = items[id] else {
                 return AssistantToolResult("Unknown ID. Use an ID a tool returned.", isError: true)
@@ -98,6 +136,7 @@ public actor LibraryTools: AssistantToolHandler {
         var parts = [id, item.mediaType.rawValue, item.name]
         if !item.subtitle.isEmpty { parts.append(item.subtitle) }
         if item.mediaType == .track, let album = item.album?.name, !album.isEmpty { parts.append(album) }
+        if !item.details.genres.isEmpty { parts.append(item.details.genres.prefix(2).joined(separator: "/")) }
         if let released = item.released { parts.append(released.formatted(.iso8601.year().month().day())) }
         if let duration = item.duration, duration > 0 { parts.append("\(Int((duration / 60).rounded())) min") }
         switch state {

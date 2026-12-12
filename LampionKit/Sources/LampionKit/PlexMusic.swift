@@ -4,6 +4,42 @@ public extension Plex {
     /// Asks for the audio streams too, because only they carry the measured loudness.
     static let withStreams = ["includeElements": "Stream"]
 
+    /// A mood or genre the server's music carries, with the key its filters take.
+    struct Tag: Sendable, Equatable, Codable {
+        public let key: String
+        public let title: String
+
+        public init(key: String, title: String) {
+            self.key = key
+            self.title = title
+        }
+    }
+
+    enum TagKind: String, Sendable { case mood, genre }
+
+    /// Entries without a key cannot filter and are left out.
+    static func tags(from data: Data) throws -> [Tag] {
+        struct Entry: Decodable {
+            let key: String?
+            let title: String?
+            enum CodingKeys: String, CodingKey { case key, title }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                key = try? c.decodeLenientString(forKey: .key)
+                title = try? c.decodeIfPresent(String.self, forKey: .title)
+            }
+        }
+        struct Response: Decodable {
+            struct Container: Decodable { let Directory: [Lossy<Entry>]? }
+            let MediaContainer: Container
+        }
+        let entries = try JSONDecoder().decode(Response.self, from: data).MediaContainer.Directory ?? []
+        return entries.compactMap { entry in
+            guard let key = entry.value?.key, let title = entry.value?.title, !title.isEmpty else { return nil }
+            return Tag(key: key, title: title)
+        }
+    }
+
     /// A library of the server; only music libraries are browsed.
     struct Section: Sendable, Equatable, Identifiable, Codable {
         public let key: String
@@ -134,6 +170,28 @@ public struct PlexMusicClient: Sendable {
             ? try await load("/library/sections/\(section)/all", ["type": "10", "artist.id": ratingKey, "sort": "ratingCount:desc"].merging(Plex.withStreams) { $1 }, start: 0, size: size)
             : try await load("/library/metadata/\(ratingKey)/allLeaves", Plex.withStreams, start: 0, size: size)
         return try Plex.page(from: data).items
+    }
+
+    /// The moods or genres the tracks of a library carry.
+    public func tags(section: String, kind: Plex.TagKind) async throws -> [Plex.Tag] {
+        guard let request = tagsRequest(section: section, kind: kind) else { throw MAError.unexpectedResponse }
+        return try Plex.tags(from: try await send(request))
+    }
+
+    func tagsRequest(section: String, kind: Plex.TagKind) -> URLRequest? {
+        request("/library/sections/\(section)/\(kind.rawValue)", ["type": "10"])
+    }
+
+    /// Tracks carrying any of the moods, within a genre if given, shuffled by the server.
+    public func tracks(section: String, moods: [String], genre: String?, size: Int = 50) async throws -> [MediaItem] {
+        guard let request = moodTracksRequest(section: section, moods: moods, genre: genre, size: size) else { throw MAError.unexpectedResponse }
+        return try Plex.page(from: try await send(request)).items
+    }
+
+    func moodTracksRequest(section: String, moods: [String], genre: String?, size: Int) -> URLRequest? {
+        var parameters = ["type": "10", "mood": moods.joined(separator: ","), "sort": "random"].merging(Plex.withStreams) { $1 }
+        if let genre { parameters["genre"] = genre }
+        return request("/library/sections/\(section)/all", parameters, start: 0, size: size)
     }
 
     public func playlists(start: Int = 0, size: Int = 100) async throws -> Plex.Page {

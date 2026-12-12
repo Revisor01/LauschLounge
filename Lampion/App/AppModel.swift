@@ -1161,7 +1161,7 @@ final class AppModel {
     }
 
     /// Without a source for similar tracks a Subsonic server answers none, so random ones from the library follow.
-    private func similarTracks(to seed: MediaItem) async -> [MediaItem]? {
+    func similarTracks(to seed: MediaItem) async -> [MediaItem]? {
         if seed.provider == Jellyfin.provider { return try? await jellyfin.client?.similarTracks(to: seed) }
         guard seed.provider == Subsonic.provider else { return try? await plexMusic.similarTracks(to: seed) }
         guard let client = subsonic.client else { return nil }
