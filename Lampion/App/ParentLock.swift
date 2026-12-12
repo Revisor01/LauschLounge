@@ -272,7 +272,11 @@ struct ParentPinSection: View {
 
     var body: some View {
         Section {
+            // On the button, not the section: a list hands a section's modifiers to every row, and three sheets close each other.
             Button(lock.hasPin ? "Change Code" : "Set Code", systemImage: "lock") { settingUp = true }
+                .sheet(isPresented: $settingUp) {
+                    PinSetupView().environment(lock)
+                }
             if lock.hasPin {
                 Toggle("Also with Face ID or Device Code", isOn: $lock.allowsDevice)
                 Button("Remove Code", systemImage: "lock.open", role: .destructive) { lock.removePin() }
@@ -285,9 +289,6 @@ struct ParentPinSection: View {
             } else {
                 Text("Without an own code, Face ID, Touch ID or the device code open a child's profile.")
             }
-        }
-        .sheet(isPresented: $settingUp) {
-            PinSetupView().environment(lock)
         }
     }
 }
