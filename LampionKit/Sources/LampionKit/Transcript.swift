@@ -42,6 +42,16 @@ public struct Transcript: Sendable, Equatable {
         cues.last { ($0.start ?? .infinity) <= seconds }
     }
 
+    /// The times of the audio that plays, when ads were inserted after the transcript was made.
+    public func shifted(_ shifts: [TimeShift]) -> Transcript {
+        guard !shifts.isEmpty else { return self }
+        // A passage often starts a moment before the chapter mark it belongs to.
+        func moved(_ time: Double?) -> Double? {
+            time.map { time in time + (shifts.last { $0.from <= time + ChapterMerge.tolerance }?.by ?? 0) }
+        }
+        return Transcript(cues: cues.map { Cue(start: moved($0.start), end: moved($0.end), speaker: $0.speaker, text: $0.text) })
+    }
+
     public static func parse(_ data: Data, type: String) -> Transcript {
         let text = String(decoding: data, as: UTF8.self)
         switch type.lowercased() {

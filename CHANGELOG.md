@@ -171,6 +171,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Transkripte liefen in Folgen mit eingespielter Werbung, etwa bei der Lage der Nation, hinter dem Gesprochenen her, nach jeder Werbepause etwas mehr. Sie folgen jetzt der Fassung, die tatsächlich läuft.
 - Eine als gehört markierte Folge, die noch pausiert im Player lag, kam beim nächsten Start halb gehört zurück. Jetzt verlässt sie den Player, und auch eine laufende Folge macht die Markierung nicht mehr rückgängig.
 - Die App stürzte manchmal kurz nach dem Wechsel des Profils ab, wenn noch neue Folgen des vorigen Profils geladen werden sollten.
 - Transkripte mancher Podcasts, etwa von Podigee, erschienen leer; sie werden jetzt gelesen und laufen mit.

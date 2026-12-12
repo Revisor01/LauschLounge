@@ -11,6 +11,8 @@ struct TranscriptSheet: View {
     /// The cover's color, so the words lie on the same light as the player.
     var tint: Color = Theme.glow
     let source: String
+    /// The episode, whose inserted ads move the transcript's times.
+    var episode: MediaItem?
     let load: () async throws -> Transcript?
     @State private var transcript: Transcript?
     @State private var failed = false
@@ -25,7 +27,7 @@ struct TranscriptSheet: View {
                     if transcript.cues.isEmpty {
                         ContentUnavailableView(isLyrics ? "No Words" : "Empty Transcript", systemImage: "text.quote")
                     } else {
-                        lines(transcript)
+                        lines(transcript.shifted(episode.map(model.transcriptShifts(of:)) ?? []))
                     }
                 } else if failed {
                     if isLyrics {
@@ -175,8 +177,8 @@ struct TranscriptSheet: View {
 
 extension TranscriptSheet {
     /// An episode's transcript from the address its feed gives.
-    init(link: TranscriptLink, tint: Color = Theme.glow) {
-        self.init(title: "Transcript", tint: tint, source: link.url.absoluteString) {
+    init(link: TranscriptLink, episode: MediaItem?, tint: Color = Theme.glow) {
+        self.init(title: "Transcript", tint: tint, source: link.url.absoluteString, episode: episode) {
             let (data, response) = try await URLSession.shared.data(from: link.url)
             guard ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { throw URLError(.badServerResponse) }
             return Transcript.parse(data, type: link.type)

@@ -48,14 +48,12 @@ public enum ChapterMerge {
     public static func merged(listed: [Chapter], embedded: [Chapter]) -> [Chapter] {
         guard !embedded.isEmpty else { return listed }
         guard !listed.isEmpty else { return embedded }
-        let titles = Dictionary(embedded.map { (SearchQuery.fold($0.name), $0) }, uniquingKeysWith: { first, _ in first })
+        let find = matcher(embedded)
         var gained = false
         var offset = 0.0
         var shifted: [(chapter: Chapter, start: Double, end: Double?)] = []
         for chapter in listed {
-            let match = titles[SearchQuery.fold(chapter.name)] ?? embedded
-                .min(by: { abs($0.start - chapter.start) < abs($1.start - chapter.start) })
-                .flatMap { abs($0.start - chapter.start) <= tolerance ? $0 : nil }
+            let match = find(chapter)
             var joined = chapter
             // Inserted ads move the chapters in the file; the audio's own times describe what plays.
             if let match {
@@ -73,6 +71,42 @@ public enum ChapterMerge {
             return Chapter(position: index + 1, name: entry.chapter.name, start: entry.start, end: end,
                            image: entry.chapter.image, url: entry.chapter.url)
         }
+    }
+
+    /// Where inserted ads move what the listed times describe; empty when the audio plays as listed.
+    public static func shifts(listed: [Chapter], embedded: [Chapter]) -> [TimeShift] {
+        let find = matcher(embedded)
+        var result: [TimeShift] = []
+        var offset = 0.0
+        for chapter in listed.sorted(by: { $0.start < $1.start }) {
+            guard let match = find(chapter) else { continue }
+            let moved = match.start - chapter.start
+            guard abs(moved - offset) > 0.05 else { continue }
+            offset = moved
+            result.append(TimeShift(from: chapter.start, by: moved))
+        }
+        return result
+    }
+
+    /// The chapter inside the audio that a listed one stands for: same title, else the nearest start.
+    private static func matcher(_ embedded: [Chapter]) -> (Chapter) -> Chapter? {
+        let titles = Dictionary(embedded.map { (SearchQuery.fold($0.name), $0) }, uniquingKeysWith: { first, _ in first })
+        return { chapter in
+            titles[SearchQuery.fold(chapter.name)] ?? embedded
+                .min(by: { abs($0.start - chapter.start) < abs($1.start - chapter.start) })
+                .flatMap { abs($0.start - chapter.start) <= tolerance ? $0 : nil }
+        }
+    }
+}
+
+/// From `from` on in the listed times, the audio plays `by` seconds later.
+public struct TimeShift: Equatable, Sendable {
+    public let from: Double
+    public let by: Double
+
+    public init(from: Double, by: Double) {
+        self.from = from
+        self.by = by
     }
 }
 

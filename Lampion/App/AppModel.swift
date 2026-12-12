@@ -775,6 +775,11 @@ final class AppModel {
         }
     }
 
+    /// Where the audio of an episode with inserted ads plays what its transcript times describe.
+    func transcriptShifts(of item: MediaItem) -> [TimeShift] {
+        item.provider == LocalFeed.provider ? episodeChapters.shifts[fresh(item).uri] ?? [] : []
+    }
+
     /// Looks for an episode's chapters once; the downloaded file is read where there is one.
     func loadChapters(of item: MediaItem) async {
         let item = fresh(item)

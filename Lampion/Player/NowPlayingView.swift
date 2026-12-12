@@ -38,7 +38,7 @@ struct NowPlayingView: View {
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showsQueue) { QueueEditorView() }
         .sheet(isPresented: $showsInfo) { MediaInfoSheet() }
-        .sheet(item: $transcript) { TranscriptSheet(link: $0, tint: glow) }
+        .sheet(item: $transcript) { TranscriptSheet(link: $0, episode: model.player.item, tint: glow) }
         .sheet(isPresented: $showsLyrics) {
             if let item = model.player.item {
                 TranscriptSheet(title: "Lyrics", isLyrics: true, tint: glow, source: item.uri) { await model.lyrics(of: item) }

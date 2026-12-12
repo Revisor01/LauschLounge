@@ -9,6 +9,8 @@ import LampionKit
 @Observable
 final class ChapterStore {
     private(set) var chapters: [String: [Chapter]] = [:]
+    /// How inserted ads move an episode against its listed times, which transcripts share.
+    private(set) var shifts: [String: [TimeShift]] = [:]
     @ObservationIgnored private var reads = ChapterReads()
 
     /// Pictures from inside audio files, written out so covers can load them like any other.
@@ -40,6 +42,7 @@ final class ChapterStore {
             return
         }
         if embedded.isEmpty { embedded = await Self.embedded(in: audio, pictures: pictures) }
+        if reads.accepts(item.uri, audio: audio) { shifts[item.uri] = ChapterMerge.shifts(listed: found, embedded: embedded) }
         found = ChapterMerge.merged(listed: found, embedded: embedded)
         keep(found, of: item, audio: audio, final: true)
         note(item, "\(source), audio \(audio.isFileURL ? "file" : "stream") \(read.detail), \(embedded.count) inside with \(embedded.filter { $0.image != nil }.count) pictures, \(found.filter { $0.image != nil }.count) of \(found.count) shown with picture")
