@@ -1342,6 +1342,9 @@ final class AppModel {
         sleepTask?.cancel()
         cloud.flush()
         cloud.stop()
+        // A feed fetch of this profile may still be running and would otherwise start its downloads.
+        feeds.onEpisodes = nil
+        downloads.onSettled = nil
         downloads.shutDown()
         lockScreen.update(nil, token: { _ in nil })
         lockScreen.unregister()

@@ -17,7 +17,7 @@ final class DownloadManager {
     let folder: URL
     private var indexFile: URL { folder.appending(path: "index.json") }
     private var pendingFile: URL { folder.appending(path: "pending.json") }
-    @ObservationIgnored private let session: URLSession
+    @ObservationIgnored private let session: ClosableSession
     @ObservationIgnored private let relay: DownloadRelay
     @ObservationIgnored private var tasks: [String: URLSessionDownloadTask] = [:]
     /// Downloads under way, kept on disk, because the system may finish them while the app is not running.
@@ -71,7 +71,7 @@ final class DownloadManager {
         let configuration = URLSessionConfiguration.background(withIdentifier: Self.sessionIdentifier)
         configuration.isDiscretionary = false
         configuration.sessionSendsLaunchEvents = true
-        session = URLSession(configuration: configuration, delegate: relay, delegateQueue: nil)
+        session = ClosableSession(URLSession(configuration: configuration, delegate: relay, delegateQueue: nil))
         relay.owner = self
         Task { await adoptRunningTasks() }
     }
@@ -81,7 +81,7 @@ final class DownloadManager {
     /// Lets go of the background session before another profile opens its own under the same name; its downloads start again with it.
     func shutDown() {
         relay.owner = nil
-        session.invalidateAndCancel()
+        session.close()
     }
 
     func isDownloading(_ item: MediaItem) -> Bool { progress[item.uri] != nil }
@@ -101,8 +101,8 @@ final class DownloadManager {
 
     /// Starts a download from a prepared request, such as one signed for Audiobookshelf.
     func download(_ item: MediaItem, podcast: MediaItem?, request: URLRequest, format: String?, estimate: Int64? = nil) {
-        guard record(for: item) == nil, tasks[item.uri] == nil, let source = request.url else { return }
-        let task = session.downloadTask(with: request)
+        guard record(for: item) == nil, tasks[item.uri] == nil, let source = request.url,
+              let task = session.downloadTask(with: request) else { return }
         task.taskDescription = item.uri
         pending[item.uri] = PendingDownload(item: item, podcast: podcast, source: source, format: format, estimate: estimate)
         savePending()
@@ -114,15 +114,14 @@ final class DownloadManager {
 
     /// Loads a book that comes in several files; it counts as downloaded once every file is there.
     func download(_ item: MediaItem, parts: [(request: URLRequest, format: String, start: Double)]) {
-        guard record(for: item) == nil, !tasks.keys.contains(where: { Self.owner(of: $0) == item.uri }) else { return }
+        guard !session.isClosed, record(for: item) == nil, !tasks.keys.contains(where: { Self.owner(of: $0) == item.uri }) else { return }
         guard parts.count > 1 else {
             if let only = parts.first { download(item, podcast: nil, request: only.request, format: only.format) }
             return
         }
         for (number, part) in parts.enumerated() {
-            guard let source = part.request.url else { continue }
+            guard let source = part.request.url, let task = session.downloadTask(with: part.request) else { continue }
             let key = "\(item.uri)#\(number)"
-            let task = session.downloadTask(with: part.request)
             task.taskDescription = key
             pending[key] = PendingDownload(item: item, podcast: nil, source: source, format: part.format, part: number, start: part.start, total: parts.count)
             tasks[key] = task
@@ -208,7 +207,7 @@ final class DownloadManager {
 
     /// Picks up downloads that kept running while the app was closed.
     private func adoptRunningTasks() async {
-        let running = await session.allTasks.compactMap { $0 as? URLSessionDownloadTask }
+        let running = await session.session.allTasks.compactMap { $0 as? URLSessionDownloadTask }
         for task in running {
             guard let uri = task.taskDescription, pending[uri] != nil else { task.cancel(); continue }
             tasks[uri] = task
