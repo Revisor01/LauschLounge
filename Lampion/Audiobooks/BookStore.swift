@@ -660,6 +660,8 @@ final class BookStore {
             serverShelves[item.provider]?.lastPlayed[item.uri] = .now
         }
         states[item.uri] = PlayState(resumePositionMs: finished ? 0 : seconds * 1000, fullyPlayed: finished)
+        // Once delivered, the pending entry goes; without this the next launch starts from the last server refresh.
+        cache.save(states, key: "states")
         if finished { dropFromContinueListening(item) }
         savePending()
         Task { await deliverProgress() }
@@ -695,6 +697,7 @@ final class BookStore {
         pending[item.itemId] = nil
         savePending()
         states[item.uri] = PlayState(resumePositionMs: 0, fullyPlayed: false)
+        cache.save(states, key: "states")
         dropFromContinueListening(item)
         do {
             try await client.discardProgress(itemId: item.itemId)

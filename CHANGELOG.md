@@ -174,6 +174,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Ein Hörbuch setzte nach einem Neustart der App manchmal mehrere Kapitel zu früh fort, wenn der Server noch nicht geantwortet hatte; die zuletzt gehörte Stelle bleibt jetzt auf dem Gerät gespeichert.
 - Das Fenster zum Ändern des Eltern-Codes schloss sich auf dem iPhone sofort wieder.
 - Transkripte zeigen keine nummerierten Platzhalter wie „Speaker 0“ mehr, weder als Überschrift noch vor dem Text; echte Namen bleiben stehen.
 - Transkripte liefen in Folgen mit eingespielter Werbung, etwa bei der Lage der Nation, hinter dem Gesprochenen her, nach jeder Werbepause etwas mehr. Sie folgen jetzt der Fassung, die tatsächlich läuft.
