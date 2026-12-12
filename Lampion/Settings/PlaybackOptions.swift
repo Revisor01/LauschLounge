@@ -67,9 +67,15 @@ struct PlaybackOptionsView: View {
     @AppStorage(PlaybackOption.skipAccelerationKey, store: ActiveProfile.defaults) private var skipAcceleration = true
     @AppStorage(PlaybackOption.sleepFadeKey, store: ActiveProfile.defaults) private var sleepFade = true
     @AppStorage(PlaybackOption.sleepRestartKey, store: ActiveProfile.defaults) private var sleepRestart = false
+    @AppStorage(PlayOn.key, store: ActiveProfile.defaults) private var playOn = true
 
     var body: some View {
         Form {
+            Section {
+                Toggle("Play On Automatically", isOn: $playOn)
+            } footer: {
+                Text("A started episode is followed by the next ones of its show, in the order of its list; a book by the next books of its series. Episodes and books heard to the end are left out.")
+            }
             Section {
                 Toggle("Use Chapter Time", isOn: $chapterClock)
                 Toggle("Time Left on Lock Screen", isOn: $lockRemaining)

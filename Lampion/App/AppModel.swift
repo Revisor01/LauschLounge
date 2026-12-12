@@ -378,9 +378,27 @@ final class AppModel {
 
     // MARK: Playing
 
-    /// Plays one item, or puts it next or last in the row.
+    /// Plays one item, the rest of its show or series behind it, or puts it next or last in the row.
     func play(_ item: MediaItem, collection: MediaItem? = nil, option: QueueOption = .play) {
-        play([item], collection: collection, option: option)
+        let followers = option == .play ? playOn(after: item) : []
+        play([item] + followers, startingAt: item, collection: collection, option: option)
+    }
+
+    /// The episodes after this one as its show lists them, or the next books of its series; heard ones left out.
+    private func playOn(after item: MediaItem) -> [MediaItem] {
+        guard ActiveProfile.defaults.object(forKey: PlayOn.key) as? Bool ?? true else { return [] }
+        let list: [MediaItem]
+        switch item.mediaType {
+        case .podcastEpisode where item.provider == LocalFeed.provider:
+            let podcast = feeds.podcast(of: item)
+            let episodes = feeds.episodes(of: podcast)
+            list = settings(of: podcast).oldestFirst == true ? episodes.reversed() : episodes
+        case .audiobook:
+            list = books.series(of: item)?.books ?? []
+        default:
+            return []
+        }
+        return PlayOn.following(item, in: list) { listeningState(of: $0).isFinished }
     }
 
     /// Plays items in a row, from `start` on.

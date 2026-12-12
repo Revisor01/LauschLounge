@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Eine angetippte Podcastfolge zieht die nächsten Folgen ihrer Sendung in der Reihenfolge der Liste nach, ein Hörbuch die nächsten Bücher seiner Reihe; zu Ende gehörte werden übersprungen. Abschaltbar in den Wiedergabe-Optionen unter „Automatisch weiterspielen“.
 - Songtext und Transkript öffnen sich im Player an der Stelle des Covers; ein Knopf öffnet sie groß, ein zweiter bringt das Cover zurück. Neben dem Kapitelnamen springen zwei Knöpfe zum vorigen oder nächsten Kapitel.
 - Die Details einer Folge zeigen, wie viele Kapitel und Kapitelnotizen sie hat und ob es ein Transkript gibt; ein Tipp darauf öffnet das Transkript zum Lesen, auch ohne dass die Folge läuft. Die Details eines Hörbuchs zeigen die Zahl der Kapitel. Die Medien-Infos im Player nennen Kapitel und Transkript, bei Liedern, ob es einen Songtext gibt.
 - Auf dem iPad im Querformat steht der Player als Panel rechts neben der Bibliothek, mit Cover, Steuerung, Kapiteln und Transkript; die Leiste unten entfällt dann. Ein Knopf oben blendet das Panel ein und aus, die Wahl bleibt je Profil erhalten.

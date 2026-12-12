@@ -304,6 +304,16 @@
         }
       }
     },
+    "A started episode is followed by the next ones of its show, in the order of its list; a book by the next books of its series. Episodes and books heard to the end are left out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einer Folge kommen die nächsten derselben Sendung, in der Reihenfolge ihrer Liste, nach einem Buch die nächsten Bücher seiner Reihe. Zu Ende gehörte werden übersprungen."
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "de": {
@@ -3600,6 +3610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Als Nächstes"
+          }
+        }
+      }
+    },
+    "Play On Automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch weiterspielen"
           }
         }
       }
