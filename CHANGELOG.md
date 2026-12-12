@@ -9,7 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
-- Claude stellt stimmige Playlists nach Stimmung und Genre zusammen, wie Plex sie für deine Musik kennt, und reiht klanglich ähnliche Titel aneinander.
+- Claude legt auf wie ein DJ: stimmige Playlists nach Stimmung und Genre, wie Plex sie für deine Musik kennt, klanglich passende Übergänge und Genrewechsel über einen Weg im Klang statt eines harten Sprungs.
+- Claude Haiku ist jetzt das voreingestellte Modell, weil es zum Zusammenstellen reicht und am wenigsten kostet.
 - Claude als Assistent mit eigenem API-Schlüssel: In den Einstellungen Schlüssel hinterlegen und Modell wählen (Opus, Sonnet oder Haiku), dann über die Funken oben oder im Player Wünsche äußern; Claude sucht in Musik, Hörbüchern und Podcasts und spielt ab.
 - „Playlist für heute“: Claude stellt die aktuellen ungehörten Podcastfolgen zusammen und mischt die Musik des Tages dazwischen.
 - Eine angetippte Podcastfolge zieht die nächsten Folgen ihrer Sendung in der Reihenfolge der Liste nach; zu Ende gehörte werden übersprungen. Abschaltbar in den Wiedergabe-Optionen unter „Automatisch weiterspielen“.

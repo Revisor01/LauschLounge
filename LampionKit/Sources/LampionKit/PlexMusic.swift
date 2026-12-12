@@ -194,6 +194,16 @@ public struct PlexMusicClient: Sendable {
         return request("/library/sections/\(section)/all", parameters, start: 0, size: size)
     }
 
+    /// Tracks leading step by step in sound from one track to another, both ends included, as the server's sonic analysis finds them.
+    public func sonicPath(section: String, from start: String, to end: String) async throws -> [MediaItem] {
+        guard let request = sonicPathRequest(section: section, from: start, to: end) else { throw MAError.unexpectedResponse }
+        return try Plex.page(from: try await send(request)).items.filter { $0.mediaType == .track }
+    }
+
+    func sonicPathRequest(section: String, from start: String, to end: String) -> URLRequest? {
+        request("/library/sections/\(section)/computePath", ["startID": start, "endID": end])
+    }
+
     public func playlists(start: Int = 0, size: Int = 100) async throws -> Plex.Page {
         try Plex.page(from: try await load("/playlists", ["playlistType": "audio"], start: start, size: size))
     }

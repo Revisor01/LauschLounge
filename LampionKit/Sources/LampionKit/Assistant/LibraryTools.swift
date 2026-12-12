@@ -14,6 +14,8 @@ public protocol AssistantLibrary: Sendable {
     func tracks(moods: [String], genre: String?) async -> [MediaItem]
     /// Tracks that sound like this one, nearest first.
     func similar(to item: MediaItem) async -> [MediaItem]
+    /// Tracks moving step by step in sound from one track to another, both included.
+    func journey(from start: MediaItem, to end: MediaItem) async -> [MediaItem]
     /// The tracks of an album or playlist, or an artist's most played.
     func tracks(of item: MediaItem) async -> [MediaItem]
     /// Plays the items in this order; albums and playlists play whole. Returns how many started.
@@ -62,6 +64,10 @@ public actor LibraryTools: AssistantToolHandler {
             tool("similar_tracks", "Lists tracks that sound like the given track, nearest first, for smooth transitions.", [
                 "id": ["type": "string", "description": "ID of a track."]
             ]),
+            tool("sonic_journey", "Lists tracks that move step by step in sound from one track to another, both included, across genres: a smooth way to change genre or mood.", [
+                "from_id": ["type": "string", "description": "ID of the track to start from."],
+                "to_id": ["type": "string", "description": "ID of the track to arrive at."]
+            ]),
             tool("list_tracks", "Lists the tracks of an album, a playlist or an artist by its ID, to pick single tracks from.", [
                 "id": ["type": "string", "description": "ID of an album, playlist or artist."]
             ]),
@@ -96,6 +102,11 @@ public actor LibraryTools: AssistantToolHandler {
                 return AssistantToolResult("Unknown ID. Use an ID a tool returned.", isError: true)
             }
             return await listing(library.similar(to: item), empty: "Nothing sounds like \(item.name).")
+        case "sonic_journey":
+            guard let from = input["from_id"]?.stringValue.flatMap({ items[$0] }), let to = input["to_id"]?.stringValue.flatMap({ items[$0] }) else {
+                return AssistantToolResult("Unknown ID. Use IDs of tracks a tool returned.", isError: true)
+            }
+            return await listing(library.journey(from: from, to: to), empty: "No way in sound from \(from.name) to \(to.name).", limit: Self.listedTracks)
         case "list_tracks":
             guard let id = input["id"]?.stringValue, let item = items[id] else {
                 return AssistantToolResult("Unknown ID. Use an ID a tool returned.", isError: true)

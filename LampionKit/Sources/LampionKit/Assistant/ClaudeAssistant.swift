@@ -46,9 +46,9 @@ public struct AssistantToolResult: Sendable, Equatable {
 
 /// The models a person can choose for the assistant.
 public enum ClaudeModel: String, CaseIterable, Sendable, Identifiable {
-    case opus = "claude-opus-5-5"
-    case sonnet = "claude-sonnet-5-5"
     case haiku = "claude-haiku-5-5"
+    case sonnet = "claude-sonnet-5-5"
+    case opus = "claude-opus-5-5"
 
     public static let key = "claude.model"
     public var id: String { rawValue }
@@ -65,7 +65,7 @@ public enum ClaudeModel: String, CaseIterable, Sendable, Identifiable {
     var fallsBack: Bool { self != .haiku }
 
     public init(stored: String?) {
-        self = stored.flatMap(ClaudeModel.init(rawValue:)) ?? .opus
+        self = stored.flatMap(ClaudeModel.init(rawValue:)) ?? .haiku
     }
 }
 
@@ -105,7 +105,7 @@ public actor ClaudeAssistant {
     /// The conversation as the API saw it; answers go back unchanged, thinking blocks included.
     public private(set) var messages: [JSONValue] = []
 
-    public init(key: String, model: ClaudeModel = .opus, tools: AssistantToolHandler, transport: ClaudeTransport = ClaudeHTTPTransport()) {
+    public init(key: String, model: ClaudeModel = .haiku, tools: AssistantToolHandler, transport: ClaudeTransport = ClaudeHTTPTransport()) {
         self.key = key
         self.model = model
         self.tools = tools
@@ -117,9 +117,11 @@ public actor ClaudeAssistant {
     Use the tools to find things, and play only IDs a tool returned in this conversation. \
     When a request is unclear, pick the most likely meaning and act; ask only when nothing fits. \
     Do what the person asks and add nothing unasked: a music playlist holds only music. \
-    Build playlists from single tracks that fit the wish, with list_tracks to choose from albums, playlists and artists, \
-    and mix artists; play a whole album only when the person asks for one. For a playlist that hangs together, \
-    check library_overview, take tracks_by_mood with moods that fit the wish, and use similar_tracks so one track leads into the next. \
+    For music you are the DJ. You cannot hear the tracks, so the tools are your ears: library_overview shows the genres and moods, \
+    tracks_by_mood finds tracks for a feeling, similar_tracks finds what sounds alike, sonic_journey leads in sound from one track to another. \
+    Shape the set like a DJ: open with something that fits the wish, keep each transition smooth, build or ease the energy as the wish asks, \
+    and over a longer set change genre now and then, moving there with sonic_journey rather than jumping. \
+    Pick single tracks, mix artists, drop what clashes with the wish even if a tool returned it, and play a whole album only when asked. \
     Without a length given, aim for about an hour, \
     and start the whole playlist with one play call. \
     Answer in the language of the person, in one or two short sentences that say what you did. No lists, no Markdown.

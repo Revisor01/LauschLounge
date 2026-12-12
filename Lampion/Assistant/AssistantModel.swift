@@ -146,6 +146,11 @@ final class AssistantBridge: AssistantLibrary {
         return await app.similarTracks(to: item) ?? []
     }
 
+    func journey(from start: MediaItem, to end: MediaItem) async -> [MediaItem] {
+        guard let app, start.provider == "plex", end.provider == "plex" else { return [] }
+        return await app.plexMusic.sonicPath(from: start, to: end)
+    }
+
     func tracks(of item: MediaItem) async -> [MediaItem] {
         guard let app, [.album, .playlist, .artist].contains(item.mediaType) else { return [] }
         return (try? await app.music.tracks(of: item)) ?? []

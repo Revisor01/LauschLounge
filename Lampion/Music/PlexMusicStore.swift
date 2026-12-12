@@ -100,6 +100,15 @@ final class PlexMusicStore {
         return found
     }
 
+    /// The path is asked for library by library; the first that finds one wins.
+    func sonicPath(from start: MediaItem, to end: MediaItem) async -> [MediaItem] {
+        guard let client = try? await link.musicClient() else { return [] }
+        for library in enabled {
+            if let path = try? await client.sonicPath(section: library.key, from: start.itemId, to: end.itemId), !path.isEmpty { return path }
+        }
+        return []
+    }
+
     private func tags(_ kind: Plex.TagKind, in section: String) async -> [Plex.Tag] {
         let key = "\(section)|\(kind.rawValue)"
         if let known = tagsSeen[key] { return known }

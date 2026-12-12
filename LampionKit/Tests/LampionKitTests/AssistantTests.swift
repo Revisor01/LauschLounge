@@ -62,7 +62,7 @@ struct ClaudeAssistantTests {
 
     @Test func requestCarriesKeyModelAndCaching() async throws {
         let transport = ScriptedTransport([(finalTurn, 200)])
-        _ = try await ClaudeAssistant(key: "sk-test", tools: EchoTools(), transport: transport).send("Hallo", situation: "")
+        _ = try await ClaudeAssistant(key: "sk-test", model: .opus, tools: EchoTools(), transport: transport).send("Hallo", situation: "")
         let headers = try #require(transport.headers.first)
         #expect(headers["x-api-key"] == "sk-test")
         #expect(headers["anthropic-version"] == "2026-10-21")
@@ -126,9 +126,8 @@ struct ClaudeModelTests {
         #expect(transport.headers.first?["anthropic-beta"] == nil)
     }
 
-    @Test func unknownStoredModelFallsBackToOpus() {
-        #expect(ClaudeModel(stored: nil) == .opus)
-        #expect(ClaudeModel(stored: "claude-gone-1") == .opus)
+    @Test func unknownStoredModelFallsBackToTheDefault() {
+        #expect(ClaudeModel(stored: "claude-gone-1") == .haiku)
         #expect(ClaudeModel(stored: "claude-haiku-5-5") == .haiku)
     }
 }
@@ -152,6 +151,7 @@ private actor FakeLibrary: AssistantLibrary {
         return moods.contains("Energetic") ? [rock] : []
     }
     func similar(to item: MediaItem) async -> [MediaItem] { item == rock ? [song] : [] }
+    func journey(from start: MediaItem, to end: MediaItem) async -> [MediaItem] { [start, episode, end] }
     func tracks(of item: MediaItem) async -> [MediaItem] { item == album ? [song, MediaItem(itemId: "3", provider: "plex", name: "Bel Ami", uri: "plex://track/3", mediaType: .track)] : [] }
     func play(_ items: [MediaItem], mode: LibraryTools.Mode) async -> Int {
         played.append((items.map(\.uri), mode))
@@ -206,6 +206,21 @@ struct LibraryToolsTests {
         #expect(await tools.run("tracks_by_mood", input: ["moods": ["Sleepy"], "genre": ""]).text == "No tracks with these moods. Use names from library_overview.")
     }
 
+    // Genrewechsel wie ein DJ: Plex rechnet den Weg im Klang von einem Titel zum anderen.
+    @Test func walksASonicJourneyBetweenTwoTracks() async {
+        let tools = LibraryTools(library: FakeLibrary())
+        _ = await tools.run("tracks_by_mood", input: ["moods": ["Energetic"], "genre": ""])
+        _ = await tools.run("search_library", input: ["query": "Raabe", "kind": "music"])
+        let path = await tools.run("sonic_journey", input: ["from_id": "i1", "to_id": "i2"])
+        #expect(path.text == "i1 · track · Satisfaction · Pop/Rock\ni3 · podcast_episode · Folge 506 · 40% heard\ni2 · track · Kein Schwein ruft mich an")
+        #expect(await tools.run("sonic_journey", input: ["from_id": "i1", "to_id": "i9"]).isError)
+    }
+
+    // Haiku ist günstig und reicht zum Zusammenstellen; wer mehr will, wählt um.
+    @Test func haikuIsTheDefault() {
+        #expect(ClaudeModel(stored: nil) == .haiku)
+    }
+
     @Test func refusesIDsNoToolReturned() async {
         let library = FakeLibrary()
         let tools = LibraryTools(library: library)
@@ -219,7 +234,7 @@ struct LibraryToolsTests {
 
     @Test func everyToolIsStrictAndClosed() {
         let tools = LibraryTools(library: FakeLibrary())
-        #expect(tools.definitions.count == 8)
+        #expect(tools.definitions.count == 9)
         for definition in tools.definitions {
             #expect(definition["strict"] == true)
             #expect(definition["input_schema"]?["additionalProperties"] == false)
