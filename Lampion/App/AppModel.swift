@@ -775,6 +775,11 @@ final class AppModel {
         }
     }
 
+    /// The queue keeps an episode as it was added; the feed may have learned of a transcript since.
+    func transcriptLink(of item: MediaItem) -> TranscriptLink? {
+        item.transcriptLink ?? feeds.episode(uri: item.uri)?.transcriptLink
+    }
+
     /// Where the audio of an episode with inserted ads plays what its transcript times describe.
     func transcriptShifts(of item: MediaItem) -> [TimeShift] {
         item.provider == LocalFeed.provider ? episodeChapters.shifts[fresh(item).uri] ?? [] : []

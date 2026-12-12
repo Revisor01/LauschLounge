@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Die Details einer Folge zeigen, wie viele Kapitel sie hat und ob es ein Transkript gibt, die eines Hörbuchs die Zahl der Kapitel. Die Medien-Infos im Player nennen Kapitel und Transkript, bei Liedern, ob es einen Songtext gibt.
 - Auf dem iPad im Querformat steht der Player als Panel rechts neben der Bibliothek, mit Cover, Steuerung, Kapiteln und Transkript; die Leiste unten entfällt dann. Ein Knopf oben blendet das Panel ein und aus, die Wahl bleibt je Profil erhalten.
 - Songtexte im Player, groß auf der Farbe des Covers: synchronisiert, wo möglich, die gesungene Zeile leuchtet und läuft mit, ein Tipp auf eine Zeile springt an die Stelle. Wer selbst blättert, kommt mit „Mitlesen“ zurück. Zuerst von Plex, sonst auf Wunsch aus der freien Sammlung LRCLIB.
 - Stimmverstärker und „Pausen kürzen“ für Podcasts, direkt im Tempo-Menü des Players: leise Stimmen werden lauter, Pausen laufen doppelt so schnell. Während eine Pause gekürzt wird, zeigt die Tempo-Anzeige live, wie schnell sie gerade läuft.

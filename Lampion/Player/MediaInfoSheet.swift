@@ -7,6 +7,7 @@ struct MediaInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var facts: MediaFacts?
     @State private var loading = true
+    @State private var hasLyrics: Bool?
 
     var body: some View {
         NavigationStack {
@@ -21,6 +22,16 @@ struct MediaInfoSheet: View {
                         LabeledContent("Sample Rate") { Text(verbatim: (rate / 1000).formatted(.number.precision(.fractionLength(0...1))) + " kHz") }
                     }
                     if let bytes = facts.bytes, bytes > 0 { LabeledContent("File Size") { Text(bytes.formatted(.byteCount(style: .file))) } }
+                    if let item = model.player.item {
+                        if item.mediaType == .track {
+                            LabeledContent("Lyrics") { hasLyrics.map { Text($0 ? "Yes" : "No") } ?? Text("Checking…") }
+                        } else {
+                            LabeledContent("Chapters") { model.currentChapters.isEmpty ? Text("None") : Text(verbatim: String(model.currentChapters.count)) }
+                            if item.mediaType == .podcastEpisode {
+                                LabeledContent("Transcript") { Text(model.transcriptLink(of: item) != nil ? "Yes" : "No") }
+                            }
+                        }
+                    }
                 } else if loading {
                     ProgressView()
                 } else {
@@ -35,6 +46,7 @@ struct MediaInfoSheet: View {
             .task {
                 facts = await model.mediaFacts()
                 loading = false
+                if let item = model.player.item, item.mediaType == .track { hasLyrics = await model.lyrics(of: item) != nil }
             }
         }
         .presentationDetents([.medium])

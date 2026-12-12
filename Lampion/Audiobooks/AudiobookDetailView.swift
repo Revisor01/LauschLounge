@@ -189,6 +189,8 @@ struct AudiobookDetailView: View {
                 .buttonStyle(.plain)
             }
             if let duration = book.duration, duration > 0 { FactTile(label: "Duration", value: formatSpan(duration)) }
+            let chapters = model.chapters(of: book).count
+            if chapters > 0 { FactTile(label: "Chapters", value: String(chapters)) }
             if let bytes = book.details.bytes ?? model.downloads.record(for: book)?.bytes, bytes > 0 {
                 FactTile(label: "Size", value: formatBytes(bytes))
             }

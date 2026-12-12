@@ -116,8 +116,7 @@ struct NowPlayingView: View {
 
     /// The queue keeps the episode as it was added; the feed may have learned of a transcript since.
     private var transcriptLink: TranscriptLink? {
-        guard let item = model.player.item else { return nil }
-        return item.transcriptLink ?? model.feeds.episode(uri: item.uri)?.transcriptLink
+        model.player.item.flatMap(model.transcriptLink(of:))
     }
 
     /// The cover; where the chapter playing has notes of its own, they lie one swipe to the left and follow the chapters.

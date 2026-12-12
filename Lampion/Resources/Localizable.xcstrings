@@ -784,6 +784,16 @@
         }
       }
     },
+    "Available": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorhanden"
+          }
+        }
+      }
+    },
     "Available on": {
       "localizations": {
         "de": {
@@ -1010,6 +1020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbindung wird geprüft …"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geprüft …"
           }
         }
       }
@@ -2884,6 +2904,16 @@
         }
       }
     },
+    "No": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein"
+          }
+        }
+      }
+    },
     "No Hidden Series": {
       "localizations": {
         "de": {
@@ -3030,6 +3060,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch keine Sender"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine"
           }
         }
       }
@@ -5570,6 +5610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Falscher Code"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja"
           }
         }
       }

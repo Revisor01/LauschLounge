@@ -117,11 +117,15 @@ struct EpisodeDetailView: View {
             SpokenActionRow(item: item, podcast: podcast, showsTime: true)
             let heard = model.history.entry(for: item.uri)
             let bytes = model.downloads.record(for: item)?.bytes ?? item.details.bytes
-            if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil {
+            let chapters = model.chapters(of: item).count
+            let transcript = model.transcriptLink(of: item) != nil
+            if heard != nil || item.trackNumber != nil || item.discNumber != nil || bytes != nil || chapters > 0 || transcript {
                 FactRow {
                     if let number = item.trackNumber { FactTile(label: "Episode", value: String(number)) }
                     if let season = item.discNumber { FactTile(label: "Season", value: String(season)) }
                     if let bytes, bytes > 0 { FactTile(label: "Size", value: formatBytes(bytes)) }
+                    if chapters > 0 { FactTile(label: "Chapters", value: String(chapters)) }
+                    if transcript { FactTile(label: "Transcript", value: String(localized: "Available")) }
                     if let heard {
                         if heard.finishes > 0 { FactTile(label: "Heard", value: "\(heard.finishes)×") }
                         FactTile(label: "Last Played", value: heard.lastPlayed.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
