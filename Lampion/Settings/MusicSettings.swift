@@ -12,6 +12,8 @@ enum MusicSetting {
     /// On unless switched off, as in Plexamp.
     static var autoplay: Bool { ActiveProfile.defaults.object(forKey: autoplayKey) as? Bool ?? true }
     static var smallerDownloads: Bool { ActiveProfile.defaults.bool(forKey: smallerDownloadsKey) }
+    /// Seconds two tracks overlap; 0 switches the fade off.
+    static var crossfade: Int { ActiveProfile.defaults.integer(forKey: Crossfade.key) }
 
     /// On unless switched off, as in Plexamp.
     static var evensLoudness: Bool { ActiveProfile.defaults.object(forKey: loudnessKey) as? Bool ?? true }
@@ -23,6 +25,7 @@ struct MusicSettingsView: View {
     @AppStorage(MusicSetting.smallerDownloadsKey, store: ActiveProfile.defaults) private var smallerDownloads = false
     @AppStorage(MusicSetting.autoplayKey, store: ActiveProfile.defaults) private var autoplay = true
     @AppStorage(AppModel.lrclibKey, store: ActiveProfile.defaults) private var lrclib = true
+    @AppStorage(Crossfade.key, store: ActiveProfile.defaults) private var crossfade = 0
 
     var body: some View {
         Form {
@@ -31,6 +34,15 @@ struct MusicSettingsView: View {
                     .onChange(of: evensLoudness) { model.player.applyVolume() }
             } footer: {
                 Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analysed the music.")
+            }
+            Section {
+                Picker("Crossfade", selection: $crossfade) {
+                    ForEach(Crossfade.choices, id: \.self) { seconds in
+                        if seconds == 0 { Text("Off").tag(seconds) } else { Text("\(seconds) s").tag(seconds) }
+                    }
+                }
+            } footer: {
+                Text("The end of a track fades into the start of the next. Only between tracks that follow by themselves, not within an album, and not for audiobooks or podcasts.")
             }
             Section {
                 Toggle("Autoplay", isOn: $autoplay)

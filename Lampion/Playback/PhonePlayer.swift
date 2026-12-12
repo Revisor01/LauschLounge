@@ -116,6 +116,15 @@ final class PhonePlayer {
     /// Set while a file is swapped or a seek lands, so the old item's clock does not move the position.
     @ObservationIgnored private var settling = false
 
+    /// The rest of the current track, ready in its own player for a crossfade.
+    @ObservationIgnored private var tail: AVPlayer?
+    @ObservationIgnored private var fadeBoundary: Any?
+    /// The track fading out while the next one already plays.
+    @ObservationIgnored private var fadingOut: AVPlayer?
+    @ObservationIgnored private var fadeTask: Task<Void, Never>?
+    /// The incoming track's share of the volume during a crossfade.
+    @ObservationIgnored private var crossIn: Float = 1
+
     /// How often a running episode or book reports its position, so a crash loses little.
     private static let reportEvery: Double = 15
 
@@ -231,6 +240,7 @@ final class PhonePlayer {
     /// Plays entries in a row, starting with the one at `start`, from `seconds` or where it was left.
     func play(_ entries: [Entry], startingAt start: Int = 0, from seconds: Double? = nil, shuffle: Bool = false) {
         guard !entries.isEmpty else { return }
+        cutCrossfade()
         if entries.count == 1, let current = entry, current.id == entries[0].id, seconds == nil {
             return resume()
         }
@@ -275,12 +285,14 @@ final class PhonePlayer {
 
     func jump(to position: Int) {
         guard queue.indices.contains(position) else { return }
+        cutCrossfade()
         index = position
         load(queue[index], from: nil)
     }
 
     func next() {
         guard !queue.isEmpty else { return }
+        cutCrossfade()
         if index + 1 < queue.count {
             index += 1
         } else if repeatMode == .all {
@@ -293,6 +305,7 @@ final class PhonePlayer {
 
     /// Back to the start, or to the one before when it has only just begun.
     func previous() {
+        cutCrossfade()
         if position > 3 || !hasPrevious || isSpokenWord { return seek(to: 0) }
         index -= 1
         load(queue[index], from: nil)
@@ -323,6 +336,7 @@ final class PhonePlayer {
 
     private func load(_ entry: Entry, from seconds: Double?) {
         report(finished: false)
+        dropPreparedFade()
         heardAt = nil
         skippedOutro = false
         loadTask?.cancel()
@@ -498,7 +512,7 @@ final class PhonePlayer {
 
     /// Takes a changed loudness setting over at once, not only from the next track.
     func applyVolume() {
-        player.volume = (entry.map { volumeOf?($0) ?? 1 } ?? 1) * fade
+        player.volume = (entry.map { volumeOf?($0) ?? 1 } ?? 1) * fade * crossIn
     }
 
     func resume() {
@@ -533,6 +547,7 @@ final class PhonePlayer {
     func pause() {
         resumeRule.listenerActed()
         recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
+        cutCrossfade()
         pausedAt = .now
         player.pause()
         // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
@@ -548,6 +563,8 @@ final class PhonePlayer {
 
     func seek(to seconds: Double) {
         guard !isLive else { return }
+        cutCrossfade()
+        dropPreparedFade()
         let target = max(0, min(seconds, (duration ?? .greatestFiniteMagnitude) - 1))
         position = target
         let (index, offset) = timeline.locate(target)
@@ -635,6 +652,8 @@ final class PhonePlayer {
     func stop() {
         guard entry != nil else { return }
         loadTask?.cancel()
+        cutCrossfade()
+        dropPreparedFade()
         player.pause()
         report(finished: false)
         player.removeAllItems()
@@ -682,6 +701,7 @@ final class PhonePlayer {
             return ended()
         }
         if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
+        if isPlaying { planCrossfade() }
         onTick?()
     }
 
@@ -729,6 +749,82 @@ final class PhonePlayer {
         isPlaying = false
         if let duration { position = duration }
         onChange?()
+    }
+
+    // MARK: Crossfade
+
+    /// A few seconds ahead, the rest of the track waits in a second player, landed where the fade begins.
+    private func planCrossfade() {
+        let seconds = Double(MusicSetting.crossfade)
+        guard tail == nil, fadingOut == nil, parts.count == 1, repeatMode != .one, let entry, let following,
+              let length = player.currentItem?.duration.seconds, length.isFinite,
+              Crossfade.applies(seconds: seconds, current: entry.item, next: following.item, duration: length) else { return }
+        let start = length - seconds
+        guard position < start, start - position <= 6 else { return }
+        let outgoing = AVPlayer(playerItem: makeItem(part: part))
+        if #available(iOS 18, *) { outgoing.allowsExternalPlayback = false }
+        outgoing.volume = 0
+        let at = CMTime(seconds: start, preferredTimescale: 600)
+        outgoing.seek(to: at, toleranceBefore: .zero, toleranceAfter: .zero)
+        tail = outgoing
+        fadeBoundary = player.addBoundaryTimeObserver(forTimes: [NSValue(time: at)], queue: .main) { [weak self] in
+            MainActor.assumeIsolated { self?.startCrossfade(over: seconds) }
+        }
+    }
+
+    private var following: Entry? {
+        if index + 1 < queue.count { return queue[index + 1] }
+        return repeatMode == .all ? queue.first : nil
+    }
+
+    /// The second player carries the old track out while the queue moves on and the new one rises.
+    private func startCrossfade(over seconds: Double) {
+        guard let outgoing = tail, isPlaying else { return dropPreparedFade() }
+        let base = (entry.map { volumeOf?($0) ?? 1 } ?? 1) * fade
+        dropPreparedFade(keeping: outgoing)
+        outgoing.volume = base
+        outgoing.playImmediately(atRate: Float(speed))
+        recorder.note(.ended, "crossfade over \(Int(seconds)) s at \(Int(position)) s")
+        // The old track leaves the queue player, or its end would move the queue on a second time while the next one loads.
+        player.pause()
+        player.removeAllItems()
+        upcoming = nil
+        next()
+        fadingOut = outgoing
+        crossIn = 0
+        applyVolume()
+        let steps = max(Int(seconds * 20), 1)
+        fadeTask = Task { [weak self] in
+            for step in 1...steps {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard let self, !Task.isCancelled else { return }
+                let volumes = Crossfade.volumes(progress: Double(step) / Double(steps))
+                outgoing.volume = base * volumes.out
+                self.crossIn = volumes.in
+                self.applyVolume()
+            }
+            self?.cutCrossfade()
+        }
+    }
+
+    /// Ends a running fade at once: the old track stops, the new one plays at full volume.
+    private func cutCrossfade() {
+        fadeTask?.cancel()
+        fadeTask = nil
+        fadingOut?.pause()
+        fadingOut?.replaceCurrentItem(with: nil)
+        fadingOut = nil
+        if crossIn != 1 {
+            crossIn = 1
+            applyVolume()
+        }
+    }
+
+    private func dropPreparedFade(keeping kept: AVPlayer? = nil) {
+        if let fadeBoundary { player.removeTimeObserver(fadeBoundary) }
+        fadeBoundary = nil
+        if let tail, tail !== kept { tail.replaceCurrentItem(with: nil) }
+        tail = nil
     }
 
     private func report(finished: Bool) {

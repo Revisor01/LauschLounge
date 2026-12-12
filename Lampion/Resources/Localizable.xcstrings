@@ -1384,6 +1384,16 @@
         }
       }
     },
+    "Crossfade": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überblenden"
+          }
+        }
+      }
+    },
     "Day": {
       "localizations": {
         "de": {
@@ -5350,6 +5360,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Laden ist fehlgeschlagen (%lld)."
+          }
+        }
+      }
+    },
+    "The end of a track fades into the start of the next. Only between tracks that follow by themselves, not within an album, and not for audiobooks or podcasts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ende eines Titels geht fließend in den Anfang des nächsten über. Nur zwischen Titeln, die von selbst aufeinander folgen, nicht innerhalb eines Albums und nicht bei Hörbüchern oder Podcasts."
           }
         }
       }

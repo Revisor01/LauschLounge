@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Überblenden zwischen Musiktiteln als Option in den Musikeinstellungen, 2 bis 12 Sekunden; nicht innerhalb eines Albums und nicht bei Hörbüchern oder Podcasts.
 - Claude legt auf wie ein DJ: Es plant aus eigenem Musikwissen, prüft die Auswahl gegen deine Bibliothek und ergänzt aus Stimmungen, Genres und Klanganalyse deiner Musik; Genrewechsel laufen über einen Weg im Klang statt eines harten Sprungs.
 - Claude Haiku ist jetzt das voreingestellte Modell, weil es zum Zusammenstellen reicht und am wenigsten kostet.
 - Claude als Assistent mit eigenem API-Schlüssel: In den Einstellungen Schlüssel hinterlegen und Modell wählen (Opus, Sonnet oder Haiku), dann über die Funken oben oder im Player Wünsche äußern; Claude sucht in Musik, Hörbüchern und Podcasts und spielt ab.
