@@ -22,11 +22,11 @@ struct NowPlayingView: View {
     @State private var waveform: [Float] = []
     /// Cover or, swiped to the left, the notes of the chapter playing.
     @State private var artworkPage = 0
-    /// Chapters, words or transcript in the cover's place; a button opens them full size.
+    /// Words or transcript in the cover's place; a button opens them full size.
     @State private var pane: PlayerPane?
 
     enum PlayerPane: Equatable {
-        case chapters, lyrics
+        case lyrics
         case transcript(TranscriptLink)
     }
 
@@ -176,7 +176,7 @@ struct NowPlayingView: View {
             let chapters = model.currentChapters
             HStack(spacing: 2) {
             Button {
-                toggle(.chapters)
+                showsChapters = true
             } label: {
                 HStack(spacing: 8) {
                     Label(chapter.name, systemImage: "list.bullet.indent")
@@ -222,12 +222,11 @@ struct NowPlayingView: View {
         withAnimation(.smooth(duration: 0.3)) { pane = pane == shown ? nil : shown }
     }
 
-    /// What stays open when the next item plays: its words or chapters, where it has them.
+    /// What stays open when the next item plays: its words, where it has them.
     private var keptPane: PlayerPane? {
         guard let item = model.player.item else { return nil }
         switch pane {
         case .lyrics: return item.mediaType == .track ? .lyrics : nil
-        case .chapters: return model.currentChapters.isEmpty ? nil : .chapters
         case .transcript: return transcriptLink.map(PlayerPane.transcript)
         case nil: return nil
         }
@@ -242,7 +241,6 @@ struct NowPlayingView: View {
                     HStack(spacing: 10) {
                         Group {
                             switch pane {
-                            case .chapters: Text("Chapters")
                             case .lyrics: Text("Lyrics")
                             case .transcript: Text("Transcript")
                             }
@@ -252,7 +250,6 @@ struct NowPlayingView: View {
                         Spacer()
                         paneButton("arrow.up.left.and.arrow.down.right", "Open Full Size") {
                             switch pane {
-                            case .chapters: showsChapters = true
                             case .lyrics: showsLyrics = true
                             case .transcript(let link): transcript = link
                             }
@@ -262,8 +259,6 @@ struct NowPlayingView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     switch pane {
-                    case .chapters:
-                        ChaptersSheet(inline: true)
                     case .lyrics:
                         if let item = model.player.item {
                             TranscriptSheet(title: "Lyrics", isLyrics: true, tint: glow, source: item.uri, inline: true) { await model.lyrics(of: item) }
@@ -447,11 +442,11 @@ struct NowPlayingView: View {
 
     private var chaptersButton: some View {
         Button {
-            toggle(.chapters)
+            showsChapters = true
         } label: {
             Image(systemName: "list.bullet.indent")
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(model.currentChapters.isEmpty ? AnyShapeStyle(.tertiary) : pane == .chapters ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
+                .foregroundStyle(model.currentChapters.isEmpty ? .tertiary : .secondary)
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)

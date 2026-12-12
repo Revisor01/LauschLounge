@@ -179,25 +179,9 @@ struct ChapterNotesButton: View {
 struct ChaptersSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    /// Inside the player: no title bar, the list stays open after a jump.
-    var inline = false
 
     var body: some View {
-        if inline {
-            list
-        } else {
-            NavigationStack {
-                list
-                    .navigationTitle("Chapters")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-                    }
-            }
-        }
-    }
-
-    private var list: some View {
+        NavigationStack {
             ScrollViewReader { proxy in
                 List {
                     ChapterRows(
@@ -207,18 +191,22 @@ struct ChaptersSheet: View {
                         notes: model.player.item.map { model.chapterNotes(of: $0, chapters: model.currentChapters) } ?? []
                     ) { chapter in
                         model.seek(to: chapter.start)
-                        if !inline { dismiss() }
+                        dismiss()
                     }
-                    .listRowBackground(inline ? Color.clear : nil)
                 }
                 .listStyle(.plain)
-                .scrollContentBackground(inline ? .hidden : .automatic)
                 .onAppear {
                     if let index = model.currentChapters.index(at: model.position) {
                         proxy.scrollTo(index, anchor: .center)
                     }
                 }
             }
+            .navigationTitle("Chapters")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
     }
 }
 
