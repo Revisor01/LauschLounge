@@ -17,6 +17,8 @@ final class AssistantModel {
     @ObservationIgnored private weak var app: AppModel?
     private(set) var lines: [Line] = []
     private(set) var working = false
+    /// Set while Claude's question about today's music waits for an answer.
+    private(set) var awaitsDailyMusic = false
     private(set) var hasKey: Bool
     var model: ClaudeModel {
         didSet {
@@ -42,9 +44,11 @@ final class AssistantModel {
 
     /// Hands a wish to Claude, which searches the library and plays on this device.
     func ask(_ text: String) async {
-        let wish = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !wish.isEmpty, !working, let app else { return }
-        lines.append(Line(kind: .person, text: wish))
+        let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !said.isEmpty, !working, let app else { return }
+        lines.append(Line(kind: .person, text: said))
+        let wish = awaitsDailyMusic ? DailyPlaylist.wish(music: said) : said
+        awaitsDailyMusic = false
         guard let key = keys.value, !key.isEmpty else {
             lines.append(Line(kind: .failure, text: ClaudeError.missingKey.localizedDescription))
             return
@@ -61,12 +65,16 @@ final class AssistantModel {
         }
     }
 
-    func askForDailyPlaylist() async {
-        await ask(String(localized: "Put together my playlist for today: the current podcast episodes I have not heard yet, with my music of the day in between."))
+    /// Asked in the app, not by Claude, so the question costs nothing.
+    func askForDailyPlaylist() {
+        guard !working else { return }
+        lines.append(Line(kind: .claude, text: String(localized: "What music should play between your new episodes today? A mood, a genre or an artist – or just “like lately”.")))
+        awaitsDailyMusic = true
     }
 
     func reset() {
         assistant = nil
+        awaitsDailyMusic = false
         lines = []
     }
 

@@ -52,14 +52,18 @@ struct AssistantView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Tell Claude what you want to hear.")
                     .font(.headline)
-                Text("For example: “Something calm by Max Raabe”, “The newest episode of my news podcast” or “An audiobook for the drive”.")
+                Text("For example: “Something calm for reading”, “Music to get going” or “An audiobook for the drive”.")
                     .foregroundStyle(.secondary)
                 Button("Playlist for Today", systemImage: "sparkles") {
-                    Task { await model.askForDailyPlaylist() }
+                    model.askForDailyPlaylist()
+                    focused = true
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(model.working)
                 .padding(.top, 4)
+                Text("Your new podcast episodes with music in between. Claude first asks what music suits you today.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
         } else {

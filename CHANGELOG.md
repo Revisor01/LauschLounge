@@ -13,7 +13,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Claude legt auf wie ein DJ: Es sieht zuerst, welche deiner Künstler:innen zur gewünschten Stimmung passen, plant aus eigenem Musikwissen, prüft die Auswahl gegen deine Bibliothek und ergänzt aus Stimmungen, Genres und Klanganalyse deiner Musik; Genrewechsel laufen über einen Weg im Klang statt eines harten Sprungs.
 - Claude Haiku ist jetzt das voreingestellte Modell, weil es zum Zusammenstellen reicht und am wenigsten kostet.
 - Claude als Assistent mit eigenem API-Schlüssel: In den Einstellungen Schlüssel hinterlegen und Modell wählen (Opus, Sonnet oder Haiku), dann über die Funken oben oder im Player Wünsche äußern; Claude sucht in Musik, Hörbüchern und Podcasts und spielt ab.
-- „Playlist für heute“: Claude stellt die aktuellen ungehörten Podcastfolgen zusammen und mischt die Musik des Tages dazwischen.
+- „Playlist für heute“: deine neuen, ungehörten Podcastfolgen mit Musik dazwischen; vorher fragt Claude, welche Musik heute passen soll.
 - Eine angetippte Podcastfolge zieht die nächsten Folgen ihrer Sendung in der Reihenfolge der Liste nach; zu Ende gehörte werden übersprungen. Abschaltbar in den Wiedergabe-Optionen unter „Automatisch weiterspielen“.
 - „Reihe abspielen“ auf der Seite einer Hörbuchreihe spielt alle noch nicht gehörten Bücher nacheinander; ein einzelnes Buch spielt weiter für sich.
 - Songtext und Transkript öffnen sich im Player an der Stelle des Covers; ein Knopf öffnet sie groß, ein zweiter bringt das Cover zurück. Neben dem Kapitelnamen springen zwei Knöpfe zum vorigen oder nächsten Kapitel.

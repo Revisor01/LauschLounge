@@ -1964,12 +1964,12 @@
         }
       }
     },
-    "For example: “Something calm by Max Raabe”, “The newest episode of my news podcast” or “An audiobook for the drive”.": {
+    "For example: “Something calm for reading”, “Music to get going” or “An audiobook for the drive”.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Beispiel: „Etwas Ruhiges von Max Raabe“, „Die neueste Folge meines Nachrichtenpodcasts“ oder „Ein Hörbuch für die Fahrt“."
+            "value": "Zum Beispiel: „Etwas Ruhiges zum Lesen“, „Musik zum Wachwerden“ oder „Ein Hörbuch für die Fahrt“."
           }
         }
       }
@@ -4114,16 +4114,6 @@
         }
       }
     },
-    "Put together my playlist for today: the current podcast episodes I have not heard yet, with my music of the day in between.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stell mir meine Playlist für heute zusammen: die aktuellen Podcastfolgen, die ich noch nicht gehört habe, und dazwischen meine Musik des Tages."
-          }
-        }
-      }
-    },
     "Queue": {
       "localizations": {
         "de": {
@@ -5794,6 +5784,16 @@
         }
       }
     },
+    "What music should play between your new episodes today? A mood, a genre or an artist – or just “like lately”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Musik soll heute zwischen deinen neuen Folgen laufen? Eine Stimmung, ein Genre oder eine Band – oder einfach „wie zuletzt“."
+          }
+        }
+      }
+    },
     "What would you like to hear?": {
       "localizations": {
         "de": {
@@ -5960,6 +5960,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Musik, Hörbücher, Podcasts und Radio in einer App, auf diesem iPhone und über AirPlay."
+          }
+        }
+      }
+    },
+    "Your new podcast episodes with music in between. Claude first asks what music suits you today.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine neuen Podcastfolgen, dazwischen Musik. Claude fragt vorher, welche Musik heute zu dir passt."
           }
         }
       }
