@@ -165,7 +165,7 @@ public actor LibraryTools: AssistantToolHandler {
             let unknown = names.filter { items[$0] == nil }
             guard unknown.isEmpty else { return AssistantToolResult("Unknown IDs: \(unknown.joined(separator: ", ")). Use IDs a tool returned.", isError: true) }
             let mode = input["mode"]?.stringValue.flatMap(Mode.init(rawValue:)) ?? .now
-            let started = await library.play(names.compactMap { items[$0] }, mode: mode)
+            let started = await library.play(Self.spread(names.compactMap { items[$0] }), mode: mode)
             return started > 0 ? AssistantToolResult("Started \(started) items.") : AssistantToolResult("Nothing could be played.", isError: true)
         default:
             return AssistantToolResult("No tool called \(name).", isError: true)
@@ -200,6 +200,19 @@ public actor LibraryTools: AssistantToolHandler {
             counts[uri] = (artist, (counts[uri]?.tracks ?? 0) + 1)
         }
         return counts.values.sorted { $0.tracks != $1.tracks ? $0.tracks > $1.tracks : $0.artist.name < $1.artist.name }
+    }
+
+    /// A row of tracks reordered so no artist plays twice in a row where another can go between; anything but tracks stays as given.
+    static func spread(_ row: [MediaItem]) -> [MediaItem] {
+        guard row.allSatisfy({ $0.mediaType == .track }) else { return row }
+        var rest = row
+        var result: [MediaItem] = []
+        while !rest.isEmpty {
+            let previous = result.last?.artists.first?.name
+            let index = rest.firstIndex { $0.artists.first?.name != previous } ?? 0
+            result.append(rest.remove(at: index))
+        }
+        return result
     }
 
     /// A track whose title holds the wanted one, else the first track found.

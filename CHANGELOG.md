@@ -182,6 +182,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Claudes Playlists reihen nicht mehr mehrere Titel derselben Band hintereinander, sondern wechseln die Künstler:innen ab.
 - Claude mischt in eine Musik-Playlist keine Podcasts mehr, wenn sie nicht verlangt sind, und wählt einzelne passende Titel, statt ganze Alben einzureihen.
 - Ein Hörbuch setzte nach einem Neustart der App manchmal mehrere Kapitel zu früh fort, wenn der Server noch nicht geantwortet hatte; die zuletzt gehörte Stelle bleibt jetzt auf dem Gerät gespeichert.
 - Das Fenster zum Ändern des Eltern-Codes schloss sich auf dem iPhone sofort wieder.

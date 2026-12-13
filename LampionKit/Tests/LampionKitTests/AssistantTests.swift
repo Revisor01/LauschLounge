@@ -251,6 +251,20 @@ struct LibraryToolsTests {
         #expect(await tools.run("artists_by_mood", input: ["moods": ["Sleepy"], "genre": ""]).text == "No tracks with these moods. Use names from library_overview.")
     }
 
+    // Haiku reihte vier Titel der Toten Hosen, dann sechs der Beatsteaks; ein Set wechselt die Künstler:innen.
+    @Test func spreadsArtistsSoNoneRepeatsInARow() {
+        func track(_ id: String, _ artist: String) -> MediaItem {
+            MediaItem(itemId: id, provider: "plex", name: id, uri: "plex://track/\(id)", mediaType: .track,
+                      artists: [ItemReference(itemId: artist, provider: "plex", name: artist, uri: "plex://artist/\(artist)", mediaType: .artist)])
+        }
+        let set = [track("h1", "Hosen"), track("h2", "Hosen"), track("h3", "Hosen"), track("b1", "Steaks"), track("b2", "Steaks"), track("b3", "Steaks"), track("t1", "Topf")]
+        #expect(LibraryTools.spread(set).map(\.itemId) == ["h1", "b1", "h2", "b2", "h3", "b3", "t1"])
+        let mixed = [track("a", "A"), track("b", "B"), track("c", "A")]
+        #expect(LibraryTools.spread(mixed).map(\.itemId) == ["a", "b", "c"])
+        let album = MediaItem(itemId: "x", provider: "plex", name: "x", uri: "plex://album/x", mediaType: .album)
+        #expect(LibraryTools.spread([album, track("h1", "Hosen"), track("h2", "Hosen")]).map(\.itemId) == ["x", "h1", "h2"])
+    }
+
     @Test func refusesIDsNoToolReturned() async {
         let library = FakeLibrary()
         let tools = LibraryTools(library: library)
