@@ -184,6 +184,22 @@ final class DownloadManager {
         try? index.save(to: indexFile)
     }
 
+    /// Wie oft das System alle Ereignisse eines Weckens übergeben hat.
+    @ObservationIgnored private var eventRounds = 0
+
+    /// Hält die App wach, bis die fertigen Downloads abgelegt sind; nach der Rückkehr friert das System sie wieder ein.
+    func backgroundEventsHandled() async {
+        let round = eventRounds
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
+        while eventRounds == round || !relay.isIdle, !session.isClosed, ContinuousClock.now < deadline {
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+        }
+    }
+
+    fileprivate func eventsFinished() {
+        eventRounds += 1
+    }
+
     private func savePending() {
         try? JSONEncoder().encode(pending).write(to: pendingFile, options: .atomic)
     }
@@ -306,6 +322,10 @@ private final class DownloadRelay: NSObject, URLSessionDownloadDelegate, @unchec
     weak var owner: DownloadManager?
     private let lock = NSLock()
     private var moved: [Int: URL] = [:]
+    /// Abschlüsse, die noch auf dem Weg zum Besitzer sind.
+    private var underway = 0
+
+    var isIdle: Bool { lock.withLock { underway == 0 } }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData _: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         guard let uri = downloadTask.taskDescription else { return }
@@ -333,9 +353,15 @@ private final class DownloadRelay: NSObject, URLSessionDownloadDelegate, @unchec
         case let error as URLError where error.code == .cancelled: Self.cancelled
         case let error?: error.localizedDescription
         }
-        Task { @MainActor [weak owner] in owner?.finished(uri: uri, file: file, status: status, error: message) }
+        lock.withLock { underway += 1 }
+        Task { @MainActor [weak owner] in
+            owner?.finished(uri: uri, file: file, status: status, error: message)
+            self.lock.withLock { self.underway -= 1 }
+        }
     }
 
     /// The system woke the app for finished downloads; it waits for this call before suspending it again.
-    func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {}
+    func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+        Task { @MainActor [weak owner] in owner?.eventsFinished() }
+    }
 }

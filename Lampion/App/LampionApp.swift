@@ -28,8 +28,8 @@ struct LampionApp: App {
         .onChange(of: scenePhase) { _, phase in
             session.model.scenePhaseChanged(phase)
         }
-        // The model's download session takes the finished files; the system only needs the app awake.
-        .backgroundTask(.urlSession(DownloadManager.sessionIdentifier)) {}
+        // Kehrt dies zurück, friert das System die App ein; also erst, wenn die fertigen Dateien abgelegt sind.
+        .backgroundTask(.urlSession(DownloadManager.sessionIdentifier)) { await AppModel.shared.downloads.backgroundEventsHandled() }
         .backgroundTask(.appRefresh(AppModel.refreshTask)) { await AppModel.shared.backgroundRefresh() }
     }
 }
