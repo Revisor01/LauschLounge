@@ -110,10 +110,10 @@ struct NowPlayingView: View {
                         .accessibilityLabel("Media Info")
                     }
                 }
-                Text(now.subtitle)
+                Text(verbatim: model.player.failure ?? now.subtitle)
                     .font(.body)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(model.player.failure == nil ? 1 : 3)
                 if now.isSpokenWord { chapterLine }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

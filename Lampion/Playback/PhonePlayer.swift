@@ -188,11 +188,18 @@ final class PhonePlayer {
     /// Errors and stalls of the playing file, which otherwise only show as silence.
     private func watch(_ item: AVPlayerItem) {
         let center = NotificationCenter.default
+        let id = ObjectIdentifier(item)
         itemObservers.forEach(center.removeObserver)
         itemObservers = [
             center.addObserver(forName: AVPlayerItem.failedToPlayToEndTimeNotification, object: item, queue: .main) { [weak self] note in
-                let error = (note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? NSError).map(Self.describe) ?? "?"
-                MainActor.assumeIsolated { self?.recorder.note(.failed, "stopped before the end: \(error)") }
+                let cause = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? NSError
+                let error = cause.map(Self.describe) ?? "?"
+                let message = cause?.localizedDescription
+                let reset = cause.map(Self.isServicesReset) ?? false
+                MainActor.assumeIsolated {
+                    self?.recorder.note(.failed, "stopped before the end: \(error)")
+                    self?.failed(id, message, servicesReset: reset)
+                }
             },
             center.addObserver(forName: AVPlayerItem.playbackStalledNotification, object: item, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
@@ -208,9 +215,34 @@ final class PhonePlayer {
         ]
         itemStatusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             guard item.status == .failed else { return }
-            let error = (item.error as NSError?).map(Self.describe) ?? "?"
-            Task { @MainActor in self?.recorder.note(.failed, "file could not open: \(error)") }
+            let cause = item.error as NSError?
+            let error = cause.map(Self.describe) ?? "?"
+            let message = cause?.localizedDescription
+            let reset = cause.map(Self.isServicesReset) ?? false
+            Task { @MainActor in
+                self?.recorder.note(.failed, "file could not open: \(error)")
+                self?.failed(id, message, servicesReset: reset)
+            }
         }
+    }
+
+    private nonisolated static func isServicesReset(_ error: NSError) -> Bool {
+        error.domain == AVFoundationErrorDomain && error.code == AVError.Code.mediaServicesWereReset.rawValue
+    }
+
+    /// Ohne Anzeige bliebe bei einer ausgefallenen Datei nur Stille unter laufender Wiedergabe.
+    private func failed(_ id: ObjectIdentifier, _ message: String?, servicesReset: Bool) {
+        // Nach einem Neustart der Medien-Dienste folgt deren eigene Meldung und lädt neu.
+        guard id == playing, entry != nil, !servicesReset else { return }
+        cutCrossfade()
+        dropPreparedFade()
+        report(finished: false)
+        // Ohne Datei im Player öffnet die Wiedergabe-Taste das Stück neu.
+        unload()
+        failure = message ?? MediaError.unavailable.localizedDescription
+        isBuffering = false
+        isPlaying = false
+        onChange?()
     }
 
     private nonisolated static func describe(_ error: NSError) -> String {
@@ -749,7 +781,8 @@ final class PhonePlayer {
     private func ended() {
         recorder.note(.ended, "file \(part + 1) of \(parts.count) at \(Int(position)) s")
         if part + 1 < parts.count {
-            if let upcoming, upcoming.index == part + 1 {
+            // Eine vorgeladene Datei mit Fehler bliebe stumm; neu geöffnet bekommt sie einen zweiten Versuch.
+            if let upcoming, upcoming.index == part + 1, upcoming.item.status != .failed {
                 // The queue moves on by itself; the app only follows, so no gap while the next file loads.
                 if player.currentItem !== upcoming.item { player.advanceToNextItem() }
                 // Now playing, no longer upcoming: queueNext would otherwise take it out of the player.

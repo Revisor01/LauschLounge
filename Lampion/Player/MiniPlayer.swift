@@ -17,7 +17,7 @@ struct MiniPlayer: View {
                     Text(now.title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
-                    Text(verbatim: (now.isSpokenWord ? model.currentChapter()?.name : nil) ?? now.subtitle)
+                    Text(verbatim: model.player.failure ?? (now.isSpokenWord ? model.currentChapter()?.name : nil) ?? now.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
