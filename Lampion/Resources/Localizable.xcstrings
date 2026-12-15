@@ -844,6 +844,16 @@
         }
       }
     },
+    "Agree": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustimmen"
+          }
+        }
+      }
+    },
     "Album": {
       "localizations": {
         "de": {
@@ -5014,6 +5024,16 @@
         }
       }
     },
+    "Send to Anthropic?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Anthropic senden?"
+          }
+        }
+      }
+    },
     "Series": {
       "localizations": {
         "de": {
@@ -6024,12 +6044,12 @@
         }
       }
     },
-    "Too many tries. Wait %lld s.": {
+    "Too many tries. Try again in %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu viele Versuche. Noch %lld s warten."
+            "value": "Zu viele Versuche. Versuch es in %@ noch einmal."
           }
         }
       }
@@ -6410,6 +6430,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine neuen Podcastfolgen, dazwischen Musik. Claude fragt vorher, welche Musik heute zu dir passt."
+          }
+        }
+      }
+    },
+    "Your request, the time, what is playing, which sources are connected and matching titles from your library with how far you have listened go from this device straight to Anthropic, which runs Claude. Anthropic's privacy policy applies, and the requests are billed to your API key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anfrage, die Uhrzeit, was gerade läuft, welche Quellen verbunden sind und passende Titel aus deiner Bibliothek mit deinem Hörstand gehen von diesem Gerät direkt an Anthropic, das Claude betreibt. Es gilt die Datenschutzerklärung von Anthropic, und die Anfragen werden über deinen API-Schlüssel abgerechnet."
           }
         }
       }
