@@ -82,7 +82,8 @@ private struct HistoryRow: View {
                     HistoryCounts(entry: entry)
                 }
                 Spacer(minLength: 0)
-                Text(entry.lastPlayed, format: .dateTime.hour().minute())
+                // The beginning of the listening, not the last resume, which an app restart moves.
+                Text(entry.began, format: .dateTime.hour().minute())
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

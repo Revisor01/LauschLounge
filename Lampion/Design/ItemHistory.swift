@@ -67,12 +67,12 @@ extension HistoryEvent {
         date.map { [HistoryEvent(date: $0, symbol: "tray.and.arrow.down", text: Text("Added to the library"))] } ?? []
     }
 
-    /// What this iPhone recorded: the first start, the last one and the last time heard to the end.
+    /// What this iPhone recorded: the first start, the beginning of the latest listening and the last time heard to the end.
     static func onThisPhone(_ entry: ListeningHistory.Entry?) -> [HistoryEvent] {
         guard let entry else { return [] }
         var events = [HistoryEvent(date: entry.firstPlayed, symbol: "iphone", text: Text("First played on this iPhone"))]
-        if entry.lastPlayed > entry.firstPlayed.addingTimeInterval(60) {
-            events.append(HistoryEvent(date: entry.lastPlayed, symbol: "play.circle", text: Text("Played on this iPhone")))
+        if entry.began > entry.firstPlayed.addingTimeInterval(60) {
+            events.append(HistoryEvent(date: entry.began, symbol: "play.circle", text: Text("Played on this iPhone")))
         }
         if let finished = entry.lastFinished {
             events.append(HistoryEvent(date: finished, symbol: "checkmark.circle", text: Text("Heard to the end")))

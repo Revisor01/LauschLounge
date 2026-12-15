@@ -11,8 +11,12 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
         public var lastFinished: Date?
         /// Seconds heard, summed over all listenings; histories from before it was kept have none.
         public var listened: Double?
+        /// When the latest listening began; a resume within it moves only `lastPlayed`.
+        public var listeningBegan: Date?
 
         public var id: String { item.uri }
+        /// The start of the latest listening; histories from before it was kept have only the last start.
+        public var began: Date { listeningBegan ?? lastPlayed }
 
         /// Time heard: the counted seconds, but at least every finished listening in full plus the part heard of the current one,
         /// so entries from before the counting show a time too.
@@ -40,11 +44,14 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
             var entry = entries.remove(at: index)
             if date.timeIntervalSince(entry.lastPlayed) > Self.sameListening || entry.lastFinished.map({ $0 >= entry.lastPlayed }) == true {
                 entry.plays += 1
+                entry.listeningBegan = date
+            } else {
+                entry.listeningBegan = entry.began
             }
             entry.lastPlayed = date
             entries.insert(entry, at: 0)
         } else {
-            entries.insert(Entry(item: item, firstPlayed: date, lastPlayed: date, plays: 1, finishes: 0), at: 0)
+            entries.insert(Entry(item: item, firstPlayed: date, lastPlayed: date, plays: 1, finishes: 0, listeningBegan: date), at: 0)
             if entries.count > Self.limit { entries.removeLast(entries.count - Self.limit) }
         }
     }
@@ -96,8 +103,12 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
             let sorted = listenings.sorted { $0.started < $1.started }
             var plays = 0
             var lastEnd: Date?
+            var latestBegan = sorted[0].started
             for listening in sorted {
-                if lastEnd.map({ listening.started.timeIntervalSince($0) > Self.sameListening }) ?? true { plays += 1 }
+                if lastEnd.map({ listening.started.timeIntervalSince($0) > Self.sameListening }) ?? true {
+                    plays += 1
+                    latestBegan = listening.started
+                }
                 lastEnd = max(lastEnd ?? listening.ended, listening.ended)
             }
             let first = sorted[0].started, last = lastEnd ?? first
@@ -106,11 +117,12 @@ public struct ListeningHistory: Codable, Sendable, Equatable {
                 entry.firstPlayed = min(entry.firstPlayed, first)
                 entry.lastPlayed = max(entry.lastPlayed, last)
                 entry.plays += plays
+                entry.listeningBegan = max(entry.began, latestBegan)
                 if seconds > 0 { entry.listened = (entry.listened ?? 0) + seconds }
                 merged[uri] = entry
             } else {
                 merged[uri] = Entry(item: sorted[0].item, firstPlayed: first, lastPlayed: last, plays: plays, finishes: 0,
-                                    listened: seconds > 0 ? seconds : nil)
+                                    listened: seconds > 0 ? seconds : nil, listeningBegan: latestBegan)
             }
         }
         return ListeningHistory(entries: Array(merged.values.sorted { $0.lastPlayed > $1.lastPlayed }.prefix(Self.limit)))

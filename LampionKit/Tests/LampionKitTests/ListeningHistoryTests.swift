@@ -131,4 +131,43 @@ struct ListeningHistoryTests {
         #expect(merged.entry(for: "a")?.listened == 400)
         #expect(merged.entry(for: "b")?.listened == 120)
     }
+
+    // Ein Neustart der App mitten im Hören (etwa nach einem Update) startet den Titel erneut; die Zeile zeigt weiter den Beginn.
+    @Test func aResumeKeepsWhenTheListeningBegan() {
+        var history = ListeningHistory()
+        history.started(item("a"), at: start)
+        history.started(item("a"), at: start.addingTimeInterval(22 * 60))
+        #expect(history.entry(for: "a")?.began == start)
+        #expect(history.entry(for: "a")?.lastPlayed == start.addingTimeInterval(22 * 60))
+    }
+
+    @Test func aNewListeningBeginsAnew() {
+        var history = ListeningHistory()
+        history.started(item("a"), at: start)
+        history.started(item("a"), at: start.addingTimeInterval(3 * 60 * 60))
+        #expect(history.entry(for: "a")?.began == start.addingTimeInterval(3 * 60 * 60))
+        history.finished(item("a"), at: start.addingTimeInterval(3 * 60 * 60 + 60))
+        history.started(item("a"), at: start.addingTimeInterval(3 * 60 * 60 + 120))
+        #expect(history.entry(for: "a")?.began == start.addingTimeInterval(3 * 60 * 60 + 120))
+    }
+
+    @Test func olderHistoryBeganWhenLastPlayed() throws {
+        let old = #"{"entries":[{"item":{"item_id":"a","provider":"abs","name":"a","uri":"a","media_type":"audiobook"},"firstPlayed":0,"lastPlayed":100,"plays":1,"finishes":0}]}"#
+        let history = try JSONDecoder().decode(ListeningHistory.self, from: Data(old.utf8))
+        #expect(history.entry(for: "a")?.began == Date(timeIntervalSinceReferenceDate: 100))
+    }
+
+    @Test func theLaterListeningGivesTheBeginning() {
+        var history = ListeningHistory()
+        history.started(item("a"), at: start)
+        history.started(item("b"), at: start)
+        let heard = [ListeningHistory.Heard(item: item("a"), started: start.addingTimeInterval(2 * 3600), ended: start.addingTimeInterval(2 * 3600 + 600)),
+                     ListeningHistory.Heard(item: item("a"), started: start.addingTimeInterval(2 * 3600 + 900), ended: start.addingTimeInterval(2 * 3600 + 1200)),
+                     ListeningHistory.Heard(item: item("b"), started: start.addingTimeInterval(-3600), ended: start.addingTimeInterval(-3000)),
+                     ListeningHistory.Heard(item: item("c"), started: start, ended: start.addingTimeInterval(60))]
+        let merged = history.merging(heard)
+        #expect(merged.entry(for: "a")?.began == start.addingTimeInterval(2 * 3600))
+        #expect(merged.entry(for: "b")?.began == start)
+        #expect(merged.entry(for: "c")?.began == start)
+    }
 }
