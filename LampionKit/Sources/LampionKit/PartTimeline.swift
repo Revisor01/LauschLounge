@@ -22,6 +22,11 @@ public struct PartTimeline: Sendable, Equatable {
         starts[min(max(part, 0), starts.count - 1)] + offset
     }
 
+    /// Ob eine Meldung des Hörstands fällig ist; gemessen am ganzen Buch, weil der Versatz in jeder Datei bei null beginnt.
+    public func reportDue(part: Int, offset: Double, last: Double, every: Double) -> Bool {
+        abs(absolute(part: part, offset: offset) - last) >= every
+    }
+
     /// How far the audio is in hand: the end of the loaded stretch around the playing moment, as a moment of the whole.
     public func loaded(part: Int, offset: Double, ranges: [ClosedRange<Double>]) -> Double? {
         // Right after a seek the stretch begins a little past the playing moment.

@@ -28,6 +28,19 @@ struct PartTimelineTests {
         #expect(single.count == 1)
         #expect(single.locate(12) == (0, 12))
     }
+
+    @Test func aLaterFileReportsEveryFewSecondsNotEachOne() {
+        #expect(timeline.reportDue(part: 1, offset: 43, last: 33700, every: 15) == false)
+        #expect(timeline.reportDue(part: 1, offset: 56, last: 33700, every: 15) == false)
+        #expect(timeline.reportDue(part: 1, offset: 57, last: 33700, every: 15) == true)
+        #expect(timeline.reportDue(part: 2, offset: 0, last: 40440, every: 15) == false)
+    }
+
+    @Test func theFirstFileReportsFromTheStartAndAfterAJumpBack() {
+        #expect(timeline.reportDue(part: 0, offset: 14, last: -1, every: 15) == true)
+        #expect(timeline.reportDue(part: 0, offset: 20, last: 10, every: 15) == false)
+        #expect(timeline.reportDue(part: 0, offset: 5, last: 33700, every: 15) == true)
+    }
 }
 
 struct LoadedRangeTests {

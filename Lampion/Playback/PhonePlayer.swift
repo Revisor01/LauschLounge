@@ -700,7 +700,7 @@ final class PhonePlayer {
             player.pause()
             return ended()
         }
-        if isPlaying, abs(seconds - lastReport) >= Self.reportEvery { report(finished: false) }
+        if isPlaying, timeline.reportDue(part: part, offset: seconds, last: lastReport, every: Self.reportEvery) { report(finished: false) }
         if isPlaying { planCrossfade() }
         onTick?()
     }
