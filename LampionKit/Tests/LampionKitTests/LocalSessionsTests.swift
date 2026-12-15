@@ -50,6 +50,28 @@ struct LocalSessionsTests {
         #expect(keeper.unsent.map(\.libraryItemId) == ["b1", "b2", "b1"])
     }
 
+    // Der Server übernimmt die Stelle der Sitzung und nimmt „gehört“ zurück, sobald mehr als zehn Sekunden fehlen.
+    @Test func aBookHeardToTheEndKeepsItsSessionAtTheEnd() {
+        var keeper = SessionKeeper()
+        let make = ids()
+        keeper.heard(60, of: book, at: 3_400, now: start, calendar: calendar, makeId: make)
+        keeper.heard(60, of: book, at: 3_460, finished: true, now: start.addingTimeInterval(60), calendar: calendar, makeId: make)
+        #expect(keeper.unsent.first?.currentTime == 3_600)
+        #expect(keeper.unsent.first?.timeListening == 120)
+        // Auch eine Sitzung, die erst nach „gehört“ beginnt, steht am Ende; begonnen hat sie, wo wirklich gehört wurde.
+        keeper.heard(60, of: other, at: 880, finished: true, now: start.addingTimeInterval(120), calendar: calendar, makeId: make)
+        #expect(keeper.unsent.last?.currentTime == 900)
+        #expect(keeper.unsent.last?.startTime == 820)
+    }
+
+    // Ohne bekannte Länge gibt es kein Ende, auf das die Sitzung zeigen könnte.
+    @Test func withoutAKnownLengthTheSessionKeepsThePlace() {
+        var keeper = SessionKeeper()
+        let unknown = SessionKeeper.Book(itemId: "b3", libraryId: nil, title: "Ohne Länge", author: "", duration: 0)
+        keeper.heard(60, of: unknown, at: 500, finished: true, now: start, calendar: calendar, makeId: ids())
+        #expect(keeper.unsent.first?.currentTime == 500)
+    }
+
     @Test func nothingHeardOpensNothing() {
         var keeper = SessionKeeper()
         keeper.heard(0, of: book, at: 660, now: start, calendar: calendar, makeId: ids())

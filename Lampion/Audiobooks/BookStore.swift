@@ -744,7 +744,7 @@ final class BookStore {
             author: item.authors.joined(separator: ", "), duration: item.duration ?? stored?.item.duration ?? 0
         )
         let at = position ?? states[item.uri].map { Double($0.resumePositionMs ?? 0) / 1000 } ?? 0
-        keeper.heard(seconds, of: book, at: at)
+        keeper.heard(seconds, of: book, at: at, finished: states[item.uri]?.fullyPlayed == true)
         saveSessions()
         Task { await deliverSessions() }
     }

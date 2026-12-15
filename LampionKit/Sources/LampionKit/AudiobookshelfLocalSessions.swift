@@ -66,13 +66,15 @@ public struct SessionKeeper: Codable, Sendable, Equatable {
     }
 
     /// Books `seconds` just heard, ending at `position` in the book now.
-    public mutating func heard(_ seconds: Double, of book: Book, at position: Double, now: Date = .now,
+    public mutating func heard(_ seconds: Double, of book: Book, at position: Double, finished: Bool = false, now: Date = .now,
                                calendar: Calendar = .current, makeId: () -> String = { UUID().uuidString.lowercased() }) {
         guard seconds > 0 else { return }
         let (date, weekday) = Self.day(of: now, calendar: calendar)
+        // Der Server übernimmt die Stelle der Sitzung; vor dem Ende nähme er „gehört“ wieder zurück.
+        let place = finished && book.duration > 0 ? book.duration : position
         if var last = sessions.last, last.libraryItemId == book.itemId, now.timeIntervalSince(last.updatedAt) <= Self.sameListening {
             last.timeListening += seconds
-            last.currentTime = position
+            last.currentTime = place
             last.updatedAt = now
             last.date = date
             last.dayOfWeek = weekday
@@ -81,7 +83,7 @@ public struct SessionKeeper: Codable, Sendable, Equatable {
         }
         sessions.append(Session(
             id: makeId(), libraryItemId: book.itemId, libraryId: book.libraryId, displayTitle: book.title, displayAuthor: book.author,
-            duration: book.duration, startTime: max(0, position - seconds), currentTime: position, timeListening: seconds,
+            duration: book.duration, startTime: max(0, position - seconds), currentTime: place, timeListening: seconds,
             startedAt: now.addingTimeInterval(-seconds), updatedAt: now, date: date, dayOfWeek: weekday
         ))
     }
