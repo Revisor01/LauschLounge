@@ -6,9 +6,5 @@
 	<array>
 		<string>group.de.godsapp.lampion</string>
 	</array>
-	<key>keychain-access-groups</key>
-	<array>
-		<string>$(AppIdentifierPrefix)de.godsapp.lampion</string>
-	</array>
 </dict>
 </plist>

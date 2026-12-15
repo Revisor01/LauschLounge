@@ -107,7 +107,7 @@ open Lampion.xcodeproj
 ```
 
 Xcode 26 oder neuer und [XcodeGen](https://github.com/yonaskolb/XcodeGen), Ziel
-ist iOS 18. In den Signierungs-Einstellungen das eigene Team eintragen, dann
+ist iOS 17. In den Signierungs-Einstellungen das eigene Team eintragen, dann
 auf Gerät oder Simulator starten. Die App kommt ohne fremde Bibliotheken aus.
 
 Die Logik lässt sich ohne Simulator prüfen:

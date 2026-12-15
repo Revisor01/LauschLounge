@@ -104,7 +104,7 @@ open Lampion.xcodeproj
 ```
 
 Xcode 26 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen),
-targeting iOS 18. Set your own team in the signing settings, then run on a
+targeting iOS 17. Set your own team in the signing settings, then run on a
 device or simulator. There are no external dependencies.
 
 The logic can be tested without a simulator: `cd LampionKit && swift test`.

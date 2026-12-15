@@ -5,7 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 Das Format basiert auf [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 0.1.0
+## [Unreleased] - 1.0.0
 
 ### Hinzugefügt
 
@@ -239,6 +239,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Sonstiges
 
+- Die App erklärt Apple in einer Datenschutzdatei, dass sie nichts erhebt und nicht verfolgt; das Widget hat keinen Zugriff mehr auf gespeicherte Zugangsdaten.
 - Die Speicher-Seite sagt jetzt, dass Downloads nicht ins iCloud-Backup gehen.
 - Das Wiedergabe-Protokoll vermerkt bei Podcastfolgen, woher die Kapitel kamen und wie viele Bilder gefunden wurden.
 - CarPlay: Musik, Hörbücher, Podcasts und Radio wie auf dem iPhone, mit zuletzt Gespieltem, Neuem, Playlists, Weiterhören, nächster Folge einer Serie und den eigenen Podcasts. Alben, Playlists und Podcasts lassen sich öffnen, Hörbücher und Folgen zeigen, wie weit sie gehört sind. Die Listen folgen dem iPhone, und „Jetzt läuft“ hat einen Knopf fürs Tempo.

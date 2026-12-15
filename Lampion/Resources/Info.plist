@@ -39,13 +39,9 @@
 	<string>$(LASTFM_API_KEY)</string>
 	<key>LampionLastFMSecret</key>
 	<string>$(LASTFM_SHARED_SECRET)</string>
-	<key>LampionKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)de.godsapp.lampion</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
