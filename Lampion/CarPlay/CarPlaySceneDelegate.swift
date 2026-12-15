@@ -88,7 +88,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let recent = books.books.sorted { ($0.details.added ?? .distantPast) > ($1.details.added ?? .distantPast) }
             groups = [
                 Group(title: String(localized: "Continue Listening"), items: books.continueListening),
-                Group(title: String(localized: "Continue Series"), items: SeriesShelf.continuing(books.series, states: model.bookStates, hidden: books.hiddenSeries, lastHeard: model.bookLastHeard)),
+                Group(title: String(localized: "Continue Series"), items: SeriesShelf.continuing(books.series, states: model.bookStates, hidden: books.hiddenSeries, lastHeard: model.bookLastHeard, keepWeeks: books.seriesKeepWeeks)),
                 Group(title: String(localized: "Recently Added"), items: recent),
             ]
         case .podcasts:

@@ -124,6 +124,16 @@
         }
       }
     },
+    "%lld Weeks Without Listening": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Wochen ohne Hören"
+          }
+        }
+      }
+    },
     "%lld books": {
       "localizations": {
         "de": {
@@ -664,12 +674,12 @@
         }
       }
     },
-    "A book or episode counts as heard from this share on, so credits and outros need not play through.": {
+    "A book or episode counts as heard from this share on, so credits and outros need not play through. Series begun stay in “Continue Series” until heard to the end, or until the time chosen passes without listening.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ab diesem Anteil gilt ein Buch oder eine Folge als beendet, damit Abspann und Outro nicht durchlaufen müssen."
+            "value": "Ab diesem Anteil gilt ein Buch oder eine Folge als beendet, damit Abspann und Outro nicht durchlaufen müssen. Angefangene Reihen bleiben in „Reihe fortsetzen“, bis sie zu Ende gehört sind oder die gewählte Zeit ohne Hören vergangen ist."
           }
         }
       }
@@ -970,6 +980,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auch mit Face ID oder Gerätecode"
+          }
+        }
+      }
+    },
+    "Always": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer"
           }
         }
       }

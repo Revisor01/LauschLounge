@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- In den Einstellungen lässt sich festlegen, dass Reihen nach 4, 8 oder 16 Wochen ohne Hören aus „Reihe fortsetzen“ verschwinden.
 - Audiobookshelf lässt sich jetzt auch mit Benutzername und Passwort verbinden; das Passwort wird nicht gespeichert, die Anmeldung erneuert sich von selbst.
 - Siri versteht die Kurzbefehle zum Abspielen, Pausieren und Weiterspringen jetzt auch auf Deutsch.
 - Die Einstellungen verlinken die Datenschutzerklärung.
@@ -151,7 +152,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
-- „Reihe fortsetzen“ zeigt die zuletzt gehörte Reihe vorne, statt nach Namen zu sortieren.
+- „Reihe fortsetzen“ zeigt auch angefangene Bücher mit ihrem Fortschritt und die zuletzt gehörte Reihe vorne, statt nach Namen zu sortieren.
 - Die Akzentfarbe ist jetzt das Bordeaux aus dem App-Icon, auch im Widget und als Licht hinter dem Player; das bisherige Bernstein bleibt als „Laterne“ wählbar.
 - Bevor Claude zum ersten Mal etwas an Anthropic sendet, fragt die App in jedem Profil einmal um Zustimmung; ohne API-Schlüssel erscheint der Claude-Knopf nicht mehr.
 - Zahlen stehen in der richtigen Einzahl, etwa „1 Folge“ oder „1 Buch“.

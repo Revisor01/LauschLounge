@@ -41,6 +41,7 @@ struct AudiobookShelfView: View {
     @AppStorage("audiobooks.sort", store: ActiveProfile.defaults) private var sortRaw = ShelfSort.recent.rawValue
     @AppStorage("audiobooks.grid", store: ActiveProfile.defaults) private var asGrid = false
     @AppStorage("audiobooks.series.grid", store: ActiveProfile.defaults) private var seriesAsGrid = true
+    @AppStorage(BookStore.seriesKeepKey, store: ActiveProfile.defaults) private var seriesKeepWeeks = 0
     @State private var filter: ShelfFilter = .all
     @State private var search = ""
 
@@ -102,7 +103,7 @@ struct AudiobookShelfView: View {
 
     private var overview: some View {
         let recent = Array(model.books.shownBooks.prefix(20))
-        let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries, lastHeard: model.bookLastHeard)
+        let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries, lastHeard: model.bookLastHeard, keepWeeks: seriesKeepWeeks)
         return VStack(alignment: .leading, spacing: 20) {
             FinishedBooksCard()
             if !model.books.shownContinue.isEmpty {

@@ -179,16 +179,27 @@ public enum SeriesShelf {
         series.books.filter { $0.listeningState(states[$0.uri]).isFinished }.count
     }
 
-    /// The next book of each series where a book is finished and none is started, the series heard last first.
-    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = [], lastHeard: [String: Date] = [:]) -> [MediaItem] {
+    /// Choices for how long a series stays on "Continue Series" without being heard; zero keeps it.
+    public static let keepChoices = [0, 4, 8, 16]
+
+    /// Per series begun and not finished: its first book in progress, else the next one after the last finished;
+    /// the series heard last first, and without one older than `keepWeeks` weeks unless that is zero.
+    public static func continuing(
+        _ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = [],
+        lastHeard: [String: Date] = [:], keepWeeks: Int = 0, now: Date = Date()
+    ) -> [MediaItem] {
+        let cutoff = keepWeeks > 0 ? now.addingTimeInterval(-Double(keepWeeks) * 7 * 86_400) : nil
         let next = series.enumerated().compactMap { offset, series -> (offset: Int, heard: Date?, book: MediaItem)? in
             guard !hidden.contains(series.id) else { return nil }
             let listening = series.books.map { $0.listeningState(states[$0.uri]) }
-            guard !listening.contains(where: \.isInProgress),
-                  let lastFinished = listening.lastIndex(where: \.isFinished),
-                  let book = series.books.indices.first(where: { $0 > lastFinished && !listening[$0].isFinished }).map({ series.books[$0] })
-            else { return nil }
-            return (offset, series.books.compactMap { lastHeard[$0.uri] }.max(), book)
+            let index = listening.firstIndex(where: \.isInProgress) ?? listening.lastIndex(where: \.isFinished).flatMap { last in
+                series.books.indices.first { $0 > last && !listening[$0].isFinished }
+            }
+            guard let index else { return nil }
+            let heard = series.books.compactMap { lastHeard[$0.uri] }.max()
+            // Ohne bekannte Zeit bleibt die Reihe: ob sie alt ist, lässt sich nicht sagen.
+            if let cutoff, let heard, heard < cutoff { return nil }
+            return (offset, heard, series.books[index])
         }
         return next.sorted { a, b in
             if a.heard != b.heard { return (a.heard ?? .distantPast) > (b.heard ?? .distantPast) }

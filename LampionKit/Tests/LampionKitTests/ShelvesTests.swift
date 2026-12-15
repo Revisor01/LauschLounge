@@ -46,14 +46,14 @@ struct ShelvesTests {
 
     // Antworten von music/browse am 04.12.2026 gegen 2.10.15 mit Audiobookshelf mitgeschnitten.
 
-    @Test func continueSeriesPicksNextAfterLastFinished() {
+    @Test func continueSeriesPicksBookInProgressOrNextAfterLastFinished() {
         let done = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2, finished: true), book(3), book(4)])
         let skipped = AudiobookSeries(id: "b", name: "B", books: [book(5), book(6, finished: true), book(7, finished: true), book(8)])
         let running = AudiobookSeries(id: "c", name: "C", books: [book(9, finished: true), book(10, resumeMs: 60_000), book(11)])
         let fresh = AudiobookSeries(id: "d", name: "D", books: [book(12), book(13)])
         let complete = AudiobookSeries(id: "e", name: "E", books: [book(14, finished: true)])
         let next = SeriesShelf.continuing([done, skipped, running, fresh, complete])
-        #expect(next.map(\.itemId) == ["3", "8"])
+        #expect(next.map(\.itemId) == ["3", "8", "10"])
     }
 
     // Bewusst „Reihe abspielen“: alle ungehörten Bücher in Reihenfolge, begonnene eingeschlossen.
@@ -97,6 +97,32 @@ struct ShelvesTests {
         let first = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
         let second = AudiobookSeries(id: "b", name: "B", books: [book(3, finished: true), book(4)])
         #expect(SeriesShelf.continuing([first, second], lastHeard: [:]).map(\.itemId) == ["2", "4"])
+    }
+
+    @Test func aSeriesInProgressShowsItsFirstBookBegunAndLeads() {
+        let darkMaine = AudiobookSeries(id: "d", name: "Dark Maine", books: [book(1, finished: true), book(4, finished: true), book(5, resumeMs: 1_800_000), book(6, resumeMs: 180_000), book(7)])
+        let sherlock = AudiobookSeries(id: "s", name: "Sherlock", books: [book(16, finished: true), book(17, resumeMs: 1_200_000), book(18)])
+        let monday = Date(timeIntervalSince1970: 1_000_000)
+        var heard = ["library://audiobook/5": monday, "library://audiobook/6": monday.addingTimeInterval(600)]
+        #expect(SeriesShelf.continuing([sherlock, darkMaine], lastHeard: heard).map(\.itemId) == ["5", "17"])
+        heard["library://audiobook/17"] = monday.addingTimeInterval(3_600)
+        let shelf = SeriesShelf.continuing([sherlock, darkMaine], lastHeard: heard)
+        #expect(shelf.map(\.itemId) == ["17", "5"])
+        #expect(shelf.map(\.resumePositionMs) == [1_200_000, 1_800_000])
+    }
+
+    @Test func aSeriesNotHeardForLongerThanChosenLeaves() {
+        let old = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
+        let recent = AudiobookSeries(id: "b", name: "B", books: [book(3, resumeMs: 60_000)])
+        let unknown = AudiobookSeries(id: "c", name: "C", books: [book(5, finished: true), book(6)])
+        let now = Date(timeIntervalSince1970: 100 * 86_400)
+        let heard = [
+            "library://audiobook/1": now.addingTimeInterval(-9 * 7 * 86_400),
+            "library://audiobook/3": now.addingTimeInterval(-86_400),
+        ]
+        #expect(SeriesShelf.continuing([old, recent, unknown], lastHeard: heard, keepWeeks: 8, now: now).map(\.itemId) == ["3", "6"])
+        #expect(SeriesShelf.continuing([old, recent, unknown], lastHeard: heard, keepWeeks: 16, now: now).map(\.itemId) == ["3", "2", "6"])
+        #expect(SeriesShelf.continuing([old, recent, unknown], lastHeard: heard, keepWeeks: 0, now: now).map(\.itemId) == ["3", "2", "6"])
     }
 
     @Test func continueSeriesLeavesOutHiddenSeries() {

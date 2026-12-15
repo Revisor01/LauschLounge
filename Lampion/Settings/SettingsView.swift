@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(FinishSetting.audiobookKey, store: ActiveProfile.defaults) private var finishAudiobook = 100
     @AppStorage(FinishSetting.episodeKey, store: ActiveProfile.defaults) private var finishEpisode = 100
     @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var skipForward = 30
+    @AppStorage(BookStore.seriesKeepKey, store: ActiveProfile.defaults) private var seriesKeepWeeks = 0
 
     /// The privacy policy in the language the app shows.
     private static var privacyPolicy: URL {
@@ -79,6 +80,11 @@ struct SettingsView: View {
                     Picker("Episode Finished", selection: $finishEpisode) {
                         ForEach(FinishRule.choices, id: \.self) { FinishChoice(percent: $0).tag($0) }
                     }
+                    Picker("Continue Series", selection: $seriesKeepWeeks) {
+                        ForEach(SeriesShelf.keepChoices, id: \.self) { weeks in
+                            if weeks == 0 { Text("Always").tag(weeks) } else { Text("\(weeks) Weeks Without Listening").tag(weeks) }
+                        }
+                    }
                     Toggle("New Episodes on App Icon", isOn: Binding(get: { badge }, set: { on in
                         badge = on
                         Task {
@@ -89,7 +95,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Audiobooks and Podcasts")
                 } footer: {
-                    Text("A book or episode counts as heard from this share on, so credits and outros need not play through.")
+                    Text("A book or episode counts as heard from this share on, so credits and outros need not play through. Series begun stay in “Continue Series” until heard to the end, or until the time chosen passes without listening.")
                 }
                 Section {
                     NavigationLink {

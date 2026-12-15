@@ -218,6 +218,10 @@ final class BookStore {
         return absContinue + started
     }
 
+    static let seriesKeepKey = "books.seriesKeepWeeks"
+    /// Weeks a series stays on "Continue Series" without being heard; zero keeps it.
+    var seriesKeepWeeks: Int { ActiveProfile.defaults.integer(forKey: Self.seriesKeepKey) }
+
     /// When each book was heard last, as the servers know it, for putting the series heard last first.
     var serverLastHeard: [String: Date] {
         var heard = activeShelves.reduce(into: [String: Date]()) { $0.merge($1.lastPlayed) { a, b in max(a, b) } }
