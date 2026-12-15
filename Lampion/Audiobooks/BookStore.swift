@@ -754,8 +754,8 @@ final class BookStore {
         guard !sendingSessions, !unsent.isEmpty, let client = link.client else { return }
         sendingSessions = true
         defer { sendingSessions = false }
-        guard let synced = try? await client.syncLocalSessions(unsent, device: device) else { return }
-        keeper.synced(synced, sent: unsent)
+        guard let answer = try? await client.syncLocalSessions(unsent, device: device) else { return }
+        keeper.synced(answer.taken, refused: answer.refused, sent: unsent)
         saveSessions()
     }
 
@@ -790,6 +790,8 @@ final class BookStore {
                 }
                 if pending[entry.itemId]?.seconds == entry.seconds { pending[entry.itemId] = nil }
             } catch {
+                // Ein ausdrückliches Nein käme bei jedem Versuch wieder; alles andere wartet weiter.
+                if ProgressDelivery.isRefused(error), pending[entry.itemId]?.seconds == entry.seconds { pending[entry.itemId] = nil }
                 continue
             }
         }

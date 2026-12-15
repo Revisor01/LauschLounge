@@ -113,6 +113,36 @@ struct LocalSessionsTests {
         #expect(keeper.unsent.count == 1)
     }
 
+    // Was der Server ausdrücklich ablehnt, lehnt er auch beim nächsten Mal ab; es ginge sonst mit jeder Meldung wieder hinaus.
+    @Test func aRefusedSessionIsDroppedEvenWhenItIsTheLast() {
+        var keeper = SessionKeeper()
+        let make = ids()
+        keeper.heard(60, of: book, at: 660, now: start, calendar: calendar, makeId: make)
+        keeper.heard(60, of: other, at: 60, now: start.addingTimeInterval(120), calendar: calendar, makeId: make)
+        keeper.synced([], refused: ["id-1", "id-2"], sent: keeper.unsent)
+        #expect(keeper.sessions.isEmpty)
+        #expect(keeper.unsent.isEmpty)
+        #expect(!keeper.isOwn("id-1"))
+        #expect(keeper.ownDays.isEmpty)
+    }
+
+    @Test func aRefusalLeavesTheOtherSessionsAlone() {
+        var keeper = SessionKeeper()
+        let make = ids()
+        keeper.heard(60, of: book, at: 660, now: start, calendar: calendar, makeId: make)
+        keeper.heard(60, of: other, at: 60, now: start.addingTimeInterval(120), calendar: calendar, makeId: make)
+        keeper.synced([], refused: ["id-1"], sent: keeper.unsent)
+        #expect(keeper.sessions.map(\.id) == ["id-2"])
+        #expect(keeper.unsent.map(\.id) == ["id-2"])
+    }
+
+    // Nur ein ausdrückliches Nein zählt; eine Sitzung ohne Auskunft bleibt für den nächsten Versuch.
+    @Test func onlyAnExplicitNoCountsAsRefused() throws {
+        let data = Data(#"{"results":[{"id":"a","success":true},{"id":"b","success":false,"error":"Media item not found"},{"id":"c"}]}"#.utf8)
+        #expect(try AudiobookshelfClient.refusedSessionIds(from: data) == ["b"])
+        #expect(try AudiobookshelfClient.syncedSessionIds(from: data) == ["a"])
+    }
+
     @Test func ownSessionsAreKnownAndTheirTimeByServerDay() {
         var keeper = SessionKeeper()
         let make = ids()

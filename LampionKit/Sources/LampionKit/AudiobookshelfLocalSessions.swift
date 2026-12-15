@@ -88,12 +88,14 @@ public struct SessionKeeper: Codable, Sendable, Equatable {
         ))
     }
 
-    /// Takes note of what the server accepted from `sentSessions`; finished sessions it has are dropped.
-    public mutating func synced(_ ids: Set<String>, sent sentSessions: [Session]) {
+    /// Takes note of what the server accepted from `sentSessions`; finished sessions it has are dropped, refused ones as well.
+    public mutating func synced(_ ids: Set<String>, refused: Set<String> = [], sent sentSessions: [Session]) {
         for session in sentSessions where ids.contains(session.id) {
             sent[session.id] = session.updatedAt
             own[session.id] = Own(day: session.date, seconds: session.timeListening, updatedAt: session.updatedAt)
         }
+        let gone = refused.intersection(sentSessions.map(\.id))
+        sessions.removeAll { gone.contains($0.id) }
         let lastId = sessions.last?.id
         sessions.removeAll { $0.id != lastId && sent[$0.id] == $0.updatedAt }
         let kept = Set(sessions.map(\.id))
@@ -147,11 +149,17 @@ public extension AudiobookshelfClient {
         return Set(dto.results.filter { $0.success == true }.map(\.id))
     }
 
-    /// The ids of the sessions the server took.
-    func syncLocalSessions(_ sessions: [SessionKeeper.Session], device: Device) async throws -> Set<String> {
+    /// Sitzungen, die der Server ausdrücklich ablehnt, etwa weil es das Buch nicht mehr gibt.
+    static func refusedSessionIds(from data: Data) throws -> Set<String> {
+        let dto = try JSONDecoder().decode(SyncResultsDTO.self, from: data)
+        return Set(dto.results.filter { $0.success == false }.map(\.id))
+    }
+
+    /// The ids of the sessions the server took, and of those it turned down.
+    func syncLocalSessions(_ sessions: [SessionKeeper.Session], device: Device) async throws -> (taken: Set<String>, refused: Set<String>) {
         let (data, response) = try await session.data(for: syncLocalSessionsRequest(sessions, device: device))
         try Self.check(response)
-        return try Self.syncedSessionIds(from: data)
+        return (try Self.syncedSessionIds(from: data), try Self.refusedSessionIds(from: data))
     }
 }
 
