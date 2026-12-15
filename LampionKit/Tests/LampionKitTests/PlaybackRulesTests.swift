@@ -233,3 +233,37 @@ struct InterruptionResumeTests {
         #expect(goesOn == false)
     }
 }
+
+@Suite("Pause vor dem Weiterhören")
+struct PauseMarkTests {
+    private let start = Date(timeIntervalSince1970: 1_000_000)
+
+    @Test func aPauseIsMeasuredOnce() {
+        var mark = PauseMark()
+        mark.paused(at: start)
+        mark.interruptionBegan()
+        let first = mark.resumed(at: start.addingTimeInterval(600))
+        #expect(first.pause == 600)
+        #expect(first.interrupted == true)
+        let second = mark.resumed(at: start.addingTimeInterval(700))
+        #expect(second.pause == nil)
+        #expect(second.interrupted == false)
+    }
+
+    @Test func withoutAPauseThereIsNothingToStepBackFrom() {
+        var mark = PauseMark()
+        let resumed = mark.resumed(at: start)
+        #expect(resumed.pause == nil)
+        #expect(resumed.interrupted == false)
+    }
+
+    @Test func aJumpToAChosenPlaceForgetsThePause() {
+        var mark = PauseMark()
+        mark.paused(at: start)
+        mark.interruptionBegan()
+        mark.jumped()
+        let resumed = mark.resumed(at: start.addingTimeInterval(600))
+        #expect(resumed.pause == nil)
+        #expect(resumed.interrupted == false)
+    }
+}

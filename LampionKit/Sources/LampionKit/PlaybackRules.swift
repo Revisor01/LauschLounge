@@ -284,6 +284,30 @@ public struct InterruptionResume: Sendable, Equatable {
     }
 }
 
+/// Merkt sich eine Pause für das Zurückspulen beim Weiterhören; ein Sprung an eine gewählte Stelle vergisst sie.
+public struct PauseMark: Sendable, Equatable {
+    private var pausedAt: Date?
+    private var interrupted = false
+
+    public init() {}
+
+    public mutating func paused(at date: Date) { pausedAt = date }
+
+    public mutating func interruptionBegan() { interrupted = true }
+
+    /// Wer eine Stelle oder ein anderes Stück wählt, will genau dort beginnen.
+    public mutating func jumped() {
+        pausedAt = nil
+        interrupted = false
+    }
+
+    /// Dauer der jetzt endenden Pause, nil ohne Pause, und ob eine Unterbrechung hineinfiel.
+    public mutating func resumed(at date: Date) -> (pause: TimeInterval?, interrupted: Bool) {
+        defer { jumped() }
+        return (pausedAt.map { date.timeIntervalSince($0) }, interrupted)
+    }
+}
+
 /// What the player does when its own item is marked heard from outside, so its position does not undo the mark.
 public enum MarkedHeard: Equatable, Sendable {
     case ignore

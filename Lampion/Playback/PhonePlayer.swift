@@ -83,8 +83,7 @@ final class PhonePlayer {
     @ObservationIgnored var rewindTarget: ((_ position: Double, _ pause: TimeInterval, _ interrupted: Bool) -> Double?)?
     /// Called each second while the clock runs, for what follows the position closely.
     @ObservationIgnored var onTick: (() -> Void)?
-    @ObservationIgnored private var pausedAt: Date?
-    @ObservationIgnored private var interrupted = false
+    @ObservationIgnored private var pauseMark = PauseMark()
     @ObservationIgnored private var resumeRule = InterruptionResume()
     /// The sleep timer's fade, as a share of the volume.
     @ObservationIgnored var fade: Float = 1 {
@@ -160,7 +159,7 @@ final class PhonePlayer {
                     self?.recorder.note(.interrupted, detail)
                     guard let self else { return }
                     if type == .began {
-                        self.interrupted = true
+                        self.pauseMark.interruptionBegan()
                         self.resumeRule.began()
                         if self.isPlaying { self.resumeRule.pausedBySystem() }
                     } else if self.resumeRule.ended(mayResume: resume ?? false), !self.isPlaying, self.entry != nil {
@@ -339,6 +338,8 @@ final class PhonePlayer {
         dropPreparedFade()
         heardAt = nil
         skippedOutro = false
+        // Sonst ginge die neu gewählte Stelle nach einer langen Pause ein Stück zurück.
+        pauseMark.jumped()
         loadTask?.cancel()
         self.entry = entry
         speed = speedOf?(entry.item) ?? generalSpeed
@@ -518,10 +519,7 @@ final class PhonePlayer {
     func resume() {
         guard entry != nil else { return }
         resumeRule.listenerActed()
-        let pause = pausedAt.map { Date.now.timeIntervalSince($0) }
-        let wasInterrupted = interrupted
-        pausedAt = nil
-        interrupted = false
+        let (pause, wasInterrupted) = pauseMark.resumed(at: .now)
         var from = position
         if isSpokenWord, !isLive, let pause, let target = rewindTarget?(position, pause, wasInterrupted), target < position - 0.5 {
             recorder.note(.resumed, "stepped back \(Int(position - target)) s after \(Int(pause)) s\(wasInterrupted ? ", interrupted" : "")")
@@ -548,7 +546,7 @@ final class PhonePlayer {
         resumeRule.listenerActed()
         recorder.note(.paused, "in the app or by a remote command at \(Int(position)) s")
         cutCrossfade()
-        pausedAt = .now
+        pauseMark.paused(at: .now)
         player.pause()
         // A live stream would go on from its old buffer; without the item, resuming opens it afresh.
         if isLive { player.removeAllItems() }
@@ -565,6 +563,8 @@ final class PhonePlayer {
         guard !isLive else { return }
         cutCrossfade()
         dropPreparedFade()
+        // Sonst ginge die gewählte Stelle nach einer langen Pause ein Stück zurück.
+        pauseMark.jumped()
         let target = max(0, min(seconds, (duration ?? .greatestFiniteMagnitude) - 1))
         position = target
         let (index, offset) = timeline.locate(target)
@@ -715,7 +715,7 @@ final class PhonePlayer {
         if isPlaying, status == .paused, player.currentItem != nil {
             recorder.note(.paused, "by the system at \(Int(position)) s, route \(PlaybackRecorder.route)")
             resumeRule.pausedBySystem()
-            pausedAt = .now
+            pauseMark.paused(at: .now)
             isPlaying = false
             report(finished: false)
         }
