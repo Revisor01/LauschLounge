@@ -14,6 +14,8 @@ final class AudiobookshelfLink {
     private(set) var reach = ServerReach.unknown
 
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf"))
+    // Festgehalten, weil eine Antwort des Servers erst nach einem Profilwechsel eintreffen kann.
+    @ObservationIgnored private let defaults = ActiveProfile.defaults
     private static let serverKey = "audiobookshelf.server"
     private static let userKey = "audiobookshelf.user"
 
@@ -74,7 +76,7 @@ final class AudiobookshelfLink {
         } catch {
             return error.localizedDescription
         }
-        ActiveProfile.defaults.set(url.absoluteString, forKey: Self.serverKey)
+        defaults.set(url.absoluteString, forKey: Self.serverKey)
         keychain.save(cleanKey)
         server = url
         isConnected = true
@@ -91,13 +93,13 @@ final class AudiobookshelfLink {
 
     private func keepUserName(_ name: String) {
         userName = name
-        ActiveProfile.defaults.set(name, forKey: Self.userKey)
+        defaults.set(name, forKey: Self.userKey)
     }
 
     func remove() {
         keychain.save("")
-        ActiveProfile.defaults.removeObject(forKey: Self.serverKey)
-        ActiveProfile.defaults.removeObject(forKey: Self.userKey)
+        defaults.removeObject(forKey: Self.serverKey)
+        defaults.removeObject(forKey: Self.userKey)
         server = nil
         userName = nil
         isConnected = false
@@ -199,6 +201,8 @@ final class BookStore {
 
     @ObservationIgnored private let link: AudiobookshelfLink
     @ObservationIgnored private let jellyfin: JellyfinLink
+    // Festgehalten, weil Zustellungen nach einem Profilwechsel weiterlaufen und sonst ins neue Profil schrieben.
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private(set) var servers: [any BookServer] = []
     @ObservationIgnored private var serversRefreshed: Date?
     @ObservationIgnored private var library: String?
@@ -233,6 +237,8 @@ final class BookStore {
     init(link: AudiobookshelfLink, jellyfin: JellyfinLink, plex: PlexLink, plexMusic: PlexMusicStore) {
         self.link = link
         self.jellyfin = jellyfin
+        let defaults = ActiveProfile.defaults
+        self.defaults = defaults
         servers = [JellyfinBooks(link: jellyfin) { link.isConnected }, PlexBooks(link: plex, store: plexMusic)]
         let base = ActiveProfile.caches
         cache = DiskCache(directory: base.appending(path: "Lampion/Audiobookshelf", directoryHint: .isDirectory))
@@ -250,8 +256,8 @@ final class BookStore {
         listeningStats = cache.load(AudiobookshelfClient.ListeningStats.self, key: "listeningStats")
         milestones = cache.load([String: Milestones].self, key: "milestones") ?? [:]
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
-        pending = Self.loadPending()
-        keeper = ActiveProfile.defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode(SessionKeeper.self, from: $0) } ?? SessionKeeper()
+        pending = Self.loadPending(from: defaults)
+        keeper = defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode(SessionKeeper.self, from: $0) } ?? SessionKeeper()
         loaded = !books.isEmpty
         let shelf = shelf
         // Thousands of books take a moment to read, so it happens off the main thread.
@@ -757,14 +763,14 @@ final class BookStore {
     private static let deviceKey = "audiobookshelf.deviceId"
 
     private func saveSessions() {
-        ActiveProfile.defaults.set(try? JSONEncoder().encode(keeper), forKey: Self.sessionsKey)
+        defaults.set(try? JSONEncoder().encode(keeper), forKey: Self.sessionsKey)
     }
 
     /// The server lists this installation's sessions under one device.
     private var device: AudiobookshelfClient.Device {
-        let id = ActiveProfile.defaults.string(forKey: Self.deviceKey) ?? {
+        let id = defaults.string(forKey: Self.deviceKey) ?? {
             let id = UUID().uuidString.lowercased()
-            ActiveProfile.defaults.set(id, forKey: Self.deviceKey)
+            defaults.set(id, forKey: Self.deviceKey)
             return id
         }()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -792,13 +798,13 @@ final class BookStore {
 
     private static let pendingKey = "audiobookshelf.pending"
 
-    private static func loadPending() -> [String: PendingProgress] {
-        guard let data = ActiveProfile.defaults.data(forKey: pendingKey) else { return [:] }
+    private static func loadPending(from defaults: UserDefaults) -> [String: PendingProgress] {
+        guard let data = defaults.data(forKey: pendingKey) else { return [:] }
         return (try? JSONDecoder().decode([String: PendingProgress].self, from: data)) ?? [:]
     }
 
     private func savePending() {
-        ActiveProfile.defaults.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
+        defaults.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
     }
 
     static func uri(of itemId: String) -> String { "abs://audiobook/\(itemId)" }
