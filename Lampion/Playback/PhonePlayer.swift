@@ -65,6 +65,10 @@ final class PhonePlayer {
     @ObservationIgnored var resolve: ((MediaItem) async throws -> PlaybackSource)?
     /// Where an episode or book picks up; music and radio start from the top.
     @ObservationIgnored var resumeOf: ((MediaItem) -> Double)?
+    /// Der gespeicherte Hörstand von Buch oder Folge; nil, wo keiner bekannt ist.
+    @ObservationIgnored var knownResumeOf: ((MediaItem) -> Double?)?
+    /// Gesetzt, bis eine zurückgelegte Reihe spielt: ihre Stelle kann älter sein als der Hörstand.
+    @ObservationIgnored private var restored = false
     /// A speed of the item's own, such as a podcast's; nil plays at the general speed.
     @ObservationIgnored var speedOf: ((MediaItem) -> Double?)?
     /// Percent from which this item counts as heard.
@@ -394,6 +398,7 @@ final class PhonePlayer {
 
     private func load(_ entry: Entry, from seconds: Double?) {
         report(finished: false)
+        restored = false
         dropPreparedFade()
         heardAt = nil
         skippedOutro = false
@@ -581,6 +586,7 @@ final class PhonePlayer {
 
     func resume() {
         guard entry != nil else { return }
+        alignRestored()
         resumeRule.listenerActed()
         let (pause, wasInterrupted) = pauseMark.resumed(at: .now)
         var from = position
@@ -624,6 +630,8 @@ final class PhonePlayer {
 
     func seek(to seconds: Double) {
         guard !isLive else { return }
+        // Die Stelle ist jetzt gewählt, nicht mehr nur zurückgelegt.
+        restored = false
         cutCrossfade()
         dropPreparedFade()
         // Sonst ginge die gewählte Stelle nach einer langen Pause ein Stück zurück.
@@ -708,7 +716,15 @@ final class PhonePlayer {
         isPlaying = false
         isBuffering = false
         failure = nil
+        self.restored = true
+        alignRestored()
         onChange?()
+    }
+
+    /// Der Hörstand kann sich seit dem Sichern der Reihe bewegt haben, hier oder auf einem anderen Gerät.
+    func alignRestored() {
+        guard restored, let entry else { return }
+        position = QueueSnapshot.position(of: entry.item, kept: position) { knownResumeOf?($0) }
     }
 
     /// Ends playback, keeping where it stopped.
@@ -907,8 +923,8 @@ final class PhonePlayer {
     }
 
     private func report(finished: Bool) {
-        // Music and radio keep no listening position.
-        guard let entry, isSpokenWord else { return }
+        // Musik und Radio haben keinen Hörstand; eine zurückgelegte Reihe hat noch nichts gehört.
+        guard let entry, isSpokenWord, !restored else { return }
         lastReport = position
         let early = !finished && FinishRule.isFinished(
             position: position, duration: duration ?? 0, at: finishOf?(entry.item) ?? FinishSetting.percent(for: entry.item.mediaType)

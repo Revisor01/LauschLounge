@@ -39,4 +39,23 @@ struct QueueSnapshotTests {
         let restored = try #require(QueueSnapshot(items: [station], collections: [nil], index: 0, position: 1200).restorable)
         #expect(restored.position == 0)
     }
+
+    // Die Reihe wird selten gesichert, der Hörstand laufend: nach einem Kaltstart gilt der Hörstand.
+    @Test func aBookOrEpisodeGoesOnAtItsListeningStateNotAtTheKeptPlace() {
+        let book = MediaItem(itemId: "b", provider: "abs", name: "Buch", uri: "abs://audiobook/b", mediaType: .audiobook)
+        let episode = MediaItem(itemId: "e", provider: "feed", name: "Folge", uri: "feed://episode/e", mediaType: .podcastEpisode)
+        #expect(QueueSnapshot.position(of: book, kept: 100, known: { _ in 2_000 }) == 2_000)
+        #expect(QueueSnapshot.position(of: episode, kept: 100, known: { _ in 0 }) == 0)
+    }
+
+    @Test func withoutAListeningStateTheKeptPlaceStands() {
+        let book = MediaItem(itemId: "b", provider: "abs", name: "Buch", uri: "abs://audiobook/b", mediaType: .audiobook)
+        #expect(QueueSnapshot.position(of: book, kept: 100, known: { _ in nil }) == 100)
+        #expect(QueueSnapshot.position(of: book, kept: 100, known: { _ in -.infinity }) == 100)
+    }
+
+    // Musik hat keinen Hörstand; dort bleibt die gesicherte Stelle.
+    @Test func musicKeepsTheKeptPlace() {
+        #expect(QueueSnapshot.position(of: track("1"), kept: 83.5, known: { _ in 10 }) == 83.5)
+    }
 }

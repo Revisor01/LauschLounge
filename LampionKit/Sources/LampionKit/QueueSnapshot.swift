@@ -23,4 +23,11 @@ public struct QueueSnapshot: Codable, Sendable, Equatable {
         if !position.isFinite || position < 0 || items[index].mediaType == .radio { mended.position = 0 }
         return mended
     }
+
+    /// Die Reihe wird selten gesichert, der Hörstand laufend: Buch und Folge setzen dort fort, wo der Hörstand steht.
+    public static func position(of item: MediaItem, kept: Double, known: (MediaItem) -> Double?) -> Double {
+        guard item.mediaType == .audiobook || item.mediaType == .podcastEpisode else { return kept }
+        guard let state = known(item), state.isFinite, state >= 0 else { return kept }
+        return state
+    }
 }

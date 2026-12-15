@@ -133,6 +133,7 @@ final class AppModel {
             return try await self.source(of: item)
         }
         player.resumeOf = { [weak self] item in self?.resumePoint(of: item) ?? 0 }
+        player.knownResumeOf = { [weak self] item in self?.knownResume(of: item) }
         assistant.attach(self)
         player.speedOf = { [weak self] item in
             item.mediaType == .audiobook ? self?.bookSpeeds.speed(of: item.uri) : self?.ownSettings(of: item)?.speed
@@ -171,6 +172,7 @@ final class AppModel {
         cloud.apply = { [weak self] state in self?.applyCloud(state) }
         Task { [weak self, feeds, cloud] in
             await feeds.load()
+            self?.player.alignRestored()
             self?.dropHeardFromPlayer()
             cloud.start()
         }
@@ -181,6 +183,7 @@ final class AppModel {
     /// The row left in this profile, waiting in the mini player on return.
     @ObservationIgnored private let queueStore = DiskCache(directory: ActiveProfile.support.appending(path: "Player", directoryHint: .isDirectory))
     private static let queueKey = "queue"
+    @ObservationIgnored private var wasPlaying = false
 
     private func saveQueue() {
         queueStore.save(player.snapshot, key: Self.queueKey)
@@ -608,6 +611,12 @@ final class AppModel {
         guard resume == 0, let intro = ownSettings(of: item)?.skipIntro, intro > 0 else { return resume }
         if let duration = item.duration, duration <= Double(intro) * 2 { return 0 }
         return Double(intro)
+    }
+
+    /// Ohne gespeicherten Hörstand nil, damit die gesicherte Stelle der Reihe gilt.
+    private func knownResume(of item: MediaItem) -> Double? {
+        guard let state = storedState(of: item) else { return nil }
+        return state.fullyPlayed == true ? 0 : Double(state.resumePositionMs ?? 0) / 1000
     }
 
     /// The choices of the podcast an episode belongs to; nil for everything else.
@@ -1202,6 +1211,9 @@ final class AppModel {
     }
 
     private func playerChanged() {
+        // Nach einer Pause kann die App ohne weiteren Hintergrundwechsel beendet werden.
+        if wasPlaying, !player.isPlaying, player.isActive { saveQueue() }
+        wasPlaying = player.isPlaying
         scrobbleChanged()
         continueWithSimilar()
         noteListening()
