@@ -23,23 +23,6 @@ final class DownloadManager {
     /// Downloads under way, kept on disk, because the system may finish them while the app is not running.
     @ObservationIgnored private var pending: [String: PendingDownload] = [:]
 
-    struct PendingDownload: Codable {
-        let item: MediaItem
-        let podcast: MediaItem?
-        let source: URL
-        /// The file format when the address does not show it.
-        var format: String?
-        /// For a book in several files: which file this is, where it begins, how many there are.
-        var part: Int?
-        var start: Double?
-        var total: Int?
-        /// Set once this file is in place, while the others still load.
-        var done: String?
-        var bytes: Int64?
-        /// Expected size when the server streams without telling it, as the transcoder does.
-        var estimate: Int64?
-    }
-
     @ObservationIgnored private var partShares: [String: Double] = [:]
     /// Told whenever a download ends, so the queue can start the next.
     @ObservationIgnored var onSettled: ((String, DownloadOutcome) -> Void)?
@@ -184,12 +167,12 @@ final class DownloadManager {
         for task in tasks.values { task.cancel() }
         tasks = [:]
         for uri in progress.keys { settle(uri, .cancelled) }
-        pending = [:]
+        let leftovers = PendingDownload.clear(&pending)
         savePending()
+        for name in leftovers { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
         for record in index.records {
             for url in fileURLs(of: record) { try? FileManager.default.removeItem(at: url) }
         }
-        for entry in pending.values { if let done = entry.done { try? FileManager.default.removeItem(at: folder.appending(path: done)) } }
         partShares = [:]
         index = DownloadIndex()
         save()

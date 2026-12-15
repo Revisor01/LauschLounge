@@ -167,4 +167,30 @@ struct DownloadTests {
         #expect(fixed.records.map(\.bytes) == [40, 750])
         #expect(fixed.totalBytes == 790)
     }
+
+    @Test func clearingPendingDownloadsNamesTheFilesAlreadyInPlace() {
+        let book = episode("book", url: nil)
+        let source = URL(string: "https://cdn.example/book.mp3")!
+        var first = PendingDownload(item: book, podcast: nil, source: source, format: "mp3", part: 0, start: 0, total: 3)
+        first.done = "book-0.mp3"
+        var second = PendingDownload(item: book, podcast: nil, source: source, format: "mp3", part: 1, start: 600, total: 3)
+        second.done = "book-1.mp3"
+        let third = PendingDownload(item: book, podcast: nil, source: source, format: "mp3", part: 2, start: 1200, total: 3)
+        var pending = ["book#0": first, "book#1": second, "book#2": third, "other": PendingDownload(item: episode("other", url: nil), podcast: nil, source: source)]
+        let files = PendingDownload.clear(&pending)
+        #expect(files == ["book-0.mp3", "book-1.mp3"])
+        #expect(pending.isEmpty)
+    }
+
+    @Test func pendingDownloadsKeepTheirStoredForm() throws {
+        var entry = PendingDownload(item: episode("x", url: nil), podcast: nil, source: URL(string: "https://cdn.example/x.mp3")!, format: "mp3", part: 1, start: 12, total: 2, estimate: 900)
+        entry.done = "x-1.mp3"
+        entry.bytes = 700
+        let stored = try JSONSerialization.jsonObject(with: JSONEncoder().encode(entry)) as? [String: Any]
+        #expect(Set(stored?.keys.map { $0 } ?? []) == ["item", "source", "format", "part", "start", "total", "done", "bytes", "estimate"])
+        let copy = try JSONDecoder().decode(PendingDownload.self, from: JSONEncoder().encode(entry))
+        #expect(copy.done == "x-1.mp3")
+        #expect(copy.bytes == 700)
+        #expect(copy.estimate == 900)
+    }
 }

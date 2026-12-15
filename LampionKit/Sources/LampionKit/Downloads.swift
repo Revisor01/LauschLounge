@@ -18,6 +18,45 @@ public extension MediaItem {
     static let streamOnlyProviders: Set<String> = ["spotify", "tidal", "deezer", "qobuz", "ytmusic", "apple_music"]
 }
 
+/// Ein laufender Download; liegt auf der Platte, weil das System ihn beenden kann, während die App nicht läuft.
+public struct PendingDownload: Codable, Sendable {
+    public let item: MediaItem
+    public let podcast: MediaItem?
+    public let source: URL
+    /// The file format when the address does not show it.
+    public var format: String?
+    /// For a book in several files: which file this is, where it begins, how many there are.
+    public var part: Int?
+    public var start: Double?
+    public var total: Int?
+    /// Set once this file is in place, while the others still load.
+    public var done: String?
+    public var bytes: Int64?
+    /// Expected size when the server streams without telling it, as the transcoder does.
+    public var estimate: Int64?
+
+    public init(
+        item: MediaItem, podcast: MediaItem?, source: URL, format: String? = nil,
+        part: Int? = nil, start: Double? = nil, total: Int? = nil, estimate: Int64? = nil
+    ) {
+        self.item = item
+        self.podcast = podcast
+        self.source = source
+        self.format = format
+        self.part = part
+        self.start = start
+        self.total = total
+        self.estimate = estimate
+    }
+
+    /// Leert die Liste und nennt die schon geladenen Dateien, die sonst liegen blieben.
+    public static func clear(_ pending: inout [String: PendingDownload]) -> [String] {
+        let files = pending.values.compactMap(\.done).sorted()
+        pending = [:]
+        return files
+    }
+}
+
 /// An episode or audiobook kept on the device for listening without the server.
 public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     public let item: MediaItem
