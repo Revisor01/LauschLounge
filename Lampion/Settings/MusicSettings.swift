@@ -33,7 +33,7 @@ struct MusicSettingsView: View {
                 Toggle("Even Loudness", isOn: $evensLoudness)
                     .onChange(of: evensLoudness) { model.player.applyVolume() }
             } footer: {
-                Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analysed the music.")
+                Text("Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analyzed the music.")
             }
             Section {
                 Picker("Crossfade", selection: $crossfade) {

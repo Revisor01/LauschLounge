@@ -1764,7 +1764,7 @@
         }
       }
     },
-    "Credits and Licences": {
+    "Credits and Licenses": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2964,7 +2964,7 @@
         }
       }
     },
-    "Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analysed the music.": {
+    "Loud tracks play quieter, so albums sound about equally loud. An album keeps its own balance. Needs the server to have analyzed the music.": {
       "localizations": {
         "de": {
           "stringUnit": {

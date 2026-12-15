@@ -119,7 +119,7 @@ struct SettingsView: View {
                     NavigationLink {
                         CreditsView()
                     } label: {
-                        Label("Credits and Licences", systemImage: "doc.text")
+                        Label("Credits and Licenses", systemImage: "doc.text")
                     }
                 } footer: {
                     VStack(spacing: 4) {

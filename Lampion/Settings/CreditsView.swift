@@ -1,7 +1,7 @@
 import SwiftUI
 import LampionKit
 
-/// Credits and licences, readable offline.
+/// Credits and licenses, readable offline.
 struct CreditsView: View {
     var body: some View {
         List {
@@ -41,7 +41,7 @@ struct CreditsView: View {
             }
         }
         .font(.callout)
-        .navigationTitle("Credits and Licences")
+        .navigationTitle("Credits and Licenses")
         .navigationBarTitleDisplayMode(.inline)
     }
 
