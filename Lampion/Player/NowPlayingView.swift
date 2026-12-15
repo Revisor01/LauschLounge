@@ -215,7 +215,7 @@ struct NowPlayingView: View {
             Image(systemName: forward ? "forward.end.fill" : "backward.end.fill")
                 .font(.subheadline)
                 .frame(width: 36, height: 30)
-                .contentShape(Rectangle())
+                .tapArea(width: 36, height: 30)
         }
         .buttonStyle(.plain)
         .foregroundStyle(target == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.accent))
@@ -289,6 +289,7 @@ struct NowPlayingView: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 30, height: 30)
                 .background(.white.opacity(0.12), in: Circle())
+                .tapArea(width: 30, height: 30)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

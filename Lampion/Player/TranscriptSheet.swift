@@ -99,6 +99,7 @@ struct TranscriptSheet: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 32, height: 32)
                     .background(.white.opacity(0.12), in: Circle())
+                    .tapArea(width: 32, height: 32)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Done")

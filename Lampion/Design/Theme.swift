@@ -83,3 +83,14 @@ func formatDuration(_ seconds: Double?) -> String {
     if hours > 0 { return String(format: "%d:%02d:%02d", hours, minutes, secs) }
     return String(format: "%d:%02d", minutes, secs)
 }
+
+extension View {
+    /// Widens the tap area of a small control of the given drawn size to 44 pt, without moving anything on screen.
+    func tapArea(width: CGFloat, height: CGFloat) -> some View {
+        frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+            // Negativer Rand gibt den Zuwachs im Layout zurück, die Tippfläche bleibt.
+            .padding(.horizontal, -max(0, 44 - width) / 2)
+            .padding(.vertical, -max(0, 44 - height) / 2)
+    }
+}

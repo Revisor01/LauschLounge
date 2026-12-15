@@ -151,6 +151,7 @@ struct ChapterNotesButton: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 28, height: 28)
+                .tapArea(width: 28, height: 28)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(Text("Show Notes"))

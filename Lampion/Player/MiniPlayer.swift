@@ -36,6 +36,7 @@ struct MiniPlayer: View {
                         }
                     }
                     .frame(width: 36, height: 36)
+                    .tapArea(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
@@ -46,6 +47,7 @@ struct MiniPlayer: View {
                         Image(systemName: now.isSpokenWord ? "goforward.\(skipForward)" : "forward.fill")
                             .font(.body)
                             .frame(width: 32, height: 36)
+                            .tapArea(width: 32, height: 36)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(now.isSpokenWord ? Text("Forward \(skipForward) seconds") : Text("Next"))
