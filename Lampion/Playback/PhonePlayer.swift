@@ -112,6 +112,8 @@ final class PhonePlayer {
     @ObservationIgnored private var part = 0
     /// The following file of the item, already queued behind the current one.
     @ObservationIgnored private var upcoming: (index: Int, item: AVPlayerItem)?
+    /// Die Datei, die zum Eintrag spielt; Ende und Fehler jeder anderen kommen zu spät und zählen nicht.
+    @ObservationIgnored private var playing: ObjectIdentifier?
     /// Set while a file is swapped or a seek lands, so the old item's clock does not move the position.
     @ObservationIgnored private var settling = false
 
@@ -341,6 +343,8 @@ final class PhonePlayer {
         // Sonst ginge die neu gewählte Stelle nach einer langen Pause ein Stück zurück.
         pauseMark.jumped()
         loadTask?.cancel()
+        // Das alte Stück liefe sonst unter dem neuen Titel weiter, bis die Quelle gefunden ist.
+        unload()
         self.entry = entry
         speed = speedOf?(entry.item) ?? generalSpeed
         failure = nil
@@ -470,10 +474,12 @@ final class PhonePlayer {
         part = index
         inPause = false
         pauseRate = nil
+        let id = ObjectIdentifier(item)
+        playing = id
         watch(item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.ended() }
+            MainActor.assumeIsolated { self?.ended(of: id) }
         }
         buffered = nil
         rangesObservation = item.observe(\.loadedTimeRanges, options: [.new]) { [weak self] item, _ in
@@ -656,13 +662,7 @@ final class PhonePlayer {
         dropPreparedFade()
         player.pause()
         report(finished: false)
-        player.removeAllItems()
-        upcoming = nil
-        rangesObservation = nil
-        buffered = nil
-        parts = []
-        timeline = PartTimeline(starts: [0])
-        part = 0
+        unload()
         entry = nil
         queue = []
         unshuffled = []
@@ -670,6 +670,19 @@ final class PhonePlayer {
         isPlaying = false
         isBuffering = false
         onChange?()
+    }
+
+    /// Nimmt die Dateien aus dem Player, damit nichts mehr spielt, endet oder meldet, was zum alten Stand gehört.
+    private func unload() {
+        player.pause()
+        player.removeAllItems()
+        upcoming = nil
+        playing = nil
+        rangesObservation = nil
+        buffered = nil
+        parts = []
+        timeline = PartTimeline(starts: [0])
+        part = 0
     }
 
     /// The item was marked heard elsewhere: its position must not report it unheard again.
@@ -725,6 +738,12 @@ final class PhonePlayer {
             isPlaying = true
         }
         onChange?()
+    }
+
+    /// Das Ende einer Datei, die inzwischen ersetzt wurde, würde das neue Stück als gehört melden.
+    private func ended(of id: ObjectIdentifier) {
+        guard id == playing else { return }
+        ended()
     }
 
     private func ended() {
