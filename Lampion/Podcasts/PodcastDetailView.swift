@@ -49,7 +49,13 @@ struct PodcastDetailView: View {
         .overlay {
             if source.isEmpty {
                 if let failed = podcast.isFromFeed ? model.feeds.failures[podcast.itemId] : failed {
-                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+                    ContentUnavailableView {
+                        Label("Could not load", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(failed)
+                    } actions: {
+                        Button("Try Again") { Task { await load() } }
+                    }
                 } else if !loaded, !podcast.isFromFeed {
                     ProgressView()
                 }

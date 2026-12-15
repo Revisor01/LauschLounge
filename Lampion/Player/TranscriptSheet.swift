@@ -35,7 +35,11 @@ struct TranscriptSheet: View {
                     if isLyrics {
                         ContentUnavailableView("No Lyrics Found", systemImage: "music.note")
                     } else {
-                        ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle")
+                        ContentUnavailableView {
+                            Label("Could not load", systemImage: "exclamationmark.triangle")
+                        } actions: {
+                            Button("Try Again") { Task { await fetch() } }
+                        }
                     }
                 } else {
                     ProgressView().frame(maxHeight: .infinity)
@@ -51,14 +55,16 @@ struct TranscriptSheet: View {
         }
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
-        .task(id: source) {
-            transcript = nil
-            failed = false
-            do {
-                if let found = try await load() { transcript = found } else { failed = true }
-            } catch {
-                failed = true
-            }
+        .task(id: source) { await fetch() }
+    }
+
+    private func fetch() async {
+        transcript = nil
+        failed = false
+        do {
+            if let found = try await load() { transcript = found } else { failed = true }
+        } catch {
+            failed = true
         }
     }
 

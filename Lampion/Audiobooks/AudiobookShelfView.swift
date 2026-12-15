@@ -311,7 +311,13 @@ struct AudiobookShelfView: View {
             }
         } else if section != .series, model.books.shownBooks.isEmpty, model.books.shownContinue.isEmpty {
             if let failed = model.books.error {
-                ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+                ContentUnavailableView {
+                    Label("Could not load", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(failed)
+                } actions: {
+                    Button("Try Again") { Task { await model.books.load(force: true) } }
+                }
             } else if !model.books.loaded {
                 ProgressView()
             } else {

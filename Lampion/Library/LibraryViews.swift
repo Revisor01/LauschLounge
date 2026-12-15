@@ -191,12 +191,19 @@ struct LibraryGrid: View {
 
 /// Empty, loading and error states of a library view.
 private struct LibraryState: View {
+    @Environment(AppModel.self) private var model
     let pager: LibraryPager
 
     var body: some View {
         if pager.shown.isEmpty {
             if let failed = pager.failed, !pager.loading {
-                ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+                ContentUnavailableView {
+                    Label("Could not load", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(failed)
+                } actions: {
+                    Button("Try Again") { Task { await pager.reload(model.music, all: true) } }
+                }
             } else if !pager.hasLoaded || pager.loading || pager.searching {
                 ProgressView()
             } else if !pager.filter.isEmpty {

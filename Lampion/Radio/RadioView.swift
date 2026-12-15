@@ -72,7 +72,13 @@ struct RadioView: View {
         .overlay {
             if !query.isEmpty, results.isEmpty, !searching {
                 if let searchError {
-                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(searchError))
+                    ContentUnavailableView {
+                        Label("Could not load", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(searchError)
+                    } actions: {
+                        Button("Try Again") { Task { await search() } }
+                    }
                 } else {
                     ContentUnavailableView.search(text: query)
                 }

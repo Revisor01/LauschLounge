@@ -137,7 +137,13 @@ struct MusicHomeView: View {
                 }
             } else if home == nil {
                 if let failed = model.music.homeError {
-                    ContentUnavailableView("Could not load", systemImage: "exclamationmark.triangle", description: Text(failed))
+                    ContentUnavailableView {
+                        Label("Could not load", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(failed)
+                    } actions: {
+                        Button("Try Again") { Task { await model.music.loadHome(force: true) } }
+                    }
                 } else if model.downloadedMusic.isEmpty {
                     ProgressView()
                 }
