@@ -150,12 +150,44 @@ public extension MediaItem {
 /// How far each feed episode was heard on this iPhone, by episode URI.
 public struct LocalPlayStates: Codable, Sendable, Equatable {
     public private(set) var states: [String: PlayState] = [:]
+    /// Wann ein Stand gesetzt wurde; fehlt in Dateien älterer Fassungen und für Stände von damals.
+    private var changed: [String: Date]?
 
     public init() {}
 
     public subscript(uri: String) -> PlayState? {
         get { states[uri] }
         set { states[uri] = newValue }
+    }
+
+    /// Setzt einen Stand mit der Zeit, zu der er entstand, damit ein älterer von einem anderen Gerät ihn nicht ersetzt.
+    public mutating func set(_ state: PlayState, for uri: String, at date: Date) {
+        states[uri] = state
+        if changed == nil { changed = [:] }
+        changed?[uri] = date
+    }
+
+    /// Die Stände mit ihrer Zeit für den Abgleich über iCloud; ohne Zeit gelten sie als die ältesten.
+    public var stamped: [String: Stamped<PlayState>] {
+        var result: [String: Stamped<PlayState>] = [:]
+        for (uri, state) in states { result[uri] = Stamped(state, updated: changed?[uri] ?? .distantPast) }
+        return result
+    }
+
+    /// Übernimmt von einem anderen Gerät nur, was später gesetzt wurde als der Stand hier.
+    /// - Returns: ob sich hier etwas geändert hat.
+    @discardableResult
+    public mutating func take(_ incoming: [String: Stamped<PlayState>]) -> Bool {
+        var times = changed ?? [:]
+        var changedAny = false
+        for (uri, entry) in incoming {
+            guard let value = entry.value, entry.updated > (times[uri] ?? .distantPast) else { continue }
+            states[uri] = value
+            times[uri] = entry.updated
+            changedAny = true
+        }
+        if changedAny { changed = times }
+        return changedAny
     }
 
     /// Takes over what Music Assistant knew of the same episodes, without overwriting anything heard here.
@@ -190,5 +222,6 @@ public struct LocalPlayStates: Codable, Sendable, Equatable {
     /// Forgets episodes no feed lists anymore.
     public mutating func keep(only uris: Set<String>) {
         states = states.filter { uris.contains($0.key) }
+        changed = changed?.filter { uris.contains($0.key) }
     }
 }

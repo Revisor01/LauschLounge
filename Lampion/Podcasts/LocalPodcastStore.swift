@@ -10,7 +10,7 @@ final class LocalPodcastStore {
     private(set) var states = LocalPlayStates()
     private(set) var loaded = false
     /// Changes made before the stored states were read.
-    @ObservationIgnored private var early: [String: PlayState] = [:]
+    @ObservationIgnored private var early: [String: Stamped<PlayState>] = [:]
     /// Writes in the order they were asked for, so an older snapshot never lands after a newer one.
     @ObservationIgnored private let writer = DispatchQueue(label: "podcasts.store.writer", qos: .utility)
     private(set) var refreshing = false
@@ -70,7 +70,7 @@ final class LocalPodcastStore {
         guard !loaded else { return }
         subscriptions = stored.0
         var loadedStates = stored.1
-        loadedStates.merge(early)
+        loadedStates.take(early)
         states = loadedStates
         loaded = true
         if !early.isEmpty {
@@ -230,27 +230,24 @@ final class LocalPodcastStore {
 
     /// Many at once, written to disk once.
     func setState(_ state: PlayState, for uris: [String]) {
+        let now = Date.now
         for uri in uris {
-            remember(state, for: uri)
-            cloud?.episode(uri, state: state)
+            remember(state, for: uri, at: now)
+            cloud?.episode(uri, state: state, at: now)
         }
         saveStates()
     }
 
-    /// States from another device; only real changes are written.
-    func applyStates(_ incoming: [String: PlayState]) {
-        var changedAny = false
-        for (uri, state) in incoming where states[uri] != state {
-            remember(state, for: uri)
-            changedAny = true
-        }
-        if changedAny { saveStates() }
+    /// States from another device; only those set later than the ones here are taken.
+    func applyStates(_ incoming: [String: Stamped<PlayState>]) {
+        if !loaded { early.merge(incoming) { here, there in there.updated > here.updated ? there : here } }
+        if states.take(incoming) { saveStates() }
     }
 
     /// Before the stored states are read, a change waits beside them; saving then would replace thousands of marks with a few.
-    private func remember(_ state: PlayState, for uri: String) {
-        states[uri] = state
-        if !loaded { early[uri] = state }
+    private func remember(_ state: PlayState, for uri: String, at date: Date) {
+        states.set(state, for: uri, at: date)
+        if !loaded { early[uri] = Stamped(state, updated: date) }
     }
 
     // MARK: Storage

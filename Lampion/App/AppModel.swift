@@ -200,9 +200,7 @@ final class AppModel {
         for subscription in feeds.subscriptions {
             state.feeds[subscription.feed.absoluteString] = Stamped(subscription.title, updated: subscription.added)
         }
-        for (uri, played) in feeds.states.states {
-            state.episodes[uri] = Stamped(played, updated: .distantPast)
-        }
+        state.episodes = feeds.states.stamped
         for (index, station) in radio.favorites.enumerated() {
             state.stations[station.uri] = Stamped(station, updated: Date(timeIntervalSince1970: Double(index)))
         }
@@ -219,7 +217,7 @@ final class AppModel {
             let entries = changes.follow.map { OPML.Entry(title: $0.value, feed: $0.key) }
             Task { await feeds.subscribe(entries, reportsToCloud: false) }
         }
-        feeds.applyStates(state.episodes.compactMapValues(\.value))
+        feeds.applyStates(state.episodes)
         dropHeardFromPlayer()
         let removed = Set(state.stations.filter { $0.value.isRemoved }.map(\.key))
         radio.applyFavorites(state.favoriteStations, removed: removed)

@@ -38,6 +38,16 @@ public struct CloudState: Codable, Sendable, Equatable {
         return self != before
     }
 
+    /// Der Episodenstand reist als ein Wert durch iCloud; ein anderes Gerät kann dabei Neueres von hier ersetzt haben.
+    /// - Returns: ob sich hier etwas geändert hat.
+    @discardableResult
+    public mutating func mergeEpisodes(_ mine: [String: Stamped<PlayState>]) -> Bool {
+        let merged = Self.merged(episodes, mine)
+        guard merged != episodes else { return false }
+        episodes = merged
+        return true
+    }
+
     static func merged<Value>(_ mine: [String: Stamped<Value>], _ theirs: [String: Stamped<Value>]) -> [String: Stamped<Value>] {
         mine.merging(theirs) { here, there in there.updated > here.updated ? there : here }
     }

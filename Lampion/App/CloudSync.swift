@@ -65,8 +65,8 @@ final class CloudSync {
     func pull() {
         guard isEnabled else { return }
         var state = read()
-        // What waits to go up is newer than anything iCloud has of it.
-        for uri in pendingEpisodes.keys { state.episodes[uri] = nil }
+        // Der Episodenstand reist als ein Wert: ein anderes Gerät kann dabei Neueres von hier ersetzt haben.
+        if let mine = local?().episodes, state.mergeEpisodes(mine) { write(state) }
         apply?(state)
         lastSync = .now
     }
@@ -90,9 +90,9 @@ final class CloudSync {
     }
 
     /// Positions change while playing, so they go up together after a quiet moment.
-    func episode(_ uri: String, state: PlayState) {
+    func episode(_ uri: String, state: PlayState, at date: Date) {
         guard isEnabled else { return }
-        pendingEpisodes[uri] = Stamped(state, updated: .now)
+        pendingEpisodes[uri] = Stamped(state, updated: date)
         flushTask?.cancel()
         flushTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(10))
@@ -107,9 +107,8 @@ final class CloudSync {
         guard !pendingEpisodes.isEmpty else { return }
         let pending = pendingEpisodes
         pendingEpisodes = [:]
-        record { state in
-            for (uri, entry) in pending { state.episodes[uri] = entry }
-        }
+        // Inzwischen kann von einem anderen Gerät Neueres angekommen sein; das bleibt stehen.
+        record { state in _ = state.mergeEpisodes(pending) }
     }
 
     private func record(_ change: (inout CloudState) -> Void) {
