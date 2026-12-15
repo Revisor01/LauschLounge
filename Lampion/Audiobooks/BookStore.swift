@@ -218,6 +218,8 @@ final class BookStore {
     // Kept outside the caches folder, so the system does not throw it away when space runs low.
     @ObservationIgnored private let shelf: DiskCache
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
+    /// Das Lesen der gesicherten Bücher beim Start; `detailsTask` hängt später Abrufe vom Server an.
+    @ObservationIgnored private var storedBooks: Task<Void, Never>?
     @ObservationIgnored private var renewed: Set<String> = []
     @ObservationIgnored private var saving: Task<Void, Never>?
     /// How far storing every book's chapters and files has got, while it runs.
@@ -263,12 +265,14 @@ final class BookStore {
         loaded = !books.isEmpty
         let shelf = shelf
         // Thousands of books take a moment to read, so it happens off the main thread.
-        detailsTask = Task {
+        let reading = Task {
             let stored = await Task.detached(priority: .utility) {
                 shelf.load([String: AudiobookshelfClient.Book].self, key: "books") ?? [:]
             }.value
             full.merge(stored) { current, _ in current }
         }
+        detailsTask = reading
+        storedBooks = reading
     }
 
     // MARK: Loading
@@ -576,6 +580,8 @@ final class BookStore {
     }
 
     private func serverBook(_ item: MediaItem, from server: any BookServer) async throws -> AudiobookshelfClient.Book {
+        // Direkt nach dem Start sind die gesicherten Bücher noch nicht gelesen; ohne Warten gälte das Buch als nicht spielbar.
+        if full[item.uri] == nil { await storedBooks?.value }
         guard let known = full[item.uri] else { throw MediaError.unavailable }
         guard server.needsDetails(known) else { return known }
         guard let fresh = try await server.detailed([known]).first else { return known }
