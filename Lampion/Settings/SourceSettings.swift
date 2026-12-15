@@ -55,7 +55,7 @@ struct AudiobookshelfSettingsSection: View {
         } header: {
             Text("Audiobookshelf")
         } footer: {
-            Text("Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.")
+            Text("Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this device's keychain.")
         }
     }
 
@@ -133,7 +133,7 @@ struct SubsonicSettingsSection: View {
         } header: {
             Text("Navidrome and Subsonic")
         } footer: {
-            Text("Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this iPhone's keychain; the password itself never travels to the server.")
+            Text("Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this device's keychain; the password itself never travels to the server.")
         }
     }
 
@@ -216,7 +216,7 @@ struct JellyfinSettingsSection: View {
         } header: {
             Text("Jellyfin")
         } footer: {
-            Text("Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Listen Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
+            Text("Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Listen Lounge keeps only the token or key in this device's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.")
         }
     }
 
@@ -298,7 +298,7 @@ struct PlexSettingsSection: View {
         } header: {
             Text("Plex")
         } footer: {
-            Text("Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.")
+            Text("Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this device's keychain.")
         }
         .sheet(isPresented: Binding(
             get: { if case .waiting = plex.signIn { true } else { false } },

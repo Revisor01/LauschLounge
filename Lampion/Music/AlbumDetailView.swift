@@ -117,7 +117,7 @@ struct AlbumDetailView: View {
         }
         for track in tracks {
             if let entry = model.ownHistoryEntry(for: track.uri) {
-                events.append(HistoryEvent(date: entry.lastPlayed, symbol: "iphone", text: Text("Played on this iPhone: \(track.name)")))
+                events.append(HistoryEvent(date: entry.lastPlayed, symbol: "iphone", text: Text("Played on this device: \(track.name)")))
             }
         }
         return events

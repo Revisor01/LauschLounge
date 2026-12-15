@@ -104,7 +104,7 @@ struct SettingsView: View {
                         Label("Storage and Downloads", systemImage: "internaldrive")
                     }
                 } footer: {
-                    Text("Downloads per kind of media, automatic downloads, and lists and covers kept on this iPhone.")
+                    Text("Downloads per kind of media, automatic downloads, and lists and covers kept on this device.")
                 }
                 Section {
                     NavigationLink {

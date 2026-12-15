@@ -46,7 +46,7 @@ struct ListeningServicesSection: View {
         } header: {
             Text(verbatim: "ListenBrainz")
         } footer: {
-            Text("Every track heard goes to your ListenBrainz profile, from every server. The token is on your profile page under Settings; it stays in this iPhone's keychain.")
+            Text("Every track heard goes to your ListenBrainz profile, from every server. The token is on your profile page under Settings; it stays in this device's keychain.")
         }
         if services.offersLastFM {
             Section {

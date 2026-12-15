@@ -32,9 +32,9 @@ struct PodcastSettingsView: View {
                     ))
                 } footer: {
                     if notificationsDenied {
-                        Text("Notifications for Listen Lounge are off in the iPhone's Settings.")
+                        Text("Notifications for Listen Lounge are off in this device's Settings.")
                     } else {
-                        Text("A short note when a new episode appears. The iPhone decides how often Listen Lounge may look in the background.")
+                        Text("A short note when a new episode appears. The device decides how often Listen Lounge may look in the background.")
                     }
                 }
                 Section {

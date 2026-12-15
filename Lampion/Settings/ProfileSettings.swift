@@ -79,7 +79,7 @@ struct ProfilesSection: View {
                 ), titleVisibility: .visible, presenting: removing) { profile in
                     Button("Remove Profile", role: .destructive) { session.remove(profile.id) }
                 } message: { _ in
-                    Text("Its accounts, downloads and listening history on this iPhone go with it. The servers keep their accounts.")
+                    Text("Its accounts, downloads and listening history on this device go with it. The servers keep their accounts.")
                 }
         } header: {
             Text("Profiles")
@@ -166,7 +166,7 @@ struct ProfileDetailView: View {
                 dismiss()
             }
         } message: {
-            Text("Its accounts, downloads and listening history on this iPhone go with it. The servers keep their accounts.")
+            Text("Its accounts, downloads and listening history on this device go with it. The servers keep their accounts.")
         }
     }
 }

@@ -654,12 +654,12 @@
         }
       }
     },
-    "A book heard to the end, or marked as finished, leaves the iPhone on its own when this is on.": {
+    "A book heard to the end, or marked as finished, leaves this device on its own when this is on.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ist das an, verschwindet ein Buch vom iPhone, sobald es zu Ende gehört oder als beendet markiert ist."
+            "value": "Ist das an, verschwindet ein Buch von diesem Gerät, sobald es zu Ende gehört oder als beendet markiert ist."
           }
         }
       }
@@ -684,12 +684,12 @@
         }
       }
     },
-    "A short note when a new episode appears. The iPhone decides how often Listen Lounge may look in the background.": {
+    "A short note when a new episode appears. The device decides how often Listen Lounge may look in the background.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine kurze Mitteilung, wenn eine neue Folge erscheint. Wie oft Lausch Lounge im Hintergrund nachsehen darf, entscheidet das iPhone."
+            "value": "Eine kurze Mitteilung, wenn eine neue Folge erscheint. Wie oft Lausch Lounge im Hintergrund nachsehen darf, entscheidet das Gerät."
           }
         }
       }
@@ -1124,12 +1124,12 @@
         }
       }
     },
-    "Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this iPhone's keychain.": {
+    "Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this device's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses iPhones."
+            "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses Geräts."
           }
         }
       }
@@ -1954,12 +1954,12 @@
         }
       }
     },
-    "Downloads per kind of media, automatic downloads, and lists and covers kept on this iPhone.": {
+    "Downloads per kind of media, automatic downloads, and lists and covers kept on this device.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloads je Medienart, automatisches Laden sowie Listen und Cover auf diesem iPhone."
+            "value": "Downloads je Medienart, automatisches Laden sowie Listen und Cover auf diesem Gerät."
           }
         }
       }
@@ -2134,12 +2134,12 @@
         }
       }
     },
-    "Every track heard goes to your ListenBrainz profile, from every server. The token is on your profile page under Settings; it stays in this iPhone's keychain.": {
+    "Every track heard goes to your ListenBrainz profile, from every server. The token is on your profile page under Settings; it stays in this device's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder gehörte Titel geht an dein ListenBrainz-Profil, von jedem Server. Den Token findest du auf deiner Profilseite unter Einstellungen; er bleibt im Schlüsselbund dieses iPhones."
+            "value": "Jeder gehörte Titel geht an dein ListenBrainz-Profil, von jedem Server. Den Token findest du auf deiner Profilseite unter Einstellungen; er bleibt im Schlüsselbund dieses Geräts."
           }
         }
       }
@@ -2274,12 +2274,12 @@
         }
       }
     },
-    "First played on this iPhone": {
+    "First played on this device": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum ersten Mal auf diesem iPhone gespielt"
+            "value": "Zum ersten Mal auf diesem Gerät gespielt"
           }
         }
       }
@@ -2504,22 +2504,22 @@
         }
       }
     },
-    "Heard on this iPhone: %@": {
+    "Heard on this device: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem iPhone gehört: %@"
+            "value": "Auf diesem Gerät gehört: %@"
           }
         }
       }
     },
-    "Heard on this iPhone: %@ tracks": {
+    "Heard on this device: %@ tracks": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem iPhone gehört: %@ Titel"
+            "value": "Auf diesem Gerät gehört: %@ Titel"
           }
         }
       }
@@ -2664,12 +2664,12 @@
         }
       }
     },
-    "Its accounts, downloads and listening history on this iPhone go with it. The servers keep their accounts.": {
+    "Its accounts, downloads and listening history on this device go with it. The servers keep their accounts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seine Konten, Downloads und sein Hörverlauf auf diesem iPhone werden mit entfernt. Die Konten auf den Servern bleiben."
+            "value": "Seine Konten, Downloads und sein Hörverlauf auf diesem Gerät werden mit entfernt. Die Konten auf den Servern bleiben."
           }
         }
       }
@@ -2844,12 +2844,12 @@
         }
       }
     },
-    "Listen Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves the iPhone unless you share it.": {
+    "Listen Lounge notes here when playback starts, stops or is interrupted, and why. Nothing leaves this device unless you share it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt das iPhone, außer du teilst es."
+            "value": "Lausch Lounge notiert hier, wann die Wiedergabe beginnt, anhält oder unterbrochen wird, und warum. Nichts verlässt dieses Gerät, außer du teilst es."
           }
         }
       }
@@ -3214,22 +3214,22 @@
         }
       }
     },
-    "Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Listen Lounge keeps only the token or key in this iPhone's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
+    "Music and audiobooks from your Jellyfin server. Sign in with name and password, or with a key from the Jellyfin dashboard under API Keys and the name of the user whose library shows. A key opens the whole server, so children's profiles are better signed in with their own name and password. Listen Lounge keeps only the token or key in this device's keychain, not the password. With Audiobookshelf connected as well, Jellyfin's audiobooks start switched off, so books do not show twice.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Melde dich mit Name und Passwort an oder mit einem Schlüssel aus dem Jellyfin-Dashboard unter API-Schlüssel und dem Namen des Benutzers, dessen Bibliothek erscheinen soll. Ein Schlüssel öffnet den ganzen Server, Kinderprofile meldest du deshalb besser mit eigenem Namen und Passwort an. Lausch Lounge behält nur das Token oder den Schlüssel im Schlüsselbund dieses iPhones, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
+            "value": "Musik und Hörbücher von deinem Jellyfin-Server. Melde dich mit Name und Passwort an oder mit einem Schlüssel aus dem Jellyfin-Dashboard unter API-Schlüssel und dem Namen des Benutzers, dessen Bibliothek erscheinen soll. Ein Schlüssel öffnet den ganzen Server, Kinderprofile meldest du deshalb besser mit eigenem Namen und Passwort an. Lausch Lounge behält nur das Token oder den Schlüssel im Schlüsselbund dieses Geräts, nicht das Passwort. Ist auch Audiobookshelf verbunden, sind die Hörbücher von Jellyfin zunächst aus, damit kein Buch doppelt erscheint."
           }
         }
       }
     },
-    "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this iPhone's keychain; the password itself never travels to the server.": {
+    "Music from Navidrome or another server that speaks Subsonic, such as Gonic or Airsonic. Sign in with name and password, or with a key that Navidrome 0.65 and later makes for each player and can revoke at any time. Password and key stay in this device's keychain; the password itself never travels to the server.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik von Navidrome oder einem anderen Server, der Subsonic spricht, etwa Gonic oder Airsonic. Melde dich mit Name und Passwort an oder mit einem Schlüssel, den Navidrome ab 0.65 für jeden Player anlegt und jederzeit widerrufen kann. Passwort und Schlüssel bleiben im Schlüsselbund dieses iPhones; das Passwort selbst geht nie über die Leitung."
+            "value": "Musik von Navidrome oder einem anderen Server, der Subsonic spricht, etwa Gonic oder Airsonic. Melde dich mit Name und Passwort an oder mit einem Schlüssel, den Navidrome ab 0.65 für jeden Player anlegt und jederzeit widerrufen kann. Passwort und Schlüssel bleiben im Schlüsselbund dieses Geräts; das Passwort selbst geht nie über die Leitung."
           }
         }
       }
@@ -3704,12 +3704,12 @@
         }
       }
     },
-    "Notifications for Listen Lounge are off in the iPhone's Settings.": {
+    "Notifications for Listen Lounge are off in this device's Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mitteilungen für Lausch Lounge sind in den Einstellungen des iPhones ausgeschaltet."
+            "value": "Mitteilungen für Lausch Lounge sind in den Einstellungen dieses Geräts ausgeschaltet."
           }
         }
       }
@@ -3884,12 +3884,12 @@
         }
       }
     },
-    "Open a book and load it onto the iPhone. Downloads play without a connection, also on the go.": {
+    "Open a book and load it onto this device. Downloads play without a connection, also on the go.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne ein Buch und lade es aufs iPhone. Geladenes spielt ohne Verbindung, auch unterwegs."
+            "value": "Öffne ein Buch und lade es auf dieses Gerät. Geladenes spielt ohne Verbindung, auch unterwegs."
           }
         }
       }
@@ -4234,22 +4234,22 @@
         }
       }
     },
-    "Played on this iPhone": {
+    "Played on this device": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem iPhone gespielt"
+            "value": "Auf diesem Gerät gespielt"
           }
         }
       }
     },
-    "Played on this iPhone: %@": {
+    "Played on this device: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem iPhone gespielt: %@"
+            "value": "Auf diesem Gerät gespielt: %@"
           }
         }
       }
@@ -6354,22 +6354,22 @@
         }
       }
     },
-    "Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this iPhone's keychain.": {
+    "Your music libraries from your Plex server, at home and on the go; each library set to music here can be picked in the music tab. A library set to audiobooks shows on the audiobook shelf instead, each album as one book. You sign in at plex.tv; the token stays in this device's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Musikbibliotheken von deinem Plex-Server, zu Hause und unterwegs; jede Bibliothek, die hier auf Musik steht, kannst du im Musik-Tab auswählen. Eine Bibliothek auf Hörbücher erscheint stattdessen im Hörbuchregal, jedes Album als ein Buch. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses iPhones."
+            "value": "Deine Musikbibliotheken von deinem Plex-Server, zu Hause und unterwegs; jede Bibliothek, die hier auf Musik steht, kannst du im Musik-Tab auswählen. Eine Bibliothek auf Hörbücher erscheint stattdessen im Hörbuchregal, jedes Album als ein Buch. Du meldest dich bei plex.tv an; das Token bleibt im Schlüsselbund dieses Geräts."
           }
         }
       }
     },
-    "Your music, audiobooks, podcasts and radio in one app, on this iPhone and over AirPlay.": {
+    "Your music, audiobooks, podcasts and radio in one app, on this device and over AirPlay.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Musik, Hörbücher, Podcasts und Radio in einer App, auf diesem iPhone und über AirPlay."
+            "value": "Deine Musik, Hörbücher, Podcasts und Radio in einer App, auf diesem Gerät und über AirPlay."
           }
         }
       }

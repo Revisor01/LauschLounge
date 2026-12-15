@@ -15,7 +15,7 @@ struct OnboardingView: View {
                             .foregroundStyle(Theme.accent)
                         Text("Listen Lounge")
                             .font(.largeTitle.bold())
-                        Text("Your music, audiobooks, podcasts and radio in one app, on this iPhone and over AirPlay.")
+                        Text("Your music, audiobooks, podcasts and radio in one app, on this device and over AirPlay.")
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 8)

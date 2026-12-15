@@ -26,7 +26,7 @@ struct StorageView: View {
             } header: {
                 Text("Audiobooks")
             } footer: {
-                Text("A book heard to the end, or marked as finished, leaves the iPhone on its own when this is on.")
+                Text("A book heard to the end, or marked as finished, leaves this device on its own when this is on.")
             }
             Section {
                 downloaded(.podcastEpisode)

@@ -113,7 +113,7 @@ struct DownloadedBooksView: View {
             if records.isEmpty {
                 ContentUnavailableView(
                     "No downloads", systemImage: "arrow.down.circle",
-                    description: Text("Open a book and load it onto the iPhone. Downloads play without a connection, also on the go.")
+                    description: Text("Open a book and load it onto this device. Downloads play without a connection, also on the go.")
                 )
             }
         }

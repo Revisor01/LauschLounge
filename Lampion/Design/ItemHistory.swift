@@ -70,9 +70,9 @@ extension HistoryEvent {
     /// What this iPhone recorded: the first start, the beginning of the latest listening and the last time heard to the end.
     static func onThisPhone(_ entry: ListeningHistory.Entry?) -> [HistoryEvent] {
         guard let entry else { return [] }
-        var events = [HistoryEvent(date: entry.firstPlayed, symbol: "iphone", text: Text("First played on this iPhone"))]
+        var events = [HistoryEvent(date: entry.firstPlayed, symbol: "iphone", text: Text("First played on this device"))]
         if entry.began > entry.firstPlayed.addingTimeInterval(60) {
-            events.append(HistoryEvent(date: entry.began, symbol: "play.circle", text: Text("Played on this iPhone")))
+            events.append(HistoryEvent(date: entry.began, symbol: "play.circle", text: Text("Played on this device")))
         }
         if let finished = entry.lastFinished {
             events.append(HistoryEvent(date: finished, symbol: "checkmark.circle", text: Text("Heard to the end")))
@@ -89,8 +89,8 @@ extension HistoryEvent {
         let first = titles.first ?? ""
         let text: Text
         switch (played.isThisPhone, titles.count) {
-        case (true, 1): text = Text("Heard on this iPhone: \(first)")
-        case (true, _): text = Text("Heard on this iPhone: \(total) tracks")
+        case (true, 1): text = Text("Heard on this device: \(first)")
+        case (true, _): text = Text("Heard on this device: \(total) tracks")
         case (false, 1): text = played.device.isEmpty ? Text("Heard: \(first)") : Text("Heard on \(played.device): \(first)")
         case (false, _): text = played.device.isEmpty ? Text("Heard: \(total) tracks") : Text("Heard on \(played.device): \(total) tracks")
         }
