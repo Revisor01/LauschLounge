@@ -192,6 +192,14 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Nach einem Neustart der App setzt ein Hörbuch oder eine Folge dort fort, wo zuletzt gehört wurde, und nicht mehr an einer älteren Stelle.
+- Beim Wechsel des Profils gelangen Hörstände und Downloads des einen Profils nicht mehr in das andere.
+- Ein ohne Netz gehörter Stand überschreibt bei Audiobookshelf nicht mehr eine Stelle, die inzwischen auf einem anderen Gerät weitergehört wurde.
+- Ein zu Ende gehörtes Hörbuch bleibt bei Audiobookshelf als gehört markiert, auch wenn die letzten Minuten noch laufen.
+- Hörstände und Hörsitzungen zu Büchern, die es auf dem Server nicht mehr gibt, werden nicht mehr endlos erneut gesendet.
+- Die Hörzeit auf anderen Geräten in der Statistik sinkt nicht mehr, während auf diesem Gerät gehört wird.
+- Hörbücher von Jellyfin und Plex lassen sich direkt nach dem Start der App abspielen.
+- Ein älterer Episodenstand von einem anderen Gerät ersetzt über iCloud nicht mehr, was hier später gehört wurde.
 - Der Eltern-Code zählt jede falsche Eingabe, auch ohne Häkchen, und die Wartezeit wächst von 1 über 5 und 15 auf 60 Minuten; ein Neustart der App hebt sie nicht auf.
 - Wird das Kinderprofil im Hintergrund wieder gesperrt, schließen sich offene Einstellungen.
 - Im Kinderprofil öffnen Links in Shownotes, Kapiteln und Podcast-Seiten keinen Browser mehr, und Folgen lassen sich dort nicht teilen.
