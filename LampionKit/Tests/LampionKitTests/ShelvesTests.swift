@@ -71,6 +71,34 @@ struct ShelvesTests {
         #expect(SeriesShelf.continuing([series], states: states).map(\.itemId) == ["2"])
     }
 
+    @Test func continueSeriesPutsTheSeriesHeardLastFirst() {
+        let older = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
+        let newer = AudiobookSeries(id: "b", name: "B", books: [book(3, finished: true), book(4)])
+        let never = AudiobookSeries(id: "c", name: "C", books: [book(5, finished: true), book(6)])
+        let heard = [
+            "library://audiobook/1": Date(timeIntervalSince1970: 1_000),
+            "library://audiobook/3": Date(timeIntervalSince1970: 2_000),
+        ]
+        #expect(SeriesShelf.continuing([older, never, newer], lastHeard: heard).map(\.itemId) == ["4", "2", "6"])
+    }
+
+    @Test func continueSeriesCountsTheLatestBookOfASeries() {
+        let first = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2, finished: true), book(3)])
+        let second = AudiobookSeries(id: "b", name: "B", books: [book(4, finished: true), book(5)])
+        let heard = [
+            "library://audiobook/1": Date(timeIntervalSince1970: 1_000),
+            "library://audiobook/2": Date(timeIntervalSince1970: 3_000),
+            "library://audiobook/4": Date(timeIntervalSince1970: 2_000),
+        ]
+        #expect(SeriesShelf.continuing([second, first], lastHeard: heard).map(\.itemId) == ["3", "5"])
+    }
+
+    @Test func continueSeriesWithoutTimesKeepsItsOrder() {
+        let first = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
+        let second = AudiobookSeries(id: "b", name: "B", books: [book(3, finished: true), book(4)])
+        #expect(SeriesShelf.continuing([first, second], lastHeard: [:]).map(\.itemId) == ["2", "4"])
+    }
+
     @Test func continueSeriesLeavesOutHiddenSeries() {
         let first = AudiobookSeries(id: "a", name: "A", books: [book(1, finished: true), book(2)])
         let second = AudiobookSeries(id: "b", name: "B", books: [book(3, finished: true), book(4)])

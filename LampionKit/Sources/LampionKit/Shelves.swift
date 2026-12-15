@@ -179,18 +179,21 @@ public enum SeriesShelf {
         series.books.filter { $0.listeningState(states[$0.uri]).isFinished }.count
     }
 
-    /// The next book of each series where a book is finished and none is started.
-    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = []) -> [MediaItem] {
-        series.compactMap { series in
+    /// The next book of each series where a book is finished and none is started, the series heard last first.
+    public static func continuing(_ series: [AudiobookSeries], states: [String: PlayState] = [:], hidden: Set<String> = [], lastHeard: [String: Date] = [:]) -> [MediaItem] {
+        let next = series.enumerated().compactMap { offset, series -> (offset: Int, heard: Date?, book: MediaItem)? in
             guard !hidden.contains(series.id) else { return nil }
             let listening = series.books.map { $0.listeningState(states[$0.uri]) }
             guard !listening.contains(where: \.isInProgress),
-                  let lastFinished = listening.lastIndex(where: \.isFinished) else { return nil }
-            return series.books.indices
-                .filter { $0 > lastFinished && !listening[$0].isFinished }
-                .first
-                .map { series.books[$0] }
+                  let lastFinished = listening.lastIndex(where: \.isFinished),
+                  let book = series.books.indices.first(where: { $0 > lastFinished && !listening[$0].isFinished }).map({ series.books[$0] })
+            else { return nil }
+            return (offset, series.books.compactMap { lastHeard[$0.uri] }.max(), book)
         }
+        return next.sorted { a, b in
+            if a.heard != b.heard { return (a.heard ?? .distantPast) > (b.heard ?? .distantPast) }
+            return a.offset < b.offset
+        }.map(\.book)
     }
 }
 

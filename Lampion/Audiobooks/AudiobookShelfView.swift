@@ -102,7 +102,7 @@ struct AudiobookShelfView: View {
 
     private var overview: some View {
         let recent = Array(model.books.shownBooks.prefix(20))
-        let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries)
+        let nextInSeries = SeriesShelf.continuing(model.books.shownSeries, states: model.bookStates, hidden: model.books.hiddenSeries, lastHeard: model.bookLastHeard)
         return VStack(alignment: .leading, spacing: 20) {
             FinishedBooksCard()
             if !model.books.shownContinue.isEmpty {

@@ -715,6 +715,13 @@ final class AppModel {
     /// Only what this iPhone recorded for an item.
     func ownHistoryEntry(for uri: String) -> ListeningHistory.Entry? { ownHistory.entry(for: uri) }
 
+    /// When each book was heard last, here or on the server; the series heard last leads "Continue Series".
+    var bookLastHeard: [String: Date] {
+        history.entries.reduce(into: books.serverLastHeard) { heard, entry in
+            heard[entry.item.uri] = max(heard[entry.item.uri] ?? entry.lastPlayed, entry.lastPlayed)
+        }
+    }
+
     func removeFromHistory(_ uri: String) {
         ownHistory.remove(uri)
         forgotten[uri] = .now

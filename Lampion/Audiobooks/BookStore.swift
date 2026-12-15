@@ -218,6 +218,17 @@ final class BookStore {
         return absContinue + started
     }
 
+    /// When each book was heard last, as the servers know it, for putting the series heard last first.
+    var serverLastHeard: [String: Date] {
+        var heard = activeShelves.reduce(into: [String: Date]()) { $0.merge($1.lastPlayed) { a, b in max(a, b) } }
+        for (itemId, marks) in milestones {
+            guard let date = [marks.started, marks.finished].compactMap({ $0 }).max() else { continue }
+            let uri = Self.uri(of: itemId)
+            heard[uri] = max(heard[uri] ?? date, date)
+        }
+        return heard
+    }
+
     struct ServerShelf: Codable, Equatable {
         var books: [MediaItem] = []
         var series: [AudiobookSeries] = []
