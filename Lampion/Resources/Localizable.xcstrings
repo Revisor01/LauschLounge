@@ -4334,12 +4334,12 @@
         }
       }
     },
-    "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz and Apple Podcasts are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.": {
+    "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser, LRCLIB, Anthropic and Claude are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz und Apple Podcasts sind Namen ihrer jeweiligen Inhaber. Lausch Lounge ist ein unabhängiges Projekt und mit ihnen nicht verbunden."
+            "value": "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser, LRCLIB, Anthropic und Claude sind Namen ihrer jeweiligen Inhaber. Lausch Lounge ist ein unabhängiges Projekt und mit ihnen nicht verbunden."
           }
         }
       }
@@ -4460,6 +4460,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorheriger Titel"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
           }
         }
       }
@@ -5444,6 +5454,16 @@
         }
       }
     },
+    "Song lyrics from an open database, run by its community.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liedtexte aus einer offenen Datenbank, betrieben von ihrer Gemeinschaft."
+          }
+        }
+      }
+    },
     "Sort": {
       "localizations": {
         "de": {
@@ -5730,6 +5750,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Adresse des Streams selbst oder einer .pls- oder .m3u-Datei. Sender nennen sie oft auf ihrer Website für andere Player."
+          }
+        }
+      }
+    },
+    "The assistant, with your own API key, if set up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Assistent, mit deinem eigenen API-Schlüssel, falls eingerichtet."
           }
         }
       }

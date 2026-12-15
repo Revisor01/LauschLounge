@@ -33,9 +33,11 @@ struct CreditsView: View {
                 credit("Podcast Index", Text("Chapters and other details follow the open Podcasting 2.0 namespace."), "https://podcastindex.org/namespace/1.0")
                 credit("Last.fm", Text("Scrobbling, if switched on."), "https://www.last.fm")
                 credit("ListenBrainz", Text("Scrobbling by the MetaBrainz Foundation, if switched on."), "https://listenbrainz.org")
+                credit("LRCLIB", Text("Song lyrics from an open database, run by its community."), "https://lrclib.net")
+                credit("Anthropic (Claude)", Text("The assistant, with your own API key, if set up."), "https://www.anthropic.com")
             }
             Section {
-                Text("Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz and Apple Podcasts are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.")
+                Text("Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser, LRCLIB, Anthropic and Claude are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.")
             } header: {
                 Text("Trademarks")
             }

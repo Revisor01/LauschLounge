@@ -14,6 +14,12 @@ struct SettingsView: View {
     @AppStorage(FinishSetting.episodeKey, store: ActiveProfile.defaults) private var finishEpisode = 100
     @AppStorage(SkipSetting.forwardKey, store: ActiveProfile.defaults) private var skipForward = 30
 
+    /// The privacy policy in the language the app shows.
+    private static var privacyPolicy: URL {
+        let german = Bundle.main.preferredLocalizations.first == "de"
+        return URL(string: german ? "https://simonluthe.de/apps/lauschlounge/datenschutz/" : "https://simonluthe.de/apps/lauschlounge/privacy/")!
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -120,6 +126,9 @@ struct SettingsView: View {
                         CreditsView()
                     } label: {
                         Label("Credits and Licenses", systemImage: "doc.text")
+                    }
+                    Link(destination: Self.privacyPolicy) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
                     }
                 } footer: {
                     VStack(spacing: 4) {
