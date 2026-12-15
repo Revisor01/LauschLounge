@@ -1,19 +1,26 @@
 import SwiftUI
 import LampionKit
 
-/// Audiobookshelf: address and API key, checked before they are kept.
+/// Audiobookshelf: address with name and password or with an API key, checked before they are kept.
 struct AudiobookshelfSettingsSection: View {
     @Environment(AppModel.self) private var model
+    @State private var method = SignInMethod.password
     @State private var server = ""
+    @State private var user = ""
+    @State private var password = ""
     @State private var key = ""
     @State private var message: String?
     @State private var checking = false
+
+    private var complete: Bool {
+        !server.isEmpty && (method == .apiKey ? !key.isEmpty : !user.isEmpty && !password.isEmpty)
+    }
 
     var body: some View {
         let link = model.audiobookshelf
         Section {
             if link.isConnected {
-                AccountRow(name: link.userName, server: link.server?.host() ?? "Audiobookshelf")
+                AccountRow(name: link.userName, server: link.server?.host() ?? "Audiobookshelf", viaKey: link.usesKey)
                     .task { await link.loadUserName() }
                 ServerReachRow(reach: link.reach) {
                     await link.check()
@@ -31,14 +38,24 @@ struct AudiobookshelfSettingsSection: View {
                     model.books.clear()
                 }
             } else {
+                SignInMethodPicker(method: $method)
                 TextField("https://audiobookshelf.example", text: $server)
                     .keyboardType(.URL)
                     .textContentType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                SecureField("API key", text: $key)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                if method == .apiKey {
+                    SecureField("API key", text: $key)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } else {
+                    TextField("User Name", text: $user)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField("Password", text: $password)
+                        .textContentType(.password)
+                }
                 Button {
                     Task { await save() }
                 } label: {
@@ -47,7 +64,7 @@ struct AudiobookshelfSettingsSection: View {
                         if checking { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(server.isEmpty || key.isEmpty || checking)
+                .disabled(!complete || checking)
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red)
                 }
@@ -55,15 +72,18 @@ struct AudiobookshelfSettingsSection: View {
         } header: {
             Text("Audiobookshelf")
         } footer: {
-            Text("Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this device's keychain.")
+            Text("Audiobooks with their progress, synced with Audiobookshelf. Sign in with name and password, or with an API key you create in Audiobookshelf under Settings › API Keys. Listen Lounge does not keep the password, only a token that renews itself; token or key stay in this device's keychain.")
         }
     }
 
     private func save() async {
         checking = true
         defer { checking = false }
-        message = await model.audiobookshelf.save(server: server, key: key)
+        message = method == .apiKey
+            ? await model.audiobookshelf.save(server: server, key: key)
+            : await model.audiobookshelf.save(server: server, user: user, password: password)
         if message == nil {
+            password = ""
             key = ""
             Task { await model.books.load(force: true) }
         }

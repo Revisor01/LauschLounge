@@ -3,7 +3,7 @@ import Observation
 import UIKit
 import LampionKit
 
-/// The Audiobookshelf server and its key; the key stays in the keychain.
+/// The Audiobookshelf server and its sign-in; the key or the tokens stay in the keychain.
 @MainActor
 @Observable
 final class AudiobookshelfLink {
@@ -16,6 +16,8 @@ final class AudiobookshelfLink {
     @ObservationIgnored private let keychain = KeychainItem(service: ActiveProfile.service("de.godsapp.lampion.audiobookshelf"))
     // Festgehalten, weil eine Antwort des Servers erst nach einem Profilwechsel eintreffen kann.
     @ObservationIgnored private let defaults = ActiveProfile.defaults
+    /// One for the whole link, so requests running side by side renew the tokens only once.
+    @ObservationIgnored private var auth: AudiobookshelfAuth?
     private static let serverKey = "audiobookshelf.server"
     private static let userKey = "audiobookshelf.user"
 
@@ -43,11 +45,26 @@ final class AudiobookshelfLink {
         }
     }
 
-    var key: String? { keychain.value.flatMap { $0.isEmpty ? nil : $0 } }
+    private var credentials: AudiobookshelfCredentials? { keychain.value.flatMap(AudiobookshelfCredentials.init(stored:)) }
+
+    /// What a cover request carries: the key, or the access token as last renewed.
+    var key: String? { credentials?.bearer }
+
+    var usesKey: Bool { credentials?.isAPIKey ?? false }
 
     var client: AudiobookshelfClient? {
-        guard let server, let key else { return nil }
-        return AudiobookshelfClient(base: server, key: key)
+        guard let server, let credentials else { return nil }
+        if case .apiKey(let key) = credentials { return AudiobookshelfClient(base: server, key: key) }
+        return AudiobookshelfClient(base: server, auth: sharedAuth(server, credentials))
+    }
+
+    private func sharedAuth(_ server: URL, _ credentials: AudiobookshelfCredentials) -> AudiobookshelfAuth {
+        if let auth { return auth }
+        let keychain = keychain
+        // The server takes a refresh token only once, so renewed tokens go to the keychain at once.
+        let fresh = AudiobookshelfAuth(base: server, credentials: credentials) { keychain.save($0.stored) }
+        auth = fresh
+        return fresh
     }
 
     /// Whether an address belongs to this server, so the key goes nowhere else.
@@ -63,11 +80,8 @@ final class AudiobookshelfLink {
 
     /// Checks address and key with the server before keeping them; returns a message when it fails.
     func save(server address: String, key: String) async -> String? {
-        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), url.host() != nil else {
-            return String(localized: "This address does not look right.")
-        }
+        guard let url = Self.url(from: address) else { return String(localized: "This address does not look right.") }
         let name: String
         do {
             name = try await AudiobookshelfClient(base: url, key: cleanKey).userName()
@@ -76,13 +90,37 @@ final class AudiobookshelfLink {
         } catch {
             return error.localizedDescription
         }
+        keep(.apiKey(cleanKey), server: url, name: name)
+        return nil
+    }
+
+    /// Signs in with name and password; only the tokens are kept, never the password.
+    func save(server address: String, user: String, password: String) async -> String? {
+        let cleanUser = user.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = Self.url(from: address) else { return String(localized: "This address does not look right.") }
+        do {
+            let signIn = try await AudiobookshelfClient.signIn(base: url, user: cleanUser, password: password)
+            keep(signIn.credentials, server: url, name: signIn.userName.isEmpty ? cleanUser : signIn.userName)
+        } catch {
+            return error.localizedDescription
+        }
+        return nil
+    }
+
+    private static func url(from address: String) -> URL? {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed.contains("://") ? trimmed : "https://" + trimmed), url.host() != nil else { return nil }
+        return url
+    }
+
+    private func keep(_ credentials: AudiobookshelfCredentials, server url: URL, name: String) {
         defaults.set(url.absoluteString, forKey: Self.serverKey)
-        keychain.save(cleanKey)
+        keychain.save(credentials.stored)
+        auth = nil
         server = url
         isConnected = true
         reach = .reachable
         keepUserName(name)
-        return nil
     }
 
     /// Connections from before the name was kept learn it once.
@@ -97,6 +135,11 @@ final class AudiobookshelfLink {
     }
 
     func remove() {
+        if let server, let credentials, !credentials.isAPIKey {
+            let leaving = sharedAuth(server, credentials)
+            Task { await leaving.signOut() }
+        }
+        auth = nil
         keychain.save("")
         defaults.removeObject(forKey: Self.serverKey)
         defaults.removeObject(forKey: Self.userKey)
@@ -645,7 +688,8 @@ final class BookStore {
             let urls = try await server.fileURLs(try tracks.map { guard let file = files[$0.ino] else { throw MediaError.unavailable }; return file })
             return PlaybackSource(parts: zip(tracks, urls).map { PlaybackSource.Part(url: $1, start: $0.startOffset) })
         }
-        guard let client = link.client else { throw MAError.authenticationFailed }
+        // The address carries the token for as long as the player reads from it.
+        guard let client = try await link.client?.authorized(lasting: AudiobookshelfClient.longUse) else { throw MAError.authenticationFailed }
         let tracks = AudiobookshelfClient.streamTracks(try await book(item).audioFiles)
         guard !tracks.isEmpty else { throw MediaError.unavailable }
         return PlaybackSource(parts: tracks.map {
@@ -666,7 +710,7 @@ final class BookStore {
                 (URLRequest(url: url, timeoutInterval: 120), pair.1.ext, pair.0.startOffset)
             })
         }
-        guard let client = link.client else { throw MAError.authenticationFailed }
+        guard let client = try await link.client?.authorized(lasting: AudiobookshelfClient.longUse) else { throw MAError.authenticationFailed }
         let book = try await book(item)
         let tracks = AudiobookshelfClient.streamTracks(book.audioFiles)
         guard !tracks.isEmpty else { throw MediaError.unavailable }
