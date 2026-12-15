@@ -183,6 +183,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Ein Trinkgeld, das erst später durchgeht, etwa nach einer Kaufanfrage an die Eltern, wird jetzt abgeschlossen und bedankt.
 - Der Verlauf zeigt bei einem Eintrag, wann das Hören begann; nach einem Neustart der App mitten im Hören stand dort bisher die Uhrzeit des Neustarts.
 - Hörbücher aus mehreren Dateien, etwa eine je Kapitel, spielen wieder durch, statt nach jeder Datei stehen zu bleiben.
 - Claudes Playlists reihen nicht mehr mehrere Titel derselben Band hintereinander, sondern wechseln die Künstler:innen ab.

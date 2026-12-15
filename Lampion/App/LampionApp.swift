@@ -11,6 +11,7 @@ struct LampionApp: App {
     init() {
         // Set before launch ends, so a tap that opened the app still reaches it.
         UNUserNotificationCenter.current().delegate = EpisodeNotifications.shared
+        TipTransactions.listen()
     }
 
     var body: some Scene {
