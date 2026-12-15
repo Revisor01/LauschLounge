@@ -99,18 +99,18 @@ extension AudiobookshelfClient {
     }
 
     public func bookmarks(of itemId: String) async throws -> [Bookmark] {
-        let (data, response) = try await session.data(for: request(path: "/api/me"))
+        let (data, response) = try await send(request(path: "/api/me"))
         try Self.check(response)
         return try Self.bookmarks(from: data)[itemId] ?? []
     }
 
     public func save(_ bookmark: Bookmark, in itemId: String, isNew: Bool) async throws {
-        let (_, response) = try await session.data(for: bookmarkRequest(itemId: itemId, bookmark: bookmark, isNew: isNew))
+        let (_, response) = try await send(bookmarkRequest(itemId: itemId, bookmark: bookmark, isNew: isNew))
         try Self.check(response)
     }
 
     public func removeBookmark(at time: Int, in itemId: String) async throws {
-        let (_, response) = try await session.data(for: removeBookmarkRequest(itemId: itemId, time: time))
+        let (_, response) = try await send(removeBookmarkRequest(itemId: itemId, time: time))
         try Self.check(response)
     }
 }

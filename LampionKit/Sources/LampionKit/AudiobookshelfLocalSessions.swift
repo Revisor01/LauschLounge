@@ -167,7 +167,7 @@ public extension AudiobookshelfClient {
 
     /// The ids of the sessions the server took, and of those it turned down.
     func syncLocalSessions(_ sessions: [SessionKeeper.Session], device: Device) async throws -> (taken: Set<String>, refused: Set<String>) {
-        let (data, response) = try await session.data(for: syncLocalSessionsRequest(sessions, device: device))
+        let (data, response) = try await send(syncLocalSessionsRequest(sessions, device: device))
         try Self.check(response)
         return (try Self.syncedSessionIds(from: data), try Self.refusedSessionIds(from: data))
     }

@@ -161,7 +161,7 @@ public extension AudiobookshelfClient {
         return request
     }
 
-    /// A plain address for AVPlayer: the server accepts the key as `token` query parameter and answers range requests.
+    /// A plain address for AVPlayer: the server accepts the key as `token` query parameter and answers range requests. After a sign-in with a password, ask `authorized` first.
     func streamURL(itemId: String, ino: String) -> URL {
         base.appending(path: "/api/items/\(itemId)/file/\(ino)").appending(queryItems: [URLQueryItem(name: "token", value: key)])
     }
@@ -239,7 +239,7 @@ public extension AudiobookshelfClient {
 
     /// The progress of one book, or nil when it was never started.
     func progress(itemId: String) async throws -> Progress? {
-        let (data, response) = try await session.data(for: progressRequest(itemId: itemId))
+        let (data, response) = try await send(progressRequest(itemId: itemId))
         if (response as? HTTPURLResponse)?.statusCode == 404 { return nil }
         try Self.check(response)
         return try JSONDecoder().decode(Progress.self, from: data)
@@ -248,19 +248,19 @@ public extension AudiobookshelfClient {
     /// Takes a book out of "Continue Listening"; one without progress is not in it anyway.
     func hideFromContinueListening(itemId: String) async throws {
         guard let id = try await progress(itemId: itemId)?.id else { return }
-        let (_, response) = try await session.data(for: hideFromContinueListeningRequest(progressId: id))
+        let (_, response) = try await send(hideFromContinueListeningRequest(progressId: id))
         try Self.check(response)
     }
 
     /// Forgets where the listener stands in a book.
     func discardProgress(itemId: String) async throws {
         guard let id = try await progress(itemId: itemId)?.id else { return }
-        let (_, response) = try await session.data(for: discardProgressRequest(progressId: id))
+        let (_, response) = try await send(discardProgressRequest(progressId: id))
         try Self.check(response)
     }
 
     func updateProgress(itemId: String, currentTime: Double, duration: Double, isFinished: Bool = false) async throws {
-        let (_, response) = try await session.data(for: progressUpdateRequest(itemId: itemId, currentTime: currentTime, duration: duration, isFinished: isFinished))
+        let (_, response) = try await send(progressUpdateRequest(itemId: itemId, currentTime: currentTime, duration: duration, isFinished: isFinished))
         try Self.check(response)
     }
 
@@ -376,7 +376,7 @@ public extension AudiobookshelfClient {
     }
 
     private func load(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await send(request)
         try Self.check(response)
         return data
     }

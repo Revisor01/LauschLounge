@@ -47,7 +47,7 @@ public extension AudiobookshelfClient {
         var result: [Session] = []
         var page = 0
         while result.count < limit {
-            let (data, response) = try await session.data(for: listeningSessionsRequest(page: page, perPage: perPage))
+            let (data, response) = try await send(listeningSessionsRequest(page: page, perPage: perPage))
             try Self.check(response)
             let next = try Self.sessions(from: data)
             result += next.sessions
@@ -105,7 +105,7 @@ public extension AudiobookshelfClient {
     }
 
     func listeningStats() async throws -> ListeningStats {
-        let (data, response) = try await session.data(for: listeningStatsRequest)
+        let (data, response) = try await send(listeningStatsRequest)
         try Self.check(response)
         return try Self.listeningStats(from: data)
     }

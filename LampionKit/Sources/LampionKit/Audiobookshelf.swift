@@ -5,11 +5,39 @@ public struct AudiobookshelfClient: Sendable {
     public let base: URL
     let key: String
     let session: URLSession
+    /// Set after a sign-in with a password; its tokens run out and are renewed, a key is not.
+    let auth: AudiobookshelfAuth?
 
     public init(base: URL, key: String, session: URLSession = .shared) {
         self.base = base
         self.key = key
         self.session = session
+        auth = nil
+    }
+
+    public init(base: URL, auth: AudiobookshelfAuth, session: URLSession = .shared) {
+        self.base = base
+        key = ""
+        self.session = session
+        self.auth = auth
+    }
+
+    /// A client whose token is good for `lasting` seconds, for addresses and requests that leave this client's hands.
+    public func authorized(lasting: TimeInterval = 0) async throws -> AudiobookshelfClient {
+        guard let auth else { return self }
+        return AudiobookshelfClient(base: base, key: try await auth.token(lasting: lasting), session: session)
+    }
+
+    /// Sends with a valid token; one the server turns down is renewed once and the request repeated.
+    func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        guard let auth else { return try await session.data(for: request) }
+        var request = request
+        let token = try await auth.token()
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let answer = try await session.data(for: request)
+        guard (answer.1 as? HTTPURLResponse)?.statusCode == 401 else { return answer }
+        request.setValue("Bearer \(try await auth.token(replacing: token))", forHTTPHeaderField: "Authorization")
+        return try await session.data(for: request)
     }
 
     /// One audio file of a book.
@@ -73,7 +101,7 @@ public struct AudiobookshelfClient: Sendable {
     }
 
     public func audioFiles(of itemId: String) async throws -> [AudioFile] {
-        let (data, response) = try await session.data(for: request(path: "/api/items/\(itemId)"))
+        let (data, response) = try await send(request(path: "/api/items/\(itemId)"))
         try Self.check(response)
         return try Self.audioFiles(from: data)
     }
@@ -85,7 +113,7 @@ public struct AudiobookshelfClient: Sendable {
 
     /// The name of the account the key belongs to.
     public func userName() async throws -> String {
-        let (data, response) = try await session.data(for: request(path: "/api/me"))
+        let (data, response) = try await send(request(path: "/api/me"))
         try Self.check(response)
         return try Self.userName(from: data)
     }
@@ -95,14 +123,14 @@ public struct AudiobookshelfClient: Sendable {
         return try JSONDecoder().decode(Me.self, from: data).username
     }
 
-    /// The request for one file, signed with the key; it suits a background download.
+    /// The request for one file, signed with the key; it suits a background download. After a sign-in with a password, ask `authorized` first.
     public func downloadRequest(itemId: String, file: AudioFile) -> URLRequest {
         request(path: "/api/items/\(itemId)/file/\(file.ino)/download", timeout: 120)
     }
 
     func request(path: String, timeout: TimeInterval = 20) -> URLRequest {
         var request = URLRequest(url: base.appending(path: path), timeoutInterval: timeout)
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        if !key.isEmpty { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
         return request
     }
 
