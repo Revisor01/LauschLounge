@@ -20,4 +20,32 @@ struct ProgressDeliveryTests {
         #expect(!ProgressDelivery.isRefused(MAError.timedOut))
         #expect(!ProgressDelivery.isRefused(URLError(.notConnectedToInternet)))
     }
+
+    private let heard = Date(timeIntervalSince1970: 1_800_000_000)
+
+    // Unterwegs ohne Netz gehört, abends am anderen Gerät weiter: am nächsten Tag darf der alte Stand den neuen nicht ersetzen.
+    @Test func aPositionThatWaitedGivesWayToANewerOneOnTheServer() {
+        let nextDay = heard.addingTimeInterval(86_400)
+        #expect(ProgressDelivery.needsCheck(heardAt: heard, now: nextDay))
+        #expect(ProgressDelivery.isOutdated(heardAt: heard, serverUpdated: heard.addingTimeInterval(36_000)))
+    }
+
+    @Test func aPositionNewerThanTheServersIsSent() {
+        #expect(!ProgressDelivery.isOutdated(heardAt: heard, serverUpdated: heard.addingTimeInterval(-36_000)))
+        #expect(!ProgressDelivery.isOutdated(heardAt: heard, serverUpdated: heard))
+        // Ein Buch, das der Server noch nie gesehen hat.
+        #expect(!ProgressDelivery.isOutdated(heardAt: heard, serverUpdated: nil))
+    }
+
+    @Test func aPositionJustHeardGoesOutUnasked() {
+        #expect(!ProgressDelivery.needsCheck(heardAt: heard, now: heard))
+        #expect(!ProgressDelivery.needsCheck(heardAt: heard, now: heard.addingTimeInterval(ProgressDelivery.fresh)))
+        #expect(ProgressDelivery.needsCheck(heardAt: heard, now: heard.addingTimeInterval(ProgressDelivery.fresh + 1)))
+    }
+
+    // Stände von vor dieser Änderung tragen keine Zeit; sie gehen wie bisher hinaus, sonst ginge Gehörtes verloren.
+    @Test func aPositionWithoutATimeIsSentAsBefore() {
+        #expect(!ProgressDelivery.needsCheck(heardAt: nil, now: heard))
+        #expect(!ProgressDelivery.isOutdated(heardAt: nil, serverUpdated: heard))
+    }
 }

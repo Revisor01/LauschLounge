@@ -232,6 +232,8 @@ final class BookStore {
         let finished: Bool
         /// Missing in positions kept before media servers' books came along; those are Audiobookshelf's.
         var provider: String?
+        /// Wann hier gehört wurde; fehlt bei Ständen von vor dem Zeitvergleich mit dem Server.
+        var at: Date?
     }
 
     init(link: AudiobookshelfLink, jellyfin: JellyfinLink, plex: PlexLink, plexMusic: PlexMusicStore) {
@@ -677,7 +679,7 @@ final class BookStore {
     /// Keeps what was heard and sends it to the server; it stays queued until the server has it.
     func record(_ item: MediaItem, seconds: Int, finished: Bool) {
         let duration = item.duration ?? full[item.uri]?.item.duration ?? 0
-        pending[item.itemId] = PendingProgress(itemId: item.itemId, seconds: finished ? duration : Double(seconds), duration: duration, finished: finished, provider: item.provider)
+        pending[item.itemId] = PendingProgress(itemId: item.itemId, seconds: finished ? duration : Double(seconds), duration: duration, finished: finished, provider: item.provider, at: .now)
         if server(of: item) != nil {
             if serverHidden.remove(item.uri) != nil { cache.save(serverHidden, key: "jellyfinHidden") }
             serverShelves[item.provider]?.lastPlayed[item.uri] = .now
@@ -792,6 +794,13 @@ final class BookStore {
                     try await server.saveProgress(of: book, seconds: entry.seconds, finished: entry.finished)
                 } else {
                     guard let client = link.client else { continue }
+                    if ProgressDelivery.needsCheck(heardAt: entry.at, now: .now), let server = try await client.progress(itemId: entry.itemId) {
+                        let updated = server.lastUpdate.map { Date(timeIntervalSince1970: Double($0) / 1000) }
+                        if ProgressDelivery.isOutdated(heardAt: entry.at, serverUpdated: updated) {
+                            giveWay(entry, to: server)
+                            continue
+                        }
+                    }
                     try await client.updateProgress(itemId: entry.itemId, currentTime: entry.seconds, duration: entry.duration, isFinished: entry.finished)
                 }
                 if pending[entry.itemId]?.seconds == entry.seconds { pending[entry.itemId] = nil }
@@ -802,6 +811,14 @@ final class BookStore {
             }
         }
         savePending()
+    }
+
+    /// Der Server hat seit dem Hören hier einen neueren Stand bekommen; der wartende geht nicht mehr hinaus.
+    private func giveWay(_ entry: PendingProgress, to server: AudiobookshelfClient.Progress) {
+        guard pending[entry.itemId]?.seconds == entry.seconds else { return }
+        pending[entry.itemId] = nil
+        states[Self.uri(of: entry.itemId)] = PlayState(resumePositionMs: server.resumePositionMs, fullyPlayed: server.isFinished)
+        cache.save(states, key: "states")
     }
 
     private static let pendingKey = "audiobookshelf.pending"
