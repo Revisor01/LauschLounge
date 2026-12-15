@@ -93,7 +93,7 @@ final class PhonePlayer {
     @ObservationIgnored var onChange: (() -> Void)?
 
     // A queue player loads the next file of a book while the current one still plays.
-    @ObservationIgnored private let player = AVQueuePlayer()
+    @ObservationIgnored private var player = AVQueuePlayer()
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
@@ -130,6 +130,12 @@ final class PhonePlayer {
     private static let reportEvery: Double = 15
 
     init() {
+        wirePlayer()
+        watchSession()
+    }
+
+    /// Eigene Funktion, weil nach einem Neustart der Medien-Dienste ein neuer Player dasselbe braucht.
+    private func wirePlayer() {
         player.automaticallyWaitsToMinimizeStalling = true
         // Otherwise an Apple TV takes the stream over as external playback, and the iPhone no longer sets its volume; iOS 17 drops a HomePod without it.
         if #available(iOS 18, *) { player.allowsExternalPlayback = false }
@@ -141,7 +147,6 @@ final class PhonePlayer {
             let reason = player.reasonForWaitingToPlay
             Task { @MainActor in self?.statusChanged(status, waiting: reason) }
         }
-        watchSession()
     }
 
     /// Interruptions and route changes come from the system and stop playback without the app's doing.
@@ -180,9 +185,29 @@ final class PhonePlayer {
                 }
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.recorder.note(.failed, "media services were reset") }
+                MainActor.assumeIsolated { self?.servicesWereReset() }
             },
         ]
+    }
+
+    /// Nach einem Neustart der Medien-Dienste sind Player und Dateien verwaist und spielen nie wieder.
+    private func servicesWereReset() {
+        recorder.note(.failed, "media services were reset")
+        let wasPlaying = isPlaying
+        cutCrossfade()
+        dropPreparedFade()
+        unload()
+        if let timeObserver { player.removeTimeObserver(timeObserver) }
+        timeObserver = nil
+        statusObservation = nil
+        player = AVQueuePlayer()
+        wirePlayer()
+        applyVolume()
+        guard let entry else { return }
+        // Ohne Datei im neuen Player lädt auch die Wiedergabe-Taste das Stück an seiner Stelle neu.
+        if wasPlaying { return load(entry, from: position) }
+        isBuffering = false
+        onChange?()
     }
 
     /// Errors and stalls of the playing file, which otherwise only show as silence.
