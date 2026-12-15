@@ -1,0 +1,45 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Next track in ${applicationName}": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Nächster Titel in ${applicationName}",
+              "Nächsten Titel in ${applicationName} abspielen"
+            ]
+          }
+        }
+      }
+    },
+    "Pause ${applicationName}": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} pausieren",
+              "${applicationName} anhalten"
+            ]
+          }
+        }
+      }
+    },
+    "Play or pause ${applicationName}": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} abspielen oder pausieren",
+              "Wiedergabe in ${applicationName} starten oder anhalten"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
