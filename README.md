@@ -45,8 +45,6 @@ auf dem iPhone, AirPlay trägt den Ton an jeden Lautsprecher.
   gestartete Folge spielt mit den nächsten ungehörten weiter
 - **Radio** — aus dem offenen Senderverzeichnis radio-browser.info: beliebte
   Sender, Suche, Favoriten
-- **Claude als DJ** — mit eigenem Schlüssel stellt Claude Playlists aus deiner
-  Bibliothek zusammen, nach Stimmung, Genre und Klang
 - **Suche** — über alle verbundenen Quellen
 - **iCloud** — Podcast-Abos, Stand der Folgen und Lieblingssender auf allen
   eigenen Geräten
@@ -78,8 +76,6 @@ Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 - **Jellyfin** — Adresse, Benutzername und Passwort; gespeichert wird nur der
   Schlüssel aus der Anmeldung
 - **Podcasts und Radio** — ohne Konto
-- **Claude** — ein eigener API-Schlüssel aus der Claude Console, nur wenn du
-  den Assistenten nutzen willst
 
 ## Welche Server passen
 
@@ -156,10 +152,6 @@ Senderverzeichnis radio-browser.info und mit dem Podcast-Verzeichnis von Apple
 für die Suche. Zugänge liegen im Schlüsselbund des Geräts, Passwörter werden
 nicht gespeichert.
 
-Wer den Claude-Assistenten mit eigenem Schlüssel nutzt, schickt seine Wünsche
-und die dafür nötigen Ausschnitte der Bibliothek (Titel, Künstler:innen,
-Genres, Stimmungen) an Anthropic. Ohne Schlüssel geht nichts dorthin.
-
 ## Lizenz
 
 Lausch Lounge steht unter der
@@ -173,7 +165,7 @@ Die Fassungen im App Store verteilt der Urheber als Rechteinhaber selbst.
 ## Hinweis
 
 Lausch Lounge ist eine unabhängige App. Sie ist kein offizielles Produkt von
-Plex, Audiobookshelf, Jellyfin, Navidrome oder Anthropic und wird von keinem
+Plex, Audiobookshelf, Jellyfin oder Navidrome und wird von keinem
 dieser Projekte oder Unternehmen unterstützt oder geprüft.
 
 ## Kontakt

@@ -16,10 +16,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Kann etwas nicht geladen werden, lässt es sich jetzt direkt erneut versuchen.
 - Hörbücher aus Audiobookshelf legen dort jetzt Hörsitzungen an: Der Server kennt, wann und wie lange in Lausch Lounge gehört wurde, zählt es in seine Statistik und behält den Verlauf auch nach einer Neuinstallation. Ohne Netz gehörte Zeit wird nachgereicht, ein Neustart der App mitten im Hören setzt dieselbe Sitzung fort.
 - Überblenden zwischen Musiktiteln als Option in den Musikeinstellungen, 2 bis 12 Sekunden; nicht innerhalb eines Albums und nicht bei Hörbüchern oder Podcasts.
-- Claude legt auf wie ein DJ: Es sieht zuerst, welche deiner Künstler:innen zur gewünschten Stimmung passen, plant aus eigenem Musikwissen, prüft die Auswahl gegen deine Bibliothek und ergänzt aus Stimmungen, Genres und Klanganalyse deiner Musik; Genrewechsel laufen über einen Weg im Klang statt eines harten Sprungs.
-- Claude Haiku ist jetzt das voreingestellte Modell, weil es zum Zusammenstellen reicht und am wenigsten kostet.
-- Claude als Assistent mit eigenem API-Schlüssel: In den Einstellungen Schlüssel hinterlegen und Modell wählen (Opus, Sonnet oder Haiku), dann über die Funken oben oder im Player Wünsche äußern; Claude sucht in Musik, Hörbüchern und Podcasts und spielt ab.
-- „Playlist für heute“: deine neuen, ungehörten Podcastfolgen mit Musik dazwischen; vorher fragt Claude, welche Musik heute passen soll.
 - Eine angetippte Podcastfolge zieht die nächsten Folgen ihrer Sendung in der Reihenfolge der Liste nach; zu Ende gehörte werden übersprungen. Abschaltbar in den Wiedergabe-Optionen unter „Automatisch weiterspielen“.
 - „Reihe abspielen“ auf der Seite einer Hörbuchreihe spielt alle noch nicht gehörten Bücher nacheinander; ein einzelnes Buch spielt weiter für sich.
 - Songtext und Transkript öffnen sich im Player an der Stelle des Covers; ein Knopf öffnet sie groß, ein zweiter bringt das Cover zurück. Neben dem Kapitelnamen springen zwei Knöpfe zum vorigen oder nächsten Kapitel.
@@ -154,12 +150,11 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 - „Reihe fortsetzen“ zeigt auch angefangene Bücher mit ihrem Fortschritt und die zuletzt gehörte Reihe vorne, statt nach Namen zu sortieren.
 - Die Akzentfarbe ist jetzt das Bordeaux aus dem App-Icon, auch im Widget und als Licht hinter dem Player; das bisherige Bernstein bleibt als „Laterne“ wählbar.
-- Bevor Claude zum ersten Mal etwas an Anthropic sendet, fragt die App in jedem Profil einmal um Zustimmung; ohne API-Schlüssel erscheint der Claude-Knopf nicht mehr.
 - Zahlen stehen in der richtigen Einzahl, etwa „1 Folge“ oder „1 Buch“.
 - Serverfehler erklären in Worten, was los ist, statt nur „HTTP 404“ zu zeigen.
 - Einheitlichere Begriffe, etwa „Als ungehört markieren“, und die zwei Schalter fürs Weiterspielen lassen sich unterscheiden.
 - Texte sprechen von „diesem Gerät“, damit sie auch auf dem iPad stimmen.
-- Die Nachweise nennen auch LRCLIB (Songtexte) und Anthropic (Assistent).
+- Die Nachweise nennen auch LRCLIB (Songtexte).
 - Auf Plex, Jellyfin, Navidrome, Last.fm und ListenBrainz meldet sich die App als Lausch Lounge, wie sie im App Store heißt.
 - Rückfragen wie „Alle als gehört markieren?“, „Warteschlange leeren?“ und „Verlauf löschen?“ öffnen sich jetzt am Knopf, der sie ausgelöst hat, statt mitten in der Liste.
 - Die Leiste unten im Player zeigt nur noch Symbole, damit nichts mehr umbricht; ein laufender Schlaf-Timer zeigt dort seine Restzeit.
@@ -192,7 +187,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 - Spotify ist nicht mehr dabei: Lampion ist eine App für eigene Server, Musik kommt aus der eigenen Bibliothek.
 - Lampion braucht keinen Music-Assistant-Server mehr und verbindet sich direkt mit Plex, Audiobookshelf, Podcast-Feeds und Radiosendern; damit entfallen die Lautsprecherwahl des Servers, Lautsprechergruppen, Favoriten und Radio aus einem Titel.
-- Der Claude-Assistent ist vorerst ausgebaut, bis er mit den neuen Quellen umgehen kann.
 
 ### Behoben
 
@@ -221,8 +215,6 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 - Ein Trinkgeld, das erst später durchgeht, etwa nach einer Kaufanfrage an die Eltern, wird jetzt abgeschlossen und bedankt.
 - Der Verlauf zeigt bei einem Eintrag, wann das Hören begann; nach einem Neustart der App mitten im Hören stand dort bisher die Uhrzeit des Neustarts.
 - Hörbücher aus mehreren Dateien, etwa eine je Kapitel, spielen wieder durch, statt nach jeder Datei stehen zu bleiben.
-- Claudes Playlists reihen nicht mehr mehrere Titel derselben Band hintereinander, sondern wechseln die Künstler:innen ab.
-- Claude mischt in eine Musik-Playlist keine Podcasts mehr, wenn sie nicht verlangt sind, und wählt einzelne passende Titel, statt ganze Alben einzureihen.
 - Ein Hörbuch setzte nach einem Neustart der App manchmal mehrere Kapitel zu früh fort, wenn der Server noch nicht geantwortet hatte; die zuletzt gehörte Stelle bleibt jetzt auf dem Gerät gespeichert.
 - Das Fenster zum Ändern des Eltern-Codes schloss sich auf dem iPhone sofort wieder.
 - Transkripte zeigen keine nummerierten Platzhalter wie „Speaker 0“ mehr, weder als Überschrift noch vor dem Text; echte Namen bleiben stehen.

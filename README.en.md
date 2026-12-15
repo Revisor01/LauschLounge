@@ -44,8 +44,6 @@ the sound to any speaker.
   started episode plays on with the next unplayed ones
 - **Radio** — from the open directory radio-browser.info: popular stations,
   search, favorites
-- **Claude as DJ** — with your own key, Claude builds playlists from your
-  library by mood, genre and sound
 - **Search** — across all connected sources
 - **iCloud** — podcast subscriptions, episode progress and favorite stations on
   all your devices
@@ -76,8 +74,6 @@ Every source is optional; tabs show only for connected sources.
 - **Jellyfin** — address, user name and password; only the token from signing
   in is kept
 - **Podcasts and radio** — no account needed
-- **Claude** — your own API key from the Claude Console, only if you want the
-  assistant
 
 ## Compatibility
 
@@ -137,10 +133,6 @@ SDKs. It only talks to the sources you connect, to the station directory
 radio-browser.info and to Apple's podcast directory for search. Credentials are
 kept in the device keychain; passwords are not stored.
 
-If you use the Claude assistant with your own key, your requests and the parts
-of your library needed for them (titles, artists, genres, moods) go to
-Anthropic. Without a key, nothing goes there.
-
 ## License
 
 Lausch Lounge is licensed under the
@@ -154,7 +146,7 @@ The App Store builds are distributed by the author as the copyright holder.
 ## Disclaimer
 
 Lausch Lounge is an independent app. It is not an official product of, nor
-endorsed or reviewed by, Plex, Audiobookshelf, Jellyfin, Navidrome or Anthropic.
+endorsed or reviewed by, Plex, Audiobookshelf, Jellyfin or Navidrome.
 
 ## Contact
 

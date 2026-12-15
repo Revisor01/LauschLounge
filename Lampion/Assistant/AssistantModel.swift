@@ -5,6 +5,9 @@ import LampionKit
 @MainActor
 @Observable
 final class AssistantModel {
+    // Für 1.0 aus: Wünsche und Bibliothek gingen an einen fremden Dienst, die App verspricht aber nur eigene Server.
+    static let offered = false
+
     struct Line: Identifiable, Equatable {
         enum Kind { case person, claude, failure }
         let id = UUID()

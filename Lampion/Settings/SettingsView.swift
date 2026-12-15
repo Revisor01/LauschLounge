@@ -66,7 +66,7 @@ struct SettingsView: View {
                 TabSettingsSection()
                 if model.profile.isMain { CloudSyncSection() }
                 AppearanceSection()
-                if !model.profile.isChild { ClaudeSettingsSection() }
+                if AssistantModel.offered, !model.profile.isChild { ClaudeSettingsSection() }
                 Section {
                     Picker("Skip Back", selection: $skipBack) {
                         ForEach(SkipSetting.backChoices, id: \.self) { Text("\($0) s").tag($0) }

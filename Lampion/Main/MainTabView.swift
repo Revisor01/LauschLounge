@@ -202,7 +202,7 @@ struct MainTabView: View {
                             .accessibilityLabel("Speaker")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        if !model.profile.isChild, model.assistant.hasKey {
+                        if AssistantModel.offered, !model.profile.isChild, model.assistant.hasKey {
                             Button("Claude", systemImage: "sparkles") { showsAssistant = true }
                         }
                     }
