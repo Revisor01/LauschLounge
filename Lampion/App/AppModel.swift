@@ -93,7 +93,7 @@ final class AppModel {
     @ObservationIgnored private let historyFile = ActiveProfile.support.appending(path: "history.json")
     /// How long this iPhone played, by day and kind.
     private(set) var listeningLog: ListeningLog
-    @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind, uri: String?)?
+    @ObservationIgnored private var listeningSince: (date: Date, kind: ListeningLog.Kind, item: MediaItem?)?
     @ObservationIgnored private var listeningClock: Task<Void, Never>?
     @ObservationIgnored private let logFile = ActiveProfile.support.appending(path: "listening-log.json")
     /// Set once the welcome has been seen; sources can be added later in Settings.
@@ -661,13 +661,15 @@ final class AppModel {
     private func noteTime(at now: Date = .now) {
         if let since = listeningSince, now > since.date {
             listeningLog.add(from: since.date, to: now, kind: since.kind)
-            if let uri = since.uri {
+            if let item = since.item {
                 // The same cap as the log: a long silence between two reports was no listening.
-                ownHistory.addListened(now.timeIntervalSince(max(since.date, now.addingTimeInterval(-ListeningLog.longestStep))), to: uri)
+                let seconds = now.timeIntervalSince(max(since.date, now.addingTimeInterval(-ListeningLog.longestStep)))
+                ownHistory.addListened(seconds, to: item.uri)
+                books.noteListened(item, seconds: seconds, position: player.item?.uri == item.uri ? player.position : nil)
             }
         }
         let kind = playingKind
-        listeningSince = kind.map { (now, $0, player.item?.uri) }
+        listeningSince = kind.map { (now, $0, player.item) }
         if kind == nil {
             listeningClock?.cancel()
             listeningClock = nil
@@ -696,7 +698,7 @@ final class AppModel {
 
     /// The figures above the history, with other players' time from the server.
     var listeningSummary: ListeningSummary {
-        let elsewhere = books.listeningStats
+        let elsewhere = books.listeningElsewhere
         return ListeningSummary(log: listeningLog, elsewhereDays: elsewhere?.days ?? [:], elsewhereTotal: elsewhere?.total ?? 0)
     }
 
@@ -721,7 +723,7 @@ final class AppModel {
 
     private func updateHistory() {
         let forgotten = forgotten, all = forgottenAll
-        history = ownHistory.merging(books.sessions.map(\.heard)) { uri in [forgotten[uri], all].compactMap { $0 }.max() }
+        history = ownHistory.merging(books.sessionsElsewhere.map(\.heard)) { uri in [forgotten[uri], all].compactMap { $0 }.max() }
     }
 
     private func saveHistory() {

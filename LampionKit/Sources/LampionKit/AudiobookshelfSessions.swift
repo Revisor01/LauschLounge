@@ -111,6 +111,17 @@ public extension AudiobookshelfClient {
     }
 }
 
+public extension AudiobookshelfClient.ListeningStats {
+    /// These figures less this device's own seconds by day, which the server counts in as well.
+    func without(_ own: [String: Double]) -> Self {
+        let left = days.reduce(into: [String: Double]()) { result, day in
+            let seconds = day.value - (own[day.key] ?? 0)
+            if seconds > 0 { result[day.key] = seconds }
+        }
+        return Self(total: max(0, total - own.values.reduce(0, +)), days: left)
+    }
+}
+
 private struct ListeningStatsDTO: Decodable {
     let totalTime: Double?
     let days: [String: Double]?

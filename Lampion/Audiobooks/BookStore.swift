@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 import LampionKit
 
 /// The Audiobookshelf server and its key; the key stays in the keychain.
@@ -205,6 +206,9 @@ final class BookStore {
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     /// Positions heard here and not yet sent, so a dead spot on the road loses nothing.
     @ObservationIgnored private var pending: [String: PendingProgress] = [:]
+    /// Listening sessions for Audiobookshelf, kept until the server has them.
+    @ObservationIgnored private var keeper = SessionKeeper()
+    @ObservationIgnored private var sendingSessions = false
     @ObservationIgnored private var full: [String: AudiobookshelfClient.Book] = [:]
     @ObservationIgnored private let cache: DiskCache
     // Kept outside the caches folder, so the system does not throw it away when space runs low.
@@ -247,6 +251,7 @@ final class BookStore {
         milestones = cache.load([String: Milestones].self, key: "milestones") ?? [:]
         states = cache.load([String: PlayState].self, key: "states") ?? [:]
         pending = Self.loadPending()
+        keeper = ActiveProfile.defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode(SessionKeeper.self, from: $0) } ?? SessionKeeper()
         loaded = !books.isEmpty
         let shelf = shelf
         // Thousands of books take a moment to read, so it happens off the main thread.
@@ -354,8 +359,14 @@ final class BookStore {
 
     /// This book's sessions on other players, newest first.
     func sessions(of book: MediaItem) -> [AudiobookshelfClient.Session] {
-        sessions.filter { $0.libraryItemId == book.itemId }.sorted { $0.startedAt > $1.startedAt }
+        sessionsElsewhere.filter { $0.libraryItemId == book.itemId }.sorted { $0.startedAt > $1.startedAt }
     }
+
+    /// The server's sessions without this device's, which the own history counts already.
+    var sessionsElsewhere: [AudiobookshelfClient.Session] { sessions.filter { !keeper.isOwn($0.id) } }
+
+    /// Time heard on other players, by day and in all: the server's figures less this device's sessions.
+    var listeningElsewhere: AudiobookshelfClient.ListeningStats? { listeningStats?.without(keeper.ownDays) }
 
     func series(of book: MediaItem) -> AudiobookSeries? { series.first { $0.books.contains { $0.uri == book.uri } } }
 
@@ -718,7 +729,50 @@ final class BookStore {
         cache.save(absContinue, key: "continue")
     }
 
+    /// Books time heard of an Audiobookshelf book into its listening session on the server.
+    func noteListened(_ item: MediaItem, seconds: Double, position: Double?) {
+        guard item.provider == AudiobookshelfClient.provider, seconds > 0 else { return }
+        let stored = full[item.uri]
+        let book = SessionKeeper.Book(
+            itemId: item.itemId, libraryId: stored?.libraryId, title: item.name,
+            author: item.authors.joined(separator: ", "), duration: item.duration ?? stored?.item.duration ?? 0
+        )
+        let at = position ?? states[item.uri].map { Double($0.resumePositionMs ?? 0) / 1000 } ?? 0
+        keeper.heard(seconds, of: book, at: at)
+        saveSessions()
+        Task { await deliverSessions() }
+    }
+
+    func deliverSessions() async {
+        let unsent = keeper.unsent
+        guard !sendingSessions, !unsent.isEmpty, let client = link.client else { return }
+        sendingSessions = true
+        defer { sendingSessions = false }
+        guard let synced = try? await client.syncLocalSessions(unsent, device: device) else { return }
+        keeper.synced(synced, sent: unsent)
+        saveSessions()
+    }
+
+    private static let sessionsKey = "audiobookshelf.localSessions"
+    private static let deviceKey = "audiobookshelf.deviceId"
+
+    private func saveSessions() {
+        ActiveProfile.defaults.set(try? JSONEncoder().encode(keeper), forKey: Self.sessionsKey)
+    }
+
+    /// The server lists this installation's sessions under one device.
+    private var device: AudiobookshelfClient.Device {
+        let id = ActiveProfile.defaults.string(forKey: Self.deviceKey) ?? {
+            let id = UUID().uuidString.lowercased()
+            ActiveProfile.defaults.set(id, forKey: Self.deviceKey)
+            return id
+        }()
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        return AudiobookshelfClient.Device(id: id, clientVersion: version, model: UIDevice.current.model)
+    }
+
     func deliverProgress() async {
+        await deliverSessions()
         for entry in pending.values {
             do {
                 if let provider = entry.provider, provider != AudiobookshelfClient.provider {

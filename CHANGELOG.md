@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Hörbücher aus Audiobookshelf legen dort jetzt Hörsitzungen an: Der Server kennt, wann und wie lange in Lausch Lounge gehört wurde, zählt es in seine Statistik und behält den Verlauf auch nach einer Neuinstallation. Ohne Netz gehörte Zeit wird nachgereicht, ein Neustart der App mitten im Hören setzt dieselbe Sitzung fort.
 - Überblenden zwischen Musiktiteln als Option in den Musikeinstellungen, 2 bis 12 Sekunden; nicht innerhalb eines Albums und nicht bei Hörbüchern oder Podcasts.
 - Claude legt auf wie ein DJ: Es sieht zuerst, welche deiner Künstler:innen zur gewünschten Stimmung passen, plant aus eigenem Musikwissen, prüft die Auswahl gegen deine Bibliothek und ergänzt aus Stimmungen, Genres und Klanganalyse deiner Musik; Genrewechsel laufen über einen Weg im Klang statt eines harten Sprungs.
 - Claude Haiku ist jetzt das voreingestellte Modell, weil es zum Zusammenstellen reicht und am wenigsten kostet.
