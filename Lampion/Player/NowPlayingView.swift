@@ -504,7 +504,7 @@ struct NowPlayingView: View {
                 .accessibilityLabel("Speaker")
             toolbarButton("list.bullet", "Queue") { showsQueue = true }
                 .frame(maxWidth: .infinity)
-            if !model.profile.isChild {
+            if !model.profile.isChild, model.assistant.hasKey {
                 toolbarButton("sparkles", "Claude") { showsAssistant = true }
                     .frame(maxWidth: .infinity)
             }

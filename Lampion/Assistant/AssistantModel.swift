@@ -36,6 +36,13 @@ final class AssistantModel {
         self.app = app
     }
 
+    /// Asked once per profile before the first request; the defaults are the active profile's own.
+    var hasConsent: Bool { ClaudeConsent.isGiven(in: ActiveProfile.defaults) }
+
+    func giveConsent() {
+        ClaudeConsent.give(in: ActiveProfile.defaults)
+    }
+
     func saveKey(_ key: String) {
         keys.save(key)
         hasKey = keys.value?.isEmpty == false
@@ -45,7 +52,7 @@ final class AssistantModel {
     /// Hands a wish to Claude, which searches the library and plays on this device.
     func ask(_ text: String) async {
         let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !said.isEmpty, !working, let app else { return }
+        guard !said.isEmpty, !working, hasConsent, let app else { return }
         lines.append(Line(kind: .person, text: said))
         let wish = awaitsDailyMusic ? DailyPlaylist.wish(music: said) : said
         awaitsDailyMusic = false

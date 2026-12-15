@@ -284,4 +284,17 @@ struct LibraryToolsTests {
             #expect(definition["input_schema"]?["additionalProperties"] == false)
         }
     }
+
+    // Ohne Zustimmung des Profils geht keine Anfrage an Anthropic.
+    @Test func consentIsAskedOncePerProfile() throws {
+        let name = "consent-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(ClaudeConsent.isGiven(in: defaults) == false)
+        ClaudeConsent.give(in: defaults)
+        #expect(ClaudeConsent.isGiven(in: defaults))
+        // Eine frühere Fassung der Frage zählt nicht, wenn sich ändert, was gesendet wird.
+        defaults.set(ClaudeConsent.version - 1, forKey: ClaudeConsent.key)
+        #expect(ClaudeConsent.isGiven(in: defaults) == false)
+    }
 }

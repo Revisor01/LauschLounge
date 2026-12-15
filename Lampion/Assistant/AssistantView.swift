@@ -7,6 +7,7 @@ struct AssistantView: View {
     private var model: AssistantModel { app.assistant }
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var asksConsent = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -44,6 +45,15 @@ struct AssistantView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .onAppear { focused = model.hasKey }
+            .alert("Send to Anthropic?", isPresented: $asksConsent) {
+                Button("Agree") {
+                    model.giveConsent()
+                    send()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your request, the time, what is playing, which sources are connected and matching titles from your library with how far you have listened go from this device straight to Anthropic, which runs Claude. Anthropic's privacy policy applies, and the requests are billed to your API key.")
+            }
         }
     }
 
@@ -110,6 +120,11 @@ struct AssistantView: View {
     }
 
     private func send() {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard model.hasConsent else {
+            asksConsent = true
+            return
+        }
         let wish = text
         text = ""
         Task { await model.ask(wish) }

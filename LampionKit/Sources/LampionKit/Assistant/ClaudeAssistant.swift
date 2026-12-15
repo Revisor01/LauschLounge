@@ -69,6 +69,21 @@ public enum ClaudeModel: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
+/// Whether a profile agreed that its wishes, the time, what plays and matching titles of its library go to Anthropic.
+public enum ClaudeConsent {
+    public static let key = "claude.consent"
+    /// Raised when what is sent changes, so every profile is asked again.
+    public static let version = 1
+
+    public static func isGiven(in defaults: UserDefaults) -> Bool {
+        defaults.integer(forKey: key) >= version
+    }
+
+    public static func give(in defaults: UserDefaults) {
+        defaults.set(version, forKey: key)
+    }
+}
+
 public enum ClaudeError: Error, Equatable, LocalizedError {
     case missingKey
     case invalidKey
