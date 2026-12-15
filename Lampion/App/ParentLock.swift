@@ -10,15 +10,20 @@ final class ParentLock {
     static let shared = ParentLock()
 
     private let item = KeychainItem(service: "de.godsapp.lampion.parentpin")
+    // In the keychain, not the defaults: a reinstall keeps the code and so must keep its pause.
+    private let attemptsItem = KeychainItem(service: "de.godsapp.lampion.parentpin.attempts")
     private(set) var pin: ParentPin?
     var allowsDevice: Bool {
         didSet { UserDefaults.standard.set(allowsDevice, forKey: "parent.allowsDevice") }
     }
-    var attempts = PinAttempts()
+    private(set) var attempts: PinAttempts {
+        didSet { attemptsItem.save(attempts.stored) }
+    }
 
     private init() {
         pin = item.value.flatMap(ParentPin.init(stored:))
         allowsDevice = UserDefaults.standard.object(forKey: "parent.allowsDevice") as? Bool ?? true
+        attempts = attemptsItem.value.flatMap(PinAttempts.init(stored:)) ?? PinAttempts()
     }
 
     var hasPin: Bool { pin != nil }
@@ -34,6 +39,24 @@ final class ParentLock {
         item.save("")
         pin = nil
         allowsDevice = true
+        attempts = PinAttempts()
+    }
+
+    /// A right code ends the pauses; a code set before its length was kept learns it here.
+    func entered(rightCode code: String) {
+        attempts.succeeded()
+        guard let pin, pin.length == nil else { return }
+        let learned = pin.learning(code)
+        item.save(learned.stored)
+        self.pin = learned
+    }
+
+    func enteredWrongCode() {
+        attempts.failed(at: .now)
+    }
+
+    func openedWithDevice() {
+        attempts.succeeded()
     }
 
     /// The name of the device check, as the pad's button shows it.
@@ -107,10 +130,10 @@ struct PinPad: View {
             VStack(spacing: 24) {
                 Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.tint)
                 Text(verbatim: reason).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                PinDots(count: code.count, total: max(4, code.count))
+                PinDots(count: code.count, total: max(lock.pin?.length ?? 4, code.count))
                 Group {
                     if locked, let until = lock.attempts.lockedUntil {
-                        Text("Too many tries. Wait \(Int(until.timeIntervalSince(context.date).rounded(.up))) s.")
+                        Text("Too many tries. Try again in \(Self.remaining(until.timeIntervalSince(context.date))).")
                     } else if wrong {
                         Text("Wrong code")
                     } else {
@@ -118,7 +141,7 @@ struct PinPad: View {
                     }
                 }
                 .font(.footnote).foregroundStyle(.red)
-                DigitPad(code: $code, maxLength: ParentPin.lengths.upperBound, disabled: locked) { check() }
+                DigitPad(code: $code, maxLength: lock.pin?.length ?? ParentPin.lengths.upperBound, disabled: locked) { check() }
                 HStack {
                     Button("Cancel") { finish(false) }
                     Spacer()
@@ -131,29 +154,42 @@ struct PinPad: View {
             .padding(24)
             .frame(maxWidth: 380)
         }
-        .onChange(of: code) { _, new in
+        .onChange(of: code) { old, new in
             if !new.isEmpty { wrong = false }
-            // The code needs no OK: it is checked as soon as it is long enough and matches.
-            if new.count >= ParentPin.lengths.lowerBound, lock.pin?.matches(new) == true { check() }
+            guard !lock.attempts.isLocked(at: .now) else { return }
+            switch PinEntry.judge(new, before: old, pin: lock.pin) {
+            case .accept: accept()
+            case .reject: reject()
+            case .wait: break
+            }
         }
     }
 
     private func check() {
         guard !code.isEmpty, !lock.attempts.isLocked(at: .now) else { return }
-        if lock.pin?.matches(code) == true {
-            lock.attempts.succeeded()
-            finish(true)
-        } else {
-            lock.attempts.failed(at: .now)
-            wrong = true
-            code = ""
-        }
+        if lock.pin?.matches(code) == true { accept() } else { reject() }
+    }
+
+    private func accept() {
+        lock.entered(rightCode: code)
+        finish(true)
+    }
+
+    private func reject() {
+        lock.enteredWrongCode()
+        wrong = true
+        code = ""
+    }
+
+    /// Minutes and seconds left, so an hour's pause does not read as 3600 seconds.
+    private static func remaining(_ seconds: TimeInterval) -> String {
+        Duration.seconds(max(1, Int(seconds.rounded(.up)))).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))
     }
 
     private func useDevice() async {
         let context = LAContext()
         if (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true {
-            lock.attempts.succeeded()
+            lock.openedWithDevice()
             finish(true)
         }
     }

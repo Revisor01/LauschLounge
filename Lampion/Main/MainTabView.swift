@@ -58,6 +58,10 @@ struct MainTabView: View {
         .sheet(isPresented: $showsSettings, onDismiss: { model.parentUnlocked = false }) {
             SettingsView()
         }
+        // Locked again in the background: the settings must not wait open for the child.
+        .onChange(of: model.isLocked) { _, locked in
+            if locked { showsSettings = false }
+        }
         .sheet(isPresented: $showsHistory) {
             HistoryView()
         }
