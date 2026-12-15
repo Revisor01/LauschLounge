@@ -158,6 +158,46 @@ struct LocalSessionsTests {
         #expect(!keeper.isOwn("fremd"))
     }
 
+    // Die Statistik des Servers ist bis zu einer Viertelstunde alt, die eigenen Sitzungen wachsen jede Minute.
+    @Test func timeElsewhereStaysWhileTheServersFiguresAreOld() {
+        var keeper = SessionKeeper()
+        let make = ids()
+        keeper.heard(600, of: book, at: 600, now: start, calendar: calendar, makeId: make)
+        keeper.synced(Set(keeper.unsent.map(\.id)), sent: keeper.unsent)
+        let stats = AudiobookshelfClient.ListeningStats(total: 1_600, days: ["2027-01-15": 1_600])
+        keeper.statsFetched(holding: keeper.ownDays)
+        #expect(stats.without(keeper.countedDays).total == 1_000)
+        keeper.heard(60, of: book, at: 660, now: start.addingTimeInterval(60), calendar: calendar, makeId: make)
+        keeper.synced(Set(keeper.unsent.map(\.id)), sent: keeper.unsent)
+        keeper.heard(300, of: other, at: 300, now: start.addingTimeInterval(360), calendar: calendar, makeId: make)
+        keeper.synced(Set(keeper.unsent.map(\.id)), sent: keeper.unsent)
+        #expect(keeper.ownDays == ["2027-01-15": 960])
+        #expect(stats.without(keeper.countedDays).total == 1_000)
+        #expect(stats.without(keeper.countedDays).days == ["2027-01-15": 1_000])
+        // Mit dem nächsten Abruf stehen die neuen Sitzungen in den Zahlen und gehen wieder ab.
+        let fresh = AudiobookshelfClient.ListeningStats(total: 1_960, days: ["2027-01-15": 1_960])
+        keeper.statsFetched(holding: keeper.ownDays)
+        #expect(fresh.without(keeper.countedDays).total == 1_000)
+    }
+
+    // Ein Stand von vor dieser Änderung kennt den Abruf nicht; bis zum nächsten geht wie bisher alles Eigene ab.
+    @Test func aKeeperStoredBeforeKnowsNoFetchAndTakesOffAllItsOwn() throws {
+        var keeper = SessionKeeper()
+        keeper.heard(600, of: book, at: 600, now: start, calendar: calendar, makeId: ids())
+        keeper.synced(Set(keeper.unsent.map(\.id)), sent: keeper.unsent)
+        var stored = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(keeper)) as? [String: Any])
+        stored["counted"] = nil
+        let old = try JSONDecoder().decode(SessionKeeper.self, from: JSONSerialization.data(withJSONObject: stored))
+        #expect(old.countedDays == ["2027-01-15": 600])
+    }
+
+    @Test func theFetchSurvivesBeingStored() throws {
+        var keeper = SessionKeeper()
+        keeper.statsFetched(holding: ["2027-01-15": 600])
+        let back = try JSONDecoder().decode(SessionKeeper.self, from: JSONEncoder().encode(keeper))
+        #expect(back.countedDays == ["2027-01-15": 600])
+    }
+
     @Test func keeperSurvivesBeingStored() throws {
         var keeper = SessionKeeper()
         keeper.heard(60, of: book, at: 660, now: start, calendar: calendar, makeId: ids())

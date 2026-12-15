@@ -49,6 +49,8 @@ public struct SessionKeeper: Codable, Sendable, Equatable {
     private var sent: [String: Date] = [:]
     /// Every session the server has from this device, so its time is not counted twice.
     private var own: [String: Own] = [:]
+    /// Die eigene Zeit je Tag, wie sie in den zuletzt geholten Zahlen des Servers steckt; nil vor dem ersten Abruf.
+    private var counted: [String: Double]?
 
     /// Within this gap the same book goes on in the same session, also after the app was restarted.
     static let sameListening: TimeInterval = 30 * 60
@@ -63,6 +65,14 @@ public struct SessionKeeper: Codable, Sendable, Equatable {
     /// This device's time on the server, by the day the server books it on.
     public var ownDays: [String: Double] {
         own.values.reduce(into: [:]) { $0[$1.day, default: 0] += $1.seconds }
+    }
+
+    /// Die Zahlen des Servers enthalten nur, was er bei ihrem Abruf hatte; später Gebuchtes darf nicht von ihnen abgehen.
+    public var countedDays: [String: Double] { counted ?? ownDays }
+
+    /// Hält fest, welche eigene Zeit in den eben geholten Zahlen des Servers steckt.
+    public mutating func statsFetched(holding days: [String: Double]) {
+        counted = days
     }
 
     /// Books `seconds` just heard, ending at `position` in the book now.

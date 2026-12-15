@@ -299,6 +299,8 @@ final class BookStore {
             async let started = client.continueListening()
             async let hidden = client.hiddenSeries()
             async let heard = client.listeningSessions()
+            // Was der Server jetzt von diesem Gerät hat, steckt in seinen Zahlen; später Gebuchtes noch nicht.
+            let counted = keeper.ownDays
             async let stats = client.listeningStats()
             let (books, series, started2) = try await (allBooks, allSeries, (try? started) ?? [])
             if let hidden = try? await hidden { keepHidden(hidden) }
@@ -307,9 +309,13 @@ final class BookStore {
                 cache.save(heard, key: "sessions")
                 onSessions?()
             }
-            if let stats = try? await stats, stats != listeningStats {
-                listeningStats = stats
-                cache.save(stats, key: "listeningStats")
+            if let stats = try? await stats {
+                keeper.statsFetched(holding: counted)
+                saveSessions()
+                if stats != listeningStats {
+                    listeningStats = stats
+                    cache.save(stats, key: "listeningStats")
+                }
             }
             absBooks = books
             absSeries = series
@@ -372,7 +378,7 @@ final class BookStore {
     var sessionsElsewhere: [AudiobookshelfClient.Session] { sessions.filter { !keeper.isOwn($0.id) } }
 
     /// Time heard on other players, by day and in all: the server's figures less this device's sessions.
-    var listeningElsewhere: AudiobookshelfClient.ListeningStats? { listeningStats?.without(keeper.ownDays) }
+    var listeningElsewhere: AudiobookshelfClient.ListeningStats? { listeningStats?.without(keeper.countedDays) }
 
     func series(of book: MediaItem) -> AudiobookSeries? { series.first { $0.books.contains { $0.uri == book.uri } } }
 
