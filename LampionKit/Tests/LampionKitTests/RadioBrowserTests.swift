@@ -76,6 +76,14 @@ struct RadioBrowserTests {
         #expect(items[0].publisher == nil)
     }
 
+    // Eine Homepage aus der freien Datenbank darf kein Skript oder fremdes App-Schema sein.
+    @Test func homepageOnlyAsWebPage() throws {
+        let json = #"[{"stationuuid":"u1","name":"Skript","url":"http://stream.example/a","homepage":"javascript:alert(1)","lastcheckok":1},{"stationuuid":"u2","name":"Netz","url":"http://stream.example/b","homepage":"https://station.example","lastcheckok":1}]"#
+        let items = try RadioBrowser.items(from: Data(json.utf8))
+        #expect(items[0].details.links == [])
+        #expect(items[1].details.links == [ItemLink(type: "website", url: "https://station.example")])
+    }
+
     @Test func requestsCarryQueryAndUserAgent() {
         let search = RadioBrowser.searchRequest(name: "NDR 2", limit: 20)
         #expect(search.url?.absoluteString == "https://de1.api.radio-browser.info/json/stations/search?name=NDR%202&hidebroken=true&order=votes&reverse=true&limit=20&offset=0")

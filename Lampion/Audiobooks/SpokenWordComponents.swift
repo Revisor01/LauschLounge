@@ -53,6 +53,7 @@ struct ChapterRows: View {
     /// Show notes for each chapter, where the episode's notes keep a part under its title.
     var notes: [String?] = []
     let onSelect: (Chapter) -> Void
+    @Environment(\.linksLocked) private var linksLocked
 
     var body: some View {
         ForEach(Array(chapters.enumerated()), id: \.offset) { index, chapter in
@@ -81,7 +82,7 @@ struct ChapterRows: View {
                     if notes.indices.contains(index), let html = notes[index] {
                         ChapterNotesButton(title: chapter.name, html: html)
                     }
-                    if let link = chapter.url.flatMap(URL.init(string:)) {
+                    if !linksLocked, let link = chapter.url.flatMap(LinkPolicy.webPage) {
                         Link(destination: link) {
                             Image(systemName: "link")
                                 .font(.footnote.weight(.semibold))
@@ -124,7 +125,7 @@ struct ChapterNotesCard: View {
                     Text(text)
                         .font(.callout)
                         .tint(Theme.accent)
-                        .textSelection(.enabled)
+                        .modifier(SelectableUnlessLocked())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,6 +135,19 @@ struct ChapterNotesCard: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         // Read once per chapter; the player redraws every second.
         .task(id: html) { text = ShowNotes.attributed(html) }
+    }
+}
+
+/// Selectable text, except in a locked child's profile, where the selection menu offers a web search.
+struct SelectableUnlessLocked: ViewModifier {
+    @Environment(\.linksLocked) private var locked
+
+    func body(content: Content) -> some View {
+        if locked {
+            content
+        } else {
+            content.textSelection(.enabled)
+        }
     }
 }
 
@@ -161,7 +175,7 @@ struct ChapterNotesButton: View {
                     Text(ShowNotes.attributed(html))
                         .font(.callout)
                         .tint(Theme.accent)
-                        .textSelection(.enabled)
+                        .modifier(SelectableUnlessLocked())
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                 }

@@ -276,4 +276,6 @@ private struct LegacyMiniPlayerInset: ViewModifier {
 extension EnvironmentValues {
     /// The player stands beside the library, so the bar below gives way.
     @Entry var playerPanelShown = false
+    /// A child's profile without the parents: no link and no text selection, whose menu offers a web search.
+    @Entry var linksLocked = false
 }

@@ -38,7 +38,7 @@ struct EpisodeDetailView: View {
                     Text(notes)
                         .font(.callout)
                         .tint(Theme.accent)
-                        .textSelection(.enabled)
+                        .modifier(SelectableUnlessLocked())
                         .listRowSeparator(.hidden)
                 }
             }
@@ -55,7 +55,7 @@ struct EpisodeDetailView: View {
                     }
                 }
             }
-            let links = item.details.links.filter { $0.type != ItemLink.chapters }.compactMap { link in URL(string: link.url).map { (link, $0) } }
+            let links = model.isLocked ? [] : item.details.links.filter { $0.type != ItemLink.chapters }.compactMap { link in LinkPolicy.webPage(link.url).map { (link, $0) } }
             if !links.isEmpty {
                 Section("Links") {
                     ForEach(links, id: \.1) { link, url in

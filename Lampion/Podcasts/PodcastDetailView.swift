@@ -70,7 +70,7 @@ struct PodcastDetailView: View {
             if podcast.isFromFeed {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
-                        if let website = show.details.links.first(where: { $0.type == "website" }).flatMap({ URL(string: $0.url) }) {
+                        if !model.isLocked, let website = show.details.links.first(where: { $0.type == "website" }).flatMap({ LinkPolicy.webPage($0.url) }) {
                             Link(destination: website) { Label("Open Website", systemImage: "safari") }
                         }
                         Button("Mark All as Played", systemImage: "checkmark.circle") { confirmsAllPlayed = true }
@@ -199,12 +199,13 @@ struct EpisodeMenu: View {
         Button("Add to Queue", systemImage: "text.append") { model.play(episode, option: .add) }
         PlayedToggle(item: episode)
         DownloadActions(item: episode, podcast: podcast)
-        if let link = EpisodeShare.page(of: episode) ?? EpisodeShare.audio(of: episode) {
+        // The share sheet leads to messages and other apps, which a child's profile keeps closed.
+        if !model.isLocked, let link = EpisodeShare.page(of: episode) ?? EpisodeShare.audio(of: episode) {
             ShareLink(item: link, subject: Text(verbatim: episode.name)) {
                 Label("Share Link", systemImage: "link")
             }
         }
-        if let seconds = heardUpTo, seconds > 0, let link = EpisodeShare.audio(of: episode, at: seconds) {
+        if !model.isLocked, let seconds = heardUpTo, seconds > 0, let link = EpisodeShare.audio(of: episode, at: seconds) {
             ShareLink(item: link, subject: Text(verbatim: episode.name), message: Text("From \(formatDuration(seconds)) on")) {
                 Label("Share Link at Current Time", systemImage: "link.badge.plus")
             }

@@ -75,7 +75,7 @@ public enum RadioBrowser {
             let details = ItemDetails(
                 description: format.isEmpty ? nil : format,
                 genres: tags,
-                links: homepage.isEmpty ? [] : [ItemLink(type: "website", url: homepage)]
+                links: LinkPolicy.webPage(homepage) == nil ? [] : [ItemLink(type: "website", url: homepage)]
             )
             return MediaItem(
                 itemId: uuid, provider: RadioBrowser.provider, name: name, uri: "radio://station/\(uuid)", mediaType: .radio,

@@ -48,6 +48,11 @@ struct RootView: View {
             }
         }
         .tint(Theme.accent)
+        .environment(\.linksLocked, model.isLocked)
+        // Every link and linked text goes through here, sheets included.
+        .environment(\.openURL, OpenURLAction { [locked = model.isLocked] url in
+            LinkPolicy.opens(url, locked: locked) ? .systemAction : .discarded
+        })
         .statusBarHidden(Appearance.shared.hidesStatusBar)
         // Menus, pickers and sheets take the window's tint, which SwiftUI does not update when the accent changes.
         .onChange(of: Theme.accent, initial: true) { _, color in
