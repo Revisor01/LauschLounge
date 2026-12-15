@@ -182,6 +182,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Hörbücher aus mehreren Dateien, etwa eine je Kapitel, spielen wieder durch, statt nach jeder Datei stehen zu bleiben.
 - Claudes Playlists reihen nicht mehr mehrere Titel derselben Band hintereinander, sondern wechseln die Künstler:innen ab.
 - Claude mischt in eine Musik-Playlist keine Podcasts mehr, wenn sie nicht verlangt sind, und wählt einzelne passende Titel, statt ganze Alben einzureihen.
 - Ein Hörbuch setzte nach einem Neustart der App manchmal mehrere Kapitel zu früh fort, wenn der Server noch nicht geantwortet hatte; die zuletzt gehörte Stelle bleibt jetzt auf dem Gerät gespeichert.

@@ -733,6 +733,8 @@ final class PhonePlayer {
             if let upcoming, upcoming.index == part + 1 {
                 // The queue moves on by itself; the app only follows, so no gap while the next file loads.
                 if player.currentItem !== upcoming.item { player.advanceToNextItem() }
+                // Now playing, no longer upcoming: queueNext would otherwise take it out of the player.
+                self.upcoming = nil
                 settling = false
                 attach(upcoming.item, part: upcoming.index)
                 queueNext()
