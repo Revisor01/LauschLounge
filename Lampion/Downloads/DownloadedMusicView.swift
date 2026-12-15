@@ -90,7 +90,7 @@ struct DownloadedMusicView: View {
             if all.isEmpty {
                 ContentUnavailableView(
                     "No music downloaded", systemImage: "arrow.down.circle",
-                    description: Text("Open an album or playlist from Plex and tap Download. It then plays without the server, also on the go.")
+                    description: Text("Open an album or playlist and tap Download. It then plays without the server, also on the go.")
                 )
             }
         }
