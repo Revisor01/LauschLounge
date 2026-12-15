@@ -9,6 +9,9 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Siri versteht die Kurzbefehle zum Abspielen, Pausieren und Weiterspringen jetzt auch auf Deutsch.
+- Die Einstellungen verlinken die Datenschutzerklärung.
+- Kann etwas nicht geladen werden, lässt es sich jetzt direkt erneut versuchen.
 - Hörbücher aus Audiobookshelf legen dort jetzt Hörsitzungen an: Der Server kennt, wann und wie lange in Lausch Lounge gehört wurde, zählt es in seine Statistik und behält den Verlauf auch nach einer Neuinstallation. Ohne Netz gehörte Zeit wird nachgereicht, ein Neustart der App mitten im Hören setzt dieselbe Sitzung fort.
 - Überblenden zwischen Musiktiteln als Option in den Musikeinstellungen, 2 bis 12 Sekunden; nicht innerhalb eines Albums und nicht bei Hörbüchern oder Podcasts.
 - Claude legt auf wie ein DJ: Es sieht zuerst, welche deiner Künstler:innen zur gewünschten Stimmung passen, plant aus eigenem Musikwissen, prüft die Auswahl gegen deine Bibliothek und ergänzt aus Stimmungen, Genres und Klanganalyse deiner Musik; Genrewechsel laufen über einen Weg im Klang statt eines harten Sprungs.
@@ -147,6 +150,12 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Bevor Claude zum ersten Mal etwas an Anthropic sendet, fragt die App in jedem Profil einmal um Zustimmung; ohne API-Schlüssel erscheint der Claude-Knopf nicht mehr.
+- Zahlen stehen in der richtigen Einzahl, etwa „1 Folge“ oder „1 Buch“.
+- Serverfehler erklären in Worten, was los ist, statt nur „HTTP 404“ zu zeigen.
+- Einheitlichere Begriffe, etwa „Als ungehört markieren“, und die zwei Schalter fürs Weiterspielen lassen sich unterscheiden.
+- Texte sprechen von „diesem Gerät“, damit sie auch auf dem iPad stimmen.
+- Die Nachweise nennen auch LRCLIB (Songtexte) und Anthropic (Assistent).
 - Auf Plex, Jellyfin, Navidrome, Last.fm und ListenBrainz meldet sich die App als Lausch Lounge, wie sie im App Store heißt.
 - Rückfragen wie „Alle als gehört markieren?“, „Warteschlange leeren?“ und „Verlauf löschen?“ öffnen sich jetzt am Knopf, der sie ausgelöst hat, statt mitten in der Liste.
 - Die Leiste unten im Player zeigt nur noch Symbole, damit nichts mehr umbricht; ein laufender Schlaf-Timer zeigt dort seine Restzeit.
@@ -183,6 +192,20 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Der Eltern-Code zählt jede falsche Eingabe, auch ohne Häkchen, und die Wartezeit wächst von 1 über 5 und 15 auf 60 Minuten; ein Neustart der App hebt sie nicht auf.
+- Wird das Kinderprofil im Hintergrund wieder gesperrt, schließen sich offene Einstellungen.
+- Im Kinderprofil öffnen Links in Shownotes, Kapiteln und Podcast-Seiten keinen Browser mehr, und Folgen lassen sich dort nicht teilen.
+- Unterwegs gibt die App die Plex-Anmeldung nur noch an deinen eigenen Server weiter, nicht an fremde Geräte im selben Netz.
+- Der Wechsel in ein Plex-Home-Konto stürzt bei einer ungewöhnlichen Kennung nicht mehr ab.
+- Hörbücher aus mehreren Dateien melden den Hörstand wieder alle 15 Sekunden statt jede Sekunde.
+- Beim Wechsel auf ein anderes Stück verstummt das bisherige sofort und wird nicht mehr unter dem neuen Titel weitergespielt oder fälschlich als gehört markiert.
+- Lässt sich eine Datei oder ein Stream nicht abspielen, zeigt der Player eine Fehlermeldung; ein Druck auf Wiedergabe versucht es erneut.
+- Wer nach einer Pause ein Kapitel oder eine Stelle wählt, startet genau dort und nicht ein Stück davor.
+- Nach einem Neustart der Audiodienste des Systems spielt die App wieder, ohne neu gestartet zu werden.
+- „Alle Downloads löschen“ entfernt auch die schon geladenen Teile unvollständiger Hörbücher.
+- Im Hintergrund fertig gewordene Downloads werden zuverlässig abgelegt.
+- Einige Anzeigen erschienen auf Deutsch noch englisch, etwa „Paused“ im Steuerelement.
+- Kleine Knöpfe im Player und Mini-Player lassen sich leichter treffen.
 - Ein Trinkgeld, das erst später durchgeht, etwa nach einer Kaufanfrage an die Eltern, wird jetzt abgeschlossen und bedankt.
 - Der Verlauf zeigt bei einem Eintrag, wann das Hören begann; nach einem Neustart der App mitten im Hören stand dort bisher die Uhrzeit des Neustarts.
 - Hörbücher aus mehreren Dateien, etwa eine je Kapitel, spielen wieder durch, statt nach jeder Datei stehen zu bleiben.
