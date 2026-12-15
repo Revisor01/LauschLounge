@@ -3004,12 +3004,22 @@
         }
       }
     },
-    "Made with": {
+    "Made with %@ in Hennstedt": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made with"
+            "value": "Made with %@ in Hennstedt"
+          }
+        }
+      }
+    },
+    "Made with Spirit in Hennstedt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made with Spirit in Hennstedt"
           }
         }
       }
@@ -5204,6 +5214,16 @@
         }
       }
     },
+    "Shows all chapters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt alle Kapitel"
+          }
+        }
+      }
+    },
     "Shuffle": {
       "localizations": {
         "de": {
@@ -6390,16 +6410,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "https://music.example"
-          }
-        }
-      }
-    },
-    "in Hennstedt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "in Hennstedt"
           }
         }
       }

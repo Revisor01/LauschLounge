@@ -124,12 +124,9 @@ struct SettingsView: View {
                 } footer: {
                     VStack(spacing: 4) {
                         Text(verbatim: "\(String(localized: "Listen Lounge")) v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                        HStack(spacing: 4) {
-                            Text("Made with")
-                            Image(systemName: "bird")
-                                .foregroundStyle(.red)
-                            Text("in Hennstedt")
-                        }
+                        Text("Made with \(Text(Image(systemName: "bird")).foregroundColor(.red)) in Hennstedt")
+                            // Sonst liest VoiceOver den Symbolnamen „Vogel“ mitten im Satz.
+                            .accessibilityLabel(Text("Made with Spirit in Hennstedt"))
                         Text("Friede. Schalom. Salam.")
                             .font(.caption2)
                             .italic()
