@@ -1134,12 +1134,12 @@
         }
       }
     },
-    "Audiobooks with their progress, synced with Audiobookshelf. Create an API key in Audiobookshelf under Settings › API Keys. It stays in this device's keychain.": {
+    "Audiobooks with their progress, synced with Audiobookshelf. Sign in with name and password, or with an API key you create in Audiobookshelf under Settings › API Keys. Listen Lounge does not keep the password, only a token that renews itself; token or key stay in this device's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Einen API-Schlüssel legst du in Audiobookshelf unter Einstellungen › API-Schlüssel an. Er bleibt im Schlüsselbund dieses Geräts."
+            "value": "Hörbücher mit Fortschritt, abgeglichen mit Audiobookshelf. Melde dich mit Name und Passwort an oder mit einem API-Schlüssel, den du in Audiobookshelf unter Einstellungen › API-Schlüssel anlegst. Lausch Lounge speichert das Passwort nicht, nur ein Token, das sich selbst erneuert; Token oder Schlüssel bleiben im Schlüsselbund dieses Geräts."
           }
         }
       }

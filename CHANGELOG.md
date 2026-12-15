@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Audiobookshelf lässt sich jetzt auch mit Benutzername und Passwort verbinden; das Passwort wird nicht gespeichert, die Anmeldung erneuert sich von selbst.
 - Siri versteht die Kurzbefehle zum Abspielen, Pausieren und Weiterspringen jetzt auch auf Deutsch.
 - Die Einstellungen verlinken die Datenschutzerklärung.
 - Kann etwas nicht geladen werden, lässt es sich jetzt direkt erneut versuchen.
