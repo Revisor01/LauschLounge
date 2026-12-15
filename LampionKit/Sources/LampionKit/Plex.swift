@@ -154,6 +154,31 @@ public enum Plex {
         let ext = URL(string: raw.key)?.pathExtension.lowercased() ?? ""
         return Part(key: raw.key, size: raw.size, format: ext.isEmpty ? (raw.container == "mp4" ? "m4a" : raw.container ?? "mp3") : ext)
     }
+
+    /// The server's own identifier from /identity, in JSON or the older XML.
+    public static func machineIdentifier(from data: Data) -> String? {
+        struct Answer: Decodable {
+            struct Container: Decodable { let machineIdentifier: String? }
+            let MediaContainer: Container
+        }
+        if let id = try? JSONDecoder().decode(Answer.self, from: data).MediaContainer.machineIdentifier {
+            return id.isEmpty ? nil : id
+        }
+        guard let text = String(data: data, encoding: .utf8), let match = text.firstMatch(of: /machineIdentifier="([^"]+)"/) else { return nil }
+        return String(match.1)
+    }
+
+    /// A certificate vouches for the host; over plain http any device in a foreign network could take the token.
+    public static func sendsTokenUnchecked(_ base: URL) -> Bool {
+        base.scheme?.lowercased() == "https"
+    }
+
+    /// Whether an address may get the token: it must name the chosen server, or be https where no server was kept.
+    public static func trusts(_ base: URL, answered: String?, expected: String?) -> Bool {
+        guard let answered else { return false }
+        if let expected { return answered == expected }
+        return sendsTokenUnchecked(base)
+    }
 }
 
 /// Talks to plex.tv for the sign-in and the list of servers.
@@ -194,10 +219,13 @@ public struct PlexAccount: Sendable {
     }
 
     /// Signs in as a member of the owner's Plex Home; a managed account has no password of its own.
-    public func switchRequest(uuid: String, pin: String?, token: String) -> URLRequest {
-        var parts = URLComponents(string: "https://plex.tv/api/v2/home/users/\(uuid)/switch")!
+    public func switchRequest(uuid: String, pin: String?, token: String) throws -> URLRequest {
+        // The identifier comes from plex.tv and lands in the path, so only letters, digits and dashes.
+        guard !uuid.isEmpty, uuid.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }),
+              var parts = URLComponents(string: "https://plex.tv/api/v2/home/users/\(uuid)/switch") else { throw MAError.unexpectedResponse }
         if let pin, !pin.isEmpty { parts.queryItems = [URLQueryItem(name: "pin", value: pin)] }
-        var request = URLRequest(url: parts.url!, timeoutInterval: 15)
+        guard let url = parts.url else { throw MAError.unexpectedResponse }
+        var request = URLRequest(url: url, timeoutInterval: 15)
         request.httpMethod = "POST"
         Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
         return request
@@ -205,7 +233,7 @@ public struct PlexAccount: Sendable {
 
     /// The member's own token; a wrong PIN is the credentials error.
     public func switchUser(uuid: String, pin: String?, token: String) async throws -> String {
-        try Plex.switchedToken(from: try await load(switchRequest(uuid: uuid, pin: pin, token: token)))
+        try Plex.switchedToken(from: try await load(try switchRequest(uuid: uuid, pin: pin, token: token)))
     }
 
     /// The account a token belongs to.
@@ -238,12 +266,18 @@ public struct PlexServerClient: Sendable {
         self.session = session
     }
 
-    /// Whether the server answers at this address; a short wait, because several addresses are tried in turn.
-    public func reachable() async -> Bool {
+    /// Asks the address who answers there; without the token, because it may be another device in a foreign network.
+    public var identityRequest: URLRequest {
         var request = URLRequest(url: base.appending(path: "/identity"), timeoutInterval: 4)
-        Plex.headers(clientId: clientId, token: token).forEach { request.setValue($1, forHTTPHeaderField: $0) }
-        guard let (_, response) = try? await session.data(for: request) else { return false }
-        return (response as? HTTPURLResponse)?.statusCode == 200
+        Plex.headers(clientId: clientId).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return request
+    }
+
+    /// Whether the chosen server answers at this address; a short wait, because several addresses are tried in turn.
+    public func reachable(machineIdentifier expected: String?) async -> Bool {
+        guard let (data, response) = try? await session.data(for: identityRequest),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return false }
+        return Plex.trusts(base, answered: Plex.machineIdentifier(from: data), expected: expected)
     }
 
     public func part(ratingKey: String) async throws -> Plex.Part {

@@ -56,14 +56,66 @@ struct PlexTests {
 
     @Test func switchingCarriesPinAndOwnerToken() throws {
         let account = PlexAccount(clientId: "cid-1")
-        let request = account.switchRequest(uuid: "c3d4e5f607182930", pin: "1234", token: "tok-owner")
+        let request = try account.switchRequest(uuid: "c3d4e5f607182930", pin: "1234", token: "tok-owner")
         #expect(request.httpMethod == "POST")
         #expect(request.url?.path() == "/api/v2/home/users/c3d4e5f607182930/switch")
         #expect(URLComponents(url: try #require(request.url), resolvingAgainstBaseURL: false)?.queryItems == [URLQueryItem(name: "pin", value: "1234")])
         #expect(request.value(forHTTPHeaderField: "X-Plex-Token") == "tok-owner")
         #expect(request.value(forHTTPHeaderField: "X-Plex-Client-Identifier") == "cid-1")
-        let open = account.switchRequest(uuid: "c3d4e5f607182930", pin: nil, token: "tok-owner")
+        let open = try account.switchRequest(uuid: "c3d4e5f607182930", pin: nil, token: "tok-owner")
         #expect(open.url?.query() == nil)
+    }
+
+    // Eine kaputte Kennung von plex.tv beendet die App nicht.
+    @Test func switchingRefusesAnOddUserId() throws {
+        let account = PlexAccount(clientId: "cid-1")
+        #expect(throws: MAError.unexpectedResponse) { try account.switchRequest(uuid: "a b", pin: nil, token: "t") }
+        #expect(throws: MAError.unexpectedResponse) { try account.switchRequest(uuid: "../../user", pin: nil, token: "t") }
+        #expect(throws: MAError.unexpectedResponse) { try account.switchRequest(uuid: "", pin: nil, token: "t") }
+        #expect(try account.switchRequest(uuid: "k1-b2", pin: nil, token: "t").url?.path() == "/api/v2/home/users/k1-b2/switch")
+    }
+
+    // Die Anfrage nach der Kennung des Servers geht an fremde Adressen, darum ohne Token.
+    @Test func identityIsAskedWithoutToken() {
+        let request = PlexServerClient(base: URL(string: "http://192.0.2.10:32400")!, token: "geheim", clientId: "c").identityRequest
+        #expect(request.url?.absoluteString == "http://192.0.2.10:32400/identity")
+        #expect(request.value(forHTTPHeaderField: "X-Plex-Token") == nil)
+        #expect(request.value(forHTTPHeaderField: "X-Plex-Client-Identifier") == "c")
+        #expect(request.url?.query() == nil)
+    }
+
+    // Aufbau von /identity nach der Plex-Doku, Werte erfunden.
+    @Test func readsTheServersIdentity() {
+        #expect(Plex.machineIdentifier(from: Data(#"{"MediaContainer":{"size":0,"claimed":true,"machineIdentifier":"abc123","version":"1.43.0"}}"#.utf8)) == "abc123")
+        #expect(Plex.machineIdentifier(from: Data(#"<?xml version="1.0"?><MediaContainer size="0" claimed="1" machineIdentifier="abc123" version="1.43.0"/>"#.utf8)) == "abc123")
+        #expect(Plex.machineIdentifier(from: Data(#"{"MediaContainer":{"size":0}}"#.utf8)) == nil)
+        #expect(Plex.machineIdentifier(from: Data("<html>Router</html>".utf8)) == nil)
+    }
+
+    @Test func onlyTheChosenServerGetsTheToken() throws {
+        let local = try #require(URL(string: "http://192.168.1.10:32400"))
+        let direct = try #require(URL(string: "https://192-168-1-10.abc.plex.direct:32400"))
+        // Ein anderes Gerät unter derselben Adresse in einem fremden Netz.
+        #expect(Plex.trusts(local, answered: "fremd", expected: "abc123") == false)
+        #expect(Plex.trusts(local, answered: nil, expected: "abc123") == false)
+        #expect(Plex.trusts(local, answered: "abc123", expected: nil) == false)
+        #expect(Plex.trusts(direct, answered: "fremd", expected: "abc123") == false)
+        // Der gewählte Server, oder ohne bekannte Kennung eine Adresse mit geprüftem Zertifikat.
+        #expect(Plex.trusts(local, answered: "abc123", expected: "abc123"))
+        #expect(Plex.trusts(direct, answered: "abc123", expected: nil))
+        #expect(Plex.sendsTokenUnchecked(local) == false)
+        #expect(Plex.sendsTokenUnchecked(direct))
+    }
+
+    @Test func reachableOnlyWhereTheChosenServerAnswers() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [IdentityStub.self]
+        let session = URLSession(configuration: configuration)
+        let stranger = PlexServerClient(base: URL(string: "http://192.0.2.66:32400")!, token: "geheim", clientId: "c", session: session)
+        #expect(await stranger.reachable(machineIdentifier: "abc123") == false)
+        let own = PlexServerClient(base: URL(string: "http://192.0.2.10:32400")!, token: "geheim", clientId: "c", session: session)
+        #expect(await own.reachable(machineIdentifier: "abc123"))
+        #expect(IdentityStub.tokensSeen.isEmpty)
     }
 
     @Test func switchAnswerHoldsTheUsersToken() throws {
@@ -115,4 +167,26 @@ struct DownloadedMusicTests {
         }
         #expect(DownloadRecord.albumOrder(records).map(\.fileName) == ["f1", "f2", "f0"])
     }
+}
+
+/// Antwortet auf /identity: unter .10 der eigene Server, sonst ein fremder; merkt sich mitgeschickte Token.
+private final class IdentityStub: URLProtocol, @unchecked Sendable {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var tokens: [String] = []
+    static var tokensSeen: [String] { lock.withLock { tokens } }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        if let token = request.value(forHTTPHeaderField: "X-Plex-Token") { Self.lock.withLock { Self.tokens.append(token) } }
+        let id = request.url?.host() == "192.0.2.10" ? "abc123" : "fremd"
+        let body = Data(#"{"MediaContainer":{"size":0,"machineIdentifier":"\#(id)"}}"#.utf8)
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }

@@ -175,7 +175,8 @@ final class PlexLink {
     var musicClientNow: PlexMusicClient? {
         guard let token = serverKey.value, !token.isEmpty else { return nil }
         let stored = (ActiveProfile.defaults.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
-        guard let address = reachedAddress ?? stored.first else { return nil }
+        // Cover addresses carry the token, so an unchecked plain http address in a foreign network would get it.
+        guard let address = reachedAddress ?? stored.first(where: Plex.sendsTokenUnchecked) else { return nil }
         return PlexMusicClient(base: address, token: token, clientId: clientId)
     }
 
@@ -190,9 +191,10 @@ final class PlexLink {
         guard let token = serverKey.value, !token.isEmpty else { throw MAError.authenticationFailed }
         let stored = (ActiveProfile.defaults.stringArray(forKey: Self.addressesKey) ?? []).compactMap(URL.init(string:))
         let addresses = (reachedAddress.map { [$0] } ?? []) + stored.filter { $0 != reachedAddress }
+        let serverId = ActiveProfile.defaults.string(forKey: Self.serverIdKey)
         for address in addresses {
             let candidate = PlexServerClient(base: address, token: token, clientId: clientId)
-            if await candidate.reachable() {
+            if await candidate.reachable(machineIdentifier: serverId) {
                 reachedAddress = address
                 return candidate
             }
