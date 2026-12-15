@@ -151,6 +151,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Geändert
 
+- Die Akzentfarbe ist jetzt das Bordeaux aus dem App-Icon, auch im Widget und als Licht hinter dem Player; das bisherige Bernstein bleibt als „Laterne“ wählbar.
 - Bevor Claude zum ersten Mal etwas an Anthropic sendet, fragt die App in jedem Profil einmal um Zustimmung; ohne API-Schlüssel erscheint der Claude-Knopf nicht mehr.
 - Zahlen stehen in der richtigen Einzahl, etwa „1 Folge“ oder „1 Buch“.
 - Serverfehler erklären in Worten, was los ist, statt nur „HTTP 404“ zu zeigen.

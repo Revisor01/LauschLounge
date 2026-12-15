@@ -1314,6 +1314,16 @@
         }
       }
     },
+    "Bordeaux": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bordeaux"
+          }
+        }
+      }
+    },
     "By %@": {
       "localizations": {
         "de": {

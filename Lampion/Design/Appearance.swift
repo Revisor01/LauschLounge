@@ -7,13 +7,14 @@ final class Appearance {
     static let shared = Appearance()
 
     enum Accent: String, CaseIterable, Identifiable {
-        case lantern, blue, teal, green, red, pink, purple, indigo, custom
+        case bordeaux, lantern, blue, teal, green, red, pink, purple, indigo, custom
 
         var id: String { rawValue }
 
         @MainActor var color: Color {
             switch self {
-            case .lantern: Color("AccentColor")
+            case .bordeaux: Color("AccentColor")
+            case .lantern: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.941, green: 0.659, blue: 0.282, alpha: 1) : UIColor(red: 0.776, green: 0.447, blue: 0.098, alpha: 1) })
             case .blue: .blue
             case .teal: .teal
             case .green: .green
@@ -27,6 +28,7 @@ final class Appearance {
 
         var name: LocalizedStringKey {
             switch self {
+            case .bordeaux: "Bordeaux"
             case .lantern: "Lantern"
             case .blue: "Blue"
             case .teal: "Teal"
@@ -85,7 +87,7 @@ final class Appearance {
     }
 
     private init() {
-        accent = UserDefaults.standard.string(forKey: "ui.accent").flatMap(Accent.init) ?? .lantern
+        accent = UserDefaults.standard.string(forKey: "ui.accent").flatMap(Accent.init) ?? .bordeaux
         let rgba = UserDefaults.standard.array(forKey: "ui.accent.custom") as? [Double] ?? []
         customColor = rgba.count == 4 ? Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: rgba[3]) : Color("AccentColor")
         coverSize = UserDefaults.standard.string(forKey: "ui.coverSize").flatMap(CoverSize.init) ?? .medium
