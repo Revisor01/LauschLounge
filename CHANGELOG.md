@@ -193,7 +193,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
-- Das Tempo in CarPlay zeigt auch in der Pause den eingestellten Wert statt 0×.
+- Das Tempo in CarPlay zeigt bei Hörbüchern und Podcasts den eingestellten Wert statt 0×.
 - Im Dunkelmodus sind Knöpfe und Karten mit weißer Schrift dunkler und damit besser zu lesen.
 - Podcastfolgen ohne eigenes Bild zeigen in der Warteschlange und in CarPlay das Cover ihrer Sendung statt eines leeren Felds.
 - Ein schon gehörter oder übersprungener Titel lässt sich wieder in die Warteschlange setzen; bisher passierte dabei nichts.

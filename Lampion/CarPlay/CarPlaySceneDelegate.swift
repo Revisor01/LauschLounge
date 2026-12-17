@@ -289,7 +289,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
-    /// Drawn here, because the system's own speed button reads 0× while paused; each press moves to the next step.
+    /// Drawn here, because the system's own speed button showed 0× even while playing; each press moves to the next step.
     private func speedButton(_ speed: Double) -> CPNowPlayingButton {
         let text = speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
         return CPNowPlayingImageButton(image: Self.image(of: text)) { [weak self] _ in
