@@ -573,7 +573,8 @@ final class PhonePlayer {
     private func land(at offset: Double) {
         settling = true
         guard offset > 0 else { return player.seek(to: .zero) { [weak self] _ in Task { @MainActor in self?.settling = false } } }
-        player.seek(to: CMTime(seconds: offset, preferredTimescale: 600)) { [weak self] _ in
+        // Without tolerances, because the default may land well beside a chapter's start.
+        player.seek(to: CMTime(seconds: offset, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor in self?.settling = false }
         }
     }

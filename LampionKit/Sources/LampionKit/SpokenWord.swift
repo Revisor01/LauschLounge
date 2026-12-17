@@ -14,6 +14,12 @@ public extension Array where Element == Chapter {
         index(at: position).map { self[$0] }
     }
 
+    /// The name of the chapter that plays, nil where it has none.
+    func title(at position: Double) -> String? {
+        guard let name = current(at: position)?.name.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
+        return name
+    }
+
     /// Where a chapter ends: its own end, else the next start, else the item's end.
     func end(of index: Int, duration: Double?) -> Double? {
         guard indices.contains(index) else { return nil }

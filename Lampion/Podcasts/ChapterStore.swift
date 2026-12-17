@@ -30,9 +30,9 @@ final class ChapterStore {
             source = "chapters file \(listed.count)"
         }
         keep(found, of: item, audio: audio, final: false)
-        // Many feeds list titles only and keep the pictures inside the audio.
-        guard let audio, !found.contains(where: { $0.image != nil }) else {
-            note(item, "\(source), \(audio == nil ? "no audio address" : "pictures listed")")
+        // Read even when the feed lists pictures: only the audio tells how far inserted ads move the chapters.
+        guard let audio else {
+            note(item, "\(source), no audio address")
             return
         }
         let read = await Self.id3(in: audio, pictures: pictures)

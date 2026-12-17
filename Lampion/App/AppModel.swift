@@ -1245,6 +1245,8 @@ final class AppModel {
                 subtitle = now.title
                 duration = clock.duration
                 elapsed = clock.elapsed
+            } else if now.mediaType == .podcastEpisode, let chapter = currentChapters.title(at: position) {
+                subtitle = chapter
             }
             if PlaybackOption.lockRemaining, let whole = now.duration, whole > position {
                 let left = formatSpan((whole - position) / max(playbackSpeed, 0.1))

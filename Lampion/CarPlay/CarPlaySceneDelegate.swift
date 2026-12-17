@@ -241,7 +241,11 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let line = CPListItem(text: chapter.name, detailText: chapter.end.map { formatDuration($0 - chapter.start) })
             line.isPlaying = index == current && model.isCurrent(item)
             line.handler = { [weak self] _, completion in
-                self?.model.playChapter(chapter, of: item)
+                // Looked up again, because reading the audio may have moved the chapters since the list opened.
+                if let self {
+                    let latest = self.model.chapters(of: item)
+                    self.model.playChapter(latest.count == chapters.count ? latest[index] : chapter, of: item)
+                }
                 self?.showNowPlaying()
                 completion()
             }

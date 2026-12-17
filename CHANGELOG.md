@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- Bei Podcasts mit Kapiteln steht der Titel des laufenden Kapitels in CarPlay und auf dem Sperrbildschirm.
 - CarPlay hat eine Suche über Musik, Hörbücher und Podcasts (ab iOS 27).
 - CarPlay hat im Player Pfeile zum vorigen und nächsten Kapitel.
 - CarPlay zeigt zu einem Buch Autor, Sprecher, Restzeit und Kapitel; in der laufenden Wiedergabe öffnet ein Knopf die Kapitel oder die nächsten Titel.
@@ -193,6 +194,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Kapitel treffen bei Podcasts mit eingefügter Werbung auch dann die richtige Stelle, wenn der Feed eigene Kapitelbilder mitbringt.
 - Das Tempo in CarPlay zeigt bei Hörbüchern und Podcasts den eingestellten Wert statt 0×.
 - Im Dunkelmodus sind Knöpfe und Karten mit weißer Schrift dunkler und damit besser zu lesen.
 - Podcastfolgen ohne eigenes Bild zeigen in der Warteschlange und in CarPlay das Cover ihrer Sendung statt eines leeren Felds.

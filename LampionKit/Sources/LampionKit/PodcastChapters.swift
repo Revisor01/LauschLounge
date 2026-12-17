@@ -64,7 +64,7 @@ public enum ChapterMerge {
             }
             shifted.append((joined, chapter.start + offset, chapter.end.map { $0 + offset }))
         }
-        guard gained || embedded.count <= listed.count else { return embedded }
+        guard gained || embedded.count <= listed.count || listed.contains(where: { $0.image != nil }) else { return embedded }
         let ordered = shifted.sorted { $0.start < $1.start }
         return ordered.enumerated().map { index, entry in
             let end = index + 1 < ordered.count ? ordered[index + 1].start : entry.end
