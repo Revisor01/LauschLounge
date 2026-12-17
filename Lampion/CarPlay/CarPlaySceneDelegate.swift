@@ -3,7 +3,7 @@ import LampionKit
 
 /// CarPlay: the phone's tabs as short lists, albums, playlists and podcasts to open, and the system's now-playing screen.
 @MainActor
-final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
+final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, @preconcurrency CPNowPlayingTemplateObserver {
     private var interface: CPInterfaceController?
     private var model: AppModel { AppModel.shared }
     private var lists: [CarPlayTab: CPListTemplate] = [:]
