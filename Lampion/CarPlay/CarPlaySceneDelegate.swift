@@ -121,7 +121,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             }
         }
         Task { @MainActor [model] in
-            guard let image = item.images.first, let url = model.imageURL(for: image, size: 200),
+            guard let image = item.thumb, let url = model.imageURL(for: image, size: 200),
                   let loaded = await ArtworkLoader.shared.image(for: url, token: model.token(for: url)) else { return }
             row.setImage(loaded)
         }

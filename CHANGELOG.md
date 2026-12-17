@@ -190,7 +190,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
-- Podcastfolgen ohne eigenes Bild zeigen in der Warteschlange das Cover ihrer Sendung statt eines leeren Felds.
+- Podcastfolgen ohne eigenes Bild zeigen in der Warteschlange und in CarPlay das Cover ihrer Sendung statt eines leeren Felds.
+- Ein schon gehörter oder übersprungener Titel lässt sich wieder in die Warteschlange setzen; bisher passierte dabei nichts.
 - Direkt nach dem Verbinden eines Servers steht in den Einstellungen nicht mehr „Nicht erreichbar“, obwohl er antwortet.
 - „Mehr zeigen“ bei langen Beschreibungen ist jetzt auch auf Deutsch übersetzt.
 - Nach einem Neustart der App setzt ein Hörbuch oder eine Folge dort fort, wo zuletzt gehört wurde, und nicht mehr an einer älteren Stelle.

@@ -322,11 +322,12 @@ final class PhonePlayer {
 
     /// Puts entries right after the current one or at the end of the row.
     func enqueue(_ entries: [Entry], next: Bool) {
-        let fresh = entries.filter { entry in !queue.contains { $0.id == entry.id } }
-        guard !fresh.isEmpty else { return }
-        guard isActive else { return play(fresh) }
-        if next { queue.insert(contentsOf: fresh, at: min(index + 1, queue.count)) } else { queue += fresh }
-        unshuffled += fresh
+        guard !entries.isEmpty else { return }
+        guard isActive, queue.indices.contains(index) else { return play(entries) }
+        let current = queue[index]
+        (queue, index) = QueueAdding.adding(entries, to: queue, current: index, next: next)
+        let position = unshuffled.firstIndex { $0.id == current.id } ?? unshuffled.count
+        unshuffled = QueueAdding.adding(entries, to: unshuffled, current: position, next: false).queue
         onChange?()
     }
 

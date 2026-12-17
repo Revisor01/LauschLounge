@@ -332,7 +332,7 @@ final class AppModel {
         let chapterPicture = currentChapter()?.image.flatMap(URL.init(string:))
         return NowPlaying(
             title: item.name, subtitle: subtitle(of: entry),
-            artwork: chapterPicture ?? (item.thumb ?? entry.collection?.thumb ?? item.podcast?.image).flatMap { imageURL(for: $0, size: 600) },
+            artwork: chapterPicture ?? (item.thumb ?? entry.collection?.thumb).flatMap { imageURL(for: $0, size: 600) },
             duration: player.duration, mediaType: item.mediaType, source: item.provider
         )
     }
