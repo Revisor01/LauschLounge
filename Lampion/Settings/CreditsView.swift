@@ -36,7 +36,7 @@ struct CreditsView: View {
                 credit("LRCLIB", Text("Song lyrics from an open database, run by its community."), "https://lrclib.net")
             }
             Section {
-                Text("Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser and LRCLIB are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.")
+                Text("Plex, Jellyfin, Navidrome, Audiobookshelf, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser and LRCLIB are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.")
             } header: {
                 Text("Trademarks")
             }

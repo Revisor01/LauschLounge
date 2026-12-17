@@ -4374,12 +4374,12 @@
         }
       }
     },
-    "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser and LRCLIB are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.": {
+    "Plex, Jellyfin, Navidrome, Audiobookshelf, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser and LRCLIB are names of their respective owners. Listen Lounge is an independent project and not affiliated with them.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plex, Jellyfin, Navidrome, Audiobookshelf, Music Assistant, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser und LRCLIB sind Namen ihrer jeweiligen Inhaber. Lausch Lounge ist ein unabhängiges Projekt und mit ihnen nicht verbunden."
+            "value": "Plex, Jellyfin, Navidrome, Audiobookshelf, Last.fm, ListenBrainz, Apple Podcasts, Radio Browser und LRCLIB sind Namen ihrer jeweiligen Inhaber. Lausch Lounge ist ein unabhängiges Projekt und mit ihnen nicht verbunden."
           }
         }
       }
