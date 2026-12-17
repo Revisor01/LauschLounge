@@ -190,6 +190,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Direkt nach dem Verbinden eines Servers steht in den Einstellungen nicht mehr „Nicht erreichbar“, obwohl er antwortet.
+- „Mehr zeigen“ bei langen Beschreibungen ist jetzt auch auf Deutsch übersetzt.
 - Nach einem Neustart der App setzt ein Hörbuch oder eine Folge dort fort, wo zuletzt gehört wurde, und nicht mehr an einer älteren Stelle.
 - Beim Wechsel des Profils gelangen Hörstände und Downloads des einen Profils nicht mehr in das andere.
 - Ein ohne Netz gehörter Stand überschreibt bei Audiobookshelf nicht mehr eine Stelle, die inzwischen auf einem anderen Gerät weitergehört wurde.

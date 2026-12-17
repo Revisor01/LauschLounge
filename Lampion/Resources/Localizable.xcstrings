@@ -5224,6 +5224,16 @@
         }
       }
     },
+    "Show More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr zeigen"
+          }
+        }
+      }
+    },
     "Show Notes": {
       "localizations": {
         "de": {

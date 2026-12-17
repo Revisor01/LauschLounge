@@ -13,7 +13,9 @@ public enum ServerReach: Sendable, Equatable {
 
     /// Sorts a failed check: a refused sign-in needs a new one, anything else is the way to the server.
     public static func failed(_ error: Error) -> ServerReach {
-        switch error as? MAError {
+        // Eine abgebrochene Prüfung sagt nichts über den Server.
+        if error is CancellationError || (error as? URLError)?.code == .cancelled { return .unknown }
+        return switch error as? MAError {
         case .notConnected: .noCredentials
         case .invalidCredentials, .authenticationFailed: .refused
         default: .unreachable(error.localizedDescription)

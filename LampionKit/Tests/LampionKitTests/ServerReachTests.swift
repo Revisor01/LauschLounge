@@ -23,4 +23,10 @@ struct ServerReachTests {
         #expect(!ServerReach.unknown.isProblem)
         #expect(ServerReach.refused.isProblem)
     }
+
+    @Test func aCancelledCheckSaysNothingAboutTheServer() {
+        #expect(ServerReach.failed(URLError(.cancelled)) == .unknown)
+        #expect(ServerReach.failed(CancellationError()) == .unknown)
+        #expect(ServerReach.failed(URLError(.timedOut)).isProblem)
+    }
 }

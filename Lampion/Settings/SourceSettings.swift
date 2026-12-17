@@ -426,7 +426,8 @@ struct ServerReachRow: View {
         .task {
             guard !started else { return }
             started = true
-            await check()
+            // Eigener Task, weil das Umbauen der Liste nach dem Anmelden die Prüfung sonst abbricht.
+            await Task { await check() }.value
         }
     }
 
