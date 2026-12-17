@@ -285,7 +285,7 @@ public struct MediaItem: Codable, Sendable, Hashable, Identifiable {
 
     /// The preferred square artwork.
     public var thumb: MediaImage? {
-        images.first { $0.type == "thumb" } ?? images.first ?? album?.image
+        images.first { $0.type == "thumb" } ?? images.first ?? album?.image ?? podcast?.image
     }
 
     /// Share of the item already heard, for audiobooks and episodes.

@@ -122,4 +122,16 @@ struct ModelTests {
         let results = try JSONDecoder().decode(SearchResults.self, from: Data(json.utf8)).libraryFirst()
         #expect(results.tracks.map(\.name) == ["L1", "L2", "S1", "S2"])
     }
+
+    // Eine Folge ohne eigenes Bild zeigt das der Sendung, mit eigenem Bild ihr eigenes.
+    @Test func anEpisodeWithoutPictureShowsItsPodcasts() {
+        let show = MediaImage(path: "https://example.org/show.png", provider: "feed")
+        let own = MediaImage(path: "https://example.org/episode.png", provider: "feed")
+        let podcast = ItemReference(itemId: "p", provider: "feed", name: "Sendung", mediaType: .podcast, image: show)
+        func episode(_ images: [MediaImage]) -> MediaItem {
+            MediaItem(itemId: "e", provider: "feed", name: "Folge", uri: "feed://episode/e", mediaType: .podcastEpisode, images: images, podcast: podcast)
+        }
+        #expect(episode([]).thumb == show)
+        #expect(episode([own]).thumb == own)
+    }
 }
