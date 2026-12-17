@@ -3,7 +3,7 @@ import LampionKit
 
 /// CarPlay: the phone's tabs as short lists, albums, playlists and podcasts to open, and the system's now-playing screen.
 @MainActor
-final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
     private var interface: CPInterfaceController?
     private var model: AppModel { AppModel.shared }
     private var lists: [CarPlayTab: CPListTemplate] = [:]
@@ -12,6 +12,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var tabs: [CarPlayTab] = []
     /// Lists in CarPlay stay short, so the driver need not scroll far.
     private let limit = 12
+    /// Templates CarPlay lets an audio app stack, the tabs included.
+    private let depth = 5
+    private var search: CarPlaySearch?
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
@@ -29,6 +32,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         interface = nil
         lists = [:]
         shown = [:]
+        search = nil
+        CPNowPlayingTemplate.shared.remove(self)
     }
 
     // MARK: Lists
@@ -63,13 +68,18 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let uris = groups.map { $0.items.map(\.uri) }
             guard shown[tab] != uris, let list = lists[tab] else { continue }
             shown[tab] = uris
-            list.updateSections(groups.map { CPListSection(items: $0.items.map(row), header: $0.title, sectionIndexTitle: nil) })
+            let sections = groups.map { group in
+                CPListSection(items: group.items.map { row($0, details: group.details) }, header: group.title, sectionIndexTitle: nil)
+            }
+            list.updateSections(tab.isSearched && !sections.isEmpty && CarPlaySearch.isAllowed ? [CPListSection(items: [searchRow(tab)])] + sections : sections)
         }
     }
 
     private struct Group {
         let title: String
         let items: [MediaItem]
+        /// A book opens its page instead of playing at once.
+        var details = false
     }
 
     private func content(for tab: CarPlayTab) -> [Group] {
@@ -89,7 +99,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             groups = [
                 Group(title: String(localized: "Continue Listening"), items: books.continueListening),
                 Group(title: String(localized: "Continue Series"), items: SeriesShelf.continuing(books.series, states: model.bookStates, hidden: books.hiddenSeries, lastHeard: model.bookLastHeard, keepWeeks: books.seriesKeepWeeks)),
-                Group(title: String(localized: "Recently Added"), items: recent),
+                Group(title: String(localized: "Recently Added"), items: recent, details: true),
             ]
         case .podcasts:
             groups = [
@@ -102,13 +112,13 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 Group(title: String(localized: "Recently Played"), items: model.radio.recent),
             ]
         }
-        return groups.map { Group(title: $0.title, items: Array($0.items.prefix(limit))) }.filter { !$0.items.isEmpty }
+        return groups.map { Group(title: $0.title, items: Array($0.items.prefix(limit)), details: $0.details) }.filter { !$0.items.isEmpty }
     }
 
-    private func row(_ item: MediaItem) -> CPListItem {
+    private func row(_ item: MediaItem, details: Bool = false) -> CPListItem {
         let detail = item.artists.first?.name ?? item.podcast?.name ?? item.authors.first
         let row = CPListItem(text: item.name, detailText: detail, image: UIImage(systemName: item.mediaType.symbolName))
-        if opens(item) { row.accessoryType = .disclosureIndicator }
+        if opens(item) || (details && item.mediaType == .audiobook) { row.accessoryType = .disclosureIndicator }
         if item.mediaType == .audiobook || item.mediaType == .podcastEpisode, let duration = item.duration, duration > 0 {
             let state = model.playState(for: item)
             if state.fullyPlayed != true, let ms = state.resumePositionMs, ms > 0 { row.playbackProgress = min(1, Double(ms) / 1000 / duration) }
@@ -116,7 +126,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         row.isPlaying = model.player.item?.uri == item.uri
         row.handler = { [weak self] _, completion in
             Task { @MainActor in
-                await self?.select(item)
+                await self?.select(item, details: details)
                 completion()
             }
         }
@@ -133,8 +143,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         [.album, .playlist, .podcast].contains(item.mediaType)
     }
 
-    private func select(_ item: MediaItem) async {
+    private func select(_ item: MediaItem, details: Bool = false) async {
         switch item.mediaType {
+        case .audiobook where details:
+            await showBook(item)
         case .album, .playlist:
             guard let tracks = try? await model.music.tracks(of: item), !tracks.isEmpty else { return }
             push(item.name, [Group(title: "", items: tracks)]) { [weak self] track in
@@ -170,17 +182,116 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         interface?.pushTemplate(CPListTemplate(title: title, sections: sections), animated: true, completion: nil)
     }
 
+    private func searchRow(_ tab: CarPlayTab) -> CPListItem {
+        let line = CPListItem(text: String(localized: "Search"), detailText: nil, image: UIImage(systemName: "magnifyingglass"))
+        line.handler = { [weak self] _, completion in
+            self?.openSearch(from: tab)
+            completion()
+        }
+        return line
+    }
+
+    private func openSearch(from tab: CarPlayTab) {
+        let search = CarPlaySearch(first: tab) { [weak self] in
+            self?.row($0, details: true) ?? CPListItem(text: $0.name, detailText: nil)
+        } select: { [weak self] in
+            await self?.select($0, details: true)
+        }
+        self.search = search
+        interface?.pushTemplate(search.template, animated: true, completion: nil)
+    }
+
+    // MARK: Books
+
+    /// A book's page: who reads it, how much is left, and its chapters.
+    private func showBook(_ item: MediaItem) async {
+        let book = (try? await model.books.book(item))?.item ?? item
+        let state = model.listeningState(of: book)
+        var facts: [String] = []
+        if !book.narrators.isEmpty { facts.append(String(localized: "Read by \(book.narrators.joined(separator: ", "))")) }
+        let heard = Double(state.resumePositionMs ?? 0) / 1000
+        if let duration = book.duration, duration > 0 {
+            let left = formatSpan(duration - heard)
+            facts.append(state.isInProgress ? String(localized: "\(left) left") : left)
+        }
+        let start = row(book)
+        start.setText(state.isInProgress ? String(localized: "Resume") : String(localized: "Play"))
+        start.setDetailText(facts.joined(separator: " · "))
+        let current = state.isInProgress ? model.chapters(of: book).index(at: heard) : nil
+        var sections = [CPListSection(items: [start], header: book.authors.joined(separator: ", "), sectionIndexTitle: nil)]
+        let chapters = chapterRows(of: book, current: current, limit: limit - 1)
+        if !chapters.isEmpty { sections.append(CPListSection(items: chapters, header: String(localized: "Chapters"), sectionIndexTitle: nil)) }
+        interface?.pushTemplate(CPListTemplate(title: book.name, sections: sections), animated: true, completion: nil)
+    }
+
+    private func chapterRows(of item: MediaItem, current: Int?, limit: Int) -> [CPListItem] {
+        let chapters = model.chapters(of: item)
+        return CarList.window(count: chapters.count, current: current, limit: limit).map { index in
+            let chapter = chapters[index]
+            let line = CPListItem(text: chapter.name, detailText: chapter.end.map { formatDuration($0 - chapter.start) })
+            line.isPlaying = index == current && model.isCurrent(item)
+            line.handler = { [weak self] _, completion in
+                self?.model.playChapter(chapter, of: item)
+                self?.showNowPlaying()
+                completion()
+            }
+            return line
+        }
+    }
+
     // MARK: Now playing
 
     private func showNowPlaying() {
         guard let interface, !(interface.topTemplate is CPNowPlayingTemplate) else { return }
-        interface.pushTemplate(CPNowPlayingTemplate.shared, animated: true, completion: nil)
+        let player = CPNowPlayingTemplate.shared
+        if interface.templates.contains(where: { $0 === player }) {
+            interface.pop(to: player, animated: true, completion: nil)
+        } else if interface.templates.count < depth {
+            interface.pushTemplate(player, animated: true, completion: nil)
+        }
+    }
+
+    /// The button beside the title opens the chapters, or what comes next where there are none.
+    private func updateListButton() {
+        guard interface != nil else { return }
+        let (chapters, next) = withObservationTracking {
+            (!model.currentChapters.isEmpty, !model.player.upNext.isEmpty)
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.updateListButton() }
+        }
+        let template = CPNowPlayingTemplate.shared
+        template.upNextTitle = chapters ? String(localized: "Chapters") : String(localized: "Up Next")
+        template.isUpNextButtonEnabled = chapters || next
+    }
+
+    func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
+        guard let interface, interface.templates.count < depth, let item = model.player.item else { return }
+        let chapters = model.currentChapters
+        let rows = chapters.isEmpty ? queueRows() : chapterRows(of: item, current: chapters.index(at: model.position), limit: limit)
+        guard !rows.isEmpty else { return }
+        let title = chapters.isEmpty ? String(localized: "Up Next") : String(localized: "Chapters")
+        interface.pushTemplate(CPListTemplate(title: title, sections: [CPListSection(items: rows)]), animated: true, completion: nil)
+    }
+
+    private func queueRows() -> [CPListItem] {
+        model.player.upNext.prefix(limit).map { entry in
+            let line = row(entry.item)
+            line.accessoryType = .none
+            line.handler = { [weak self] _, completion in
+                // Looked up again, because the queue may have moved on since the list opened.
+                if let self, let position = self.model.player.queue.firstIndex(where: { $0.id == entry.id }) { self.model.player.jump(to: position) }
+                self?.showNowPlaying()
+                completion()
+            }
+            return line
+        }
     }
 
     /// Spoken word wants its speed at hand in the car too; each press moves to the next step.
     private func configureNowPlaying() {
         let template = CPNowPlayingTemplate.shared
-        template.isUpNextButtonEnabled = false
+        template.add(self)
+        updateListButton()
         template.isAlbumArtistButtonEnabled = false
         let rate = CPNowPlayingPlaybackRateButton { [weak self] _ in
             guard let self else { return }
@@ -205,6 +316,9 @@ enum CarPlayTab: CaseIterable, Hashable {
         case .radio: return model.showsRadio
         }
     }
+
+    /// Stations are few enough to pick from the list.
+    var isSearched: Bool { self != .radio }
 
     var title: String {
         switch self {

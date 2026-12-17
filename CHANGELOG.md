@@ -9,6 +9,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Hinzugefügt
 
+- CarPlay hat eine Suche über Musik, Hörbücher und Podcasts (ab iOS 27).
+- CarPlay zeigt zu einem Buch Autor, Sprecher, Restzeit und Kapitel; in der laufenden Wiedergabe öffnet ein Knopf die Kapitel oder die nächsten Titel.
 - In den Einstellungen lässt sich festlegen, dass Reihen nach 4, 8 oder 16 Wochen ohne Hören aus „Reihe fortsetzen“ verschwinden.
 - Audiobookshelf lässt sich jetzt auch mit Benutzername und Passwort verbinden; das Passwort wird nicht gespeichert, die Anmeldung erneuert sich von selbst.
 - Siri versteht die Kurzbefehle zum Abspielen, Pausieren und Weiterspringen jetzt auch auf Deutsch.
