@@ -1,4 +1,4 @@
-name: Lampion
+name: LauschLounge
 options:
   bundleIdPrefix: de.godsapp
   deploymentTarget:
@@ -7,8 +7,8 @@ options:
   createIntermediateGroups: true
   groupSortPosition: top
 packages:
-  LampionKit:
-    path: LampionKit
+  LauschLoungeKit:
+    path: LauschLoungeKit
 settings:
   base:
     DEVELOPMENT_TEAM: J459G9CJT5
@@ -22,51 +22,51 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
 targets:
-  Lampion:
+  LauschLounge:
     type: application
     platform: iOS
     sources:
-      - path: Lampion
+      - path: LauschLounge
         type: syncedFolder
       - path: Shared
         type: syncedFolder
     dependencies:
-      - package: LampionKit
-      - target: LampionWidget
+      - package: LauschLoungeKit
+      - target: LauschLoungeWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.godsapp.lampion
-        INFOPLIST_FILE: Lampion/Resources/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Lampion/Resources/Lampion.entitlements
+        INFOPLIST_FILE: LauschLounge/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: LauschLounge/Resources/LauschLounge.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
-  LampionWidget:
+  LauschLoungeWidget:
     type: app-extension
     platform: iOS
     sources:
-      - path: LampionWidget
+      - path: LauschLoungeWidget
         type: syncedFolder
       - path: Shared
         type: syncedFolder
     dependencies:
-      - package: LampionKit
+      - package: LauschLoungeKit
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.godsapp.lampion.widget
-        INFOPLIST_FILE: LampionWidget/Info.plist
-        CODE_SIGN_ENTITLEMENTS: LampionWidget/LampionWidget.entitlements
+        INFOPLIST_FILE: LauschLoungeWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: LauschLoungeWidget/LauschLoungeWidget.entitlements
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
 schemes:
-  Lampion:
+  LauschLounge:
     build:
       targets:
-        Lampion: all
-        LampionWidget: all
+        LauschLounge: all
+        LauschLoungeWidget: all
     run:
       config: Debug
     archive:

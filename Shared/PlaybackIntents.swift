@@ -1,6 +1,6 @@
 import AppIntents
 import WidgetKit
-import LampionKit
+import LauschLoungeKit
 
 /// Widget kinds shared by app and extension.
 enum WidgetKinds {

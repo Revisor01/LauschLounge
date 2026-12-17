@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ## [Unreleased]
 
+### Sonstiges
+
+- Ordner, Ziele und Module im Quelltext tragen jetzt den Namen der App statt des früheren Arbeitstitels.
+
 ## [1.0.0] – 2026-12-17
 
 Die erste Veröffentlichung.

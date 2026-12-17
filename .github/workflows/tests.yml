@@ -19,14 +19,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: LampionKit testen
-        working-directory: LampionKit
+      - name: LauschLoungeKit testen
+        working-directory: LauschLoungeKit
         run: swift test
 
   app:
     uses: Revisor01/workflows/.github/workflows/xcode-tests.yml@20bd05cfcd9ba14fcc96912d0830ddf1d260252f # 1.5.2
     with:
-      projekt: Lampion.xcodeproj
-      schema: Lampion
+      projekt: LauschLounge.xcodeproj
+      schema: LauschLounge
       aktion: build
       ohne-signierung: true

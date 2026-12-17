@@ -70,9 +70,9 @@ AirPlay carries the sound to any speaker, CarPlay into the car.
 **[Download on the App Store »](https://apps.apple.com/app/id6842652031)** —
 iOS and iPadOS 17 or later, free.
 
-> In the source code the Xcode targets are still called **Lampion** and
-> **LampionKit**, the app's earlier working title. In German the app is called
-> **Lausch Lounge**.
+> In German the app is called **Lausch Lounge**. Internal identifiers such as
+> the bundle ID `de.godsapp.lampion` still carry the earlier working title; they
+> stay so that updates keep settings, credentials and downloads.
 
 Every source is optional; tabs show only for connected sources.
 
@@ -106,24 +106,24 @@ version.
 git clone https://github.com/Revisor01/LauschLounge.git
 cd LauschLounge
 xcodegen generate
-open Lampion.xcodeproj
+open LauschLounge.xcodeproj
 ```
 
 Xcode 26 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen),
 targeting iOS 17. Set your own team in the signing settings, then run on a
 device or simulator. There are no external dependencies.
 
-The logic can be tested without a simulator: `cd LampionKit && swift test`.
+The logic can be tested without a simulator: `cd LauschLoungeKit && swift test`.
 
 ## Architecture
 
 ```
 LauschLounge
-├── Lampion/         — the app (SwiftUI): music, audiobooks, podcasts, radio,
+├── LauschLounge/         — the app (SwiftUI): music, audiobooks, podcasts, radio,
 │                      player, CarPlay, settings
-├── LampionWidget/   — widgets and Control Center toggle
+├── LauschLoungeWidget/   — widgets and Control Center toggle
 ├── Shared/          — App Intents used by app and widget
-├── LampionKit/      — Plex, Subsonic, Jellyfin, Audiobookshelf, feeds and
+├── LauschLoungeKit/      — Plex, Subsonic, Jellyfin, Audiobookshelf, feeds and
 │                      radio; over 600 tests, run on every pull request
 └── project.yml      — project description for XcodeGen
 ```

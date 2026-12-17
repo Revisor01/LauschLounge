@@ -29,7 +29,7 @@ dieses Repository.
 - Dokumentation, Commits und Kommentare auf Deutsch.
 - Das Xcode-Projekt entsteht aus `project.yml` (`xcodegen generate`); wer
   Ziele oder Einstellungen ändert, ändert `project.yml` und erzeugt neu.
-- Die Logik liegt in `LampionKit` und wird dort mit `swift test` geprüft; die
+- Die Logik liegt in `LauschLoungeKit` und wird dort mit `swift test` geprüft; die
   Oberfläche spricht nur über `MAClient` mit dem Server.
 
 ## Kommentare
