@@ -71,10 +71,6 @@ auf dem Gerät, AirPlay trägt den Ton an jeden Lautsprecher, CarPlay ins Auto.
 **[Im App Store laden »](https://apps.apple.com/app/id6842652031)** — ab iOS
 und iPadOS 17, kostenlos.
 
-> Auf Englisch heißt die App **Listen Lounge**. Interne Kennungen wie die
-> Bundle-ID `de.godsapp.lampion` tragen noch den früheren Arbeitstitel; sie
-> bleiben, damit Updates Einstellungen, Zugänge und Downloads behalten.
-
 Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 
 - **Plex** — Anmeldung über plex.tv, auch als Nutzer:in eines Plex Home

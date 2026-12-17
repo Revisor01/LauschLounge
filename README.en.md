@@ -70,10 +70,6 @@ AirPlay carries the sound to any speaker, CarPlay into the car.
 **[Download on the App Store »](https://apps.apple.com/app/id6842652031)** —
 iOS and iPadOS 17 or later, free.
 
-> In German the app is called **Lausch Lounge**. Internal identifiers such as
-> the bundle ID `de.godsapp.lampion` still carry the earlier working title; they
-> stay so that updates keep settings, credentials and downloads.
-
 Every source is optional; tabs show only for connected sources.
 
 - **Plex** — sign in through plex.tv, also as a Plex Home user
