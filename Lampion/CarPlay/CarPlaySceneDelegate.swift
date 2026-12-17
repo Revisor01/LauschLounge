@@ -209,10 +209,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let state = model.listeningState(of: book)
         var facts: [String] = []
         if !book.narrators.isEmpty { facts.append(String(localized: "Read by \(book.narrators.joined(separator: ", "))")) }
-        let heard = Double(state.resumePositionMs ?? 0) / 1000
-        if let duration = book.duration, duration > 0 {
-            let left = formatSpan(duration - heard)
-            facts.append(state.isInProgress ? String(localized: "\(left) left") : left)
+        let heard = model.isCurrent(book) ? model.position : Double(model.playState(for: book).resumePositionMs ?? 0) / 1000
+        if state.isInProgress, let seconds = model.remainingSeconds(of: book) {
+            let left = formatSpan(seconds)
+            facts.append(String(localized: "\(left) left"))
+        } else if let duration = book.duration, duration > 0 {
+            facts.append(formatSpan(duration))
         }
         let start = row(book)
         start.setText(state.isInProgress ? String(localized: "Resume") : String(localized: "Play"))
