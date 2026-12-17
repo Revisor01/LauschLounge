@@ -143,12 +143,13 @@ public extension PlexMusicClient {
 
     internal func progressRequests(_ book: AudiobookshelfClient.Book, seconds: Double, finished: Bool) -> [URLRequest] {
         if finished { return book.audioFiles.compactMap { request("/:/scrobble", ["key": $0.ino, "identifier": Plex.libraryIdentifier]) } }
-        guard let spot = book.file(at: seconds) else { return [] }
-        var request = request("/:/progress", [
-            "key": spot.file.ino, "identifier": Plex.libraryIdentifier, "time": String(Int((spot.seconds * 1000).rounded())), "state": "stopped",
-        ])
-        request?.httpMethod = "PUT"
-        return [request].compactMap { $0 }
+        // Without the shadowing name and the inferred tuple, the compiler of Xcode 26 crashes here.
+        let spot: (file: AudiobookshelfClient.AudioFile, seconds: Double)? = book.file(at: seconds)
+        guard let spot else { return [] }
+        let fields = ["key": spot.file.ino, "identifier": Plex.libraryIdentifier, "time": String(Int((spot.seconds * 1000).rounded())), "state": "stopped"]
+        guard var progress = self.request("/:/progress", fields) else { return [] }
+        progress.httpMethod = "PUT"
+        return [progress]
     }
 
     internal func discardRequests(_ book: AudiobookshelfClient.Book) -> [URLRequest] {
