@@ -190,6 +190,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ### Behoben
 
+- Im Dunkelmodus sind Knöpfe und Karten mit weißer Schrift dunkler und damit besser zu lesen.
 - Podcastfolgen ohne eigenes Bild zeigen in der Warteschlange und in CarPlay das Cover ihrer Sendung statt eines leeren Felds.
 - Ein schon gehörter oder übersprungener Titel lässt sich wieder in die Warteschlange setzen; bisher passierte dabei nichts.
 - Direkt nach dem Verbinden eines Servers steht in den Einstellungen nicht mehr „Nicht erreichbar“, obwohl er antwortet.

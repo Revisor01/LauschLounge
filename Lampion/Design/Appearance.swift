@@ -26,6 +26,12 @@ final class Appearance {
             }
         }
 
+        /// Behind white text and symbols.
+        @MainActor var fill: Color {
+            // Das Rosa der dunklen Ansicht ist als Fläche zu hell für weiße Schrift.
+            self == .bordeaux ? Color("AccentFill") : color
+        }
+
         var name: LocalizedStringKey {
             switch self {
             case .bordeaux: "Bordeaux"
@@ -96,6 +102,7 @@ final class Appearance {
     }
 
     var accentColor: Color { accent.color }
+    var fillColor: Color { accent.fill }
 
     private static func components(of color: Color) -> [Double] {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0

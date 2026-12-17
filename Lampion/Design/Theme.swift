@@ -5,6 +5,9 @@ enum Theme {
     /// The accent picked in Settings, the bordeaux of the icon unless changed; kept for play, progress and active states.
     @MainActor static var accent: Color { Appearance.shared.accentColor }
 
+    /// The accent as a filled surface under white text and symbols.
+    @MainActor static var fill: Color { Appearance.shared.fillColor }
+
     /// Cards, tiles and grouped content on top of the background.
     static let surface = Color(.secondarySystemBackground)
 

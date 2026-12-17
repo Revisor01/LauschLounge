@@ -313,6 +313,7 @@ struct SpokenPlayButton: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
+        .tint(Theme.fill)
         .controlSize(.large)
     }
 

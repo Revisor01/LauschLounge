@@ -414,7 +414,7 @@ struct NowPlayingView: View {
 
     /// The cover's color, darkened so the white symbol stays readable, when the player takes it.
     private var playTint: Color {
-        Appearance.shared.coverColoredPlayer ? glow.darkened(by: 0.35) : Theme.accent
+        Appearance.shared.coverColoredPlayer ? glow.darkened(by: 0.35) : Theme.fill
     }
 
     private var shuffleButton: some View {

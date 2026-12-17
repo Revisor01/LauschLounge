@@ -238,6 +238,7 @@ struct PodcastLibraryView: View {
                     if !model.isLocked {
                         Button("Add Podcast") { adding = true }
                             .buttonStyle(.borderedProminent)
+                            .tint(Theme.fill)
                     }
                 }
             }
@@ -313,6 +314,7 @@ private struct PlaylistHeader: View {
                     .foregroundStyle(.white)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Theme.fill)
                 .padding(.top, 6)
             }
             Spacer(minLength: 0)
@@ -356,6 +358,7 @@ struct PodcastPlaylistView: View {
                         .foregroundStyle(.white)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Theme.fill)
                     .disabled(episodes.isEmpty)
                 }
                 Spacer(minLength: 0)
@@ -382,7 +385,7 @@ struct PlaylistCover: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(LinearGradient(colors: [Theme.fill, Theme.fill.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(alignment: .topLeading) {
                 Image(systemName: symbol)
                     .font(.title2.weight(.semibold))

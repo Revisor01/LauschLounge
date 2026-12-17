@@ -12,7 +12,7 @@ struct CoverPlayButton: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(Theme.accent, in: Circle())
+                .background(Theme.fill, in: Circle())
                 .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
         .buttonStyle(.plain)

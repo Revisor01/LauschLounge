@@ -63,6 +63,7 @@ struct PlayButtons<Accessory: View>: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Theme.fill)
             Button(action: shuffle) {
                 SideButton { Image(systemName: "shuffle").foregroundStyle(Theme.accent) }
             }

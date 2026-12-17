@@ -106,7 +106,7 @@ struct WaveformProgress: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Theme.accent, in: Capsule())
+            .background(Theme.fill, in: Capsule())
             .fixedSize()
             .alignmentGuide(.leading) { $0.width / 2 - min(max(x, $0.width / 2), width - $0.width / 2) }
             .offset(y: -30)

@@ -293,7 +293,7 @@ private struct SupportButton: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Theme.accent)
+                    .background(Theme.fill)
                     .clipShape(Capsule())
             }
             .padding()

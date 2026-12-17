@@ -45,7 +45,7 @@ struct FinishedBooksCard: View {
         .foregroundStyle(.white)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accent.gradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Theme.fill.gradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .combine)
         .padding(.horizontal)
     }

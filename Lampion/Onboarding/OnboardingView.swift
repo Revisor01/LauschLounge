@@ -33,6 +33,7 @@ struct OnboardingView: View {
                         Text("Start").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Theme.fill)
                     .controlSize(.large)
                     .listRowBackground(Color.clear)
                 } footer: {

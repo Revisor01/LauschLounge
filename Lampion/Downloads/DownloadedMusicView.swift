@@ -178,7 +178,7 @@ struct DownloadedShelf: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 RoundedRectangle(cornerRadius: 8)
-                                    .fill(LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .fill(LinearGradient(colors: [Theme.fill, Theme.fill.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     .aspectRatio(1, contentMode: .fit)
                                     .overlay {
                                         Image(systemName: "shuffle")
