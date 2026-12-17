@@ -6,7 +6,7 @@
 
 <p align="center">
   The iPhone app for everything you listen to:<br>
-  music, audiobooks, podcasts and radio from your own sources, on the iPhone and over AirPlay.
+  music, audiobooks, podcasts and radio from your own sources, on iPhone, iPad and in CarPlay.
 </p>
 
 <p align="center">
@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-iOS%2018%2B-blue" alt="Platform">
+  <img src="https://img.shields.io/badge/Platform-iOS%2017%2B-blue" alt="Platform">
+  <img src="https://img.shields.io/itunes/v/6842652031?label=App%20Store&color=green" alt="App Store version">
   <img src="https://img.shields.io/badge/Swift-6.0-orange?logo=swift" alt="Swift">
   <img src="https://img.shields.io/badge/Dependencies-Zero-brightgreen" alt="Dependencies">
   <img src="https://img.shields.io/github/license/Revisor01/LauschLounge" alt="License">
@@ -28,60 +29,69 @@ none of them does it all.
 
 Lausch Lounge brings it into one app: fast, built from iOS controls, with
 widgets and shortcuts. It talks directly to your sources; no server in between
-and no third-party account. Everything plays on the iPhone, and AirPlay carries
-the sound to any speaker.
+and no third-party account. Everything plays on the device;
+AirPlay carries the sound to any speaker, CarPlay into the car.
 
 ## Features
 
-- **Music** — from Plex, Jellyfin and Subsonic servers such as Navidrome: home,
-  albums, artists and playlists; with several libraries, a button switches
-  between them
+- **One queue for everything** — music, an audiobook and a podcast in a row,
+  each kind with its own controls
+- **Music** — from Plex, Jellyfin and Subsonic servers such as Navidrome:
+  home, albums, artists, playlists and lyrics; several servers are merged, an
+  album on two servers shows once
 - **Crossfade** — optionally, tracks flow into each other, never within an album
-- **Audiobooks** — from Audiobookshelf: continue listening, series, chapters,
-  narrators, sleep timer, speed; progress syncs with the server
+- **Audiobooks** — from Audiobookshelf, Jellyfin and Plex: continue listening,
+  series, chapters, narrators, bookmarks, speed per book and a sleep timer to
+  the end of the chapter; progress is saved on the server
 - **Podcasts** — straight from their feeds: search, subscribe by address or
-  OPML file, episodes with played state, show notes, links and chapters; a
-  started episode plays on with the next unplayed ones
-- **Radio** — from the open directory radio-browser.info: popular stations,
-  search, favorites
-- **Search** — across all connected sources
+  OPML file, chapters with pictures, transcripts to read along, show notes per
+  chapter, voice boost, trim silence and notifications for new episodes
+- **Radio** — from the open directory radio-browser.info or as your own
+  stream: popular stations, search, favorites
+- **Search** — across all connected sources, narrowed to one kind if you like
+- **Profiles** — own sources, accounts, progress and downloads for each person;
+  children's profiles are locked with a code or Face ID and only play what
+  parents allow
+- **CarPlay** — music, audiobooks, podcasts and radio, with chapters and search
+- **iPad** — in landscape the player sits next to the library
+- **Downloads** — episodes, audiobooks and music for listening offline
 - **iCloud** — podcast subscriptions, episode progress and favorite stations on
   all your devices
-- **Scrobbling** — tracks heard go to ListenBrainz and Last.fm, from every
-  server
-- **Now Playing** — artwork, scrubbing, volume, shuffle and repeat; adjustable
-  skips for audiobooks and podcasts
-- **Queue** — view, reorder, play next or add to the end
-- **Downloads** — episodes, audiobooks and Plex music for listening offline
-- **Profiles** — separate progress for each person, including a kids' profile
-- **Widgets** — home and lock screen with play, pause and next; Control Center
-  toggle
-- **Shortcuts and Siri** — play or pause, next track
+- **Scrobbling** — tracks heard go to ListenBrainz and Last.fm if you like,
+  from every server
+- **History and statistics** — what you heard, when and for how long, including
+  other players of your server
+- **Widgets, Shortcuts and Siri** — play, pause and next on the home and lock
+  screen and in Control Center
 - German and English, light and dark, VoiceOver
 
 ## Installation
 
-Lausch Lounge is in development and not yet in the App Store.
+**[Download on the App Store »](https://apps.apple.com/app/id6842652031)** —
+iOS and iPadOS 17 or later, free.
 
 > In the source code the Xcode targets are still called **Lampion** and
-> **LampionKit**, the app's earlier working title.
+> **LampionKit**, the app's earlier working title. In German the app is called
+> **Lausch Lounge**.
 
 Every source is optional; tabs show only for connected sources.
 
-- **Plex** — sign in through plex.tv
-- **Audiobookshelf** — server address and an API key
-- **Navidrome and other Subsonic servers** — address, user name and password
-- **Jellyfin** — address, user name and password; only the token from signing
-  in is kept
+- **Plex** — sign in through plex.tv, also as a Plex Home user
+- **Audiobookshelf** — server address, plus user name and password or an API key
+- **Navidrome and other Subsonic servers** — address, plus user name and
+  password or an API key
+- **Jellyfin** — address, plus user name and password or an API key
 - **Podcasts and radio** — no account needed
 
 ## Compatibility
 
 | Counterpart | Required | Last tested against |
 |-------------|----------|---------------------|
-| **Plex Media Server** | music library; moods and sonic paths need music analysis | 1.43.6 |
-| **Audiobookshelf** | API key | 2.38 |
-| **iOS** | 18.0 or later | – |
+| **Plex Media Server** | music or audiobook library | 1.43.6 |
+| **Audiobookshelf** | an account on the server | 2.39.0 |
+| **Navidrome** | Subsonic API 1.16.1 or later | 0.65.0 |
+| **Jellyfin** | music or audiobook library | – |
+| **iOS and iPadOS** | 17.0 or later; search in CarPlay from 27 | – |
 
 ## Versions
 
@@ -110,11 +120,11 @@ The logic can be tested without a simulator: `cd LampionKit && swift test`.
 ```
 LauschLounge
 ├── Lampion/         — the app (SwiftUI): music, audiobooks, podcasts, radio,
-│                      player, assistant, settings
+│                      player, CarPlay, settings
 ├── LampionWidget/   — widgets and Control Center toggle
 ├── Shared/          — App Intents used by app and widget
-├── LampionKit/      — Plex, Subsonic, Jellyfin, Audiobookshelf, feeds, radio
-│                      and Claude; over 500 tests, run on every pull request
+├── LampionKit/      — Plex, Subsonic, Jellyfin, Audiobookshelf, feeds and
+│                      radio; over 600 tests, run on every pull request
 └── project.yml      — project description for XcodeGen
 ```
 
@@ -129,9 +139,16 @@ see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Privacy
 
 Lausch Lounge collects nothing: no analytics, no advertising, no third-party
-SDKs. It only talks to the sources you connect, to the station directory
-radio-browser.info and to Apple's podcast directory for search. Credentials are
-kept in the device keychain; passwords are not stored.
+SDKs, no server run by the developer. It talks to the sources you connect, to
+your podcasts' feeds, to Apple's podcast directory for search and to the
+station directory radio-browser.info. Only if you turn it on does it fetch
+lyrics from LRCLIB and send what you heard to ListenBrainz or Last.fm.
+Credentials are kept in the device keychain; passwords are not stored.
+
+The full statement is at
+[simonluthe.de/apps/lauschlounge/datenschutz](https://simonluthe.de/apps/lauschlounge/datenschutz/)
+(German), credits for images and services at
+[simonluthe.de/apps/lauschlounge/lizenzen](https://simonluthe.de/apps/lauschlounge/lizenzen/).
 
 ## License
 

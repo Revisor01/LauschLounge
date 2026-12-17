@@ -6,7 +6,7 @@
 
 <p align="center">
   Die iPhone-App für alles, was du hörst:<br>
-  Musik, Hörbücher, Podcasts und Radio aus deinen eigenen Quellen, auf dem iPhone und über AirPlay.
+  Musik, Hörbücher, Podcasts und Radio aus deinen eigenen Quellen, auf iPhone, iPad und in CarPlay.
 </p>
 
 <p align="center">
@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Plattform-iOS%2018%2B-blue" alt="Plattform">
+  <img src="https://img.shields.io/badge/Plattform-iOS%2017%2B-blue" alt="Plattform">
+  <img src="https://img.shields.io/itunes/v/6842652031?label=App%20Store&color=green" alt="Version im App Store">
   <img src="https://img.shields.io/badge/Swift-6.0-orange?logo=swift" alt="Swift">
   <img src="https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-brightgreen" alt="Abhängigkeiten">
   <img src="https://img.shields.io/github/license/Revisor01/LauschLounge" alt="Lizenz">
@@ -29,61 +30,71 @@ davon kann alles.
 Lausch Lounge holt das in eine App: schnell, mit den Bedienelementen von iOS,
 mit Widgets und Kurzbefehlen. Die App spricht direkt mit deinen Quellen; ein
 Zwischenserver oder ein Konto bei einem Dritten ist nicht nötig. Alles spielt
-auf dem iPhone, AirPlay trägt den Ton an jeden Lautsprecher.
+auf dem Gerät, AirPlay trägt den Ton an jeden Lautsprecher, CarPlay ins Auto.
 
 ## Funktionen
 
+- **Eine Warteschlange für alles** — Musik, Hörbuch und Podcast nacheinander,
+  jede Sorte mit ihren eigenen Bedienelementen
 - **Musik** — von Plex, Jellyfin und Subsonic-Servern wie Navidrome:
-  Startseite, Alben, Künstler:innen und Playlists; bei mehreren Bibliotheken
-  wechselt ein Knopf zwischen ihnen
+  Startseite, Alben, Künstler:innen, Playlists und Songtexte; mehrere Server
+  erscheinen zusammengefasst, ein Album auf zwei Servern nur einmal
 - **Überblenden** — wahlweise gehen Titel fließend ineinander über, nicht
   innerhalb eines Albums
-- **Hörbücher** — von Audiobookshelf: „Weiterhören“, Reihen, Kapitel,
-  Sprecher:innen, Schlaf-Timer, Tempo; der Hörstand gleicht sich mit dem Server ab
+- **Hörbücher** — von Audiobookshelf, Jellyfin und Plex: Weiterhören, Reihen,
+  Kapitel, Sprecher:innen, Lesezeichen, Tempo je Buch und Schlaf-Timer bis zum
+  Kapitelende; der Hörstand landet auf dem Server
 - **Podcasts** — direkt aus den Feeds: suchen, per Adresse oder OPML-Datei
-  abonnieren, Folgen mit Gehört-Stand, Shownotes, Links und Kapiteln; eine
-  gestartete Folge spielt mit den nächsten ungehörten weiter
-- **Radio** — aus dem offenen Senderverzeichnis radio-browser.info: beliebte
-  Sender, Suche, Favoriten
-- **Suche** — über alle verbundenen Quellen
+  abonnieren, Kapitel mit Bildern, Transkripte zum Mitlesen, Shownotes je
+  Kapitel, Stimmverstärker, Pausen kürzen und Mitteilungen bei neuen Folgen
+- **Radio** — aus dem offenen Senderverzeichnis radio-browser.info oder als
+  eigener Stream: beliebte Sender, Suche, Favoriten
+- **Suche** — über alle verbundenen Quellen, auf eine Medienart eingrenzbar
+- **Profile** — eigene Quellen, Konten, Hörstände und Downloads je Person;
+  Kinderprofile sind mit einem Code oder Face ID gesichert und spielen nur, was
+  die Eltern freigeben
+- **CarPlay** — Musik, Hörbücher, Podcasts und Radio, mit Kapiteln und Suche
+- **iPad** — im Querformat steht der Player neben der Bibliothek
+- **Laden** — Folgen, Hörbücher und Musik für unterwegs ohne Netz
 - **iCloud** — Podcast-Abos, Stand der Folgen und Lieblingssender auf allen
   eigenen Geräten
-- **Hörprotokoll** — gehörte Titel gehen an ListenBrainz und Last.fm, von jedem
-  Server
-- **Jetzt läuft** — Cover, Spulen, Lautstärke, Zufall und Wiederholen; bei
-  Hörbüchern und Podcasts einstellbare Sprünge zurück und vor
-- **Warteschlange** — ansehen, umsortieren, Titel „als Nächstes“ oder hinten
-  anstellen
-- **Laden** — Folgen, Hörbücher und Plex-Musik für unterwegs ohne Netz
-- **Profile** — eigene Hörstände je Person, auch mit Kinderprofil
-- **Widgets** — auf dem Home- und Sperrbildschirm mit Abspielen, Pause und
-  Weiter; Schalter im Kontrollzentrum
-- **Kurzbefehle und Siri** — Abspielen oder Pause, nächster Titel
+- **Hörprotokoll** — gehörte Titel gehen auf Wunsch an ListenBrainz und
+  Last.fm, von jedem Server
+- **Verlauf und Statistik** — was wann wie lange gehört wurde, auch auf
+  anderen Abspielern des Servers
+- **Widgets, Kurzbefehle und Siri** — Abspielen, Pause und Weiter auf Home-
+  und Sperrbildschirm und im Kontrollzentrum
 - Deutsch und Englisch, Hell und Dunkel, VoiceOver
 
 ## Installation
 
-Lausch Lounge ist in Entwicklung und noch nicht im App Store.
+**[Im App Store laden »](https://apps.apple.com/app/id6842652031)** — ab iOS
+und iPadOS 17, kostenlos.
 
 > Im Quelltext heißen die Xcode-Ziele noch **Lampion** und **LampionKit**,
-> der frühere Arbeitstitel der App.
+> der frühere Arbeitstitel der App. Auf Englisch heißt die App
+> **Listen Lounge**.
 
 Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 
-- **Plex** — Anmeldung über plex.tv
-- **Audiobookshelf** — Adresse des Servers und ein API-Schlüssel
-- **Navidrome und andere Subsonic-Server** — Adresse, Benutzername und Passwort
-- **Jellyfin** — Adresse, Benutzername und Passwort; gespeichert wird nur der
-  Schlüssel aus der Anmeldung
+- **Plex** — Anmeldung über plex.tv, auch als Nutzer:in eines Plex Home
+- **Audiobookshelf** — Adresse des Servers, dazu Benutzername und Passwort oder
+  ein API-Schlüssel
+- **Navidrome und andere Subsonic-Server** — Adresse, dazu Benutzername und
+  Passwort oder ein API-Schlüssel
+- **Jellyfin** — Adresse, dazu Benutzername und Passwort oder ein
+  API-Schlüssel
 - **Podcasts und Radio** — ohne Konto
 
 ## Welche Server passen
 
 | Gegenstück | Nötig | Zuletzt geprüft gegen |
 |------------|-------|-----------------------|
-| **Plex Media Server** | Musikbibliothek; Stimmungen und Klangweg brauchen die Musikanalyse | 1.43.6 |
-| **Audiobookshelf** | API-Schlüssel | 2.38 |
-| **iOS** | ab 18.0 | – |
+| **Plex Media Server** | Musik- oder Hörbuchbibliothek | 1.43.6 |
+| **Audiobookshelf** | Konto auf dem Server | 2.39.0 |
+| **Navidrome** | Subsonic-API ab 1.16.1 | 0.65.0 |
+| **Jellyfin** | Musik- oder Hörbuchbibliothek | – |
+| **iOS und iPadOS** | ab 17.0; Suche in CarPlay ab 27 | – |
 
 ## Versionen
 
@@ -117,12 +128,12 @@ cd LampionKit && swift test
 ```
 LauschLounge
 ├── Lampion/         — die App (SwiftUI): Musik, Hörbücher, Podcasts, Radio,
-│                      Player, Assistent, Einstellungen
+│                      Player, CarPlay, Einstellungen
 ├── LampionWidget/   — Widgets und Schalter fürs Kontrollzentrum
 ├── Shared/          — App Intents, von App und Widget genutzt
 ├── LampionKit/      — Anbindung an Plex, Subsonic, Jellyfin, Audiobookshelf,
-│                      Feeds, Radio und Claude; über 500 Tests, laufen bei
-│                      jedem Pull Request
+│                      Feeds und Radio; über 600 Tests, laufen bei jedem
+│                      Pull Request
 └── project.yml      — Projektbeschreibung für XcodeGen
 ```
 
@@ -147,10 +158,17 @@ Requests laufen durch Tests und einen Secret-Scan; siehe
 ## Datenschutz
 
 Lausch Lounge sammelt nichts. Keine Analyse, keine Werbung, keine fremden
-Bausteine. Die App spricht nur mit den Quellen, die du verbindest, mit dem
-Senderverzeichnis radio-browser.info und mit dem Podcast-Verzeichnis von Apple
-für die Suche. Zugänge liegen im Schlüsselbund des Geräts, Passwörter werden
-nicht gespeichert.
+Bausteine, kein Server des Entwicklers. Die App spricht mit den Quellen, die du
+verbindest, mit den Feeds deiner Podcasts, dem Podcast-Verzeichnis von Apple
+für die Suche und dem Senderverzeichnis radio-browser.info. Nur wenn du es
+einschaltest, fragt sie Songtexte bei LRCLIB an und meldet Gehörtes an
+ListenBrainz oder Last.fm. Zugänge liegen im Schlüsselbund des Geräts,
+Passwörter werden nicht gespeichert.
+
+Die vollständige Erklärung steht unter
+[simonluthe.de/apps/lauschlounge/datenschutz](https://simonluthe.de/apps/lauschlounge/datenschutz/),
+die Nachweise für Bilder und Dienste unter
+[simonluthe.de/apps/lauschlounge/lizenzen](https://simonluthe.de/apps/lauschlounge/lizenzen/).
 
 ## Lizenz
 
