@@ -1,0 +1,567 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		28FC540169782DB4957DE395 /* LauschLoungeKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE8DF3CCA9BA88B602C7BFC0 /* LauschLoungeKit */; };
+		7D87BF99E3535A765D5900DB /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C9F932620DC7732258DECC7 /* WidgetKit.framework */; };
+		87CA3DCDCC2AD557F2B9DB44 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DC541CDFCCBA43C71D1B4A42 /* SwiftUI.framework */; };
+		C44074102CC366EDE961F15C /* LauschLoungeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C202A12D93D341ED7A67DA00 /* LauschLoungeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D6635A09FA9A4FB4347706C0 /* LauschLoungeKit in Frameworks */ = {isa = PBXBuildFile; productRef = 21ED82F26B6E83EBA961CADA /* LauschLoungeKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2172E5BA71A84365099ABA3E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B57A401E50B76B5F2BEF2E34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2210C0DC204CED60EE6B10F2;
+			remoteInfo = LauschLoungeWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EA407365E9217D286D3C3E6A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C44074102CC366EDE961F15C /* LauschLoungeWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4C9F932620DC7732258DECC7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		999AC1F9D2285BA9A4AF286C /* LauschLounge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LauschLounge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C202A12D93D341ED7A67DA00 /* LauschLoungeWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LauschLoungeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CED6C7017A9A55AC622E41A4 /* LauschLoungeKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LauschLoungeKit; path = LauschLoungeKit; sourceTree = SOURCE_ROOT; };
+		DC541CDFCCBA43C71D1B4A42 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		562E2A4895DC96426C184756 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				LauschLoungeWidget.entitlements,
+			);
+			target = 2210C0DC204CED60EE6B10F2 /* LauschLoungeWidget */;
+		};
+		861CF719667961C031FF6B3B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Info.plist,
+				Resources/LauschLounge.entitlements,
+			);
+			target = 9A739F8FDDF5DAAF44558C2C /* LauschLounge */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4B655E40C7A3CF76B961A6DA /* LauschLounge */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				861CF719667961C031FF6B3B /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = LauschLounge;
+			sourceTree = "<group>";
+		};
+		61583566995C405E5DC55778 /* LauschLoungeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				562E2A4895DC96426C184756 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = LauschLoungeWidget;
+			sourceTree = "<group>";
+		};
+		D07522A34F7DBBFA857E2D74 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		63A4092D15AA13CF14BCD3BB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28FC540169782DB4957DE395 /* LauschLoungeKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C4FEC1AED75F90EC3C5A17C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D6635A09FA9A4FB4347706C0 /* LauschLoungeKit in Frameworks */,
+				7D87BF99E3535A765D5900DB /* WidgetKit.framework in Frameworks */,
+				87CA3DCDCC2AD557F2B9DB44 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0FCBF2275E4B02676D000C03 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				CED6C7017A9A55AC622E41A4 /* LauschLoungeKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		CDBF77FB4F9FE117B3770191 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				999AC1F9D2285BA9A4AF286C /* LauschLounge.app */,
+				C202A12D93D341ED7A67DA00 /* LauschLoungeWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E4E0B0D1740580D938119327 = {
+			isa = PBXGroup;
+			children = (
+				4B655E40C7A3CF76B961A6DA /* LauschLounge */,
+				61583566995C405E5DC55778 /* LauschLoungeWidget */,
+				0FCBF2275E4B02676D000C03 /* Packages */,
+				D07522A34F7DBBFA857E2D74 /* Shared */,
+				F8BCDC090E03471091E5CFEA /* Frameworks */,
+				CDBF77FB4F9FE117B3770191 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F8BCDC090E03471091E5CFEA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				DC541CDFCCBA43C71D1B4A42 /* SwiftUI.framework */,
+				4C9F932620DC7732258DECC7 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2210C0DC204CED60EE6B10F2 /* LauschLoungeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44076BFDD9344E37ACDEF2CD /* Build configuration list for PBXNativeTarget "LauschLoungeWidget" */;
+			buildPhases = (
+				0ADAE669BDAD085F0085F220 /* Sources */,
+				19E3A2AB90E9347D675B2350 /* Resources */,
+				8C4FEC1AED75F90EC3C5A17C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				61583566995C405E5DC55778 /* LauschLoungeWidget */,
+				D07522A34F7DBBFA857E2D74 /* Shared */,
+			);
+			name = LauschLoungeWidget;
+			packageProductDependencies = (
+				21ED82F26B6E83EBA961CADA /* LauschLoungeKit */,
+			);
+			productName = LauschLoungeWidget;
+			productReference = C202A12D93D341ED7A67DA00 /* LauschLoungeWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9A739F8FDDF5DAAF44558C2C /* LauschLounge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5DF334A86CD16C376DE768AC /* Build configuration list for PBXNativeTarget "LauschLounge" */;
+			buildPhases = (
+				05E8E89154B07D20DE3CEB4F /* Sources */,
+				2AD62A9B70F948251B8F23EF /* Resources */,
+				63A4092D15AA13CF14BCD3BB /* Frameworks */,
+				EA407365E9217D286D3C3E6A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3E9D865E7D34247200E004DF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4B655E40C7A3CF76B961A6DA /* LauschLounge */,
+				D07522A34F7DBBFA857E2D74 /* Shared */,
+			);
+			name = LauschLounge;
+			packageProductDependencies = (
+				DE8DF3CCA9BA88B602C7BFC0 /* LauschLoungeKit */,
+			);
+			productName = LauschLounge;
+			productReference = 999AC1F9D2285BA9A4AF286C /* LauschLounge.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B57A401E50B76B5F2BEF2E34 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2210C0DC204CED60EE6B10F2 = {
+						DevelopmentTeam = J459G9CJT5;
+						ProvisioningStyle = Automatic;
+					};
+					9A739F8FDDF5DAAF44558C2C = {
+						DevelopmentTeam = J459G9CJT5;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 31959F712980073A0F25D75B /* Build configuration list for PBXProject "LauschLounge" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				de,
+				en,
+			);
+			mainGroup = E4E0B0D1740580D938119327;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1C3D2AB80EAE305A3F47DAB3 /* XCLocalSwiftPackageReference "LauschLoungeKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CDBF77FB4F9FE117B3770191 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9A739F8FDDF5DAAF44558C2C /* LauschLounge */,
+				2210C0DC204CED60EE6B10F2 /* LauschLoungeWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		19E3A2AB90E9347D675B2350 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2AD62A9B70F948251B8F23EF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		05E8E89154B07D20DE3CEB4F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0ADAE669BDAD085F0085F220 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3E9D865E7D34247200E004DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2210C0DC204CED60EE6B10F2 /* LauschLoungeWidget */;
+			targetProxy = 2172E5BA71A84365099ABA3E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A781B42D71AE41FE8AEB75D6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LauschLounge/Resources/LauschLounge.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LauschLounge/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.godsapp.lampion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B527BE350C61CBCB6FA13B23 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = J459G9CJT5;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C136F24D41EE140137DB9613 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = J459G9CJT5;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C6CC3E43DC6369F5970A1785 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LauschLoungeWidget/LauschLoungeWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LauschLoungeWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.godsapp.lampion.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D49C549EBCB345779F665FB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LauschLoungeWidget/LauschLoungeWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LauschLoungeWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.godsapp.lampion.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E33A6D444C8D94DC17BFF645 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LauschLounge/Resources/LauschLounge.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LauschLounge/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.godsapp.lampion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		31959F712980073A0F25D75B /* Build configuration list for PBXProject "LauschLounge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C136F24D41EE140137DB9613 /* Debug */,
+				B527BE350C61CBCB6FA13B23 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		44076BFDD9344E37ACDEF2CD /* Build configuration list for PBXNativeTarget "LauschLoungeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6CC3E43DC6369F5970A1785 /* Debug */,
+				D49C549EBCB345779F665FB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5DF334A86CD16C376DE768AC /* Build configuration list for PBXNativeTarget "LauschLounge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E33A6D444C8D94DC17BFF645 /* Debug */,
+				A781B42D71AE41FE8AEB75D6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1C3D2AB80EAE305A3F47DAB3 /* XCLocalSwiftPackageReference "LauschLoungeKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LauschLoungeKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		21ED82F26B6E83EBA961CADA /* LauschLoungeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LauschLoungeKit;
+		};
+		DE8DF3CCA9BA88B602C7BFC0 /* LauschLoungeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LauschLoungeKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B57A401E50B76B5F2BEF2E34 /* Project object */;
+}

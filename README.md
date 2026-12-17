@@ -71,9 +71,9 @@ auf dem Gerät, AirPlay trägt den Ton an jeden Lautsprecher, CarPlay ins Auto.
 **[Im App Store laden »](https://apps.apple.com/app/id6842652031)** — ab iOS
 und iPadOS 17, kostenlos.
 
-> Im Quelltext heißen die Xcode-Ziele noch **Lampion** und **LampionKit**,
-> der frühere Arbeitstitel der App. Auf Englisch heißt die App
-> **Listen Lounge**.
+> Auf Englisch heißt die App **Listen Lounge**. Interne Kennungen wie die
+> Bundle-ID `de.godsapp.lampion` tragen noch den früheren Arbeitstitel; sie
+> bleiben, damit Updates Einstellungen, Zugänge und Downloads behalten.
 
 Jede Quelle ist freiwillig; Tabs erscheinen nur für verbundene Quellen.
 
@@ -110,7 +110,7 @@ Version zusammen.
 git clone https://github.com/Revisor01/LauschLounge.git
 cd LauschLounge
 xcodegen generate
-open Lampion.xcodeproj
+open LauschLounge.xcodeproj
 ```
 
 Xcode 26 oder neuer und [XcodeGen](https://github.com/yonaskolb/XcodeGen), Ziel
@@ -120,18 +120,18 @@ auf Gerät oder Simulator starten. Die App kommt ohne fremde Bibliotheken aus.
 Die Logik lässt sich ohne Simulator prüfen:
 
 ```bash
-cd LampionKit && swift test
+cd LauschLoungeKit && swift test
 ```
 
 ## Aufbau
 
 ```
 LauschLounge
-├── Lampion/         — die App (SwiftUI): Musik, Hörbücher, Podcasts, Radio,
+├── LauschLounge/         — die App (SwiftUI): Musik, Hörbücher, Podcasts, Radio,
 │                      Player, CarPlay, Einstellungen
-├── LampionWidget/   — Widgets und Schalter fürs Kontrollzentrum
+├── LauschLoungeWidget/   — Widgets und Schalter fürs Kontrollzentrum
 ├── Shared/          — App Intents, von App und Widget genutzt
-├── LampionKit/      — Anbindung an Plex, Subsonic, Jellyfin, Audiobookshelf,
+├── LauschLoungeKit/      — Anbindung an Plex, Subsonic, Jellyfin, Audiobookshelf,
 │                      Feeds und Radio; über 600 Tests, laufen bei jedem
 │                      Pull Request
 └── project.yml      — Projektbeschreibung für XcodeGen
