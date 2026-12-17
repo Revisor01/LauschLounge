@@ -15,6 +15,14 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// Templates CarPlay lets an audio app stack, the tabs included.
     private let depth = 5
     private var search: CarPlaySearch?
+    private var playerRow: PlayerRow?
+
+    /// What the buttons below the player depend on, so they are set anew only when it changes.
+    private struct PlayerRow: Equatable {
+        let chapters: Bool
+        let speed: Double?
+    }
+
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
@@ -253,17 +261,59 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
-    /// The button beside the title opens the chapters, or what comes next where there are none.
-    private func updateListButton() {
+    /// The list button opens the chapters, or what comes next where there are none; the row below follows what plays.
+    private func updatePlayerButtons() {
         guard interface != nil else { return }
-        let (chapters, next) = withObservationTracking {
-            (!model.currentChapters.isEmpty, !model.player.upNext.isEmpty)
+        let (chapters, next, speed) = withObservationTracking {
+            (!model.currentChapters.isEmpty, !model.player.upNext.isEmpty, model.player.isSpokenWord ? model.playbackSpeed : nil)
         } onChange: { [weak self] in
-            Task { @MainActor in self?.updateListButton() }
+            Task { @MainActor in self?.updatePlayerButtons() }
         }
         let template = CPNowPlayingTemplate.shared
         template.upNextTitle = chapters ? String(localized: "Chapters") : String(localized: "Up Next")
         template.isUpNextButtonEnabled = chapters || next
+        let row = PlayerRow(chapters: chapters, speed: speed)
+        guard row != playerRow else { return }
+        playerRow = row
+        var buttons: [CPNowPlayingButton] = []
+        if let speed { buttons = [speedButton(speed)] }
+        if chapters { buttons = [chapterButton(forward: false)] + buttons + [chapterButton(forward: true)] }
+        template.updateNowPlayingButtons(buttons)
+    }
+
+    private func chapterButton(forward: Bool) -> CPNowPlayingButton {
+        let image = UIImage(systemName: forward ? "forward.end.fill" : "backward.end.fill") ?? UIImage()
+        return CPNowPlayingImageButton(image: image) { [weak self] _ in
+            guard let self, let target = self.model.currentChapters.jump(from: self.model.position, forward: forward) else { return }
+            self.model.seek(to: target)
+        }
+    }
+
+    /// Drawn here, because the system's own speed button reads 0× while paused; each press moves to the next step.
+    private func speedButton(_ speed: Double) -> CPNowPlayingButton {
+        let text = speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+        return CPNowPlayingImageButton(image: Self.image(of: text)) { [weak self] _ in
+            guard let self else { return }
+            let choices = AppModel.speedChoices
+            let current = choices.firstIndex { abs($0 - self.model.playbackSpeed) < 0.01 } ?? choices.firstIndex(of: 1) ?? 0
+            self.model.setPlaybackSpeed(choices[(current + 1) % choices.count])
+        }
+    }
+
+    private static func image(of text: String) -> UIImage {
+        let size = CPNowPlayingButtonMaximumImageSize
+        var points = size.height * 0.6
+        var drawn = NSAttributedString()
+        // Verkleinert, bis auch „1,75×“ hineinpasst.
+        repeat {
+            drawn = NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: points, weight: .semibold)])
+            points -= 1
+        } while drawn.size().width > size.width && points > 6
+        let room = drawn.size()
+        let image = UIGraphicsImageRenderer(size: size).image { _ in
+            drawn.draw(at: CGPoint(x: (size.width - room.width) / 2, y: (size.height - room.height) / 2))
+        }
+        return image.withRenderingMode(.alwaysTemplate)
     }
 
     func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
@@ -289,19 +339,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
-    /// Spoken word wants its speed at hand in the car too; each press moves to the next step.
     private func configureNowPlaying() {
         let template = CPNowPlayingTemplate.shared
         template.add(self)
-        updateListButton()
         template.isAlbumArtistButtonEnabled = false
-        let rate = CPNowPlayingPlaybackRateButton { [weak self] _ in
-            guard let self else { return }
-            let choices = AppModel.speedChoices
-            let current = choices.firstIndex { abs($0 - self.model.playbackSpeed) < 0.01 } ?? choices.firstIndex(of: 1) ?? 0
-            self.model.setPlaybackSpeed(choices[(current + 1) % choices.count])
-        }
-        template.updateNowPlayingButtons([rate])
+        playerRow = nil
+        updatePlayerButtons()
     }
 }
 
