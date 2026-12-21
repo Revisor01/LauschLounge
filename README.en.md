@@ -52,7 +52,8 @@ AirPlay carries the sound to any speaker, CarPlay into the car.
 - **Profiles** — own sources, accounts, progress and downloads for each person;
   children's profiles are locked with a code or Face ID and only play what
   parents allow
-- **CarPlay** — music, audiobooks, podcasts and radio, with chapters and search
+- **CarPlay** — music, audiobooks, podcasts and radio, with chapters, search and
+  profile switching
 - **iPad** — in landscape the player sits next to the library
 - **Downloads** — episodes, audiobooks and music for listening offline
 - **iCloud** — podcast subscriptions, episode progress and favorite stations on

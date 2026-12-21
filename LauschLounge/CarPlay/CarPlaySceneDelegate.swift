@@ -15,6 +15,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// Templates CarPlay lets an audio app stack, the tabs included.
     private let depth = 5
     private var search: CarPlaySearch?
+    /// The profile the tabs were built for; another one, switched in the car or on the phone, builds them anew.
+    private var profileId: String?
+    private var profiles: ProfileRegistry?
     private var playerRow: PlayerRow?
 
     /// What the buttons below the player depend on, so they are set anew only when it changes.
@@ -27,13 +30,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
         configureNowPlaying()
-        buildRoot()
-        // The car may start before the phone ever opened these screens.
-        Task {
-            async let music: Void = model.music.loadHome()
-            async let books: Void = model.books.load()
-            _ = await (music, books)
-        }
+        showProfile()
     }
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController interfaceController: CPInterfaceController) {
@@ -46,8 +43,21 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     // MARK: Lists
 
+    private func showProfile() {
+        profileId = ProfileSession.shared.active.id
+        search = nil
+        buildRoot()
+        // The car may start, or switch profiles, before the phone ever opened these screens.
+        Task {
+            async let music: Void = model.music.loadHome()
+            async let books: Void = model.books.load()
+            _ = await (music, books)
+        }
+    }
+
     private func buildRoot() {
         tabs = CarPlayTab.allCases.filter(\.isShown)
+        profiles = ProfileSession.shared.registry
         shown = [:]
         lists = Dictionary(uniqueKeysWithValues: tabs.map { ($0, makeList($0)) })
         let root = CPTabBarTemplate(templates: tabs.compactMap { lists[$0] })
@@ -58,6 +68,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func makeList(_ tab: CarPlayTab) -> CPListTemplate {
         let list = CPListTemplate(title: tab.title, sections: [])
         list.tabTitle = tab.title
+        if let profiles, profiles.offersCarSwitch {
+            list.leadingNavigationBarButtons = [CPBarButton(title: profiles.active.title) { [weak self] _ in self?.showProfiles() }]
+        }
         list.tabImage = UIImage(systemName: tab.symbol)
         list.emptyViewTitleVariants = [String(localized: "Nothing here yet")]
         return list
@@ -67,12 +80,13 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func refresh() {
         guard interface != nil else { return }
         let contents = withObservationTracking {
-            (CarPlayTab.allCases.filter(\.isShown), tabs.map { ($0, content(for: $0)) })
+            (ProfileSession.shared.registry, CarPlayTab.allCases.filter(\.isShown), tabs.map { ($0, content(for: $0)) })
         } onChange: { [weak self] in
             Task { @MainActor in self?.refresh() }
         }
-        guard contents.0 == tabs else { return buildRoot() }
-        for (tab, groups) in contents.1 {
+        guard contents.0.activeId == profileId else { return showProfile() }
+        guard contents.0 == profiles, contents.1 == tabs else { return buildRoot() }
+        for (tab, groups) in contents.2 {
             let uris = groups.map { $0.items.map(\.uri) }
             guard shown[tab] != uris, let list = lists[tab] else { continue }
             shown[tab] = uris
@@ -207,6 +221,29 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
         self.search = search
         interface?.pushTemplate(search.template, animated: true, completion: nil)
+    }
+
+    // MARK: Profiles
+
+    private func showProfiles() {
+        guard let interface, interface.templates.count < depth else { return }
+        let rows = ProfileSession.shared.registry.carChoices.map { choice in
+            let detail: String? = switch choice.state {
+            case .current: String(localized: "Current Profile")
+            case .locked: String(localized: "Protected")
+            case .open: choice.profile.isChild ? String(localized: "Child's Profile") : nil
+            }
+            let line = CPListItem(text: choice.profile.title, detailText: detail, image: UIImage(systemName: choice.profile.symbol))
+            line.isEnabled = choice.state != .locked
+            line.handler = { [weak self] _, completion in
+                let switched = choice.state == .open && ProfileSession.shared.activateInCar(choice.profile.id)
+                // A switch builds the tabs anew; otherwise back to where the list was opened.
+                if !switched { self?.interface?.popTemplate(animated: true, completion: nil) }
+                completion()
+            }
+            return line
+        }
+        interface.pushTemplate(CPListTemplate(title: String(localized: "Profiles"), sections: [CPListSection(items: rows)]), animated: true, completion: nil)
     }
 
     // MARK: Books

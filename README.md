@@ -53,7 +53,8 @@ auf dem Gerät, AirPlay trägt den Ton an jeden Lautsprecher, CarPlay ins Auto.
 - **Profile** — eigene Quellen, Konten, Hörstände und Downloads je Person;
   Kinderprofile sind mit einem Code oder Face ID gesichert und spielen nur, was
   die Eltern freigeben
-- **CarPlay** — Musik, Hörbücher, Podcasts und Radio, mit Kapiteln und Suche
+- **CarPlay** — Musik, Hörbücher, Podcasts und Radio, mit Kapiteln, Suche und
+  Profilwechsel
 - **iPad** — im Querformat steht der Player neben der Bibliothek
 - **Laden** — Folgen, Hörbücher und Musik für unterwegs ohne Netz
 - **iCloud** — Podcast-Abos, Stand der Folgen und Lieblingssender auf allen

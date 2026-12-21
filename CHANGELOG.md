@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- In CarPlay lässt sich das Profil wechseln; aus einem Kinderprofil heraus bleiben die anderen Profile dort gesperrt.
+
 ### Sonstiges
 
 - Ordner, Ziele und Module im Quelltext tragen jetzt den Namen der App statt des früheren Arbeitstitels.
