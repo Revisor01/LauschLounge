@@ -51,6 +51,23 @@
           }
         }
       }
+    },
+    "NSSiriUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lausch Lounge spielt aus deiner eigenen Bibliothek, was du dir von Siri wünschst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen Lounge plays what you ask Siri for from your own library."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

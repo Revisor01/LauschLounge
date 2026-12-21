@@ -64,7 +64,8 @@ auf dem Gerät, AirPlay trägt den Ton an jeden Lautsprecher, CarPlay ins Auto.
 - **Verlauf und Statistik** — was wann wie lange gehört wurde, auch auf
   anderen Abspielern des Servers
 - **Widgets, Kurzbefehle und Siri** — Abspielen, Pause und Weiter auf Home-
-  und Sperrbildschirm und im Kontrollzentrum
+  und Sperrbildschirm und im Kontrollzentrum; Siri spielt auf Zuruf Hörbücher,
+  Musik, Podcasts und Sender aus der eigenen Bibliothek
 - Deutsch und Englisch, Hell und Dunkel, VoiceOver
 
 ## Installation
