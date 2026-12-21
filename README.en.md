@@ -63,7 +63,8 @@ AirPlay carries the sound to any speaker, CarPlay into the car.
 - **History and statistics** — what you heard, when and for how long, including
   other players of your server
 - **Widgets, Shortcuts and Siri** — play, pause and next on the home and lock
-  screen and in Control Center
+  screen and in Control Center; ask Siri for an audiobook, music, a podcast or a
+  station from your own library
 - German and English, light and dark, VoiceOver
 
 ## Installation

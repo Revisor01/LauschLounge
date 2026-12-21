@@ -66,7 +66,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func makeList(_ tab: CarPlayTab) -> CPListTemplate {
-        let list = CPListTemplate(title: tab.title, sections: [])
+        // Siri finds by voice what the keyboard, which many cars turn off while driving, cannot.
+        let siri = CPAssistantCellConfiguration(position: .top, visibility: .always, assistantAction: .playMedia)
+        let list = CPListTemplate(title: tab.title, sections: [], assistantCellConfiguration: siri)
         list.tabTitle = tab.title
         if let profiles, profiles.offersCarSwitch {
             list.leadingNavigationBarButtons = [CPBarButton(title: profiles.active.title) { [weak self] _ in self?.showProfiles() }]
