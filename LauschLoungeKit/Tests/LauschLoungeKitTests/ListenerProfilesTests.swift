@@ -45,6 +45,39 @@ struct ListenerProfilesTests {
         #expect(registry.needsUnlock(toActivate: "k1") == false)
     }
 
+    @Test func theCarNeverLeavesAChildsProfile() {
+        var registry = ProfileRegistry()
+        registry.add(named: "Kinder", isChild: true, id: "k1")
+        registry.add(named: "Anna", isChild: false, id: "p1")
+        registry.activate("k1")
+        // Im Auto lässt sich weder Code noch Face ID fragen: alle anderen Profile bleiben zu.
+        #expect(registry.carChoices.map(\.state) == [.locked, .current, .locked])
+        #expect(registry.activateInCar("main") == false)
+        #expect(registry.activateInCar("p1") == false)
+        #expect(registry.active.id == "k1")
+    }
+
+    @Test func theCarSwitchesFreelyOutsideAChildsProfile() {
+        var registry = ProfileRegistry()
+        registry.add(named: "Kinder", isChild: true, id: "k1")
+        registry.add(named: "Anna", isChild: false, id: "p1")
+        #expect(registry.carChoices.map(\.state) == [.current, .open, .open])
+        #expect(registry.activateInCar("p1") == true)
+        #expect(registry.active.id == "p1")
+        // Ins Kinderprofil geht es auch im Auto, denn dort wird nichts geöffnet.
+        #expect(registry.activateInCar("k1") == true)
+        #expect(registry.active.id == "k1")
+    }
+
+    @Test func theCarOffersProfilesOnlyWhenThereAreSeveral() {
+        var registry = ProfileRegistry()
+        #expect(registry.offersCarSwitch == false)
+        #expect(registry.activateInCar("main") == false)
+        #expect(registry.activateInCar("gibt-es-nicht") == false)
+        registry.add(named: "Anna", isChild: false, id: "p1")
+        #expect(registry.offersCarSwitch == true)
+    }
+
     @Test func withoutDeviceCodeNobodyIsLockedIn() {
         // Ohne Gerätecode kann iOS niemanden prüfen; das Kinderprofil darf dann keine Falle sein.
         #expect(ProfileRegistry.ownerCheck(available: false, passcodeSet: false) == .skip)
