@@ -71,12 +71,25 @@ final class ProfileSession {
         if registry.needsUnlock(toActivate: id), !model.parentUnlocked {
             guard await Self.ownerConfirms(String(localized: "Leave the children's profile")) else { return false }
         }
+        switchTo(id)
+        return true
+    }
+
+    /// The car cannot ask for the parents' code, so it switches only where none is needed.
+    @discardableResult
+    func activateInCar(_ id: String) -> Bool {
+        var trial = registry
+        guard trial.activateInCar(id) else { return false }
+        switchTo(id)
+        return true
+    }
+
+    private func switchTo(_ id: String) {
         model.shutDown()
         registry.activate(id)
         save()
         ActiveProfile.set(id)
         model = AppModel(profile: registry.active)
-        return true
     }
 
     @discardableResult

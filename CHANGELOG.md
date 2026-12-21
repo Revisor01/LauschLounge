@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- In CarPlay lässt sich das Profil wechseln; aus einem Kinderprofil heraus bleiben die anderen Profile dort gesperrt.
+
 ### Geändert
 
 - Ein einzeln gestartetes Hörbuch spielt danach die noch nicht gehörten Bände seiner Reihe ab; der Schalter dafür heißt jetzt „Automatisch weiterspielen“.

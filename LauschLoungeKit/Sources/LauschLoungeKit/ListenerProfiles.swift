@@ -77,6 +77,32 @@ public struct ProfileRegistry: Codable, Sendable, Equatable {
     public func needsUnlock(toActivate id: String) -> Bool {
         active.isChild && id != activeId
     }
+
+    public var offersCarSwitch: Bool { profiles.count > 1 }
+
+    /// Every profile as the car lists it; the car cannot ask for the parents' code, so a child's profile stays shut there.
+    public var carChoices: [CarProfileChoice] {
+        profiles.map { profile in
+            let state: CarProfileChoice.State = profile.id == activeId ? .current : needsUnlock(toActivate: profile.id) ? .locked : .open
+            return CarProfileChoice(profile: profile, state: state)
+        }
+    }
+
+    /// Switches only where no unlock is needed; false leaves the profile as it was.
+    @discardableResult
+    public mutating func activateInCar(_ id: String) -> Bool {
+        guard carChoices.first(where: { $0.profile.id == id })?.state == .open else { return false }
+        activate(id)
+        return true
+    }
+}
+
+/// A profile in the car's list, with whether it can be chosen there.
+public struct CarProfileChoice: Sendable, Equatable {
+    public enum State: Sendable, Equatable { case current, open, locked }
+
+    public let profile: ListenerProfile
+    public let state: State
 }
 
 /// Where a profile keeps its settings, accounts and files; the owner's stay where they always were.
