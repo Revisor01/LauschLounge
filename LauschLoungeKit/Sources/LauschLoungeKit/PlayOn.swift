@@ -14,4 +14,10 @@ public enum PlayOn {
         }
         return result
     }
+
+    /// Die Bände nach einem Buch in seiner Reihe; ein Buch ohne Reihe spielt für sich.
+    public static func following(_ book: MediaItem, in series: [AudiobookSeries], isFinished: (MediaItem) -> Bool) -> [MediaItem] {
+        guard let own = series.first(where: { $0.books.contains { $0.uri == book.uri } }) else { return [] }
+        return following(book, in: own.books, isFinished: isFinished)
+    }
 }

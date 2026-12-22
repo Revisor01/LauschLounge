@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ## [Unreleased]
 
+### Geändert
+
+- Ein einzeln gestartetes Hörbuch spielt danach die noch nicht gehörten Bände seiner Reihe ab; der Schalter dafür heißt jetzt „Automatisch weiterspielen“.
+
 ### Behoben
 
 - Hörbücher und Folgen, deren Stream kurz vor Schluss abreißt, bleiben nicht mehr am Ende stehen: sie gelten als gehört, und das Nächste in der Warteschlange startet.

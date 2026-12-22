@@ -390,10 +390,13 @@ final class AppModel {
         play([item] + followers, startingAt: item, collection: collection, option: option)
     }
 
-    /// The episodes after this one as its show lists them, heard ones left out; a book plays alone, a series only on purpose.
+    /// The episodes after this one as its show lists them, or the volumes after a book in its series; heard ones left out.
     private func playOn(after item: MediaItem) -> [MediaItem] {
-        guard defaults.object(forKey: PlayOn.key) as? Bool ?? true,
-              item.mediaType == .podcastEpisode, item.provider == LocalFeed.provider else { return [] }
+        guard defaults.object(forKey: PlayOn.key) as? Bool ?? true else { return [] }
+        if item.mediaType == .audiobook {
+            return PlayOn.following(item, in: books.series) { listeningState(of: $0).isFinished }
+        }
+        guard item.mediaType == .podcastEpisode, item.provider == LocalFeed.provider else { return [] }
         let podcast = feeds.podcast(of: item)
         let episodes = feeds.episodes(of: podcast)
         let list = settings(of: podcast).oldestFirst == true ? episodes.reversed() : episodes
