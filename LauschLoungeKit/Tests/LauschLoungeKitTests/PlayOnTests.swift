@@ -30,4 +30,16 @@ struct PlayOnTests {
         #expect(followers.count == PlayOn.limit)
         #expect(followers.first?.itemId == "1")
     }
+
+    @Test func aBookIsFollowedByTheUnheardVolumesOfItsSeries() {
+        let books = ["b1", "b2", "b3", "b4"].map(item)
+        let series = [AudiobookSeries(id: "x", name: "Andere", books: [item("z")]), AudiobookSeries(id: "s", name: "Reihe", books: books)]
+        #expect(PlayOn.following(item("b1"), in: series, isFinished: { $0.itemId == "b3" }).map(\.itemId) == ["b2", "b4"])
+    }
+
+    @Test func aBookWithoutSeriesPlaysAlone() {
+        let series = [AudiobookSeries(id: "s", name: "Reihe", books: ["b1", "b2"].map(item))]
+        #expect(PlayOn.following(item("solo"), in: series, isFinished: { _ in false }).isEmpty)
+        #expect(PlayOn.following(item("b2"), in: series, isFinished: { _ in false }).isEmpty)
+    }
 }

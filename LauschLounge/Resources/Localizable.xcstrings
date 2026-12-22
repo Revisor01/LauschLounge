@@ -704,12 +704,12 @@
         }
       }
     },
-    "A started episode is followed by the next ones of its show, in the order of its list. Episodes heard to the end are left out. A book plays on its own; a whole series plays from its page with “Play Series”.": {
+    "A started episode is followed by the next ones of its show, in the order of its list; a book by the next volumes of its series. Whatever was heard to the end is left out.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach einer Folge kommen die nächsten derselben Sendung, in der Reihenfolge ihrer Liste. Zu Ende gehörte werden übersprungen. Ein Buch spielt für sich; eine ganze Reihe startest du auf ihrer Seite mit „Reihe abspielen“."
+            "value": "Nach einer Folge kommen die nächsten derselben Sendung, in der Reihenfolge ihrer Liste; nach einem Buch die nächsten Bände seiner Reihe. Zu Ende Gehörtes wird übersprungen."
           }
         }
       }
@@ -4169,7 +4169,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nächste Folge abspielen"
+            "value": "Automatisch weiterspielen"
           }
         }
       }
