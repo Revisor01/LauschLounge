@@ -110,6 +110,7 @@ final class PhonePlayer {
     /// Where the current entry was reported as heard, so it counts once and a later report does not undo it.
     @ObservationIgnored private var heardAt: Double?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var endCheck: Task<Void, Never>?
     @ObservationIgnored private var unshuffled: [Entry] = []
     @ObservationIgnored private var parts: [PlaybackSource.Part] = []
     @ObservationIgnored private var timeline = PartTimeline(starts: [0])
@@ -234,6 +235,7 @@ final class PhonePlayer {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     self.recorder.note(.stalled, "ran out of data at \(Int(self.position)) s, loaded to \(self.buffered.map { "\(Int($0)) s" } ?? "nothing")")
+                    self.ranDry(id)
                 }
             },
             center.addObserver(forName: AVPlayerItem.newErrorLogEntryNotification, object: item, queue: .main) { [weak self] note in
@@ -252,6 +254,23 @@ final class PhonePlayer {
                 self?.recorder.note(.failed, "file could not open: \(error)")
                 self?.failed(id, message, servicesReset: reset)
             }
+        }
+    }
+
+    /// Manche Dateien sind kürzer als ihre angegebene Länge; der Player wartet dann am Ende für immer, statt es zu melden.
+    private func ranDry(_ id: ObjectIdentifier) {
+        let start = timeline.absolute(part: part, offset: 0)
+        let end = part + 1 < parts.count ? timeline.starts[part + 1] : duration
+        guard id == playing, !isLive, StreamEnd.isNear(position: position, start: start, end: end) else { return }
+        let at = position
+        endCheck?.cancel()
+        endCheck = Task { [weak self] in
+            try? await Task.sleep(for: StreamEnd.patience)
+            guard let self, !Task.isCancelled, id == self.playing, self.isPlaying, abs(self.position - at) < 1,
+                  self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate else { return }
+            self.recorder.note(.ended, "stream ran dry at \(Int(at)) s, taken as the end")
+            self.player.pause()
+            self.ended()
         }
     }
 
@@ -751,6 +770,7 @@ final class PhonePlayer {
     private func unload() {
         player.pause()
         player.removeAllItems()
+        endCheck?.cancel()
         upcoming = nil
         playing = nil
         rangesObservation = nil
