@@ -319,3 +319,11 @@ public enum MarkedHeard: Equatable, Sendable {
         return isPlaying ? .keepPlaying : .clear
     }
 }
+
+/// Was am Ende der Reihe im Player bleibt.
+public enum QueueEnd {
+    /// Gehörtes ist erledigt; Musik bleibt liegen, weil ähnliche Titel noch nachkommen können.
+    public static func clearsPlayer(after type: MediaType) -> Bool {
+        type == .audiobook || type == .podcastEpisode
+    }
+}

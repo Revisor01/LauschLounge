@@ -863,6 +863,12 @@ final class PhonePlayer {
         report(finished: true)
         if repeatMode == .one, let entry { return load(entry, from: 0) }
         if hasNext { return next() }
+        if let entry, QueueEnd.clearsPlayer(after: entry.item.mediaType) {
+            stop()
+            // Mit aktiver Audiositzung kann der Sperrbildschirm den leeren Player weiter zeigen.
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            return
+        }
         isPlaying = false
         if let duration { position = duration }
         onChange?()
