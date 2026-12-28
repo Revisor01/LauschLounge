@@ -1824,6 +1824,16 @@
         }
       }
     },
+    "Current Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelles Profil"
+          }
+        }
+      }
+    },
     "Day": {
       "localizations": {
         "de": {
@@ -4530,6 +4540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortschritt"
+          }
+        }
+      }
+    },
+    "Protected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschützt"
           }
         }
       }

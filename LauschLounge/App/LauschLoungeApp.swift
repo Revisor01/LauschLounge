@@ -1,10 +1,12 @@
 import SwiftUI
+import Intents
 import UserNotifications
 import LauschLoungeKit
 
 /// Entry point of Lausch Lounge.
 @main
 struct LauschLoungeApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var session = ProfileSession.shared
     @Environment(\.scenePhase) private var scenePhase
 
@@ -27,6 +29,10 @@ struct LauschLoungeApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             session.model.scenePhaseChanged(phase)
+            // Asked while the app is open, because a request from the car must not wait for the phone.
+            if phase == .active, session.model.isSetUp, INPreferences.siriAuthorizationStatus() == .notDetermined {
+                INPreferences.requestSiriAuthorization { _ in }
+            }
         }
         // Kehrt dies zurück, friert das System die App ein; also erst, wenn die fertigen Dateien abgelegt sind.
         .backgroundTask(.urlSession(DownloadManager.sessionIdentifier)) { await AppModel.shared.downloads.backgroundEventsHandled() }
