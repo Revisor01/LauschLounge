@@ -187,6 +187,7 @@ final class AppModel {
     @ObservationIgnored private let queueStore = DiskCache(directory: ActiveProfile.support.appending(path: "Player", directoryHint: .isDirectory))
     private static let queueKey = "queue"
     @ObservationIgnored private var wasPlaying = false
+    @ObservationIgnored private var wasActive = false
 
     private func saveQueue() {
         queueStore.save(player.snapshot, key: Self.queueKey)
@@ -1224,9 +1225,12 @@ final class AppModel {
     }
 
     private func playerChanged() {
-        // Nach einer Pause kann die App ohne weiteren Hintergrundwechsel beendet werden.
-        if wasPlaying, !player.isPlaying, player.isActive { saveQueue() }
+        let emptied = wasActive && !player.isActive
+        // Die App kann danach ohne Hintergrundwechsel enden; beim Profilwechsel ist die Reihe schon gesichert.
+        if emptied || (wasPlaying && !player.isPlaying), !isShutDown { saveQueue() }
+        if emptied { showsNowPlaying = false }
         wasPlaying = player.isPlaying
+        wasActive = player.isActive
         scrobbleChanged()
         continueWithSimilar()
         noteListening()
