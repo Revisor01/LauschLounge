@@ -11,6 +11,7 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 - In CarPlay lässt sich das Profil wechseln; aus einem Kinderprofil heraus bleiben die anderen Profile dort gesperrt.
 - Siri spielt auf Zuruf aus der eigenen Bibliothek, etwa ein Hörbuch, Album, Podcast oder einen Sender; in CarPlay steht dafür eine Siri-Zeile über den Listen, auch wenn die Tastatur während der Fahrt gesperrt ist.
+- „Alle ungehörten“ und „Neue Folgen“ bei den Podcasts haben einen Knopf, der alle Folgen der Liste nach einer Rückfrage als gehört markiert.
 
 ### Geändert
 

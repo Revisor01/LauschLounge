@@ -335,6 +335,7 @@ private struct PlaylistHeader: View {
 struct PodcastPlaylistView: View {
     @Environment(AppModel.self) private var model
     let playlist: PodcastPlaylist
+    @State private var confirmsAllPlayed = false
 
     var body: some View {
         let episodes = playlist.episodes(model.feeds, states: model.episodeStates)
@@ -375,6 +376,16 @@ struct PodcastPlaylistView: View {
             }
         }
         .navigationTitle(playlist.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Mark All as Played", systemImage: "checkmark.circle") { confirmsAllPlayed = true }
+                    .disabled(episodes.isEmpty)
+                    // Am Knopf, damit die Rückfrage dort aufgeht und nicht mitten in der Liste.
+                    .confirmationDialog("Mark all episodes as played?", isPresented: $confirmsAllPlayed, titleVisibility: .visible) {
+                        Button("Mark All as Played") { model.markAllPlayed(episodes) }
+                    }
+            }
+        }
     }
 }
 
