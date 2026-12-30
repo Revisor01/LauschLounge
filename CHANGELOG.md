@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-30
+
 ### Hinzugefügt
 
 - In CarPlay lässt sich das Profil wechseln; aus einem Kinderprofil heraus bleiben die anderen Profile dort gesperrt.
